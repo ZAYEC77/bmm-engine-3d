@@ -543,6 +543,59 @@ def timing_poses(deg):
         yield k,k,(x,*centers[i]),phase+ratio*deg
     yield 'timing_belt','timing_belt',(x,0,0),0
 
+LM=S['lubrication_model']
+
+def sump_top():
+    return S['cast_block_model']['rail_bottom']-LM['gasket_thickness']
+
+@cached_shape
+def oil_sump():
+    c=S['cast_block_model']
+    length,width=c['rail_length'],c['rail_width']
+    top,bottom=sump_top(),LM['sump_bottom']
+    wall,floor=LM['sump_wall'],LM['sump_floor']
+    flange,border=LM['sump_flange_thickness'],LM['sump_flange_border']
+    # Open-top box casting, with a thicker continuous perimeter flange.
+    q=box(length,width,top-bottom,(0,0,(top+bottom)/2))
+    inner_z=bottom+floor
+    q=q.cut(box(length-2*wall,width-2*wall,top-flange-inner_z,
+                (0,0,(top-flange+inner_z)/2)))
+    q=q.cut(box(length-2*border,width-2*border,flange+2,
+                (0,0,top-flange/2+1)))
+    # Local integral drain boss: the plug stem stays in this boss, not
+    # projecting into the reservoir. The bore opens into the pan cavity.
+    x,y=LM['drain_xy']
+    h=LM['drain_stem_length']
+    q=q.union(cyl(LM['drain_head_diameter']/2+2,h,(x,y,bottom+h/2)))
+    bore=(LM['drain_stem_diameter']+LM['drain_diametral_clearance'])/2
+    return q.cut(cyl(bore,h+2,(x,y,bottom+h/2)))
+
+@cached_shape
+def oil_sump_gasket():
+    c=S['cast_block_model']
+    l,w=c['rail_length'],c['rail_width']
+    h=LM['gasket_thickness']
+    b=LM['sump_flange_border']
+    z=c['rail_bottom']-h/2
+    return box(l,w,h,(0,0,z)).cut(box(l-2*b,w-2*b,h+2,(0,0,z)))
+
+@cached_shape
+def oil_drain_plug():
+    x,y=LM['drain_xy']
+    z=LM['sump_bottom']
+    h=LM['drain_stem_length']
+    head=LM['drain_head_thickness']
+    # Integral stem and hex head; mating plane at pan underside.
+    stem=cyl(LM['drain_stem_diameter']/2,h,(x,y,z+h/2))
+    hexhead=(cq.Workplane('XY').polygon(6,LM['drain_head_diameter'])
+             .extrude(head).translate((x,y,z-head)))
+    return stem.union(hexhead)
+
+def lubrication_shapes():
+    """Fixed physical solids in engine coordinates."""
+    return {'oil_sump':oil_sump(),'oil_sump_gasket':oil_sump_gasket(),
+            'oil_drain_plug':oil_drain_plug()}
+
 def mesh(q):
     v,f=q.val().tessellate(.35,.15)
     return {'vertices':[[round(c,5) for c in a.toTuple()] for a in v], 'faces':[list(t) for t in f]}
@@ -555,6 +608,8 @@ def build():
     colors.update(head_gasket='#262c33',cylinder_head='#939ba3')
     shapes.update(top_shapes())
     shapes.update(timing_shapes())
+    shapes.update(lubrication_shapes())
+    colors.update(oil_sump='#657382',oil_sump_gasket='#373a40',oil_drain_plug='#a4a9af')
     colors.update(timing_crank_sprocket='#a2a9ae',timing_cam_sprocket='#a2a9ae',
                   timing_tensioner='#929da8',timing_idler='#929da8',
                   timing_water_pump='#8298aa',timing_belt='#30363b')
@@ -591,6 +646,8 @@ def build():
         add(k,name,loc,angle,top_shape_at(shapes,k,name,0) if k=='valve_spring' else None)
     for k,name,loc,angle in timing_poses(0):
         add(k,name,loc,angle)
+    for k in lubrication_shapes():
+        add(k,k)
     ass.export(str(ROOT/'exports/bmm.step'))
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))

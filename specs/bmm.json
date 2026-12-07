@@ -47,7 +47,8 @@
       "piston_model",
       "head_model",
       "valvetrain_model",
-      "timing_drive_model"
+      "timing_drive_model",
+      "lubrication_model"
     ],
     "sources": [
       "https://www.vag-technique.fr/ext_files/ssp/seat/SSP_115_Altea_freetrack.pdf#page=19",
@@ -364,5 +365,23 @@
     "belt_tooth_depth": 0.85,
     "belt_tooth_half_width": 1.7,
     "belt_tooth_flank_segments": 8
+  },
+  "lubrication_model": {
+    "status": "estimated; schematic wet sump, not OEM",
+    "sump_bottom": -170,
+    "sump_wall": 3,
+    "sump_floor": 4,
+    "sump_flange_thickness": 6,
+    "sump_flange_border": 12,
+    "gasket_thickness": 1,
+    "drain_xy": [
+      150,
+      0
+    ],
+    "drain_stem_diameter": 14,
+    "drain_stem_length": 8,
+    "drain_head_diameter": 22,
+    "drain_head_thickness": 5,
+    "drain_diametral_clearance": 0.1
   }
 }
