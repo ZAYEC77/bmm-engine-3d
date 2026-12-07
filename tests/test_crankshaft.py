@@ -25,5 +25,16 @@ class TestCrankshaft(unittest.TestCase):
             self.assertAlmostEqual(q.intersect(probe).val().Volume(),probe.val().Volume(),places=4)
         for i,x in enumerate(XS):
             z=R if i in (0,3) else -R
-            probe=cyl(S['rod_journal_diameter']/2-5,10,(x,0,z),'x')
-            self.assertAlmostEqual(q.intersect(probe).val().Volume(),probe.val().Volume(),places=4)
+            jr=S['rod_journal_diameter']/2
+            sign=1 if i in (0,3) else -1
+            probe=cyl(jr-5,10,(x,0,z),'x')
+            # The intended radial oil outlet intersects the core by 1 mm.
+            outlet=cyl(S['crank_model']['oil_hole_diameter']/2,8,
+                       (x,0,sign*(R+jr-2)))
+            expected=probe.cut(outlet)
+            with self.subTest(pin=i+1):
+                self.assertLess(q.intersect(outlet).val().Volume() if q.intersect(outlet).solids().vals() else 0,1e-5)
+                self.assertGreater(probe.val().Volume()-expected.val().Volume(),0)
+                self.assertAlmostEqual(q.intersect(probe).val().Volume(),
+                                       expected.val().Volume(),places=4)
+                self.assertLess(sum(v.Volume() for v in expected.cut(q).solids().vals()),1e-5)
