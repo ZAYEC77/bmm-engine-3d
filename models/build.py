@@ -4,10 +4,10 @@ from pathlib import Path
 import cadquery as cq
 if __package__:
     from models.geometry_cache import cached_shape
-    from models.timing_drive import layout, Arc, wheel_kinematics, tooth_offset, tooth_breakpoints
+    from models.timing_drive import layout, Arc, wheel_kinematics, tooth_offset, tooth_breakpoints, viewer_path_payload
 else:
     from geometry_cache import cached_shape
-    from timing_drive import layout, Arc, wheel_kinematics, tooth_offset, tooth_breakpoints
+    from timing_drive import layout, Arc, wheel_kinematics, tooth_offset, tooth_breakpoints, viewer_path_payload
 import numpy as np
 import trimesh
 ROOT=Path(__file__).resolve().parents[1]
@@ -594,7 +594,7 @@ def build():
     ass.export(str(ROOT/'exports/bmm.step'))
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))
-    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD)},separators=(',',':')))
+    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD)},separators=(',',':')))
     template=(ROOT/'viewer/template.html').read_text()
     (ROOT/'viewer/index.html').write_text(template.replace('__GEOMETRY__',(ROOT/'viewer/geometry.json').read_text()))
     print('Exported',len(scene.geometry),'components')

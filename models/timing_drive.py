@@ -207,3 +207,22 @@ def tooth_breakpoints(path,spec,deg):
             result.append(v)
     result[-1]=length
     return result
+
+
+def viewer_path_payload(path,spec):
+    """Analytic path and material profile parameters for the live viewer."""
+    segments=[]
+    for segment in path.segments:
+        if isinstance(segment,Arc):
+            segments.append(dict(kind='arc',length=segment.length,
+                                 center=segment.center,radius=segment.radius,
+                                 start_angle=segment.start_angle,sweep=segment.sweep))
+        else:
+            segments.append(dict(kind='line',length=segment.length,
+                                 start=segment.start,angle=segment.angle))
+    return dict(length=path.length,segments=segments,
+                pitch=spec['pitch'],teeth=spec['belt_teeth'],
+                width=spec['belt_width'],half=spec['backing_thickness']/2,
+                depth=spec['belt_tooth_depth'],tooth_half_width=spec['belt_tooth_half_width'],
+                travel_per_deg=belt_travel(spec,1),
+                flank_segments=spec['belt_tooth_flank_segments'])
