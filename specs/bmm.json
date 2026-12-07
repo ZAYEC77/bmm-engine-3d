@@ -41,7 +41,8 @@
       "pitch",
       "deck_clearance",
       "main_support_model",
-      "rod_support_model"
+      "rod_support_model",
+      "cast_block_model"
     ],
     "sources": [
       "https://www.vag-technique.fr/ext_files/ssp/seat/SSP_115_Altea_freetrack.pdf#page=19",
@@ -100,5 +101,29 @@
     "bolt_boss_radius": 6,
     "small_end_radius": 19,
     "small_end_width": 22
+  },
+  "cast_block_model": {
+    "deck_length": 380,
+    "deck_width": 132,
+    "deck_thickness": 14,
+    "barrel_radius": 49,
+    "barrel_bottom": 78,
+    "rail_length": 398,
+    "rail_width": 190,
+    "rail_thickness": 12,
+    "rail_bottom": -102,
+    "skirt_outer_width": 190,
+    "skirt_inner_width": 174,
+    "skirt_end_thickness": 10,
+    "rib_thickness": 5,
+    "rib_levels": [
+      110,
+      151,
+      191
+    ],
+    "head_bolt_hole_diameter": 12,
+    "head_bolt_lateral_offset": 49,
+    "head_bolt_depth": 30,
+    "crank_end_aperture_radius": 84
   }
 }

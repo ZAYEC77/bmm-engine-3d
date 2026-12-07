@@ -56,15 +56,42 @@ def main_saddle():
     return q
 
 def block():
-    b=box(365,122,D-78,(0,0,(D+78)/2)).union(box(374,158,163,(0,0,-3.5)))
-    b=b.cut(box(350,138,165,(0,0,-4.5)))
-    b=b.cut(box(380,138,30,(0,0,-78)))
-    b=b.cut(cyl(HOUSING/2,400,axis='x'))
-    for x in XS: b=b.cut(cyl(S['bore']/2,D-78+4,(x,0,(D+78)/2)))
-    for x in [-177,-88,0,88,177]:
-        for side in [-1,1]: b=b.union(box(7,12,144,(x,side*63,154)))
+    """Schematic casting, informed by the supplied BMP visual references."""
+    c=S['cast_block_model']
+    length=c['deck_length']; width=c['deck_width']; bottom=c['barrel_bottom']
+    deck=c['deck_thickness']; rail_z=c['rail_bottom']+c['rail_thickness']/2
+    b=box(length,width,deck,(0,0,D-deck/2))
+    # Four overlapping barrel envelopes, with continuous deck and longitudinal ribs.
+    for x in XS:
+        b=b.union(cyl(c['barrel_radius'],D-bottom,(x,0,(D+bottom)/2)))
+    # Crankcase side walls and open sump flange.
+    skirt_top=bottom+8
+    skirt_h=skirt_top-c['rail_bottom']
+    skirt=box(c['rail_length'],c['skirt_outer_width'],skirt_h,(0,0,(skirt_top+c['rail_bottom'])/2))
+    skirt=skirt.cut(box(c['rail_length']-2*c['skirt_end_thickness'],c['skirt_inner_width'],skirt_h+2,(0,0,(skirt_top+c['rail_bottom'])/2)))
+    # Wide end apertures are schematic clearance envelopes, not measured seal housings.
+    skirt=skirt.cut(cyl(c['crank_end_aperture_radius'],c['rail_length']+2,axis='x'))
+    # Bridges above the crank envelope connect barrels to the skirt.
+    for side in [-1,1]:
+        b=b.union(box(length,52,14,(0,side*64,bottom+5)))
+        b=b.union(box(c['rail_length'],12,c['rail_thickness'],(0,side*(c['rail_width']/2-6),rail_z)))
+    b=b.union(skirt)
+    # End and intermediate bearing webs, locally reinforced above the saddles.
     for x in MAIN_XS:
         b=b.union(main_saddle().translate((x,0,0)))
+        b=b.union(box(M['saddle_width'],174,12,(x,0,bottom+4)))
+        for side in [-1,1]:
+            b=b.union(box(9,18,D-bottom,(x,side*49,(D+bottom)/2)))
+    # Horizontal cast ribs following the barrel envelopes.
+    for z in c['rib_levels']:
+        for x in XS:
+            b=b.union(cyl(c['barrel_radius']+5,c['rib_thickness'],(x,0,z)))
+    # Finish bores after adding every reinforcement.
+    for x in XS:
+        b=b.cut(cyl(S['bore']/2,D-bottom+20,(x,0,(D+bottom)/2)))
+    for x in MAIN_XS:
+        for side in [-1,1]:
+            b=b.cut(cyl(c['head_bolt_hole_diameter']/2,c['head_bolt_depth']+2,(x,side*c['head_bolt_lateral_offset'],D-c['head_bolt_depth']/2)))
     return b
 
 def piston():
