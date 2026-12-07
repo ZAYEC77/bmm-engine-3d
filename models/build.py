@@ -591,10 +591,72 @@ def oil_drain_plug():
              .extrude(head).translate((x,y,z-head)))
     return stem.union(hexhead)
 
+def pickup_centerline():
+    """Tangent vertical leg, quarter-circle bend, horizontal outlet."""
+    x,y=LM['pickup_strainer_xy']
+    z=LM['pickup_inlet_z']
+    r=LM['pickup_bend_radius']
+    ox,oy,oz=LM['pickup_outlet_xyz']
+    turn_z=oz-r
+    # The validated packaging has the inlet exactly at the bend start;
+    # allow a straight inlet leg if the seed is changed later.
+    assert abs(oy-y)<1e-9 and turn_z>=z and ox<x-r
+    start=cq.Vector(x,y,z)
+    a=cq.Vector(x,y,turn_z)
+    mid=cq.Vector(x-r+r/math.sqrt(2),y,turn_z+r/math.sqrt(2))
+    b=cq.Vector(x-r,y,oz)
+    end=cq.Vector(ox,oy,oz)
+    edges=[]
+    if turn_z-z>1e-7:
+        edges.append(cq.Edge.makeLine(start,a))
+    edges.extend([cq.Edge.makeThreePointArc(a,mid,b),cq.Edge.makeLine(b,end)])
+    return cq.Wire.assembleEdges(edges)
+
+def pickup_sweep(radius):
+    x,y=LM['pickup_strainer_xy']
+    z=LM['pickup_inlet_z']
+    return cq.Workplane('XY',origin=(x,y,z)).circle(radius).sweep(
+        pickup_centerline(),isFrenet=False)
+
+@cached_shape
+def oil_pickup_tube():
+    # Swept concentric annulus: open at both end faces.
+    x,y=LM['pickup_strainer_xy']
+    z=LM['pickup_inlet_z']
+    return (cq.Workplane('XY',origin=(x,y,z))
+            .circle(LM['pickup_tube_od']/2).circle(LM['pickup_tube_id']/2)
+            .sweep(pickup_centerline(),isFrenet=False))
+
+def strainer_holes():
+    pitch=LM['pickup_perforation_pitch']
+    limit=LM['pickup_perforation_max_radius']
+    n=int(limit/pitch)
+    return [(i*pitch,j*pitch) for i in range(-n,n+1)
+            for j in range(-n,n+1) if math.hypot(i*pitch,j*pitch)<=limit]
+
+@cached_shape
+def oil_pickup_strainer():
+    x,y=LM['pickup_strainer_xy']
+    z=LM['pickup_strainer_bottom']
+    h=LM['pickup_strainer_height']
+    r=LM['pickup_strainer_diameter']/2
+    wall=LM['pickup_strainer_wall']
+    # Hollow cup with solid rim and roof; tube seats against the roof
+    # around the central suction port.
+    q=cyl(r,h,(x,y,z+h/2))
+    q=q.cut(cyl(r-wall,h-2*wall,(x,y,z+h/2)))
+    q=q.cut(cyl(LM['pickup_tube_id']/2,wall+2,(x,y,z+h-wall/2)))
+    for dx,dy in strainer_holes():
+        q=q.cut(cyl(LM['pickup_perforation_diameter']/2,wall+2,
+                    (x+dx,y+dy,z+wall/2)))
+    return q
+
 def lubrication_shapes():
     """Fixed physical solids in engine coordinates."""
     return {'oil_sump':oil_sump(),'oil_sump_gasket':oil_sump_gasket(),
-            'oil_drain_plug':oil_drain_plug()}
+            'oil_drain_plug':oil_drain_plug(),
+            'oil_pickup_tube':oil_pickup_tube(),
+            'oil_pickup_strainer':oil_pickup_strainer()}
 
 def mesh(q):
     v,f=q.val().tessellate(.35,.15)
@@ -609,7 +671,7 @@ def build():
     shapes.update(top_shapes())
     shapes.update(timing_shapes())
     shapes.update(lubrication_shapes())
-    colors.update(oil_sump='#657382',oil_sump_gasket='#373a40',oil_drain_plug='#a4a9af')
+    colors.update(oil_sump='#657382',oil_sump_gasket='#373a40',oil_drain_plug='#a4a9af',oil_pickup_tube='#b0a17e',oil_pickup_strainer='#a5b2bb')
     colors.update(timing_crank_sprocket='#a2a9ae',timing_cam_sprocket='#a2a9ae',
                   timing_tensioner='#929da8',timing_idler='#929da8',
                   timing_water_pump='#8298aa',timing_belt='#30363b')

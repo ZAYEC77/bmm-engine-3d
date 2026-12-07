@@ -382,6 +382,27 @@
     "drain_stem_length": 8,
     "drain_head_diameter": 22,
     "drain_head_thickness": 5,
-    "drain_diametral_clearance": 0.1
+    "drain_diametral_clearance": 0.1,
+    "pickup_strainer_xy": [
+      -55,
+      0
+    ],
+    "pickup_strainer_bottom": -156,
+    "pickup_strainer_height": 12,
+    "pickup_strainer_diameter": 48,
+    "pickup_strainer_wall": 1.5,
+    "pickup_perforation_diameter": 3,
+    "pickup_perforation_pitch": 5,
+    "pickup_perforation_max_radius": 20,
+    "pickup_tube_od": 18,
+    "pickup_tube_id": 14,
+    "pickup_bend_radius": 20,
+    "pickup_inlet_z": -144,
+    "pickup_outlet_xyz": [
+      -130,
+      0,
+      -124
+    ],
+    "pickup_outlet_status": "provisional; horizontal -X port; pump not installed"
   }
 }
