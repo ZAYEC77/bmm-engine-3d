@@ -990,6 +990,9 @@ def oil_flow_graph():
 
 TM=S['turbo_manifolds_model']
 
+def exhaust_port_xs():
+    return [x+TM['exhaust_port_x_offset'] for x in XS]
+
 def exhaust_port_z():
     return HEAD_Z+10
 
@@ -997,7 +1000,7 @@ def exhaust_head_ports():
     """Local blind side passages only; valve bowl connection is conceptual."""
     end=TM['exhaust_port_inner_y']
     return [gallery_drill((x,-67,exhaust_port_z()),(x,end,exhaust_port_z()),
-                          TM['exhaust_port_radius']) for x in XS]
+                          TM['exhaust_port_radius']) for x in exhaust_port_xs()]
 
 def exhaust_runner_wire(x):
     # Mirrored converging bends in plan, tangent to the flange normal.
@@ -1031,7 +1034,7 @@ def exhaust_gas_voids():
     cy=TM['collector_y']
     center=turbine_center()
     # Planar collector cavity avoids intersecting long coaxial cylindrical faces.
-    return ([exhaust_runner(x,TM['runner_inner_radius']) for x in XS]+
+    return ([exhaust_runner(x,TM['runner_inner_radius']) for x in exhaust_port_xs()]+
             [box(*TM['collector_inner'],(0,cy,z)).union(turbine_neck(True)),
              cyl(TM['turbine_cavity_radius'],TM['turbine_cavity_length'],center,'x'),
              cyl(TM['turbine_outlet_radius'],8,(-18,center[1],center[2]),'x')])
@@ -1044,7 +1047,7 @@ def exhaust_manifold_turbine_housing():
     collector=box(*TM['collector_outer'],(0,TM['collector_y'],z))
     # Rounded exterior corners, without claiming a measured volute profile.
     collector=collector.edges('|X').fillet(5)
-    for x in XS:
+    for x in exhaust_port_xs():
         q=q.union(exhaust_runner(x,TM['runner_outer_radius']))
     q=q.union(collector).union(turbine_neck())
     q=q.union(cyl(TM['turbine_outer_radius'],TM['turbine_axial_length'],turbine_center(),'x'))
@@ -1059,7 +1062,7 @@ def exhaust_manifold_gasket():
     t=TM['exhaust_gasket_thickness']
     z=exhaust_port_z()
     q=box(TM['exhaust_flange_length'],t,TM['exhaust_flange_height'],(0,-66-t/2,z))
-    for x in XS: q=q.cut(cyl(TM['exhaust_port_radius'],t+2,(x,-66-t/2,z),'y'))
+    for x in exhaust_port_xs(): q=q.cut(cyl(TM['exhaust_port_radius'],t+2,(x,-66-t/2,z),'y'))
     return q
 
 def exhaust_shapes():
@@ -1163,12 +1166,15 @@ def turbo_advance(phase,elapsed_seconds,rpm):
     """Independent illustrative rotor clock, not a crank ratio."""
     return (phase+elapsed_seconds*rpm*6)%360
 
+def intake_port_xs():
+    return [x+TM['intake_port_x_offset'] for x in XS]
+
 def intake_port_z():
     return HEAD_Z+10
 
 def intake_head_ports():
     return [gallery_drill((x,67,intake_port_z()),(x,TM['intake_port_inner_y'],intake_port_z()),
-                          TM['intake_port_radius']) for x in XS]
+                          TM['intake_port_radius']) for x in intake_port_xs()]
 
 def intake_plenum_center():
     x,y,z=TM['intake_plenum_center']
@@ -1200,24 +1206,24 @@ def intake_egr_port():
     return cyl(TM['egr_inner'],8,(x,125,HEAD_Z+40))
 
 def intake_voids():
-    return [intake_runner(x,TM['intake_runner_inner']) for x in XS]+[
+    return [intake_runner(x,TM['intake_runner_inner']) for x in intake_port_xs()]+[
         box(*TM['intake_plenum_inner'],intake_plenum_center()),intake_flap_port(),intake_egr_port()]
 
 @cached_shape
 def intake_manifold():
     q=box(*TM['intake_flange'],(0,71,intake_port_z()))
     # Runner profile starts at flange plane; extend the port to the flat face.
-    for x in XS: q=q.union(intake_runner(x,TM['intake_runner_outer']))
+    for x in intake_port_xs(): q=q.union(intake_runner(x,TM['intake_runner_outer']))
     q=q.union(box(*TM['intake_plenum_outer'],intake_plenum_center()))
     for void in intake_voids(): q=q.cut(void)
-    for x in XS: q=q.cut(cyl(TM['intake_port_radius'],10,(x,71,intake_port_z()),'y'))
+    for x in intake_port_xs(): q=q.cut(cyl(TM['intake_port_radius'],10,(x,71,intake_port_z()),'y'))
     return q
 
 @cached_shape
 def intake_manifold_gasket():
     l,_,h=TM['intake_flange']
     q=box(l,1,h,(0,66.5,intake_port_z()))
-    for x in XS: q=q.cut(cyl(TM['intake_port_radius'],3,(x,66.5,intake_port_z()),'y'))
+    for x in intake_port_xs(): q=q.cut(cyl(TM['intake_port_radius'],3,(x,66.5,intake_port_z()),'y'))
     return q
 
 @cached_shape
@@ -1431,11 +1437,11 @@ def gas_flow_graph():
     edge('cooler_out','flap',cold,'cold',True)
     y,z=intake_flap_axis()
     edge('flap','plenum',[cold[-1],(155,y,z),(0,y,z)],'cold')
-    for i,x in enumerate(XS):
-        edge('plenum',f'intake_{i}',[(0,y,z),(x,y,z),(x,67,intake_port_z())],'cold',True)
-        edge(f'intake_{i}',f'exhaust_{i}',[(x,67,intake_port_z()),(x,0,HEAD_Z),(x,-67,exhaust_port_z())],'exhaust')
-        pts=samples(exhaust_runner_wire(x))
-        pts[0]=(x,-67,exhaust_port_z())
+    for i,(x,ix,ex) in enumerate(zip(XS,intake_port_xs(),exhaust_port_xs())):
+        edge('plenum',f'intake_{i}',[(0,y,z),(ix,y,z),(ix,67,intake_port_z())],'cold',True)
+        edge(f'intake_{i}',f'exhaust_{i}',[(ix,67,intake_port_z()),(x,0,HEAD_Z),(ex,-67,exhaust_port_z())],'exhaust')
+        pts=samples(exhaust_runner_wire(ex))
+        pts[0]=(ex,-67,exhaust_port_z())
         edge(f'exhaust_{i}','collector',[*pts,(0,-120,exhaust_port_z())],'exhaust',True)
     edge('collector','turbine',[(0,-120,exhaust_port_z()),(0,ty+41.5,tz+24),(0,ty,tz)],'exhaust')
     edge('turbine','dpf_interface',[(0,ty,tz),(-20,ty,tz),(-65,ty,tz)],'exhaust')

@@ -671,7 +671,10 @@
     "turbo_oil_return_z": -145,
     "turbo_support_width": 12,
     "turbo_support_thickness": 5,
-    "turbo_oil_supply_status": "physical CHRA port and tube; upstream pressure connection conceptual"
+    "turbo_oil_supply_status": "physical CHRA port and tube; upstream pressure connection conceptual",
+    "intake_port_x_offset": -7,
+    "exhaust_port_x_offset": 7,
+    "head_port_layout_status": "Interim staggered axial port interfaces; opposite-side intake is known provisional pending same-side relocation. Offsets estimated, not measured."
   },
   "accessory_model": {
     "status": "estimated 6PK damper, schematic shaft interface; not OEM",
