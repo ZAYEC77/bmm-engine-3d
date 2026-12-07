@@ -14,7 +14,7 @@ jobs:
     env:
       BMM_CAD_CACHE: .cad-cache
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -49,7 +49,7 @@ jobs:
           key: cad-brep-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
           restore-keys: |
             cad-brep-v1-${{ runner.os }}-${{ runner.arch }}-
-      - run: python -m pytest tests -n 4 --dist load --durations=15
+      - run: python -m pytest tests -n 2 --dist load --durations=15
   build:
     env:
       BMM_CAD_CACHE: .cad-cache
