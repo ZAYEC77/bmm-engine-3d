@@ -76,7 +76,7 @@ BMM-specific service/catalogue evidence, URLs, part numbers and confidence are r
 | Exchange | STEP/GLB/HTML smoke checks | Pass |
 | Full audit | 49 positions 0..720°, 15° step, zero pairs | Pass |
 | Functional deployment | CI #72 and owner viewer/report verification | Pass |
-| Release-label deployment | New release commit CI and owner screenshot | Pending |
+| Release-label deployment | 91e4f36e, CI #73 success and owner screenshot | Pass |
 
 ## Visual verification register
 Owner-supplied screenshots in the project conversation are qualitative visual evidence, not archived repository image assets or measurements.
@@ -87,12 +87,15 @@ Owner-supplied screenshots in the project conversation are qualitative visual ev
 | dev.3 | 2d14073f: intake/EGR and overhead EGR route, crank 375° |
 | dev.4 | f5eafacc: remote cooler and hot/cold ducts, crank 157° |
 | dev.5 | 6d1bb802: gas overlay, transparent turbo/intake housings, oil lines, crank 151° |
-| v0.12 | Pending: owner screenshot after successful release deploy |
+| v0.12 | 91e4f36e: owner screenshot, CAD MVP 0.12, crank 202°, engine, turbo, cooler and oil lines |
 
-The screenshots are not embedded here; the final release screenshot cannot exist as verified evidence until the new release-label deployment succeeds.
+Screenshots are recorded as owner-supplied conversation evidence, not embedded image assets.
 
 ## Limitations
 Educational reconstruction, not OEM CAD or repair/manufacturing guidance. All geometry/packaging dimensions above estimated. Local head ports do not reconstruct verified valve-bowl paths. Turbine/compressor chambers not calibrated aerodynamic volutes; VNT is fixed, actuator schematic. Rotor demo RPM is not a real turbo operating speed or crank ratio. EGR cooler, DPF canister, air filter, actual vehicle hose packaging, heat shields and fastening details not reconstructed. Feed line upstream connection is provisional, no sealed hydraulic loop claim. Gas graph represents local physical voids and conceptual connections, not CFD, mass balance, pressure, temperature or measured speed. No thermal, stress, fatigue or continuous clearance validation; STEP/GLB capture zero-angle reference geometry.
 
 ## Release gate and owner hold
-Release commit changes documentation and viewer heading only; geometry, tests, collision threshold, workflow and BOM unchanged from 6d1bb802. Verify its exact SHA CI, deployed 139/0/49 report and CAD MVP 0.12 screenshot before marking release fully accepted. No tag required by specification. **Do not start v0.13 until separate explicit owner authorization.** This hold applies to automated runs as well.
+Release commit changes documentation and viewer heading only; geometry, tests, collision threshold, workflow and BOM unchanged from 6d1bb802. Verify its exact SHA CI, deployed 139/0/49 report and CAD MVP 0.12 screenshot before marking release fully accepted. No tag required by specification. Owner provided explicit authorization on 2026-12-07 after release acceptance; hold lifted. See AGENTS.md.
+
+## Final release acceptance
+Release SHA 91e4f36e04a15fc25c1c17a8444197f371ba2f20; [CI #73](https://github.com/ZAYEC77/bmm-engine-3d/actions/runs/47872439172) completed/success independently checked via API. Owner confirmed deployed 139/0/49, CAD MVP 0.12 screenshot, clean checkout 256 tests +199 subtests in 7:14 and documentation/viewer-heading-only diff. Owner accepted v0.12 and authorized v0.13. All release gates closed.

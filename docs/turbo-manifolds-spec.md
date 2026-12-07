@@ -85,3 +85,6 @@ Baseline f5eafacc CI #71 success, independently checked 249 tests in 204.36s and
 
 ## Functional validation complete
 Validated at 6d1bb802, CI #72 (run 47869045734) success: 256 tests in 227.57 s, STEP/GLB/HTML smoke checks passed, 139 bodies, 49 angles, zero pairs, deploy succeeded. Owner independently confirmed local 256 tests +199 subtests in 7:21, deployed audit and dev.5 screenshot. See [validation-v0.12.md](validation-v0.12.md). Release-label CI and screenshot remain pending. Explicit owner hold: do not start v0.13 before separate authorization. No Git tag is required by this specification.
+
+## Release accepted
+91e4f36e, CI #73 success, owner verified release screenshot and 139/0/49 report. Owner explicitly lifted hold and authorized v0.13 on 2026-12-07.
