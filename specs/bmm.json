@@ -14,7 +14,7 @@
   "bowl_depth": 17.5,
   "pitch": 88,
   "piston_clearance": 0.06,
-  "main_journal_diameter": 54,
+  "main_journal_diameter": 53.968,
   "rod_journal_diameter": 50.868,
   "deck_clearance": 0,
   "provenance": {
@@ -33,11 +33,12 @@
       "bowl_diameter",
       "bowl_depth",
       "piston_clearance",
-      "rod_journal_diameter"
+      "rod_journal_diameter",
+      "main_journal_diameter",
+      "bearing_dimensions"
     ],
     "estimated": [
       "pitch",
-      "main_journal_diameter",
       "deck_clearance"
     ],
     "sources": [
@@ -46,5 +47,37 @@
       "https://octanedistribution.com/engine.cfm?slug=bmm",
       "https://www.mehanika.ru/upload/iblock/f86/f86eaa93a5e1f3563bccfefaea1bff56.pdf#page=422"
     ]
+  },
+  "bearing_dimensions": {
+    "main": {
+      "shaft_diameter": [
+        53.958,
+        53.978
+      ],
+      "housing_diameter": [
+        59,
+        59.012
+      ],
+      "shell_width": [
+        18.2,
+        18.5
+      ]
+    },
+    "rod": {
+      "shaft_diameter": [
+        50.858,
+        50.878
+      ],
+      "housing_diameter": [
+        53.7,
+        53.712
+      ],
+      "shell_width": [
+        20.1,
+        20.4
+      ]
+    },
+    "source": "https://octanedistribution.com/engine.cfm?slug=bmm",
+    "status": "aftermarket catalogue; not OEM drawing"
   }
 }
