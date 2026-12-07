@@ -1,0 +1,3 @@
+# Content-addressed CAD cache
+
+Opt in with BMM_CAD_CACHE=.cad-cache. Each pure generator stores native BREP keyed by source, recursively referenced global functions/values, arguments and CAD environment. Referenced dictionaries are deliberately hashed whole; unsupported dependencies bypass caching. Read validates a single solid; atomic replacement permits concurrent worker initialization. Build and collision jobs restore prior main cache snapshots; only main build publishes snapshots. Cold jobs still build independently. No pickle or live process persistence. Current stage caches geometry, not intersection results. Tests check round-trip equivalence and dependency invalidation. Benchmark and real warm CI remain pending.
