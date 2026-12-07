@@ -22,6 +22,15 @@ def test_filter_inlet_outlet_separation():
     assert overlap(oil_filter(),feed)<=.001
     assert overlap(oil_filter(),ret)<=.001
 
+def test_filter_port_axial_clearance():
+    feed,ret=filter_feed_void(),filter_return_void()
+    element=oil_filter()
+    assert feed.val().BoundingBox().zmax<=LM['filter_element_bottom']-1+1e-7
+    assert overlap(feed,element)<=.001
+    assert overlap(ret,element)<=.001
+    assert overlap(feed,ret)<=.001
+    assert oil_filter_adapter().val().isValid()
+
 def test_filter_mount_fit():
     housing=oil_filter_adapter()
     casting=block()

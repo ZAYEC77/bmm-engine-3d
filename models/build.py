@@ -814,16 +814,15 @@ def pump_poses(deg):
 
 def filter_feed_void():
     x,y=LM['filter_xy']
-    z=LM['filter_mount_z']
-    # Radial inlet into the annular space outside the cartridge.
+    z=LM['filter_bottom']
+    # Dirty feed below the cartridge; preserve the narrow annular gap.
     return cyl(LM['filter_port_radius'],y-95+1,(x+LM['filter_feed_x_offset'],(y+95)/2,z),'y')
 
 def filter_return_void():
     x,y=LM['filter_xy']
-    z=LM['filter_mount_z']
     bottom=LM['filter_bottom']
     # Clean-side passage runs below the cartridge, then rises into the core.
-    level=bottom+2
+    level=bottom
     a=cyl(LM['filter_port_radius'],y-95+1,(x,(y+95)/2,level),'y')
     b=cyl(LM['filter_port_radius'],LM['filter_element_bottom']-level+6,
           (x,y,(level+LM['filter_element_bottom']+6)/2))
