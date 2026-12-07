@@ -353,7 +353,12 @@
     "cam_extension_length": 26,
     "cam_extension_x": -210,
     "profile_root_depth": 2.5,
-    "profile_tip_offset": -0.8,
-    "profile_samples_per_tooth": 12
+    "profile_tip_offset": -1.4,
+    "profile_samples_per_tooth": 12,
+    "roller_radial_clearance": 0.05,
+    "roller_bore_radius": 8.05,
+    "pump_bore_radius": 8.05,
+    "pump_hub_radius": 14,
+    "pump_hub_length": 5
   }
 }

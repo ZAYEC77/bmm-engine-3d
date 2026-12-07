@@ -4,8 +4,10 @@ from pathlib import Path
 import cadquery as cq
 if __package__:
     from models.geometry_cache import cached_shape
+    from models.timing_drive import layout, Arc
 else:
     from geometry_cache import cached_shape
+    from timing_drive import layout, Arc
 import numpy as np
 import trimesh
 ROOT=Path(__file__).resolve().parents[1]
@@ -447,14 +449,69 @@ def timing_sprocket(teeth,bore):
     q=cq.Workplane('YZ').polyline(sprocket_profile(teeth)).close().extrude(width).translate((-width/2,0,0))
     return q.cut(cyl(bore,width+2,axis='x'))
 
+def timing_layout():
+    return layout(TD,CAM_Z)
+
+@cached_shape
+def timing_roller(radius):
+    width=TD['sprocket_face_width']
+    return cyl(radius-TD['roller_radial_clearance'],width,axis='x').cut(
+        cyl(TD['roller_bore_radius'],width+2,axis='x'))
+
+@cached_shape
+def timing_pump():
+    """Schematic toothed pump pulley with integral rear hub; no impeller."""
+    w=TD['sprocket_face_width']
+    h=TD['pump_hub_length']
+    bore=TD['pump_bore_radius']
+    q=timing_sprocket(TD['pump_teeth'],bore)
+    hub=cyl(TD['pump_hub_radius'],h+1,(w/2+h/2-.5,0,0),'x').cut(
+        cyl(bore,h+3,(w/2+h/2-.5,0,0),'x'))
+    return q.union(hub)
+
+def belt_wire(path,offset,x):
+    """Exact circular and straight offset edges, not a faceted approximation."""
+    def point(segment,distance):
+        p,_,normal=segment.sample(distance)
+        return cq.Vector(x,p[0]+offset*normal[0],p[1]+offset*normal[1])
+    edges=[]
+    for segment in path.segments:
+        if isinstance(segment,Arc):
+            n=max(1,math.ceil(abs(segment.sweep)/(math.pi/2)))
+            for i in range(n):
+                a=segment.length*i/n
+                b=segment.length*(i+1)/n
+                edges.append(cq.Edge.makeThreePointArc(point(segment,a),
+                    point(segment,(a+b)/2),point(segment,b)))
+        else:
+            edges.append(cq.Edge.makeLine(point(segment,0),point(segment,segment.length)))
+    return cq.Wire.assembleEdges(edges)
+
+def timing_belt():
+    path,_=timing_layout()
+    half=TD['backing_thickness']/2
+    width=TD['belt_width']
+    outer=belt_wire(path,-half,-width/2)
+    inner=belt_wire(path,half,-width/2)
+    solid=cq.Solid.extrudeLinear(outer,[inner],cq.Vector(width,0,0))
+    return cq.Workplane('XY').newObject([solid])
+
 def timing_shapes():
     return {'timing_crank_sprocket':timing_sprocket(TD['crank_teeth'],TD['crank_bore_radius']),
-            'timing_cam_sprocket':timing_sprocket(TD['cam_teeth'],TD['cam_bore_radius'])}
+            'timing_cam_sprocket':timing_sprocket(TD['cam_teeth'],TD['cam_bore_radius']),
+            'timing_tensioner':timing_roller(TD['tensioner_radius']),
+            'timing_idler':timing_roller(TD['idler_radius']),
+            'timing_water_pump':timing_pump(),
+            'timing_belt':timing_belt()}
 
 def timing_poses(deg):
     x=TD['belt_x']
     yield 'timing_crank_sprocket','timing_crank_sprocket',(x,0,0),-deg
     yield 'timing_cam_sprocket','timing_cam_sprocket',(x,0,CAM_Z),-deg/2
+    _,centers=timing_layout()
+    for k,i in [('timing_tensioner',4),('timing_idler',3),('timing_water_pump',1)]:
+        yield k,k,(x,*centers[i]),0
+    yield 'timing_belt','timing_belt',(x,0,0),0
 
 def mesh(q):
     v,f=q.val().tessellate(.35,.15)
@@ -468,7 +525,9 @@ def build():
     colors.update(head_gasket='#262c33',cylinder_head='#939ba3')
     shapes.update(top_shapes())
     shapes.update(timing_shapes())
-    colors.update(timing_crank_sprocket='#a2a9ae',timing_cam_sprocket='#a2a9ae')
+    colors.update(timing_crank_sprocket='#a2a9ae',timing_cam_sprocket='#a2a9ae',
+                  timing_tensioner='#929da8',timing_idler='#929da8',
+                  timing_water_pump='#8298aa',timing_belt='#30363b')
     colors.update(camshaft='#778797',valve='#c8cdd2',tappet='#909ba6',valve_spring='#59636d',injector='#343b43',injector_plunger='#aab2ba',rocker='#a28b68',rocker_axis='#778797',rocker_roller='#b6bec7')
     for i in range(3):
         shapes[f'piston_ring_{i+1}']=piston_ring(i)
@@ -505,7 +564,7 @@ def build():
     ass.export(str(ROOT/'exports/bmm.step'))
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))
-    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'meshes':data,'colors':colors},separators=(',',':')))
+    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)}},separators=(',',':')))
     template=(ROOT/'viewer/template.html').read_text()
     (ROOT/'viewer/index.html').write_text(template.replace('__GEOMETRY__',(ROOT/'viewer/geometry.json').read_text()))
     print('Exported',len(scene.geometry),'components')

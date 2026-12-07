@@ -5,16 +5,16 @@ import cadquery as cq
 import trimesh
 ROOT = Path(__file__).resolve().parents[1]
 exports = ROOT / "exports"
-for name in ("block", "crankshaft", "piston", "rod", "pin", "main_cap", "main_shell_upper", "main_shell_lower", "rod_cap", "rod_shell_upper", "rod_shell_lower", "piston_ring_1", "piston_ring_2", "piston_ring_3", "head_gasket", "cylinder_head", "camshaft", "valve", "tappet", "valve_spring", "injector", "injector_plunger", "rocker", "rocker_axis", "rocker_roller", "timing_crank_sprocket", "timing_cam_sprocket", "bmm"):
+for name in ("block", "crankshaft", "piston", "rod", "pin", "main_cap", "main_shell_upper", "main_shell_lower", "rod_cap", "rod_shell_upper", "rod_shell_lower", "piston_ring_1", "piston_ring_2", "piston_ring_3", "head_gasket", "cylinder_head", "camshaft", "valve", "tappet", "valve_spring", "injector", "injector_plunger", "rocker", "rocker_axis", "rocker_roller", "timing_crank_sprocket", "timing_cam_sprocket", "timing_tensioner", "timing_idler", "timing_water_pump", "timing_belt", "bmm"):
     path = exports / f"{name}.step"
     assert path.stat().st_size > 100
     imported = cq.importers.importStep(str(path))
     assert imported.val().isValid(), name
 scene = trimesh.load(exports / "bmm.glb", force="scene")
-assert len(scene.graph.nodes_geometry) == 99
+assert len(scene.graph.nodes_geometry) == 103
 assert 0.3 < max(scene.extents) < 0.7, scene.extents
 data = json.loads((ROOT / "viewer/geometry.json").read_text())
-assert set(data["meshes"]) == {"block", "crankshaft", "piston", "rod", "pin", "main_cap", "main_shell_upper", "main_shell_lower", "rod_cap", "rod_shell_upper", "rod_shell_lower", "piston_ring_1", "piston_ring_2", "piston_ring_3", "head_gasket", "cylinder_head", "camshaft", "valve", "tappet", "valve_spring", "injector", "injector_plunger", "rocker", "rocker_axis", "rocker_roller", "timing_crank_sprocket", "timing_cam_sprocket"}
+assert set(data["meshes"]) == {"block", "crankshaft", "piston", "rod", "pin", "main_cap", "main_shell_upper", "main_shell_lower", "rod_cap", "rod_shell_upper", "rod_shell_lower", "piston_ring_1", "piston_ring_2", "piston_ring_3", "head_gasket", "cylinder_head", "camshaft", "valve", "tappet", "valve_spring", "injector", "injector_plunger", "rocker", "rocker_axis", "rocker_roller", "timing_crank_sprocket", "timing_cam_sprocket", "timing_tensioner", "timing_idler", "timing_water_pump", "timing_belt"}
 for name, mesh in data["meshes"].items():
     assert mesh["vertices"] and mesh["faces"], name
     assert all(len(f) == 3 and min(f) >= 0 and max(f) < len(mesh["vertices"]) for f in mesh["faces"]), name

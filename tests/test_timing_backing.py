@@ -1,0 +1,28 @@
+import pytest
+from models.build import TD, timing_layout, timing_shapes, timing_poses
+from models.collision_audit import placed, overlap, volume
+
+def test_backing_volume_and_validity():
+    path,_=timing_layout()
+    shapes=timing_shapes()
+    assert len(shapes)==6
+    for k,q in shapes.items():
+        assert q.val().isValid(),k
+        assert len(q.solids().vals())==1,k
+    # Area of a constant-width symmetric band around a simple closed path.
+    expected=path.length*TD['backing_thickness']*TD['belt_width']
+    assert volume(shapes['timing_belt'])==pytest.approx(expected,rel=1e-6)
+
+def test_backing_clearance():
+    shapes=timing_shapes()
+    for deg in (0,15,45,90):
+        parts={name:placed(shapes[k],loc,angle) for k,name,loc,angle in timing_poses(deg)}
+        belt=parts.pop('timing_belt')
+        for name,q in parts.items():
+            assert overlap(belt,q)<=.001,name
+
+def test_mount_positions():
+    _,centers=timing_layout()
+    pos={name:loc for k,name,loc,angle in timing_poses(0)}
+    for name,i in [('timing_tensioner',4),('timing_idler',3),('timing_water_pump',1)]:
+        assert pos[name]==(TD['belt_x'],*centers[i])
