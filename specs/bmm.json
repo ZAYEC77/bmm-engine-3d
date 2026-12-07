@@ -46,7 +46,8 @@
       "crank_model",
       "piston_model",
       "head_model",
-      "valvetrain_model"
+      "valvetrain_model",
+      "timing_drive_model"
     ],
     "sources": [
       "https://www.vag-technique.fr/ext_files/ssp/seat/SSP_115_Altea_freetrack.pdf#page=19",
@@ -318,5 +319,35 @@
     "spring_seat_z": 20,
     "spring_turns": 6,
     "spring_end_clearance": 0.05
+  },
+  "timing_drive_model": {
+    "status": "estimated; dev.1 path prototype, not OEM",
+    "crank_teeth": 22,
+    "cam_teeth": 44,
+    "pump_teeth": 22,
+    "pitch": 9.525,
+    "belt_width": 25,
+    "backing_thickness": 2.5,
+    "tooth_depth": 2.5,
+    "sprocket_face_width": 27,
+    "crank_bore_radius": 20.05,
+    "cam_bore_radius": 16.05,
+    "tensioner_radius": 28,
+    "idler_radius": 24,
+    "belt_x": -208,
+    "pump_yz": [
+      65,
+      130
+    ],
+    "idler_yz": [
+      -75,
+      270
+    ],
+    "tensioner_yz": [
+      -60,
+      150
+    ],
+    "tensioner_travel": 15,
+    "belt_teeth": 104
   }
 }

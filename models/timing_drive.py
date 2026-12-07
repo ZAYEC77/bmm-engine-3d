@@ -1,0 +1,139 @@
+"""Analytic signed-tangent pitch-line solver in the YZ plane.
+
+Dev.1a: pure geometry, no CadQuery dependency. Positive signed radii
+place toothed wheels to the left of the oriented path, negative radii
+place backside rollers to the right. All lengths are millimetres.
+"""
+from dataclasses import dataclass
+import math
+
+TAU=2*math.pi
+
+def add(a,b):
+    return (a[0]+b[0],a[1]+b[1])
+
+def mul(a,k):
+    return (a[0]*k,a[1]*k)
+
+def unit(a):
+    return (math.cos(a),math.sin(a))
+
+@dataclass(frozen=True)
+class Line:
+    start: tuple
+    end: tuple
+    angle: float
+    @property
+    def length(self):
+        return math.dist(self.start,self.end)
+    def sample(self,s):
+        t=unit(self.angle)
+        return add(self.start,mul(t,s)),t,(-t[1],t[0])
+
+@dataclass(frozen=True)
+class Arc:
+    center: tuple
+    radius: float
+    start_angle: float
+    sweep: float
+    @property
+    def length(self):
+        return abs(self.radius*self.sweep)
+    def sample(self,s):
+        sign=math.copysign(1,self.sweep)
+        a=self.start_angle+sign*s/abs(self.radius)
+        t=unit(a+sign*math.pi/2)
+        return add(self.center,mul(unit(a),abs(self.radius))),t,(-t[1],t[0])
+
+@dataclass(frozen=True)
+class Path:
+    segments: tuple
+    @property
+    def length(self):
+        return sum(s.length for s in self.segments)
+    def sample_at_s(self,s):
+        s%=self.length
+        for segment in self.segments:
+            if s<segment.length:
+                return segment.sample(s)
+            s-=segment.length
+        return self.segments[0].sample(0)
+
+def solve_path(centers,radii):
+    """Return alternating arcs and outgoing tangent lines, in wheel order."""
+    if len(centers)!=len(radii) or len(radii)<3 or any(r==0 for r in radii):
+        raise ValueError('invalid wheel layout')
+    n=len(radii)
+    for i in range(n):
+        for j in range(i):
+            if math.dist(centers[i],centers[j])<=abs(radii[i])+abs(radii[j]):
+                raise ValueError('overlapping pitch circles')
+    lines=[]
+    for i in range(n):
+        j=(i+1)%n
+        delta=add(centers[j],mul(centers[i],-1))
+        d=math.hypot(*delta)
+        a=math.atan2(delta[1],delta[0])-math.asin((radii[j]-radii[i])/d)
+        normal=unit(a+math.pi/2)
+        lines.append(Line(add(centers[i],mul(normal,-radii[i])),
+                          add(centers[j],mul(normal,-radii[j])),a))
+    segments=[]
+    for i,r in enumerate(radii):
+        incoming=lines[i-1]
+        outgoing=lines[i]
+        sign=math.copysign(1,r)
+        sweep=sign*((sign*(outgoing.angle-incoming.angle))%TAU)
+        if not math.radians(1)<abs(sweep)<math.radians(240):
+            raise ValueError('invalid wrap')
+        a=incoming.angle-sign*math.pi/2
+        segments.extend((Arc(centers[i],r,a,sweep),outgoing))
+    return Path(tuple(segments))
+
+def layout(spec,cam_z):
+    """Solve 104 pitch intervals by lateral tensioner adjustment.
+
+    Backing neutral line is provisionally halfway through its thickness.
+    Smooth roller pitch radius = contact radius + half backing thickness.
+    The selected route is a schematic estimate, not measured BMM packaging.
+    """
+    v=spec
+    r=v['crank_teeth']*v['pitch']/TAU
+    radii=(r,v['pump_teeth']*v['pitch']/TAU,v['cam_teeth']*v['pitch']/TAU,
+           -(v['idler_radius']+v['backing_thickness']/2),
+           -(v['tensioner_radius']+v['backing_thickness']/2))
+    y,z=v['tensioner_yz']
+    target=v['belt_teeth']*v['pitch']
+    def at(offset):
+        centers=((0,0),tuple(v['pump_yz']),(0,cam_z),tuple(v['idler_yz']),(y+offset,z))
+        return solve_path(centers,radii),centers
+    # Find a continuous feasible bracket; invalid seed layouts are not accepted.
+    bracket=None
+    previous=None
+    for i in range(61):
+        x=-v['tensioner_travel']+2*v['tensioner_travel']*i/60
+        try:
+            path,_=at(x)
+        except ValueError:
+            previous=None
+            continue
+        error=path.length-target
+        if abs(error)<1e-9:
+            return at(x)
+        if previous is not None and previous[1]*error<0:
+            bracket=(previous[0],x,previous[1])
+            break
+        previous=(x,error)
+    if bracket is None:
+        raise ValueError('no feasible integer-pitch belt length in tensioner travel')
+    lo,hi,elo=bracket
+    for _ in range(50):
+        mid=(lo+hi)/2
+        path,centers=at(mid)
+        error=path.length-target
+        if abs(error)<1e-9:
+            return path,centers
+        if elo*error<0:
+            hi=mid
+        else:
+            lo,elo=mid,error
+    raise ValueError('belt length solver did not converge')
