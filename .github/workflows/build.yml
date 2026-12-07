@@ -100,7 +100,8 @@ jobs:
           path: |
             exports/
             viewer/index.html
-          key: ${{ runner.os }}-${{ runner.arch }}-cad-v1-${{ steps.fingerprint.outputs.digest }}-geometry
+            viewer/geometry.json
+          key: ${{ runner.os }}-${{ runner.arch }}-cad-v2-${{ steps.fingerprint.outputs.digest }}-geometry
       - if: steps.result-cache.outputs.cache-hit != 'true'
         run: python models/build.py
       - run: python scripts/verify_exports.py
@@ -117,6 +118,7 @@ jobs:
           path: |
             exports/
             viewer/index.html
+            viewer/geometry.json
           key: ${{ steps.result-cache.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@v4
         with:
