@@ -22,7 +22,7 @@ def namespace():
     return [sys.version,platform.machine(),
             importlib.metadata.version('cadquery'),importlib.metadata.version('cadquery-ocp'),
             *[hashlib.sha256((p/n).read_bytes()).hexdigest() for n in
-              ('collision_audit.py','intersection_cache.py')]]
+              ('collision_audit.py','intersection_cache.py','geometry_cache.py')]]
 
 class IntersectionCache:
     def __init__(self,path):

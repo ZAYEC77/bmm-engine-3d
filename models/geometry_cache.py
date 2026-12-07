@@ -79,5 +79,10 @@ def cached_shape(fn):
         finally:
             tmp.unlink(missing_ok=True)
         print(f'CAD cache miss {fn.__name__} {key[:12]}',flush=True)
-        return q
+        # Cold and warm consumers must see the same deserialized topology.
+        # Read the same representation on both paths before applying placements.
+        shape=cq.Shape.importBrep(str(path))
+        if not shape.isValid() or len(shape.Solids())!=1:
+            raise RuntimeError('invalid BREP round trip')
+        return cq.Workplane('XY').newObject([shape])
     return wrapper
