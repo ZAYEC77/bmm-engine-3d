@@ -131,19 +131,39 @@ def rod_shell(upper):
     sign=1 if upper else -1
     return ring.intersect(box(ROD_SHELL_WIDTH+2,ROD_HOUSING+2,ROD_HOUSING/2,(0,0,sign*ROD_HOUSING/4)))
 
+def crank_web(sign):
+    """Estimated forged cheek silhouette in the YZ plane."""
+    c=S['crank_model']
+    outline=[(y,sign*z) for y,z in c['web_profile']]
+    return (cq.Workplane('YZ').polyline(outline).close()
+            .extrude(c['web_width']).translate((-c['web_width']/2,0,0)))
+
 def crank():
+    c=S['crank_model']
     main=S['main_journal_diameter']/2; jr=S['rod_journal_diameter']/2
-    q=cyl(main,32,(-2*P,0,0),'x')
-    for x in [-P,0,P,2*P]: q=q.union(cyl(main,32,(x,0,0),'x'))
+    q=cyl(main,c['main_width'],(MAIN_XS[0],0,0),'x')
+    for x in MAIN_XS[1:]:
+        q=q.union(cyl(main,c['main_width'],(x,0,0),'x'))
     for i,x in enumerate(XS):
-        z=R*math.cos(PH[i]); q=q.union(cyl(jr,24,(x,0,z),'x'))
-        for dx in [-22,22]:
-            xx=x+dx
-            web=cyl(36,20,(xx,0,0),'x').union(cyl(32,20,(xx,0,z),'x'))
-            web=web.union(box(20,55,abs(z),(xx,0,z/2)))
-            web=web.union(cyl(32,20,(xx,0,-z*.85),'x')).union(box(20,48,abs(z)*.85,(xx,0,-z*.425)))
-            q=q.union(web)
-    return q.union(cyl(20,32,(-2*P-26,0,0),'x')).union(cyl(45,14,(2*P+20,0,0),'x'))
+        sign=1 if i in (0,3) else -1
+        z=sign*R
+        q=q.union(cyl(jr,c['pin_width'],(x,0,z),'x'))
+        for dx in [-c['web_offset'],c['web_offset']]:
+            q=q.union(crank_web(sign).translate((x+dx,0,0)))
+    # Slight axial overlap makes the nose and flange part of the same solid.
+    nose_x=MAIN_XS[0]-c['main_width']/2-c['nose_length']/2+2
+    q=q.union(cyl(c['nose_radius'],c['nose_length'],(nose_x,0,0),'x'))
+    flange_x=MAIN_XS[-1]+c['main_width']/2+c['flange_width']/2-2
+    q=q.union(cyl(c['flange_radius'],c['flange_width'],(flange_x,0,0),'x'))
+    for i in range(c['flange_bolt_count']):
+        t=2*math.pi*i/c['flange_bolt_count']; rad=c['flange_bolt_circle']/2
+        q=q.cut(cyl(c['flange_hole_diameter']/2,c['flange_width']+2,
+                    (flange_x,rad*math.cos(t),rad*math.sin(t)),'x'))
+    # Illustrative radial oil outlets. Internal intersecting drillings are not reconstructed.
+    for i,x in enumerate(XS):
+        sign=1 if i in (0,3) else -1
+        q=q.cut(cyl(c['oil_hole_diameter']/2,8,(x,0,sign*(R+jr-2))))
+    return q
 
 def mesh(q):
     v,f=q.val().tessellate(.35,.15)

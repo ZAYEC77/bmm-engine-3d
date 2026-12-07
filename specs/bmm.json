@@ -42,7 +42,8 @@
       "deck_clearance",
       "main_support_model",
       "rod_support_model",
-      "cast_block_model"
+      "cast_block_model",
+      "crank_model"
     ],
     "sources": [
       "https://www.vag-technique.fr/ext_files/ssp/seat/SSP_115_Altea_freetrack.pdf#page=19",
@@ -125,5 +126,93 @@
     "head_bolt_lateral_offset": 49,
     "head_bolt_depth": 30,
     "crank_end_aperture_radius": 84
+  },
+  "crank_model": {
+    "main_width": 32,
+    "pin_width": 24,
+    "web_width": 20,
+    "web_offset": 22,
+    "web_profile": [
+      [
+        0,
+        -79
+      ],
+      [
+        25,
+        -75
+      ],
+      [
+        44,
+        -59
+      ],
+      [
+        48,
+        -37
+      ],
+      [
+        31,
+        -12
+      ],
+      [
+        28,
+        15
+      ],
+      [
+        32,
+        35
+      ],
+      [
+        30,
+        56
+      ],
+      [
+        19,
+        73
+      ],
+      [
+        0,
+        78
+      ],
+      [
+        -19,
+        73
+      ],
+      [
+        -30,
+        56
+      ],
+      [
+        -32,
+        35
+      ],
+      [
+        -28,
+        15
+      ],
+      [
+        -31,
+        -12
+      ],
+      [
+        -48,
+        -37
+      ],
+      [
+        -44,
+        -59
+      ],
+      [
+        -25,
+        -75
+      ]
+    ],
+    "nose_radius": 20,
+    "nose_length": 32,
+    "flange_radius": 45,
+    "flange_width": 14,
+    "flange_bolt_count": 6,
+    "flange_bolt_circle": 64,
+    "flange_hole_diameter": 10,
+    "oil_hole_diameter": 4
   }
 }
