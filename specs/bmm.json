@@ -691,6 +691,38 @@
       -270,
       -241
     ],
-    "damper_part_reference": "03G105243; applicability evidence, not measured dimensions"
+    "damper_part_reference": "03G105243; applicability evidence, not measured dimensions",
+    "alternator_center": [
+      -180.5,
+      175,
+      95
+    ],
+    "alternator_radius": 65,
+    "alternator_length": 125,
+    "alternator_chamber_radius": 55,
+    "alternator_chamber_length": 100,
+    "alternator_rotor_radius": 40,
+    "alternator_rotor_length": 85,
+    "alternator_shaft_radius": 10,
+    "alternator_bore_radius": 10.2,
+    "alternator_pulley_radius": 27.5,
+    "ac_center": [
+      -168,
+      175,
+      -65
+    ],
+    "ac_radius": 57.5,
+    "ac_length": 150,
+    "ac_pulley_radius": 55,
+    "ac_shaft_radius": 12,
+    "ac_bore_radius": 12.2,
+    "unit_pulley_width": 25,
+    "unit_mount_x": -150,
+    "unit_mount_y": 105,
+    "unit_mount_z": [
+      -65,
+      65
+    ],
+    "unit_motion_status": "provisional crank-driven ideal ratios before belt installation"
   }
 }

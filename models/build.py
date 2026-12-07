@@ -1476,9 +1476,92 @@ def accessory_shapes():
             'accessory_crank_damper_ring':accessory_crank_damper_ring(),
             'accessory_crank_damper_elastomer':accessory_crank_damper_elastomer()}
 
+def grooved_unit_pulley(r,w):
+    q=cyl(r,w,axis='x')
+    top=AM['damper_groove_top_width']/2
+    root=AM['damper_groove_root_width']/2
+    d=AM['damper_groove_depth']
+    for x in damper_groove_centers():
+        profile=[(x-root,r-d),(x+root,r-d),(x+top,r),(x+top,r+1),(x-top,r+1),(x-top,r)]
+        q=q.cut(cq.Workplane('XY').polyline(profile).close().revolve(360,(0,0),(1,0)))
+    return q
+
+@cached_shape
+def alternator_housing():
+    x,y,z=AM['alternator_center']
+    l=AM['alternator_length'];r=AM['alternator_radius']
+    q=cyl(r,l,(x,y,z),'x')
+    q=q.cut(cyl(AM['alternator_chamber_radius'],AM['alternator_chamber_length'],(x,y,z),'x'))
+    q=q.cut(cyl(AM['alternator_bore_radius'],l+2,(x,y,z),'x'))
+    # Axial ventilation slots in rear cover, avoiding the bearing boss.
+    for i in range(12):
+        a=2*math.pi*i/12
+        q=q.cut(box(20,8,18,(x+l/2-5,0,43)).rotate((0,0,0),(1,0,0),math.degrees(a)).translate((0,y,z)))
+    # Integral mounting ear reaches flat bracket interface Y=105.
+    q=q.union(box(24,20,18,(-150,115,65)))
+    return q
+
+@cached_shape
+def alternator_rotor():
+    # Local origin at alternator axis; integral shaft seats at pulley back face.
+    x,y,z=AM['alternator_center']
+    lo=AM['damper_x']+AM['unit_pulley_width']/2-x
+    hi=AM['alternator_length']/2-2
+    q=cyl(AM['alternator_shaft_radius'],hi-lo,((hi+lo)/2,0,0),'x')
+    q=q.union(cyl(AM['alternator_rotor_radius'],AM['alternator_rotor_length'],axis='x'))
+    return q
+
+@cached_shape
+def alternator_pulley():
+    return grooved_unit_pulley(AM['alternator_pulley_radius'],AM['unit_pulley_width'])
+
+@cached_shape
+def ac_compressor_housing():
+    x,y,z=AM['ac_center']
+    q=cyl(AM['ac_radius'],AM['ac_length'],(x,y,z),'x')
+    q=q.cut(cyl(AM['ac_bore_radius'],AM['ac_length']+2,(x,y,z),'x'))
+    q=q.union(box(24,30,18,(-150,120,-65)))
+    return q
+
+@cached_shape
+def ac_compressor_pulley():
+    q=grooved_unit_pulley(AM['ac_pulley_radius'],AM['unit_pulley_width'])
+    # Shaft integral with pulley, extending to compressor bore.
+    w=AM['unit_pulley_width']
+    return q.union(cyl(AM['ac_shaft_radius'],115,(w/2+56.5,0,0),'x'))
+
+@cached_shape
+def accessory_mount_bracket():
+    # Flat side of block skirt at Y=95, two pads at unit ears.
+    return box(24,10,148,(-150,100,0))
+
+def accessory_fixed_shapes():
+    return {'accessory_mount_bracket':accessory_mount_bracket(),
+            'alternator_housing':alternator_housing(),
+            'ac_compressor_housing':ac_compressor_housing()}
+
+def accessory_unit_moving_shapes():
+    return {'alternator_rotor':alternator_rotor(),
+            'alternator_pulley':alternator_pulley(),
+            'ac_compressor_pulley':ac_compressor_pulley()}
+
+def accessory_motion():
+    ax,ay,az=AM['alternator_center']
+    _,cy,cz=AM['ac_center']
+    x=AM['damper_x']
+    # Estimated pitch line at groove root + half groove depth.
+    d=AM['damper_groove_depth']/2
+    ra=(AM['damper_outer_radius']-d)/(AM['alternator_pulley_radius']-d)
+    rc=(AM['damper_outer_radius']-d)/(AM['ac_pulley_radius']-d)
+    return {'alternator_rotor':((ax,ay,az),-ra),
+            'alternator_pulley':((x,ay,az),-ra),
+            'ac_compressor_pulley':((x,cy,cz),-rc)}
+
 def accessory_poses(deg):
     for k in accessory_shapes():
         yield k,k,(AM['damper_x'],0,0),-(deg%360)
+    for k,(loc,ratio) in accessory_motion().items():
+        yield k,k,loc,(ratio*deg)%360
 
 def mesh(q):
     v,f=q.val().tessellate(.35,.15)
@@ -1499,6 +1582,9 @@ def build():
     shapes.update(charge_shapes())
     shapes.update(turbo_service_shapes())
     shapes.update(accessory_shapes())
+    shapes.update(accessory_fixed_shapes())
+    shapes.update(accessory_unit_moving_shapes())
+    colors.update(accessory_mount_bracket='#87939b',alternator_housing='#a3adb5',alternator_rotor='#a78b61',alternator_pulley='#77848d',ac_compressor_housing='#a3adb5',ac_compressor_pulley='#77848d')
     colors.update(accessory_crank_damper_hub='#89939b',accessory_crank_damper_ring='#68747f',accessory_crank_damper_elastomer='#303438')
     colors.update(turbo_oil_feed_line='#b9a46e',turbo_oil_return_line='#b9a46e',turbo_support='#747f88')
     colors.update(intercooler_core='#9caeb9',intercooler_inlet_tank='#8296a5',intercooler_outlet_tank='#8296a5',charge_pipe_hot='#9d8071',charge_pipe_cold='#7899af')
@@ -1556,6 +1642,7 @@ def build():
     for k in charge_shapes(): add(k,k)
     for k in turbo_service_shapes(): add(k,k)
     add('turbo_rotor','turbo_rotor',*turbo_pose())
+    for k in accessory_fixed_shapes(): add(k,k)
     for k,name,loc,angle in accessory_poses(0): add(k,name,loc,angle)
     ass.export(str(ROOT/'exports/bmm.step'))
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
