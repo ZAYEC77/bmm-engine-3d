@@ -289,7 +289,7 @@
     "tappet_height": 19,
     "spring_outer_radius": 10,
     "spring_inner_radius": 7,
-    "spring_height": 23,
+    "spring_height": 32,
     "injector_y": 32,
     "injector_radius": 9,
     "rocker_axis_y": 16,
@@ -314,6 +314,9 @@
     "rocker_shoe_radius": 3,
     "pd_eccentricity": 1.5,
     "pd_lobe_radius": 17.5,
-    "plunger_length": 72
+    "plunger_length": 72,
+    "spring_seat_z": 20,
+    "spring_turns": 6,
+    "spring_end_clearance": 0.05
   }
 }

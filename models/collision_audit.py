@@ -10,7 +10,7 @@ from models.audit_schedule import shard_angles
 from models.intersection_cache import open_cache, shape_digest
 from models.build import (
     ROOT, S, XS, MAIN_XS, pose, block, crank, piston, piston_ring,
-    rod, rod_cap, rod_shell, main_cap, main_shell, cyl, head_gasket, cylinder_head, top_shapes, top_poses,
+    rod, rod_cap, rod_shell, main_cap, main_shell, cyl, head_gasket, cylinder_head, top_shapes, top_poses, spring, spring_height_for_name,
 )
 
 def volume(shape):
@@ -61,7 +61,8 @@ def moving_poses(templates,deg):
 def moving(templates,shaft,deg,transforms=None):
     result={}
     for k,name,loc,angle in moving_poses(templates,deg):
-        q=shaft if k=='crankshaft' else templates[k]
+        q=(shaft if k=='crankshaft' else spring(spring_height_for_name(name,deg))
+           if k=='top:valve_spring' else templates[k])
         result[name]=placed(q,loc,angle)
         if transforms is not None:
             transforms[name]=(loc,angle)
@@ -92,6 +93,13 @@ def scan(fixed,movers,tol,reference=False,static=False,transforms=None,volumes=N
             v=overlap(q1,q2)
         else:
             if not boxes_overlap(cached[n1],cached[n2]):
+                continue
+            # A spring changes shape, not just pose. Never reuse a rigid-pair
+            # result for deforming parts (including persistent cache entries).
+            if n1.startswith('spring_') or n2.startswith('spring_'):
+                v=volume(q1.intersect(q2))
+                if v>tol:
+                    hits.append((tuple(sorted((n1,n2))),v))
                 continue
             key=pair_pose_key(n1,n2,transforms) if volumes is not None else None
             if volumes is not None and key in volumes:

@@ -312,10 +312,31 @@ def tappet():
     return cyl(VM['tappet_radius'],VM['tappet_height'],(0,0,VM['tappet_height']/2))
 
 @cached_shape
-def spring():
-    # Annular envelope, not a stress model; separate from stem.
-    return cyl(VM['spring_outer_radius'],VM['spring_height'],(0,0,VM['spring_height']/2)).cut(
-        cyl(VM['spring_inner_radius'],VM['spring_height']+2,(0,0,VM['spring_height']/2)))
+def spring(height=None):
+    """Round-wire helical spring with variable pitch and fixed wire diameter."""
+    v=VM
+    height=v['spring_height'] if height is None else height
+    radius=(v['spring_outer_radius']+v['spring_inner_radius'])/2
+    wire=(v['spring_outer_radius']-v['spring_inner_radius'])/2
+    gap=v['spring_end_clearance']
+    rise=height-2*(wire+gap)
+    pitch=rise/v['spring_turns']
+    if pitch<=2*wire:
+        raise ValueError('spring coil bind')
+    path=cq.Wire.makeHelix(pitch,rise,radius,center=cq.Vector(0,0,wire+gap))
+    return cq.Workplane('XZ').center(radius,wire+gap).circle(wire).sweep(path,isFrenet=True)
+
+def spring_height_at(deg,i,kind):
+    return VM['spring_height']-event_lift(deg,i,kind)
+
+def spring_height_for_name(name,deg):
+    _,kind,index=name.split('_')
+    return spring_height_at(deg,int(index)-1,kind)
+
+def top_shape_at(shapes,k,name,deg):
+    if k=='valve_spring':
+        return spring(spring_height_for_name(name,deg))
+    return shapes[k]
 
 @cached_shape
 def injector():
@@ -390,7 +411,7 @@ def top_poses(deg):
             loc=(x+dx,0,HEAD_Z+VM['valve_closed_z']-lift)
             yield 'valve',f'valve_{kind}_{i+1}',loc,0
             yield 'tappet',f'tappet_{kind}_{i+1}',(x+dx,0,HEAD_Z+VM['tappet_closed_z']-lift),0
-            yield 'valve_spring',f'spring_{kind}_{i+1}',(x+dx,0,HEAD_Z+21),0
+            yield 'valve_spring',f'spring_{kind}_{i+1}',(x+dx,0,HEAD_Z+VM['spring_seat_z']),0
         y=VM['injector_y']
         yield 'injector',f'injector_{i+1}',(x,y,HEAD_Z),0
         angle,roller,shoe=pd_linkage(deg,i)
@@ -419,10 +440,11 @@ def build():
         cq.exporters.export(q,str(ROOT/'exports'/f'{k}.step'))
     ass=cq.Assembly(name='BMM_MVP'); scene=trimesh.Scene(); data={}
     for k,q in shapes.items(): data[k]=mesh(q)
-    def add(k,name,loc=(0,0,0),angle=0):
+    def add(k,name,loc=(0,0,0),angle=0,shape=None):
         color=colors[k]; rgb=[int(color[j:j+2],16) for j in (1,3,5)]
-        ass.add(shapes[k],name=name,loc=cq.Location(cq.Vector(*loc),cq.Vector(1,0,0),angle),color=cq.Color(*(c/255 for c in rgb)))
-        m=trimesh.Trimesh(vertices=data[k]['vertices'],faces=data[k]['faces'],process=False); m.visual.face_colors=rgb+[255]
+        ass.add(shapes[k] if shape is None else shape,name=name,loc=cq.Location(cq.Vector(*loc),cq.Vector(1,0,0),angle),color=cq.Color(*(c/255 for c in rgb)))
+        payload=data[k] if shape is None else mesh(shape)
+        m=trimesh.Trimesh(vertices=payload['vertices'],faces=payload['faces'],process=False); m.visual.face_colors=rgb+[255]
         tf=trimesh.transformations.rotation_matrix(math.radians(angle),[1,0,0]); tf[:3,3]=loc
         scene.add_geometry(m,node_name=name,geom_name=name,transform=tf)
     add('block','block'); add('crankshaft','crankshaft')
@@ -439,7 +461,7 @@ def build():
             k=f'piston_ring_{j+1}'
             add(k,f'{k}_cyl_{i+1}',(x,0,pin))
     for k,name,loc,angle in top_poses(0):
-        add(k,name,loc,angle)
+        add(k,name,loc,angle,top_shape_at(shapes,k,name,0) if k=='valve_spring' else None)
     ass.export(str(ROOT/'exports/bmm.step'))
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))

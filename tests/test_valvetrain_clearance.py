@@ -1,6 +1,6 @@
 import unittest
 import pytest
-from models.build import VM, HEAD_Z, HM, XS, cylinder_head, top_shapes, top_poses
+from models.build import VM, HEAD_Z, HM, XS, cylinder_head, top_shapes, top_poses, top_shape_at
 from models.collision_audit import overlap, placed
 
 class TestValvetrainClearance(unittest.TestCase):
@@ -8,7 +8,7 @@ class TestValvetrainClearance(unittest.TestCase):
         self.assertGreaterEqual(VM['valve_closed_z'], 0)
         self.assertLessEqual(VM['valve_closed_z']+3, 5)
         self.assertAlmostEqual(VM['tappet_closed_z'],VM['valve_closed_z']+3+VM['stem_length'])
-        self.assertLessEqual(21+VM['spring_height'],VM['tappet_closed_z']-VM['valve_lift'])
+        self.assertAlmostEqual(VM['spring_seat_z']+VM['spring_height'],VM['tappet_closed_z'])
 
 @pytest.fixture(scope='module')
 def clearance_shapes():
@@ -17,7 +17,7 @@ def clearance_shapes():
 @pytest.mark.parametrize('deg',range(0,720,30))
 def test_local_clearance(deg,clearance_shapes):
     shapes,head=clearance_shapes
-    parts={name:placed(shapes[k],loc,angle) for k,name,loc,angle in top_poses(deg)}
+    parts={name:placed(top_shape_at(shapes,k,name,deg),loc,angle) for k,name,loc,angle in top_poses(deg)}
     for i in range(1,5):
         for kind in ('intake','exhaust'):
             v=parts[f'valve_{kind}_{i}']
