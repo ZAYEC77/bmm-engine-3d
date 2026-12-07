@@ -1,0 +1,5 @@
+# Collision reuse
+
+Canonicalize the cranktrain angle modulo 360 while evaluating top-end events over 720 degrees. Cache exact per-pair volumes (including zero) for identical absolute transforms or two shapes sharing the same rigid transform. No rounded transform keys. Cache scope is one audit worker and one immutable assembly. Preserve pair enumeration, bounding box filtering, sample count and report schema. Pair matching uses component identity, not geometric similarity. Workers are assigned paired revolutions; --no-reuse runs the previous per-angle strategy with the same canonical crank poses. --reference remains uncached and serial.
+
+The benchmark compares against the previous two-worker approach at 90-degree spacing in PR CI. Full comparison: python -m scripts.benchmark_collision --step 15 --workers 2. Maximum angle ties may differ due to CAD floating-point noise; a differing optimized maximum angle must be independently verified against the reference maximum volume. Speedup is not guaranteed until CI measures it. Geometry, strict mode and the main 15-degree step are unchanged.
