@@ -2,6 +2,8 @@
 import hashlib
 import pathlib
 import platform
+import importlib.metadata
+import os
 import subprocess
 import sys
 
@@ -19,8 +21,11 @@ def fingerprint(root):
         if not path.is_file():
             raise ValueError(f'missing tracked input {name}')
         h.update(raw+b'\0'+hashlib.sha256(path.read_bytes()).digest())
-    for value in (sys.version,platform.platform(),platform.machine(),
-                  subprocess.check_output([sys.executable,'-m','pip','freeze','--all']).decode()):
+    # Do not include host kernel release: runners on the same image can differ.
+    packages=sorted((d.metadata['Name'].lower(),d.version) for d in importlib.metadata.distributions())
+    for value in (sys.version,platform.system(),platform.machine(),
+                  str(platform.libc_ver()),os.environ.get('ImageOS',''),
+                  os.environ.get('ImageVersion',''),repr(packages)):
         h.update(value.encode()+b'\0')
     return h.hexdigest()
 

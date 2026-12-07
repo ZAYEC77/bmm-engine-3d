@@ -1,5 +1,6 @@
 import math
 import unittest
+import pytest
 from models.build import VM, HM, valve_cam_profile, event_lift
 
 class TestCamContact(unittest.TestCase):
@@ -31,15 +32,18 @@ class TestCamContact(unittest.TestCase):
             self.assertLess(math.hypot(transverse,VM['cam_width']/2),
                             VM['tappet_radius'])
 
-    def test_full_shaft_tappet_interference(self):
-        from models.build import top_shapes, top_poses
-        from models.collision_audit import overlap, placed
-        shapes=top_shapes()
-        for deg in range(0,720,15):
-            poses=list(top_poses(deg))
-            k,name,loc,angle=poses[0]
-            shaft=placed(shapes[k],loc,angle)
-            for k,name,loc,angle in poses:
-                if k=='tappet':
-                    with self.subTest(angle=deg,part=name):
-                        self.assertLessEqual(overlap(shaft,placed(shapes[k],loc,angle)),.001)
+@pytest.fixture(scope='module')
+def cam_shapes():
+    from models.build import top_shapes
+    return top_shapes()
+
+@pytest.mark.parametrize('deg',range(0,720,15))
+def test_full_shaft_tappet_interference(deg,cam_shapes):
+    from models.build import top_poses
+    from models.collision_audit import overlap, placed
+    poses=list(top_poses(deg))
+    k,name,loc,angle=poses[0]
+    shaft=placed(cam_shapes[k],loc,angle)
+    for k,name,loc,angle in poses:
+        if k=='tappet':
+            assert overlap(shaft,placed(cam_shapes[k],loc,angle))<=.001,(deg,name)
