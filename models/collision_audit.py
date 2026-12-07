@@ -7,6 +7,7 @@ import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from models.audit_schedule import shard_angles
+from models.intersection_cache import open_cache, shape_digest
 from models.build import (
     ROOT, S, XS, MAIN_XS, pose, block, crank, piston, piston_ring,
     rod, rod_cap, rod_shell, main_cap, main_shell, cyl, head_gasket, cylinder_head, top_shapes, top_poses,
@@ -81,7 +82,7 @@ def pairs(fixed,movers):
     yield from itertools.product(fixed.items(),movers.items())
     yield from itertools.combinations(movers.items(),2)
 
-def scan(fixed,movers,tol,reference=False,static=False,transforms=None,volumes=None):
+def scan(fixed,movers,tol,reference=False,static=False,transforms=None,volumes=None,persistent=None,identities=None):
     """Preserve original pair ordering and exact boolean argument ordering."""
     candidates=itertools.combinations(fixed.items(),2) if static else pairs(fixed,movers)
     cached={} if reference else {name:bounds(q) for name,q in itertools.chain(fixed.items(),movers.items())}
@@ -96,29 +97,48 @@ def scan(fixed,movers,tol,reference=False,static=False,transforms=None,volumes=N
             if volumes is not None and key in volumes:
                 v=volumes[key]
             else:
-                v=volume(q1.intersect(q2))
+                if persistent is None:
+                    v=volume(q1.intersect(q2))
+                else:
+                    identity=((0,0,0),0)
+                    poses=transforms or {}
+                    v=persistent.volume(identities[n1],identities[n2],
+                                        (poses.get(n1,identity),poses.get(n2,identity)),
+                                        lambda:volume(q1.intersect(q2)))
                 if volumes is not None:
                     volumes[key]=v
         if v>tol:
             hits.append((tuple(sorted((n1,n2))),v))
     return hits
 
+def shape_identities(fixed,templates,shaft):
+    ids={name:shape_digest(q) for name,q in fixed.items()}
+    base={k:shape_digest(q) for k,q in templates.items()}
+    base['crankshaft']=shape_digest(shaft)
+    ids.update({name:base[k] for k,name,loc,angle in moving_poses(templates,0)})
+    return ids
+
 _WORKER=None
 
-def init_worker(tol):
+def init_worker(tol,reuse=True):
     global _WORKER
-    _WORKER=(*prepare(),tol)
+    _WORKER=(*prepare(),tol,reuse)
 
 def scan_angles(angles):
-    fixed,templates,shaft,tol=_WORKER
-    volumes={}
+    fixed,templates,shaft,tol,reuse=_WORKER
+    volumes={} if reuse else None
+    persistent=open_cache() if reuse else None
+    identities=shape_identities(fixed,templates,shaft) if persistent else None
     result=[]
     for deg in angles:
         started=time.perf_counter()
         transforms={}
         movers=moving(templates,shaft,deg,transforms)
-        hits=scan(fixed,movers,tol,transforms=transforms,volumes=volumes)
+        hits=scan(fixed,movers,tol,transforms=transforms,volumes=volumes,persistent=persistent,identities=identities)
         result.append((deg,hits,time.perf_counter()-started))
+    if persistent:
+        print(f'Intersection cache hits={persistent.hits} misses={persistent.misses}',flush=True)
+        persistent.close()
     return result
 
 def angle_batches(angles,workers):
@@ -152,8 +172,10 @@ def audit(step=30,tol=0.001,workers=1,reference=False,reuse=True,shard=0,shards=
             item['samples']+=1
             if v>item['max_overlap_mm3']:
                 item.update(max_overlap_mm3=v,angle_deg=deg)
+    persistent=open_cache() if reuse and not reference else None
+    identities=shape_identities(fixed,templates,shaft) if persistent else None
     if shard==0:
-        record(scan(fixed,{},tol,reference=reference,static=True),None)
+        record(scan(fixed,{},tol,reference=reference,static=True,persistent=persistent,identities=identities),None)
     count=len(fixed)+len(moving(templates,shaft,0))
     workers=min(workers,len(angles))
     if workers==1:
@@ -162,17 +184,20 @@ def audit(step=30,tol=0.001,workers=1,reference=False,reuse=True,shard=0,shards=
             t=time.perf_counter()
             transforms={}
             movers=moving(templates,shaft,deg,transforms)
-            record(scan(fixed,movers,tol,reference=reference,transforms=transforms,volumes=volumes),deg)
+            record(scan(fixed,movers,tol,reference=reference,transforms=transforms,volumes=volumes,persistent=persistent,identities=identities),deg)
             print(f'Audit {deg} degrees ({time.perf_counter()-t:.2f}s)',flush=True)
     else:
         import multiprocessing
         with ProcessPoolExecutor(max_workers=workers,mp_context=multiprocessing.get_context('spawn'),
-                                 initializer=init_worker,initargs=(tol,)) as pool:
+                                 initializer=init_worker,initargs=(tol,reuse)) as pool:
             batches=angle_batches(angles,workers) if reuse else [[deg] for deg in angles]
             all_results=[item for batch in pool.map(scan_angles,batches) for item in batch]
             for deg,hits,elapsed in sorted(all_results,key=lambda item:item[0]):
                 record(hits,deg)
                 print(f'Audit {deg} degrees ({elapsed:.2f}s worker time)',flush=True)
+    if persistent:
+        print(f'Intersection cache hits={persistent.hits} misses={persistent.misses}',flush=True)
+        persistent.close()
     print(f'Audit wall time: {time.perf_counter()-started:.2f}s ({workers} worker(s))',flush=True)
     return {'schema':1,'step_deg':step,'threshold_mm3':tol,
             'sample_angles_deg':angles,
