@@ -483,6 +483,21 @@
     "filter_mount_z": 45,
     "filter_port_radius": 5,
     "filter_return_x_offset": 0,
-    "filter_feed_x_offset": -24
+    "filter_feed_x_offset": -24,
+    "gallery_status": "estimated physical local drillings; conceptual interconnections; not sealed circuit",
+    "gallery_block_y": 91,
+    "gallery_radius": 2.5,
+    "gallery_dirty_z": 12,
+    "gallery_clean_z": 38,
+    "gallery_x_min": -160,
+    "gallery_head_y": 60,
+    "gallery_head_z_offset": 30,
+    "gallery_head_radius": 3,
+    "gallery_head_x_extent": 160,
+    "gallery_drain_xy": [
+      22,
+      -50
+    ],
+    "gallery_drain_radius": 3
   }
 }

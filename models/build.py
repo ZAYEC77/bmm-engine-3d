@@ -64,8 +64,50 @@ def main_saddle():
         q=q.cut(cyl(M['bolt_hole_diameter']/2,30,(0,y,14)))
     return q
 
+def gallery_drill(a,b,r):
+    """Axis-aligned cylindrical passage with specified centerline endpoints."""
+    delta=[b[i]-a[i] for i in range(3)]
+    axes=[i for i,v in enumerate(delta) if abs(v)>1e-9]
+    assert len(axes)==1
+    i=axes[0]
+    return cyl(r,abs(delta[i]),tuple((a[j]+b[j])/2 for j in range(3)),'xyz'[i])
+
+def gallery_block_routes():
+    lm=S['lubrication_model']
+    y=lm['gallery_block_y']
+    z=lm['filter_bottom']
+    x=lm['filter_xy'][0]
+    result=[]
+    for name,xx,zz in [('dirty',x+lm['filter_feed_x_offset'],lm['gallery_dirty_z']),
+                       ('clean',x,lm['gallery_clean_z'])]:
+        result.extend([(name,((lm['gallery_x_min'],y,zz),(xx+1,y,zz))),
+                       (name,((xx,y,min(z,zz)-1),(xx,y,max(z,zz)+1))),
+                       (name,((xx,y-1,z),(xx,96,z)))])
+    return result
+
+def gallery_block_voids():
+    lm=S['lubrication_model']
+    return [gallery_drill(*ends,lm['gallery_radius']) for _,ends in gallery_block_routes()]
+
+def gallery_head_routes():
+    lm=S['lubrication_model']
+    y=lm['gallery_head_y']
+    z=HEAD_Z+lm['gallery_head_z_offset']
+    e=lm['gallery_head_x_extent']
+    return [((-e,y,z),(e,y,z))]+[((x,53,z),(x,y+1,z)) for x in XS]
+
+def gallery_head_voids():
+    return [gallery_drill(*ends,S['lubrication_model']['gallery_head_radius'])
+            for ends in gallery_head_routes()]
+
+def gallery_drain_void():
+    lm=S['lubrication_model']
+    x,y=lm['gallery_drain_xy']
+    return gallery_drill((x,y,D-S['cast_block_model']['deck_thickness']-1),
+                         (x,y,HEAD_Z+21),lm['gallery_drain_radius'])
+
 @cached_shape
-def block():
+def block(galleries=True):
     """Schematic casting, informed by the supplied BMP visual references."""
     c=S['cast_block_model']
     length=c['deck_length']; width=c['deck_width']; bottom=c['barrel_bottom']
@@ -102,6 +144,9 @@ def block():
     for x in MAIN_XS:
         for side in [-1,1]:
             b=b.cut(cyl(c['head_bolt_hole_diameter']/2,c['head_bolt_depth']+2,(x,side*c['head_bolt_lateral_offset'],D-c['head_bolt_depth']/2)))
+    if galleries:
+        for q in gallery_block_voids(): b=b.cut(q)
+        b=b.cut(gallery_drain_void())
     return b
 
 PM=S['piston_model']
@@ -230,7 +275,7 @@ HM=S['head_model']
 HEAD_Z=D+HM['gasket_thickness']
 
 @cached_shape
-def head_gasket():
+def head_gasket(galleries=True):
     h=HM['gasket_thickness']
     q=box(HM['head_length'],HM['head_width'],h,(0,0,D+h/2))
     for x in XS:
@@ -238,10 +283,10 @@ def head_gasket():
     for x in MAIN_XS:
         for y in (-HM['bolt_offset'],HM['bolt_offset']):
             q=q.cut(cyl(HM['bolt_hole_diameter']/2,h+2,(x,y,D+h/2)))
-    return q
+    return q.cut(gallery_drain_void()) if galleries else q
 
 @cached_shape
-def cylinder_head():
+def cylinder_head(galleries=True):
     h=HM['head_height']; w=HM['head_width']; length=HM['head_length']
     q=box(length,w,20,(0,0,HEAD_Z+10))
     # Side walls, open cam chamber, and five transverse bearing webs.
@@ -259,6 +304,9 @@ def cylinder_head():
             q=q.cut(cyl(HM['bolt_hole_diameter']/2,h+2,(x,y,HEAD_Z+h/2)))
     # Cam tunnel: schematic clearance, not OEM bearing geometry.
     q=q.cut(cyl(17,length+2,(0,HM['cam_axis_y'],HEAD_Z+HM['cam_axis_height']),'x'))
+    if galleries:
+        for void in gallery_head_voids(): q=q.cut(void)
+        q=q.cut(gallery_drain_void())
     return q
 
 VM=S['valvetrain_model']
@@ -878,6 +926,52 @@ def lubrication_shapes():
             'oil_drive_chain':oil_drive_chain(),'oil_drive_chain_tensioner':oil_drive_chain_tensioner(),
             'oil_filter_adapter':oil_filter_adapter(),'oil_filter':oil_filter(),'oil_filter_cap':oil_filter_cap()}
 
+def oil_flow_graph():
+    """Directed illustrative graph; physical means a local modeled void only."""
+    lm=LM
+    nodes={}
+    edges=[]
+    def edge(a,b,points,kind,physical=False):
+        if a in nodes: assert nodes[a]==list(points[0])
+        if b in nodes: assert nodes[b]==list(points[-1])
+        nodes[a]=list(points[0]);nodes[b]=list(points[-1])
+        edges.append(dict(source=a,target=b,points=points,kind=kind,physical=physical))
+    y=lm['gallery_block_y']; x=lm['filter_xy'][0]; fx=x+lm['filter_feed_x_offset']
+    z=lm['filter_bottom']; dz=lm['gallery_dirty_z']; cz=lm['gallery_clean_z']; start=lm['gallery_x_min']
+    hy=lm['gallery_head_y']; hz=HEAD_Z+lm['gallery_head_z_offset']; he=lm['gallery_head_x_extent']
+    dx,dy=lm['gallery_drain_xy']
+    sump=(-55,0,-161); pickup=(-55,0,-144); outlet=tuple(lm['pickup_outlet_xyz'])
+    discharge=(lm['pump_gear_x'],0,lm['pump_center'][2]-lm['pump_dimensions'][2]/2)
+    edge('sump','pickup',[sump,pickup],'suction',True)
+    # Use samples of the actual swept tube centerline.
+    wire=pickup_centerline()
+    pts=[wire.positionAt(i/32).toTuple() for i in range(33)]
+    pts[0]=pickup;pts[-1]=outlet
+    edge('pickup','pump_in',pts,'suction',True)
+    edge('pump_in','pump_out',[outlet,(-183.8,0,-124),discharge],'pressure')
+    edge('pump_out','dirty_start',[discharge,(start,y,-105),(start,y,dz)],'pressure')
+    edge('dirty_start','filter_in',[(start,y,dz),(fx,y,dz),(fx,y,z),(fx,95,z)],'pressure',True)
+    edge('filter_in','filter_dirty',[(fx,95,z),(fx,145,z)],'pressure',True)
+    edge('filter_dirty','filter_clean',[(fx,145,z),(x+36,145,60),(x,145,60)],'pressure')
+    edge('filter_clean','filter_out',[(x,145,60),(x,145,z),(x,95,z)],'pressure')
+    edge('filter_out','main_start',[(x,95,z),(x,y,z),(x,y,cz),(start,y,cz)],'pressure',True)
+    edge('main_start','head_start',[(start,y,cz),(-160,y,110),(-he,hy,hz)],'pressure')
+    edge('head_start','head_end',[(-he,hy,hz),(he,hy,hz)],'pressure',True)
+    for i,bx in enumerate(MAIN_XS):
+        bearing=(bx,0,HOUSING/2)
+        edge('main_start',f'main_{i}',[(start,y,cz),(bx,y,cz),bearing],'pressure')
+        edge(f'main_{i}','sump',[bearing,(bx,0,-110),sump],'return')
+    for i,bx in enumerate(XS):
+        port=(bx,53,hz)
+        # Branches from the longitudinal head gallery are physical locally;
+        # the route from the common graph node includes the gallery itself.
+        edge('head_start',f'head_port_{i}',[(-he,hy,hz),(bx,hy,hz),port],'pressure',True)
+        edge(f'head_port_{i}','drain_top',[port,(dx,dy,HEAD_Z+21)],'return')
+    edge('head_end','drain_top',[(he,hy,hz),(dx,dy,HEAD_Z+21)],'return')
+    edge('drain_top','drain_bottom',[(dx,dy,HEAD_Z+21),(dx,dy,D-S['cast_block_model']['deck_thickness']-1)],'return',True)
+    edge('drain_bottom','sump',[(dx,dy,D-S['cast_block_model']['deck_thickness']-1),(dx,dy,-110),sump],'return')
+    return dict(nodes=nodes,edges=edges,status='illustrative; physical local voids and conceptual links, not hydraulic simulation')
+
 def mesh(q):
     v,f=q.val().tessellate(.35,.15)
     return {'vertices':[[round(c,5) for c in a.toTuple()] for a in v], 'faces':[list(t) for t in f]}
@@ -938,7 +1032,7 @@ def build():
     ass.export(str(ROOT/'exports/bmm.step'))
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))
-    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)}},separators=(',',':')))
+    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)},'oil_flow':oil_flow_graph()},separators=(',',':')))
     template=(ROOT/'viewer/template.html').read_text()
     (ROOT/'viewer/index.html').write_text(template.replace('__GEOMETRY__',(ROOT/'viewer/geometry.json').read_text()))
     print('Exported',len(scene.geometry),'components')

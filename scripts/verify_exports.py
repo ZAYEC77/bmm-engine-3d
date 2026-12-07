@@ -18,6 +18,8 @@ assert set(data["meshes"]) == {"block", "crankshaft", "piston", "rod", "pin", "m
 for name, mesh in data["meshes"].items():
     assert mesh["vertices"] and mesh["faces"], name
     assert all(len(f) == 3 and min(f) >= 0 and max(f) < len(mesh["vertices"]) for f in mesh["faces"]), name
+assert data['oil_flow']['edges'] and any(e['physical'] for e in data['oil_flow']['edges'])
+assert any(not e['physical'] for e in data['oil_flow']['edges'])
 assert data['timing_path']['teeth']==104
 assert abs(data['timing_path']['length']-104*data['timing_path']['pitch'])<.01
 assert "__GEOMETRY__" not in (ROOT / "viewer/index.html").read_text()
