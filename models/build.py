@@ -16,6 +16,12 @@ HOUSING=sum(BD['housing_diameter'])/2
 SHELL_WIDTH=sum(BD['shell_width'])/2
 SHELL_ID=S['main_journal_diameter']+M['diametral_clearance']
 
+RM=S['rod_support_model']
+RB=S['bearing_dimensions']['rod']
+ROD_HOUSING=sum(RB['housing_diameter'])/2
+ROD_SHELL_WIDTH=sum(RB['shell_width'])/2
+ROD_SHELL_ID=S['rod_journal_diameter']+RM['diametral_clearance']
+
 def pose(a,i):
     t=a+PH[i]; y=R*math.sin(t); z=R*math.cos(t)
     pin=z+math.sqrt(L*L-y*y)
@@ -73,11 +79,30 @@ def piston():
         p=p.cut(groove)
     return p
 
+def rod_big_end(upper):
+    width=RM['big_end_width']; radius=RM['big_end_radius']
+    q=cyl(radius,width,axis='x')
+    for y in [-RM['bolt_offset'],RM['bolt_offset']]:
+        q=q.union(box(width,2*RM['bolt_boss_radius'],24,(0,y,0)))
+    q=q.cut(cyl(ROD_HOUSING/2,width+2,axis='x'))
+    sign=1 if upper else -1
+    q=q.intersect(box(width+2,100,radius,(0,0,sign*radius/2)))
+    for y in [-RM['bolt_offset'],RM['bolt_offset']]:
+        q=q.cut(cyl(RM['bolt_hole_diameter']/2,2*radius+2,(0,y,0)))
+    return q
+
 def rod():
-    big=33; small=19; journal=S['rod_journal_diameter']/2
-    q=cyl(big,20,axis='x').union(cyl(small,22,(0,0,L),'x'))
-    q=q.union(box(13,24,L,(0,0,L/2)))
-    return q.cut(cyl(journal,40,axis='x')).cut(cyl(S['pin_diameter']/2,40,(0,0,L),'x'))
+    q=rod_big_end(True).union(box(13,24,L-12,(0,0,(L+12)/2)))
+    q=q.union(cyl(RM['small_end_radius'],RM['small_end_width'],(0,0,L),'x'))
+    return q.cut(cyl(ROD_HOUSING/2,40,axis='x')).cut(cyl(S['pin_diameter']/2,40,(0,0,L),'x'))
+
+def rod_cap():
+    return rod_big_end(False)
+
+def rod_shell(upper):
+    ring=cyl(ROD_HOUSING/2,ROD_SHELL_WIDTH,axis='x').cut(cyl(ROD_SHELL_ID/2,ROD_SHELL_WIDTH+2,axis='x'))
+    sign=1 if upper else -1
+    return ring.intersect(box(ROD_SHELL_WIDTH+2,ROD_HOUSING+2,ROD_HOUSING/2,(0,0,sign*ROD_HOUSING/4)))
 
 def crank():
     main=S['main_journal_diameter']/2; jr=S['rod_journal_diameter']/2
@@ -99,8 +124,8 @@ def mesh(q):
 
 def build():
     (ROOT/'exports').mkdir(exist_ok=True)
-    shapes={'block':block(),'crankshaft':crank(),'piston':piston(),'rod':rod(),'pin':cyl(S['pin_diameter']/2,S['pin_length'],axis='x'),'main_cap':main_cap(),'main_shell_upper':main_shell(True),'main_shell_lower':main_shell(False)}
-    colors={'block':'#59616b','crankshaft':'#748da5','piston':'#d5d9de','rod':'#a28b68','pin':'#75818d','main_cap':'#59616b','main_shell_upper':'#c2a773','main_shell_lower':'#c2a773'}
+    shapes={'block':block(),'crankshaft':crank(),'piston':piston(),'rod':rod(),'pin':cyl(S['pin_diameter']/2,S['pin_length'],axis='x'),'main_cap':main_cap(),'main_shell_upper':main_shell(True),'main_shell_lower':main_shell(False),'rod_cap':rod_cap(),'rod_shell_upper':rod_shell(True),'rod_shell_lower':rod_shell(False)}
+    colors={'block':'#59616b','crankshaft':'#748da5','piston':'#d5d9de','rod':'#a28b68','pin':'#75818d','main_cap':'#59616b','main_shell_upper':'#c2a773','main_shell_lower':'#c2a773','rod_cap':'#a28b68','rod_shell_upper':'#c2a773','rod_shell_lower':'#c2a773'}
     for k,q in shapes.items():
         assert q.val().isValid(),k
         cq.exporters.export(q,str(ROOT/'exports'/f'{k}.step'))
@@ -118,6 +143,8 @@ def build():
             add(k,f'{k}_{i+1}',(x,0,0))
     for i,x in enumerate(XS):
         y,z,pin,angle=pose(0,i)
+        for k in ('rod_cap','rod_shell_upper','rod_shell_lower'):
+            add(k,f'{k}_{i+1}',(x,y,z),angle)
         add('rod',f'rod_{i+1}',(x,y,z),angle); add('piston',f'piston_{i+1}',(x,0,pin)); add('pin',f'pin_{i+1}',(x,0,pin))
     ass.export(str(ROOT/'exports/bmm.step'))
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
