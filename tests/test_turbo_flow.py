@@ -1,0 +1,67 @@
+import pytest
+import cadquery as cq
+from models.build import (TM,turbo_service_shapes,turbo_oil_points,turbo_oil_sweep,
+    turbo_sump_return_void,turbo_center_housing,oil_sump,block,
+    exhaust_manifold_turbine_housing,gas_flow_graph,turbine_center)
+from models.collision_audit import overlap,volume,prepare,moving
+
+def test_turbo_oil_ports_and_lumens():
+    p=turbo_service_shapes()
+    for feed,name in [(True,'turbo_oil_feed_line'),(False,'turbo_oil_return_line')]:
+        q=p[name]
+        prefix='turbo_oil_feed' if feed else 'turbo_oil_return'
+        assert overlap(q,turbo_oil_sweep(feed,TM[prefix+'_id']/2))<=.001
+        assert overlap(q,turbo_center_housing())<=.001
+        assert q.val().distance(turbo_center_housing().val())==pytest.approx(0,abs=1e-6)
+    q=p['turbo_oil_return_line']
+    assert overlap(q,oil_sump())<=.001
+    assert q.val().distance(oil_sump().val())==pytest.approx(0,abs=1e-6)
+    assert overlap(turbo_sump_return_void(),oil_sump())<=.001
+
+def test_turbo_support_fit():
+    q=turbo_service_shapes()['turbo_support']
+    for v in (block(),exhaust_manifold_turbine_housing()):
+        assert overlap(q,v)<=.001
+        assert q.val().distance(v.val())==pytest.approx(0,abs=1e-6)
+
+def test_gas_graph_reachability():
+    g=gas_flow_graph()
+    adj={n:set() for n in g['nodes']}
+    for e in g['edges']:
+        assert e['points'][0]==g['nodes'][e['source']]
+        assert e['points'][-1]==g['nodes'][e['target']]
+        adj[e['source']].add(e['target'])
+    seen=set();todo=['ambient']
+    while todo:
+        n=todo.pop()
+        if n not in seen:
+            seen.add(n);todo.extend(adj[n]-seen)
+    assert seen==set(adj)
+    assert 'dpf_interface' in seen
+    assert sum(n.startswith('intake_') for n in seen)==4
+    assert sum(n.startswith('core_in_') for n in seen)==15
+    assert 'plenum' in adj['egr_out']
+    assert any(e['physical'] for e in g['edges'])
+    assert any(not e['physical'] for e in g['edges'])
+
+def test_turbo_service_bom():
+    fixed,templates,shaft=prepare()
+    assert len(fixed)+len(moving(templates,shaft,0))==139
+    assert not set(gas_flow_graph()['nodes']) & set(fixed)
+    assert turbine_center()[1]==-195
+
+@pytest.mark.parametrize('name',['turbo_oil_feed_line','turbo_oil_return_line','turbo_support'])
+def test_turbo_service_step_roundtrip(tmp_path,name):
+    q=turbo_service_shapes()[name]
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+    path=tmp_path/(name+'.step')
+    cq.exporters.export(q,str(path))
+    v=cq.importers.importStep(str(path))
+    assert v.val().isValid()
+    assert len(v.solids().vals())==1
+    a,b=volume(q),volume(v)
+    if abs(a-b)>abs(a)*1e-6:
+        precise=lambda part:sum(s.Volume(tol=1e-7) for s in part.solids().vals())
+        a,b=precise(q),precise(v)
+    assert b==pytest.approx(a,rel=1e-6)

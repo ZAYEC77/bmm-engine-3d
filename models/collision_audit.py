@@ -10,7 +10,7 @@ from models.audit_schedule import shard_angles
 from models.intersection_cache import open_cache, shape_digest
 from models.build import (
     ROOT, S, XS, MAIN_XS, pose, block, crank, piston, piston_ring,
-    rod, rod_cap, rod_shell, main_cap, main_shell, cyl, head_gasket, cylinder_head, top_shapes, top_poses, spring, spring_height_for_name, timing_shapes, timing_poses, timing_belt, lubrication_shapes, pump_shapes, pump_poses, exhaust_shapes, turbo_fixed_shapes, turbo_rotor, turbo_pose, intake_shapes, charge_shapes,
+    rod, rod_cap, rod_shell, main_cap, main_shell, cyl, head_gasket, cylinder_head, top_shapes, top_poses, spring, spring_height_for_name, timing_shapes, timing_poses, timing_belt, lubrication_shapes, pump_shapes, pump_poses, exhaust_shapes, turbo_fixed_shapes, turbo_rotor, turbo_pose, intake_shapes, charge_shapes, turbo_service_shapes,
 )
 
 def volume(shape):
@@ -38,6 +38,7 @@ def prepare():
     fixed.update(turbo_fixed_shapes())
     fixed.update(intake_shapes())
     fixed.update(charge_shapes())
+    fixed.update(turbo_service_shapes())
     for i,x in enumerate(MAIN_XS,1):
         for k,q in [('main_cap',main_cap()),('main_upper',main_shell(True)),
                     ('main_lower',main_shell(False))]:

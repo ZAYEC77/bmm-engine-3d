@@ -591,7 +591,7 @@
       38
     ],
     "turbo_actuator_top_offset": -55,
-    "turbo_actuator_rod_x_offset": 10,
+    "turbo_actuator_rod_x_offset": 13,
     "intake_port_radius": 6,
     "intake_port_inner_y": 42,
     "intake_flange": [
@@ -659,6 +659,17 @@
     "charge_duct_inner_radius": 19,
     "charge_bend_radius": 35,
     "charge_hot_transition_length": 55,
-    "charge_route_status": "estimated remote installation; no verified vehicle packaging"
+    "charge_route_status": "estimated remote installation; no verified vehicle packaging",
+    "turbo_oil_feed_od": 8,
+    "turbo_oil_feed_id": 4,
+    "turbo_oil_return_od": 18,
+    "turbo_oil_return_id": 14,
+    "turbo_oil_feed_bend": 12,
+    "turbo_oil_return_bend": 10,
+    "turbo_oil_return_x": 37.5,
+    "turbo_oil_return_z": -145,
+    "turbo_support_width": 12,
+    "turbo_support_thickness": 5,
+    "turbo_oil_supply_status": "physical CHRA port and tube; upstream pressure connection conceptual"
   }
 }

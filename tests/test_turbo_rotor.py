@@ -49,7 +49,7 @@ def test_turbo_rotor_independent_kinematics():
         transforms={}
         parts=moving(templates,shaft,deg,transforms)
         assert transforms['turbo_rotor']==turbo_pose(0)
-        assert len(parts)+len(fixed)==136
+        assert len(parts)+len(fixed)==139
 
 def test_turbo_gas_path():
     cavity,inlet,shaft,outlet=compressor_voids()
