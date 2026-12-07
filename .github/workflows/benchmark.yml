@@ -1,0 +1,30 @@
+name: Collision worker scaling
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        workers: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: |
+          nproc
+          lscpu
+          free -h
+          /usr/bin/time -v python -m models.collision_audit --step 15 --workers ${{ matrix.workers }} --output workers-${{ matrix.workers }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: workers-${{ matrix.workers }}
+          path: workers-${{ matrix.workers }}.json
+          if-no-files-found: error

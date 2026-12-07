@@ -130,7 +130,15 @@ def angle_batches(angles,workers):
         batches[i%len(batches)].extend(group)
     return [sorted(batch) for batch in batches]
 
-def audit(step=30,tol=0.001,workers=1,reference=False,reuse=True):
+def shard_angles(step,shard,shards):
+    # Group matching cranktrain phases, preserving potential cache locality.
+    angles=list(range(0,720,step))
+    groups={}
+    for angle in angles:
+        groups.setdefault(angle%360,[]).append(angle)
+    return sorted(a for i,g in enumerate(groups.values()) if i%shards==shard for a in g)
+
+def audit(step=30,tol=0.001,workers=1,reference=False,reuse=True,shard=0,shards=1):
     if not isinstance(step,int) or step<=0 or 720%step:
         raise ValueError('step must be a positive integer divisor of 720')
     if not math.isfinite(tol) or tol<0:
@@ -139,9 +147,11 @@ def audit(step=30,tol=0.001,workers=1,reference=False,reuse=True):
         raise ValueError('workers must be positive')
     if reference and workers!=1:
         raise ValueError('reference mode requires one worker')
+    if not 1<=shards<=len({a%360 for a in range(0,720,step)}) or not 0<=shard<shards:
+        raise ValueError('invalid shard configuration')
     started=time.perf_counter()
     fixed,templates,shaft=prepare()
-    angles=list(range(0,720,step))
+    angles=shard_angles(step,shard,shards)
     results={}
     def record(hits,deg):
         for key,v in hits:
@@ -149,7 +159,8 @@ def audit(step=30,tol=0.001,workers=1,reference=False,reuse=True):
             item['samples']+=1
             if v>item['max_overlap_mm3']:
                 item.update(max_overlap_mm3=v,angle_deg=deg)
-    record(scan(fixed,{},tol,reference=reference,static=True),None)
+    if shard==0:
+        record(scan(fixed,{},tol,reference=reference,static=True),None)
     count=len(fixed)+len(moving(templates,shaft,0))
     workers=min(workers,len(angles))
     if workers==1:
@@ -185,8 +196,12 @@ def main():
     parser.add_argument('--workers',type=int,default=1,help='Independent CAD worker processes')
     parser.add_argument('--reference',action='store_true',help='Original uncached serial pair checks')
     parser.add_argument('--no-reuse',action='store_true',help='Disable cross-sample result reuse')
+    parser.add_argument('--shard',type=int,default=0)
+    parser.add_argument('--shards',type=int,default=1)
     args=parser.parse_args()
-    report=audit(args.step,args.threshold,args.workers,args.reference,not args.no_reuse)
+    report=audit(args.step,args.threshold,args.workers,args.reference,not args.no_reuse,args.shard,args.shards)
+    if args.shards>1:
+        report.update(shard=args.shard,shards=args.shards)
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(report,indent=2)+'\n')
     print(f"{len(report['collision_pairs'])} colliding pairs; report: {args.output}")
