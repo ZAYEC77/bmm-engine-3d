@@ -245,19 +245,41 @@ def event_lift(deg,i,kind):
     phase=(deg-VM['firing_offsets'][i])%720
     center={'intake':450,'exhaust':270,'pd':0}[kind]
     distance=abs((phase-center+360)%720-360)
-    half=85 if kind!='pd' else 45
+    half=VM['valve_event_half_width'] if kind!='pd' else 45
     return (VM['valve_lift'] if kind!='pd' else VM['injector_lift'])*(1+math.cos(math.pi*distance/half))/2 if distance<half else 0
+
+def valve_cam_profile():
+    """Convex flat-follower conjugate in YZ; h is the support distance."""
+    base=VM['valve_cam_base_radius']; lift=VM['valve_lift']
+    half=math.radians(VM['valve_event_half_width']/2)
+    points=[]
+    for j in range(VM['cam_profile_segments']):
+        t=2*math.pi*j/VM['cam_profile_segments']
+        d=(t+math.pi)%(2*math.pi)-math.pi
+        h=base; dh=0
+        if abs(d)<half:
+            h+=lift*(1+math.cos(math.pi*d/half))/2
+            dh=-lift*math.pi/(2*half)*math.sin(math.pi*d/half)
+        points.append((h*math.sin(t)+dh*math.cos(t),
+                       -h*math.cos(t)+dh*math.sin(t)))
+    return points
 
 def camshaft():
     q=cyl(VM['cam_base_radius'],HM['head_length']+16,axis='x')
     for i,x in enumerate(XS):
         for kind,dx in [('intake',-HM['valve_x_offset']),('exhaust',HM['valve_x_offset']),('pd',0)]:
             center={'intake':450,'exhaust':270,'pd':0}[kind]
-            phase=math.radians((center+VM['firing_offsets'][i])/2)
-            # Eccentric illustrative lobes: maximum radius points down at event center.
-            e=VM['cam_lift']/2
-            lobe=cyl(VM['cam_base_radius']+e,VM['cam_width'],
-                     (x+dx,e*math.sin(phase),-e*math.cos(phase)),'x')
+            phase=(center+VM['firing_offsets'][i])/2
+            if kind=='pd':
+                e=VM['cam_lift']/2
+                t=math.radians(phase)
+                lobe=cyl(VM['cam_base_radius']+e,VM['cam_width'],
+                         (x+dx,e*math.sin(t),-e*math.cos(t)),'x')
+            else:
+                w=VM['cam_width']
+                lobe=(cq.Workplane('YZ').polyline(valve_cam_profile()).close()
+                      .extrude(w).translate((-w/2,0,0))
+                      .rotate((0,0,0),(1,0,0),phase).translate((x+dx,0,0)))
             q=q.union(lobe)
     return q
 

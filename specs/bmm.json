@@ -285,8 +285,8 @@
     "valve_diameter": 30,
     "stem_radius": 3.4,
     "stem_length": 48,
-    "tappet_radius": 12,
-    "tappet_height": 10,
+    "tappet_radius": 17,
+    "tappet_height": 19,
     "spring_outer_radius": 10,
     "spring_inner_radius": 7,
     "spring_height": 23,
@@ -298,6 +298,9 @@
     "valve_closed_z": 1,
     "tappet_closed_z": 52,
     "plunger_bore_radius": 5.1,
-    "plunger_bore_depth": 5
+    "plunger_bore_depth": 5,
+    "cam_profile_segments": 360,
+    "valve_event_half_width": 145,
+    "valve_cam_base_radius": 16
   }
 }
