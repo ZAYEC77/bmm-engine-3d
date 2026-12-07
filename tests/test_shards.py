@@ -12,7 +12,7 @@ class TestShards(unittest.TestCase):
     def test_coverage(self):
         for step in (15,90,144):
             angles=[shard_angles(step,i,4) for i in range(4)]
-            self.assertEqual(sorted(a for group in angles for a in group),list(range(0,720,step)))
+            self.assertEqual(sorted(a for group in angles for a in group),list(range(0,721,step)))
     def test_merge(self):
         r=merge([report(1),report(0)])
         self.assertEqual(r['collision_pairs'][0]['samples'],2)

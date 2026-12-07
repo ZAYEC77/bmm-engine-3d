@@ -321,7 +321,7 @@
     "spring_end_clearance": 0.05
   },
   "timing_drive_model": {
-    "status": "estimated; dev.1 path prototype, not OEM",
+    "status": "estimated; dev.2b.1 clearance-fit tooth profile, not OEM",
     "crank_teeth": 22,
     "cam_teeth": 44,
     "pump_teeth": 22,
@@ -360,6 +360,9 @@
     "pump_bore_radius": 8.05,
     "pump_hub_radius": 14,
     "pump_hub_length": 5,
-    "block_axial_clearance_min": 1.5
+    "block_axial_clearance_min": 1.5,
+    "belt_tooth_depth": 0.85,
+    "belt_tooth_half_width": 1.7,
+    "belt_tooth_flank_segments": 8
   }
 }

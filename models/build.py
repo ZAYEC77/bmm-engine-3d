@@ -4,10 +4,10 @@ from pathlib import Path
 import cadquery as cq
 if __package__:
     from models.geometry_cache import cached_shape
-    from models.timing_drive import layout, Arc, wheel_kinematics
+    from models.timing_drive import layout, Arc, wheel_kinematics, tooth_offset, tooth_breakpoints
 else:
     from geometry_cache import cached_shape
-    from timing_drive import layout, Arc, wheel_kinematics
+    from timing_drive import layout, Arc, wheel_kinematics, tooth_offset, tooth_breakpoints
 import numpy as np
 import trimesh
 ROOT=Path(__file__).resolve().parents[1]
@@ -487,14 +487,43 @@ def belt_wire(path,offset,x):
             edges.append(cq.Edge.makeLine(point(segment,0),point(segment,segment.length)))
     return cq.Wire.assembleEdges(edges)
 
-def timing_belt():
+def toothed_inner_wire(path,deg,x):
+    """Continuous material-space profile, with exact root arcs/lines."""
+    def point(s):
+        p,_,normal=path.sample_at_s(s)
+        offset=tooth_offset(TD,s,deg)
+        return cq.Vector(x,p[0]+offset*normal[0],p[1]+offset*normal[1])
+    breaks=tooth_breakpoints(path,TD,deg)
+    half=TD['backing_thickness']/2
+    edges=[]
+    segments=iter(path.segments)
+    segment=next(segments)
+    end=segment.length
+    for a,b in zip(breaks,breaks[1:]):
+        mid=(a+b)/2
+        while mid>end:
+            segment=next(segments)
+            end+=segment.length
+        # The unmodified inner surface keeps the exact circular geometry.
+        # Only the raised cosine tooth flanks are approximated by chords.
+        if isinstance(segment,Arc) and tooth_offset(TD,mid,deg)<=half+1e-10:
+            edges.append(cq.Edge.makeThreePointArc(point(a),point(mid),point(b)))
+        else:
+            edges.append(cq.Edge.makeLine(point(a),point(b)))
+    return cq.Wire.assembleEdges(edges)
+
+def timing_belt(deg=0,*,backing_only=False):
     path,_=timing_layout()
     half=TD['backing_thickness']/2
     width=TD['belt_width']
     outer=belt_wire(path,-half,-width/2)
-    inner=belt_wire(path,half,-width/2)
+    inner=(belt_wire(path,half,-width/2) if backing_only
+           else toothed_inner_wire(path,deg,-width/2))
     solid=cq.Solid.extrudeLinear(outer,[inner],cq.Vector(width,0,0))
-    return cq.Workplane('XY').newObject([solid])
+    q=cq.Workplane('XY').newObject([solid])
+    if not solid.isValid() or len(solid.Solids())!=1:
+        raise ValueError(f'invalid timing belt solid at {deg} degrees')
+    return q
 
 def timing_shapes():
     return {'timing_crank_sprocket':timing_sprocket(TD['crank_teeth'],TD['crank_bore_radius']),

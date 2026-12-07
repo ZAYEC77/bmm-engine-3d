@@ -176,3 +176,34 @@ def tooth_samples(path,spec,deg):
     travel=belt_travel(spec,deg)
     return tuple(path.sample_at_s(j*spec['pitch']+travel)
                  for j in range(spec['belt_teeth']))
+
+
+def tooth_offset(spec,s,deg):
+    """Inner offset from pitch line, periodic in material coordinate."""
+    p=spec['pitch']
+    u=(s-belt_travel(spec,deg)+p/2)%p-p/2
+    half=spec['belt_tooth_half_width']
+    height=spec['belt_tooth_depth']*(1+math.cos(math.pi*u/half))/2 if abs(u)<half else 0.0
+    return spec['backing_thickness']/2+height
+
+def tooth_breakpoints(path,spec,deg):
+    """Tooth flank samples and exact path transitions in sorted arc length."""
+    length=path.length
+    travel=belt_travel(spec,deg)
+    half=spec['belt_tooth_half_width']
+    n=spec['belt_tooth_flank_segments']
+    values=[0.0,length]
+    distance=0.0
+    for segment in path.segments:
+        distance+=segment.length
+        values.append(distance)
+    for j in range(spec['belt_teeth']):
+        center=j*spec['pitch']+travel
+        for i in range(n+1):
+            values.append((center-half+2*half*i/n)%length)
+    result=[]
+    for v in sorted(values):
+        if not result or v-result[-1]>1e-7:
+            result.append(v)
+    result[-1]=length
+    return result

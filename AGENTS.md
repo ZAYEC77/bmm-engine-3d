@@ -6,7 +6,7 @@ Every automated or manual agent run must read this file from the current main HE
 1. [Implemented] v0.9-dev.3: moving PD rocker linkage, four rockers, four rollers, common pivot axis, mechanically coupled plungers; 92 → 97 components; synchronize CAD, STEP, GLB, viewer, tests and full 720° collision audit.
 2. [Implemented] v0.9-dev.4: helical valve springs and dynamic compression.
 3. [Completed; release CI #42 success] v0.9: see docs/validation-v0.9.md.
-4. **Next P0: v0.10 timing belt drive.** dev.1a and dev.1b validated; dev.1c-fix.1 validated externally at d2435e7 (103 components, zero pairs, CI #49); dev.2a phase and kinematics implemented pending CI. Next dev.2b physical moving teeth and dynamic audit only after clean validation. Read and implement [docs/timing-drive-spec.md](docs/timing-drive-spec.md) before making changes. Follow its staged acceptance gates, then proceed to v0.11 only after successful release CI and clean consolidated audit.
+4. **Next P0: v0.10 timing belt drive.** dev.1a and dev.1b validated; dev.1c-fix.1 validated externally at d2435e7 (103 components, zero pairs, CI #49); dev.2a validated externally at 296687f (103 components, zero pairs, CI #50); dev.2b.1 physical teeth and 49-position uncached belt audit implemented pending CI. Fix any collisions or tests before dev.2b.2 viewer animation. Read and implement [docs/timing-drive-spec.md](docs/timing-drive-spec.md) before making changes. Follow its staged acceptance gates, then proceed to v0.11 only after successful release CI and clean consolidated audit.
 5. Continue v0.11 lubrication, v0.12 turbo/manifolds, v0.13 accessories, v0.14 exploded view, v1.0 final validation.
 
 ## Mandatory run completion criteria

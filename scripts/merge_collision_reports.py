@@ -17,7 +17,7 @@ def merge(reports):
     if not isinstance(step,int) or step<=0 or 720%step or first['equivalent_cycle_deg']!=720:
         raise ValueError('invalid cycle')
     from models.audit_schedule import shard_angles
-    expected=list(range(0,720,step))
+    expected=list(range(0,721,step))
     for r in reports:
         if r['sample_angles_deg']!=shard_angles(step,r['shard'],r['shards']):
             raise ValueError('invalid shard coverage')
