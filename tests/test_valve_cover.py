@@ -61,3 +61,17 @@ def test_cover_step_roundtrip(tmp_path,name):
         precise=lambda part:sum(s.Volume(tol=1e-7) for s in part.solids().vals())
         a,b=precise(q),precise(v)
     assert b==pytest.approx(a,rel=1e-6)
+
+def test_cover_rounded_roof_and_ribs():
+    q=cover_shapes()['valve_cover']
+    roof=cover_roof_z()
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+    # The old square upper corner is now relieved; lower footprint retained.
+    l,w=HM['head_length'],HM['head_width']
+    assert overlap(q,box(1,1,1,(l/2-1,w/2-1,roof-1)))<=.001
+    for x in AM['cover_reinforcement_rib_x']:
+        probe=box(2,20,1,(x,0,roof+1))
+        assert overlap(q,probe)==pytest.approx(volume(probe),rel=1e-6)
+    assert overlap(q,cylinder_head())<=.001
+    assert q.val().distance(cylinder_head().val())==pytest.approx(0,abs=1e-6)

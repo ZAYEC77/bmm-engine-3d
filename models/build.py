@@ -1726,8 +1726,14 @@ def valve_cover():
     l,w=HM['head_length'],HM['head_width']
     h=AM['valve_cover_height'];t=AM['valve_cover_wall']
     bottom=HEAD_Z+HM['head_height'];roof=cover_roof_z()
-    q=box(l,w,h,(0,0,bottom+h/2))
-    q=q.cut(box(l-2*t,w-2*t,h,(0,0,bottom+h/2-t)))
+    r=AM['cover_roof_corner_radius']
+    outer=box(l,w,h,(0,0,bottom+h/2)).edges('>Z').fillet(r)
+    inner=box(l-2*t,w-2*t,h,(0,0,bottom+h/2-t)).edges('>Z').fillet(r-t)
+    q=outer.cut(inner)
+    # Low integral external ribs leave the original filler and breather necks clear.
+    rw=AM['cover_reinforcement_rib_width'];rh=AM['cover_reinforcement_rib_height']
+    for x in AM['cover_reinforcement_rib_x']:
+        q=q.union(box(rw,AM['cover_reinforcement_rib_length'],rh+1,(x,0,roof+(rh-1)/2)))
     # End-wall reliefs continue the head cam tunnel and clear the full
     # rocker pivot shaft. Cut only the cover, not either rotating assembly.
     q=q.cut(cyl(VM['cam_base_radius']+AM['cover_cam_radial_clearance'],l+2,(0,HM['cam_axis_y'],CAM_Z),'x'))

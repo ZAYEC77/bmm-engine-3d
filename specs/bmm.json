@@ -817,8 +817,18 @@
     "breather_high_z": 450,
     "breather_duct_x": 250,
     "breather_duct_boss_height": 45,
-    "cover_status": "estimated hollow shell; integrated breather and filler neck, no PCV calibration",
+    "cover_status": "estimated hollow shell with rounded roof shoulders and external transverse reinforcement ribs; original mounting and local interfaces retained; no PCV calibration",
     "cover_cam_radial_clearance": 1,
-    "cover_rocker_radial_clearance": 0.25
+    "cover_rocker_radial_clearance": 0.25,
+    "cover_roof_corner_radius": 10,
+    "cover_reinforcement_rib_width": 8,
+    "cover_reinforcement_rib_height": 3,
+    "cover_reinforcement_rib_length": 88,
+    "cover_reinforcement_rib_x": [
+      -132,
+      -25,
+      45,
+      115
+    ]
   }
 }
