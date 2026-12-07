@@ -1,0 +1,64 @@
+# v0.10 — Timing drive implementation specification
+
+## Baseline and goal
+Start from the current validated v0.9 geometry (97 components; release commit 8b6073a1, CI #42, https://github.com/ZAYEC77/bmm-engine-3d/actions/runs/47761826910). Add a functional educational timing drive to the negative-X (crank nose) end. Preserve existing cranktrain and valve/PD timing. No discretionary CI optimization. Direct commits to main with expected_sha; obey AGENTS.md. Do not declare v0.10 complete until the final toothed geometry and animation pass acceptance.
+
+## Components and coordinate convention
+X = longitudinal crank axis; Y = lateral; Z = vertical; mm. Add six named physical assemblies/solids: timing_crank_sprocket, timing_cam_sprocket, timing_belt, timing_tensioner, timing_idler, timing_water_pump. Target 103 components (97+6); if shafts, flanges, or pump housing are separate physical parts, explicitly revise count, export checks and documentation. Do not hide intersections by combining unrelated components. The existing crank nose spans approximately X=-222..-190 mm; cam ends at ±198 mm; block rail extends to ±199 mm. Add a coaxial cam extension as part of the existing camshaft, not a floating sprocket. Provide bores and actual mounting interfaces for crank and cam; no intersecting shaft/hub volumes. Pump and roller supports must be documented and geometrically connected to engine or explicitly labeled schematic; add separate supports if necessary.
+
+## Initial parameter set (all values estimated, NOT OEM)
+Add timing_drive_model to specs/bmm.json and provenance.estimated. The following values are solver starting points, not claims about BMM parts. The 2:1 tooth ratio is a functional constraint.
+| Parameter | Initial value |
+|---|---:|
+| Crank sprocket teeth | 22 |
+| Cam sprocket teeth | 44 |
+| Pump sprocket teeth | 22 |
+| Tooth pitch p | 9.525 mm |
+| Belt width | 25 mm |
+| Belt backing thickness | 2.5 mm |
+| Tooth depth | 2.5 mm |
+| Tooth tangential width at root / tip | 5.0 / 3.5 mm |
+| Tooth fillet radius | 0.5 mm |
+| Nominal profile clearance | 0.15 mm |
+| Sprocket face width | 27 mm |
+| Crank / cam / pump pitch radius, N*p/(2*pi) | 33.35 / 66.70 / 33.35 mm |
+| Crank bore radius | 20.05 mm (verify against nose) |
+| Cam bore radius | 16.05 mm (verify extension) |
+| Smooth tensioner / idler contact radius | 28 / 24 mm |
+| Belt axial center X | -208 mm (verify face and shaft fit) |
+| Crank center (Y,Z) | (0,0) |
+| Cam center (Y,Z) | (0,CAM_Z=326.05) |
+| Pump center (Y,Z) | (65,130) |
+| Tensioner center (Y,Z) | (-72,90) |
+| Idler center (Y,Z) | (-78,245) |
+| Tensioner adjustment travel | ±15 mm along chosen documented axis |
+
+Compute CAM_Z from model constants; do not hardcode the illustrative number. Actual current formula yields 326.05 mm. Choose belt neutral/pitch line consistently relative to backing and teeth, derive smooth-roller pitch-line contact radius from that offset, and document it. Calculate integer belt tooth count from solved pitch length; adjust tensioner/support coordinates to achieve length N_belt*p rather than stretching teeth or rounding residual away. If initial route or axial placement is infeasible, solve and revise estimates explicitly in spec with reasons. Do not move crank/cam axes, alter firing phase, or change existing dimensions merely to fit a belt. Seek BMM-specific catalogue evidence when available; mark any verified dimensions separately from estimates.
+
+## Geometry and path
+1. Implement a pure YZ pitch-line path solver (e.g. models/timing_drive.py). Initial ordered route crank → pump → cam → idler → tensioner → crank. Determine actual wrap direction per wheel (toothed side for crank/cam/pump; smooth backside for tensioner/idler). Coordinates/order are seeds, not a verified physical route. Solve signed common tangents and circular arcs, choose continuous non-self-intersecting branch, ensure wheel separation, positive wraps and realistic engagement. If topology is infeasible, revise order/locations with explicit rationale. Store exact arc lengths and segment boundaries; expose sample_at_s(s) returning point, tangent and normal; modulo L.
+2. Generate matching rounded trapezoidal/curvilinear tooth and groove profiles (not square spikes). Include positive material clearance, constant pitch, proper axial width; derive radii from pitch, tooth depth and pitch-line offset. Sprockets must have actual grooves and bores; belt has continuous backing plus inward teeth joined into valid solid, no disconnected tooth bodies. Use the reference photos qualitatively only.
+3. Smooth roller faces contact belt back, never the toothed face in the selected route. Pump has a toothed pulley and schematic shaft/body; document which parts rotate. A tensioner is adjustable during setup, then fixed in operation; roller rotates on its own axis.
+4. Mount all six assemblies with aligned axes and actual interfaces. Use shared path and parameter calculations for CAD, STEP/GLB and Three.js. Static exports capture crank angle 0 with correct belt phase; viewer exposes timing-drive visibility and animates actual teeth moving along the closed path, not only rotating sprockets. Avoid rebuilding unnecessary static objects every frame.
+
+## Kinematics and tooth phasing
+Retain existing rotation sign: crank angle = -theta, cam angle = -theta/2 (degrees, about X). For crank angle theta, signed belt travel is s(theta)=±r_crank*theta*pi/180 modulo L; select sign from path orientation. Tooth j center at (j*p+s+phase0) mod L. Derive sprocket initial phase offsets from belt arc entry and tooth indexing, not visual trial alone. Cam speed magnitude exactly half crank; pump speed magnitude equals crank for 22 teeth; idler/tensioner speed magnitude = belt linear speed / their actual contact radius; signs depend on contacted side. No slip at pitch line in the kinematic model. At 720°, crank rotates twice, cam once, belt advances 44 pitches; the unlabeled periodic tooth geometry returns, but a marked belt tooth need not return until its own full loop. Preserve existing valve/PD event law.
+
+## Implementation stages
+- v0.10-dev.1: parameterized route solver, mounting geometry, pulleys/rollers, continuous backing, path and ratio tests, initial audit. Explicitly label tooth geometry/animation pending; not final.
+- v0.10-dev.2: matching tooth profiles, phase-correct moving belt, pump and roller animation, actual angle-dependent CAD audit, exchange exports and regression tests.
+- v0.10: finalize documentation and viewer label after successful CI and zero reported pairs; release gate below. If a stage has collisions, fix before next stage. Stages may be combined if all criteria are met and validation remains tractable.
+
+## Tests and acceptance
+Add tests/test_timing_drive.py and update component/export validation. Verify:
+- N_cam=2*N_crank; angle/speed ratio 1:2 and correct signs for 0..720°; preserve firing order and existing tests.
+- Closed path point and tangent continuity, no self-intersections, no zero-length segments, no wheel overlaps; arc radii and tangent distances; positive wrap; L=N_belt*p within 0.01 mm; constant tooth spacing and seam continuity.
+- Tooth phase alignment at crank, cam and pump over full cycle (analytic pitch index and sampled actual CAD tooth/groove intersections); back-side contacts on smooth rollers; no tooth skip or axial mismatch.
+- All new solids valid, expected connected components; static STEP/GLB and HTML smoke checks, consistent viewer pose and geometry.
+- Full assembled-engine exact-solid interference audit at 0..705° by 15° (48 samples, 720° cycle), unchanged threshold 0.001 mm³, zero reported pairs, no exclusions. Evaluate actual belt shape/phase at each sample. A deforming/moving toothed belt cannot use stale rigid template cache results: bypass reuse for belt pairs or include actual geometry digest and transform in keys, with regression comparing against uncached intersections. Keep existing spring behavior. Use additional off-grid contact samples if useful; explicitly do not claim continuous clearance from discrete audit.
+- Verify consolidated collisions.json, component count, CI and deployed viewer. Publish docs/validation-v0.10.md with SHA, run, exact sample count, actual tooth counts and belt length, assumptions and limitations. Only then advance to v0.11.
+
+## Qualitative visual references and attribution
+- Hans Haase, “Cramshaft-Timing-VW-Lupo-3L-1.2TDI-IMG-0648.JPG”, https://commons.wikimedia.org/wiki/File:Cramshaft-Timing-VW-Lupo-3L-1.2TDI-IMG-0648.JPG, CC BY-SA 3.0 Unported, https://creativecommons.org/licenses/by-sa/3.0/. The source describes a CAMSHAFT timing pulley of a VW Lupo 1.2 TDI, not a BMM crank pulley. Use for qualitative rounded tooth/groove form and belt engagement only.
+- Cain (L-Cain), “Timing belt.jpg”, https://commons.wikimedia.org/wiki/File:Timing_belt.jpg, CC BY-SA 1.0 Generic, https://creativecommons.org/licenses/by-sa/1.0/. Generic closed toothed belt; use for backing and inner tooth arrangement only.
+No original photos redistributed or traced into dimensional CAD; links and attribution only. Neither photo establishes BMM tooth count, pitch, coordinates or belt length. All above estimates are independently proposed reconstruction parameters, not measured from images. Not OEM CAD, not for repair or machining; no belt tension, stress, fatigue or thermal validation.
