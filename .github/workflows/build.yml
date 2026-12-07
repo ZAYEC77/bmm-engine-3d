@@ -49,7 +49,7 @@ jobs:
           key: cad-brep-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
           restore-keys: |
             cad-brep-v1-${{ runner.os }}-${{ runner.arch }}-
-      - run: python -m pytest tests -n 2 --dist load --durations=15
+      - run: python -m pytest tests -n 2 --dist load -vv --durations=30 -o faulthandler_timeout=60
   build:
     env:
       BMM_CAD_CACHE: .cad-cache

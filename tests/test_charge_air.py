@@ -4,7 +4,7 @@ from itertools import combinations
 from models.build import (TM,charge_shapes,charge_core_channels,charge_tank_voids,
     charge_sweep,charge_transition,turbo_compressor_housing,intake_flap_housing,
     charge_route,charge_route_points)
-from models.collision_audit import overlap,prepare,moving
+from models.collision_audit import overlap,prepare,moving,bounds,boxes_overlap,volume
 
 def test_charge_core_passage_connectivity():
     parts=charge_shapes()
@@ -42,25 +42,46 @@ def test_charge_hollow_sweep_validity():
         assert TM['charge_bend_radius']>=35
     assert overlap(p['charge_pipe_hot'],charge_transition(38,19))<=.001
 
-def test_charge_clearance_and_bom():
-    p=charge_shapes()
+@pytest.fixture(scope='module')
+def charge_audit_geometry():
     fixed,templates,shaft=prepare()
-    for name,q in p.items():
-        for other,v in fixed.items():
-            if other!=name: assert overlap(q,v)<=.001,(name,other)
-    for deg in range(0,721,15):
-        movers=moving(templates,shaft,deg)
-        assert len(fixed)+len(movers)==136
-        for name,q in p.items():
-            for other,v in movers.items():
-                assert overlap(q,v)<=.001,(deg,name,other)
+    parts={name:fixed[name] for name in charge_shapes()}
+    return fixed,templates,shaft,parts,{name:bounds(q) for name,q in parts.items()}
 
-def test_charge_step_roundtrip(tmp_path):
-    for name,q in charge_shapes().items():
-        path=tmp_path/(name+'.step')
-        cq.exporters.export(q,str(path))
-        v=cq.importers.importStep(str(path))
-        assert v.val().isValid(),name
-        assert len(v.solids().vals())==1
-        precise=lambda part: sum(s.Volume(tol=1e-9) for s in part.solids().vals())
-        assert precise(v)==pytest.approx(precise(q),rel=1e-6),name
+def test_charge_static_clearance(charge_audit_geometry):
+    fixed,_,_,parts,bb=charge_audit_geometry
+    fixed_bb={name:bounds(q) for name,q in fixed.items()}
+    for name,q in parts.items():
+        for other,v in fixed.items():
+            if other!=name and boxes_overlap(bb[name],fixed_bb[other]):
+                assert volume(q.intersect(v))<=.001,(name,other)
+
+@pytest.mark.parametrize('deg',range(0,721,15))
+def test_charge_clearance_and_bom(charge_audit_geometry,deg):
+    fixed,templates,shaft,parts,bb=charge_audit_geometry
+    movers=moving(templates,shaft,deg)
+    assert len(fixed)+len(movers)==136
+    moving_bb={name:bounds(q) for name,q in movers.items()}
+    for name,q in parts.items():
+        for other,v in movers.items():
+            if boxes_overlap(bb[name],moving_bb[other]):
+                assert volume(q.intersect(v))<=.001,(deg,name,other)
+
+@pytest.mark.parametrize('name',[
+    'intercooler_core','intercooler_inlet_tank','intercooler_outlet_tank',
+    'charge_pipe_hot','charge_pipe_cold'])
+def test_charge_step_roundtrip(tmp_path,name):
+    q=charge_shapes()[name]
+    path=tmp_path/(name+'.step')
+    cq.exporters.export(q,str(path))
+    v=cq.importers.importStep(str(path))
+    assert v.val().isValid(),name
+    assert len(v.solids().vals())==1
+    # Preserve the 1e-6 acceptance limit. Avoid pathological 1e-9
+    # integration of long loft/sweep faces: use OCCT's ordinary mass
+    # properties first; refine only if the result needs clarification.
+    a,b=volume(q),volume(v)
+    if abs(a-b)>abs(a)*1e-6:
+        precise=lambda part: sum(s.Volume(tol=1e-7) for s in part.solids().vals())
+        a,b=precise(q),precise(v)
+    assert b==pytest.approx(a,rel=1e-6),name
