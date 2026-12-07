@@ -1,8 +1,8 @@
-# BMM engine 3D — MVP 0.12
+# BMM engine 3D — MVP 0.13
 
 Parametric educational reconstruction of the VW EA188 2.0 TDI PD BMM engine (Škoda Octavia II). Not OEM CAD or a manufacturing drawing.
 
-[Interactive viewer](https://zayec77.github.io/bmm-engine-3d/) · [v0.12 validation report](docs/validation-v0.12.md) · [v0.11 validation report](docs/validation-v0.11.md) · [v0.10 validation report](docs/validation-v0.10.md) · [v0.9 validation report](docs/validation-v0.9.md) · [Collision report](https://zayec77.github.io/bmm-engine-3d/downloads/collisions.json)
+[Interactive viewer](https://zayec77.github.io/bmm-engine-3d/) · [v0.13 validation report](docs/validation-v0.13.md) · [v0.12 validation report](docs/validation-v0.12.md) · [v0.11 validation report](docs/validation-v0.11.md) · [v0.10 validation report](docs/validation-v0.10.md) · [v0.9 validation report](docs/validation-v0.9.md) · [Collision report](https://zayec77.github.io/bmm-engine-3d/downloads/collisions.json)
 
 ## Build
 
@@ -21,10 +21,10 @@ Open `viewer/index.html` in a WebGL browser after building. Three.js is loaded f
 
 ## Scope
 
-139 components: cranktrain, block, head and gasket, 12-lobe camshaft, eight valves/tappets/helical springs, four PD injector linkages and common rocker axis; six timing-drive bodies (22T crank and pump, 44T cam, two smooth rollers and a single 104-tooth belt). Sixteen lubrication bodies add the sump, seal, drain plug, pickup and strainer, schematic gear pump and chain drive, and cartridge filter assembly. Local oil galleries are voids in the existing block, gasket and head; a separate illustrative flow overlay distinguishes modeled local passages from conceptual links. Twenty turbo/air-system bodies add an integral exhaust manifold/turbine casting, CHRA, independently animated rotor, schematic VNT and actuator, intake/EGR, remote intercooler and ducts, turbo oil lines and support. Separate gas-flow overlay illustrates local passages and conceptual connections, not CFD. The live viewer animates the belt in material coordinates. The physical audit rebuilds the belt at 49 sampled crank angles including 720°. Sampled geometric interference audit; not a continuous clearance, stress, manufacturing or OEM tolerance validation. Not for machining or repair decisions.
+163 components: cranktrain, block, head and gasket, 12-lobe camshaft, eight valves/tappets/helical springs, four PD injector linkages and common rocker axis; six timing-drive bodies (22T crank and pump, 44T cam, two smooth rollers and a single 104-tooth belt). Sixteen lubrication bodies add the sump, seal, drain plug, pickup and strainer, schematic gear pump and chain drive, and cartridge filter assembly. Local oil galleries are voids in the existing block, gasket and head; a separate illustrative flow overlay distinguishes modeled local passages from conceptual links. Twenty turbo/air-system bodies add an integral exhaust manifold/turbine casting, CHRA, independently animated rotor, schematic VNT and actuator, intake/EGR, remote intercooler and ducts, turbo oil lines and support. Separate gas-flow overlay illustrates local passages and conceptual connections, not CFD. Twenty-four accessory bodies add the crank damper, alternator and AC compressor, common bracket, six-rib accessory belt and backside tensioner, remote air cleaner and MAF duct, cam-driven tandem pump, fuel filter housing and lines, valve cover, filler cap and crankcase breather. The timing belt is animated in material coordinates; accessory pulley rotation follows ideal signed pitch-radius ratios. The physical audit rebuilds the belt at 49 sampled crank angles including 720°. Sampled geometric interference audit; not a continuous clearance, stress, manufacturing or OEM tolerance validation. Not for machining or repair decisions.
 
 ## Roadmap
 
-Next (only after explicit owner authorization following v0.12 release verification): v0.13 accessories, then exploded view and v1.0 assembly validation. See [AGENTS.md](AGENTS.md) for current priorities.
+Next after v0.13 release CI and deployed report verification: v0.14 exploded view, then v1.0 assembly validation. See [AGENTS.md](AGENTS.md) for current priorities.
 
 Parameter provenance is in `specs/bmm.json`.
