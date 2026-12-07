@@ -5,16 +5,16 @@ import cadquery as cq
 import trimesh
 ROOT = Path(__file__).resolve().parents[1]
 exports = ROOT / "exports"
-for name in ("block", "crankshaft", "piston", "rod", "pin", "bmm"):
+for name in ("block", "crankshaft", "piston", "rod", "pin", "main_cap", "main_shell_upper", "main_shell_lower", "bmm"):
     path = exports / f"{name}.step"
     assert path.stat().st_size > 100
     imported = cq.importers.importStep(str(path))
     assert imported.val().isValid(), name
 scene = trimesh.load(exports / "bmm.glb", force="scene")
-assert len(scene.graph.nodes_geometry) == 14
+assert len(scene.graph.nodes_geometry) == 29
 assert 0.3 < max(scene.extents) < 0.7, scene.extents
 data = json.loads((ROOT / "viewer/geometry.json").read_text())
-assert set(data["meshes"]) == {"block", "crankshaft", "piston", "rod", "pin"}
+assert set(data["meshes"]) == {"block", "crankshaft", "piston", "rod", "pin", "main_cap", "main_shell_upper", "main_shell_lower"}
 for name, mesh in data["meshes"].items():
     assert mesh["vertices"] and mesh["faces"], name
     assert all(len(f) == 3 and min(f) >= 0 and max(f) < len(mesh["vertices"]) for f in mesh["faces"]), name
