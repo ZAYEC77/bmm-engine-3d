@@ -498,6 +498,7 @@
       22,
       -50
     ],
-    "gallery_drain_radius": 3
+    "gallery_drain_radius": 3,
+    "gallery_head_branch_side": 6
   }
 }

@@ -69,3 +69,25 @@ def test_flow_overlay_not_counted_as_component():
     fixed,templates,shaft=prepare()
     assert len(fixed)+len(moving(templates,shaft,0))==119
     assert not set(oil_flow_graph()['nodes']) & set(lubrication_shapes())
+
+
+def test_head_gallery_step_roundtrip(tmp_path):
+    import cadquery as cq
+    path=tmp_path/'cylinder_head.step'
+    original=cylinder_head()
+    cq.exporters.export(original,str(path))
+    restored=cq.importers.importStep(str(path))
+    assert restored.val().isValid()
+    assert len(restored.solids().vals())==1
+    assert volume(restored)==pytest.approx(volume(original),rel=1e-6)
+    for void in gallery_head_voids():
+        assert overlap(restored,void)<=.001
+
+def test_head_gallery_square_branch_dimensions():
+    main,*branches=gallery_head_voids()
+    assert len(branches)==4
+    for branch in branches:
+        bb=branch.val().BoundingBox()
+        assert bb.xlen==pytest.approx(LM['gallery_head_branch_side'])
+        assert bb.zlen==pytest.approx(LM['gallery_head_branch_side'])
+        assert overlap(main,branch)>0

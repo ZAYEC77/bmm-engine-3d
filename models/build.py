@@ -97,8 +97,16 @@ def gallery_head_routes():
     return [((-e,y,z),(e,y,z))]+[((x,53,z),(x,y+1,z)) for x in XS]
 
 def gallery_head_voids():
-    return [gallery_drill(*ends,S['lubrication_model']['gallery_head_radius'])
-            for ends in gallery_head_routes()]
+    """Circular main gallery and square branches for STEP round-trip stability."""
+    lm=S['lubrication_model']
+    main,*branches=gallery_head_routes()
+    q=[gallery_drill(*main,lm['gallery_head_radius'])]
+    side=lm['gallery_head_branch_side']
+    for a,b in branches:
+        assert a[0]==b[0] and a[2]==b[2]
+        q.append(box(side,abs(b[1]-a[1]),side,
+                     tuple((u+v)/2 for u,v in zip(a,b))))
+    return q
 
 def gallery_drain_void():
     lm=S['lubrication_model']
