@@ -132,6 +132,14 @@ def piston():
         p=p.union(boss.intersect(cyl(r,S['piston_height'],(0,0,top-S['piston_height']/2))))
     p=p.cut(box(2*PM['boss_inner_x'],42,43,(0,0,-1.5)))
     p=p.cut(cyl(S['pin_diameter']/2,100,axis='x'))
+    # Pin-axis skirt relief: leave the central thrust skirts at full height.
+    # The counterweight swept radius reaches the lower skirt at BDC.
+    relief=PM['counterweight_relief']
+    h=relief['upper_z']-bottom+2
+    span=r+2-relief['inner_x']
+    for sign in (-1,1):
+        p=p.cut(box(span,2*r+4,h,
+                    (sign*(relief['inner_x']+span/2),0,relief['upper_z']-h/2)))
     for g in PM['grooves']:
         z=top-g['offset']; w=g['width']
         groove=cyl(r+.2,w,(0,0,z)).cut(cyl(r-g['depth'],w+2,(0,0,z)))

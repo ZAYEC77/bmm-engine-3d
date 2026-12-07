@@ -247,6 +247,10 @@
         "width": 3,
         "depth": 3.3
       }
-    ]
+    ],
+    "counterweight_relief": {
+      "inner_x": 11.5,
+      "upper_z": -15
+    }
   }
 }
