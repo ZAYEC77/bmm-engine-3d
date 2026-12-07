@@ -591,6 +591,42 @@
       38
     ],
     "turbo_actuator_top_offset": -55,
-    "turbo_actuator_rod_x_offset": 10
+    "turbo_actuator_rod_x_offset": 10,
+    "intake_port_radius": 6,
+    "intake_port_inner_y": 42,
+    "intake_flange": [
+      300,
+      8,
+      18
+    ],
+    "intake_plenum_center": [
+      0,
+      125,
+      20
+    ],
+    "intake_plenum_outer": [
+      310,
+      48,
+      44
+    ],
+    "intake_plenum_inner": [
+      302,
+      40,
+      36
+    ],
+    "intake_runner_outer": 11,
+    "intake_runner_inner": 7,
+    "intake_flap_x": 177.5,
+    "intake_flap_radius": 30,
+    "intake_flap_length": 45,
+    "intake_flap_bore": 20,
+    "intake_disc_radius": 19.5,
+    "intake_disc_thickness": 2,
+    "intake_flap_shaft_radius": 3,
+    "egr_outer": 11,
+    "egr_inner": 7,
+    "egr_x": 130,
+    "egr_route_y": 125,
+    "egr_top_offset": 145
   }
 }

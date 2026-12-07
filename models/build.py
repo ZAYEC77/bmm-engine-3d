@@ -294,7 +294,7 @@ def head_gasket(galleries=True):
     return q.cut(gallery_drain_void()) if galleries else q
 
 @cached_shape
-def cylinder_head(galleries=True,exhaust=True):
+def cylinder_head(galleries=True,exhaust=True,intake=True):
     h=HM['head_height']; w=HM['head_width']; length=HM['head_length']
     q=box(length,w,20,(0,0,HEAD_Z+10))
     # Side walls, open cam chamber, and five transverse bearing webs.
@@ -317,6 +317,8 @@ def cylinder_head(galleries=True,exhaust=True):
         q=q.cut(gallery_drain_void())
     if exhaust:
         for void in exhaust_head_ports(): q=q.cut(void)
+    if intake:
+        for void in intake_head_ports(): q=q.cut(void)
     return q
 
 VM=S['valvetrain_model']
@@ -1043,6 +1045,7 @@ def exhaust_manifold_turbine_housing():
     q=q.union(collector).union(turbine_neck())
     q=q.union(cyl(TM['turbine_outer_radius'],TM['turbine_axial_length'],turbine_center(),'x'))
     for void in exhaust_gas_voids(): q=q.cut(void)
+    q=q.cut(exhaust_egr_port())
     # CHRA shaft opening through the previously closed positive-X end.
     _,y,z=turbine_center()
     return q.cut(cyl(TM['turbo_shaft_bore_radius'],6,(18,y,z),'x'))
@@ -1155,6 +1158,110 @@ def turbo_advance(phase,elapsed_seconds,rpm):
     """Independent illustrative rotor clock, not a crank ratio."""
     return (phase+elapsed_seconds*rpm*6)%360
 
+def intake_port_z():
+    return HEAD_Z+10
+
+def intake_head_ports():
+    return [gallery_drill((x,67,intake_port_z()),(x,TM['intake_port_inner_y'],intake_port_z()),
+                          TM['intake_port_radius']) for x in XS]
+
+def intake_plenum_center():
+    x,y,z=TM['intake_plenum_center']
+    return (x,y,HEAD_Z+z)
+
+def intake_runner(x,radius):
+    # Straight tilted runner, overlapping plenum at its near wall.
+    start=cq.Vector(x,67,intake_port_z())
+    end=cq.Vector(x,125,HEAD_Z+20)
+    path=cq.Wire.assembleEdges([cq.Edge.makeLine(start,end)])
+    plane=cq.Plane(origin=start,xDir=(1,0,0),normal=end-start)
+    q=cq.Workplane(plane).circle(radius).sweep(path,isFrenet=False)
+    return q.intersect(box(400,120,100,(0,127,HEAD_Z+20)))
+
+def intake_flap_axis():
+    _,y,z=intake_plenum_center()
+    return y,z
+
+def intake_flap_port():
+    y,z=intake_flap_axis()
+    return cyl(TM['intake_flap_bore'],8,(153,y,z),'x')
+
+def exhaust_egr_port():
+    x=TM['egr_x']
+    return cyl(TM['egr_inner'],8,(x,-120,exhaust_port_z()+19))
+
+def intake_egr_port():
+    x=TM['egr_x']
+    return cyl(TM['egr_inner'],8,(x,125,HEAD_Z+40))
+
+def intake_voids():
+    return [intake_runner(x,TM['intake_runner_inner']) for x in XS]+[
+        box(*TM['intake_plenum_inner'],intake_plenum_center()),intake_flap_port(),intake_egr_port()]
+
+@cached_shape
+def intake_manifold():
+    q=box(*TM['intake_flange'],(0,71,intake_port_z()))
+    # Runner profile starts at flange plane; extend the port to the flat face.
+    for x in XS: q=q.union(intake_runner(x,TM['intake_runner_outer']))
+    q=q.union(box(*TM['intake_plenum_outer'],intake_plenum_center()))
+    for void in intake_voids(): q=q.cut(void)
+    for x in XS: q=q.cut(cyl(TM['intake_port_radius'],10,(x,71,intake_port_z()),'y'))
+    return q
+
+@cached_shape
+def intake_manifold_gasket():
+    l,_,h=TM['intake_flange']
+    q=box(l,1,h,(0,66.5,intake_port_z()))
+    for x in XS: q=q.cut(cyl(TM['intake_port_radius'],3,(x,66.5,intake_port_z()),'y'))
+    return q
+
+@cached_shape
+def intake_flap_housing():
+    x=TM['intake_flap_x']; y,z=intake_flap_axis()
+    h=TM['intake_flap_length']
+    q=cyl(TM['intake_flap_radius'],h,(x,y,z),'x')
+    q=q.union(box(24,22,22,(x,y,z+34)))
+    q=q.cut(cyl(TM['intake_flap_bore'],h+2,(x,y,z),'x'))
+    q=q.cut(cyl(TM['intake_flap_shaft_radius']+.2,61,(x,y,z)))
+    return q
+
+@cached_shape
+def intake_flap_disc():
+    x=TM['intake_flap_x'];y,z=intake_flap_axis()
+    # Open position: plane XZ, shaft vertical; no crank synchronization.
+    q=cyl(TM['intake_disc_radius'],TM['intake_disc_thickness'],(x,y,z),'y')
+    return q.union(cyl(TM['intake_flap_shaft_radius'],60,(x,y,z)))
+
+def egr_centerline():
+    # Route over the head, outside the cam/rocker envelope; rounded bends.
+    x=TM['egr_x'];z=HEAD_Z
+    a=cq.Vector(x,-120,exhaust_port_z()+21)
+    b=cq.Vector(x,-120,z+TM['egr_top_offset']-20)
+    c=cq.Vector(x,-100,z+TM['egr_top_offset'])
+    d=cq.Vector(x,105,z+TM['egr_top_offset'])
+    e=cq.Vector(x,125,z+TM['egr_top_offset']-20)
+    f=cq.Vector(x,125,z+42)
+    k=20/math.sqrt(2)
+    return cq.Wire.assembleEdges([cq.Edge.makeLine(a,b),
+        cq.Edge.makeThreePointArc(b,cq.Vector(x,-100-k,b.z+k),c),
+        cq.Edge.makeLine(c,d),cq.Edge.makeThreePointArc(d,cq.Vector(x,105+k,e.z+k),e),
+        cq.Edge.makeLine(e,f)])
+
+def egr_lumen(radius):
+    x=TM['egr_x']
+    return cq.Workplane('XY',origin=(x,-120,exhaust_port_z()+21)).circle(radius).sweep(egr_centerline(),isFrenet=False)
+
+@cached_shape
+def egr_valve_and_pipe():
+    q=egr_lumen(TM['egr_outer'])
+    q=q.union(cyl(16,24,(TM['egr_x'],-120,HEAD_Z+80)))
+    return q.cut(egr_lumen(TM['egr_inner']))
+
+def intake_shapes():
+    return {'intake_manifold':intake_manifold(),'intake_manifold_gasket':intake_manifold_gasket(),
+            'intake_flap_housing':intake_flap_housing(),'intake_flap_disc':intake_flap_disc(),
+            'egr_valve_and_pipe':egr_valve_and_pipe()}
+
 def mesh(q):
     v,f=q.val().tessellate(.35,.15)
     return {'vertices':[[round(c,5) for c in a.toTuple()] for a in v], 'faces':[list(t) for t in f]}
@@ -1170,6 +1277,8 @@ def build():
     shapes.update(lubrication_shapes())
     shapes.update(exhaust_shapes())
     shapes.update(turbo_fixed_shapes())
+    shapes.update(intake_shapes())
+    colors.update(intake_manifold='#899ca9',intake_manifold_gasket='#454d54',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79')
     shapes['turbo_rotor']=turbo_rotor()
     colors.update(turbo_center_housing='#78838c',turbo_compressor_housing='#a2afb9',turbo_rotor='#c6b18c',turbo_vnt_ring='#ad9370',turbo_vacuum_actuator='#737d85')
     colors.update(exhaust_manifold_turbine_housing='#88776b',exhaust_manifold_gasket='#b4a99c')
@@ -1219,6 +1328,7 @@ def build():
         add(k,name,loc,angle)
     for k in exhaust_shapes(): add(k,k)
     for k in turbo_fixed_shapes(): add(k,k)
+    for k in intake_shapes(): add(k,k)
     add('turbo_rotor','turbo_rotor',*turbo_pose())
     ass.export(str(ROOT/'exports/bmm.step'))
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
