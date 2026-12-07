@@ -285,7 +285,7 @@
     "valve_diameter": 30,
     "stem_radius": 3.4,
     "stem_length": 48,
-    "tappet_radius": 17,
+    "tappet_radius": 12,
     "tappet_height": 19,
     "spring_outer_radius": 10,
     "spring_inner_radius": 7,
