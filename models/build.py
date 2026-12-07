@@ -290,10 +290,10 @@ def camshaft():
             center={'intake':450,'exhaust':270,'pd':0}[kind]
             phase=(center+VM['firing_offsets'][i])/2
             if kind=='pd':
-                e=VM['cam_lift']/2
+                e=VM['pd_eccentricity']
                 t=math.radians(phase)
-                lobe=cyl(VM['cam_base_radius']+e,VM['cam_width'],
-                         (x+dx,e*math.sin(t),-e*math.cos(t)),'x')
+                lobe=cyl(VM['pd_lobe_radius'],VM['cam_width'],
+                         (x+dx,-e*math.sin(t),e*math.cos(t)),'x')
             else:
                 w=VM['cam_width']
                 lobe=(cq.Workplane('YZ').polyline(valve_cam_profile()).close()
@@ -326,18 +326,64 @@ def injector():
 
 @cached_shape
 def injector_plunger():
-    return cyl(5,14,(0,0,7))
+    return cyl(5,VM['plunger_length'],(0,0,VM['plunger_length']/2))
+
+def pd_linkage(deg,i):
+    """External tangency between eccentric PD cam and rocker roller."""
+    v=VM
+    t=math.radians((deg-v['firing_offsets'][i])/2)
+    e=v['pd_eccentricity']
+    cy=e*math.sin(t); cz=HM['cam_axis_height']+e*math.cos(t)
+    dy=cy-v['rocker_axis_y']; dz=cz-v['rocker_axis_z']
+    d=math.hypot(dy,dz)
+    iy=v['rocker_input_y']; iz=v['rocker_input_z']
+    arm=math.hypot(iy,iz)
+    radius=v['pd_lobe_radius']+v['rocker_roller_radius']
+    cos_delta=(d*d+arm*arm-radius*radius)/(2*d*arm)
+    if not -1<=cos_delta<=1:
+        raise ValueError('PD linkage cannot reach cam')
+    angle=math.atan2(dz,dy)-math.acos(cos_delta)-math.atan2(iz,iy)
+    angle=(angle+math.pi)%(2*math.pi)-math.pi
+    def endpoint(y,z):
+        return (v['rocker_axis_y']+y*math.cos(angle)-z*math.sin(angle),
+                v['rocker_axis_z']+y*math.sin(angle)+z*math.cos(angle))
+    return math.degrees(angle),endpoint(iy,iz),endpoint(v['rocker_output_y'],v['rocker_output_z'])
 
 @cached_shape
 def rocker():
-    return box(10,26,8,(0,0,0))
+    v=VM
+    q=cyl(v['rocker_hub_radius'],13.4,axis='x')
+    y,z=v['rocker_input_y'],v['rocker_input_z']
+    length=math.hypot(y,z)
+    for side in (-1,1):
+        arm=box(2,length,4,(0,length/2,0)).rotate(
+            (0,0,0),(1,0,0),math.degrees(math.atan2(z,y))).translate((side*5.7,0,0))
+        q=q.union(arm).union(cyl(3,2,(side*5.7,y,z),'x'))
+    q=q.union(cyl(2,13.4,(0,y,z),'x'))
+    y,z=v['rocker_output_y'],v['rocker_output_z']
+    length=math.hypot(y,z)
+    q=q.union(box(8,length,4,(0,length/2,0)).rotate(
+        (0,0,0),(1,0,0),math.degrees(math.atan2(z,y))))
+    q=q.union(cyl(v['rocker_shoe_radius'],8,(0,y,z),'x'))
+    return q.cut(cyl(v['rocker_bore_radius'],15,axis='x'))
+
+@cached_shape
+def rocker_roller():
+    w=VM['rocker_roller_width']
+    return cyl(VM['rocker_roller_radius'],w,axis='x').cut(cyl(2.05,w+2,axis='x'))
+
+@cached_shape
+def rocker_axis():
+    return cyl(VM['rocker_pivot_radius'],HM['head_length'],axis='x')
 
 def top_shapes():
     return {'camshaft':camshaft(),'valve':valve(),'tappet':tappet(),'valve_spring':spring(),
-            'injector':injector(),'injector_plunger':injector_plunger(),'rocker':rocker()}
+            'injector':injector(),'injector_plunger':injector_plunger(),'rocker':rocker(),
+            'rocker_roller':rocker_roller(),'rocker_axis':rocker_axis()}
 
 def top_poses(deg):
     yield 'camshaft','camshaft',(0,0,CAM_Z),-deg/2
+    yield 'rocker_axis','rocker_axis',(0,VM['rocker_axis_y'],HEAD_Z+VM['rocker_axis_z']),0
     for i,x in enumerate(XS):
         for kind,dx in [('intake',-HM['valve_x_offset']),('exhaust',HM['valve_x_offset'])]:
             lift=event_lift(deg,i,kind)
@@ -347,8 +393,11 @@ def top_poses(deg):
             yield 'valve_spring',f'spring_{kind}_{i+1}',(x+dx,0,HEAD_Z+21),0
         y=VM['injector_y']
         yield 'injector',f'injector_{i+1}',(x,y,HEAD_Z),0
-        yield 'injector_plunger',f'plunger_{i+1}',(x,y,HEAD_Z+52-event_lift(deg,i,'pd')),0
-        yield 'rocker',f'rocker_{i+1}',(x,VM['rocker_axis_y'],HEAD_Z+VM['rocker_axis_z']),0
+        angle,roller,shoe=pd_linkage(deg,i)
+        top=shoe[1]-VM['rocker_shoe_radius']
+        yield 'injector_plunger',f'plunger_{i+1}',(x,y,HEAD_Z+top-VM['plunger_length']),0
+        yield 'rocker',f'rocker_{i+1}',(x,VM['rocker_axis_y'],HEAD_Z+VM['rocker_axis_z']),angle
+        yield 'rocker_roller',f'rocker_roller_{i+1}',(x,roller[0],HEAD_Z+roller[1]),angle
 
 def mesh(q):
     v,f=q.val().tessellate(.35,.15)
@@ -361,7 +410,7 @@ def build():
     shapes.update(head_gasket=head_gasket(),cylinder_head=cylinder_head())
     colors.update(head_gasket='#262c33',cylinder_head='#939ba3')
     shapes.update(top_shapes())
-    colors.update(camshaft='#778797',valve='#c8cdd2',tappet='#909ba6',valve_spring='#59636d',injector='#343b43',injector_plunger='#aab2ba',rocker='#a28b68')
+    colors.update(camshaft='#778797',valve='#c8cdd2',tappet='#909ba6',valve_spring='#59636d',injector='#343b43',injector_plunger='#aab2ba',rocker='#a28b68',rocker_axis='#778797',rocker_roller='#b6bec7')
     for i in range(3):
         shapes[f'piston_ring_{i+1}']=piston_ring(i)
         colors[f'piston_ring_{i+1}']='#343b43'
