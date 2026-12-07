@@ -3,6 +3,8 @@ import argparse
 import itertools
 import json
 import math
+import time
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from models.build import (
     ROOT, S, XS, MAIN_XS, pose, block, crank, piston, piston_ring,
@@ -12,10 +14,15 @@ from models.build import (
 def volume(shape):
     return sum(s.Volume() for s in shape.solids().vals())
 
+def bounds(q):
+    b=q.val().BoundingBox()
+    return tuple((getattr(b,k+'min'),getattr(b,k+'max')) for k in 'xyz')
+
+def boxes_overlap(a,b):
+    return all(min(x[1],y[1]) > max(x[0],y[0]) for x,y in zip(a,b))
+
 def overlap(a,b):
-    aa,bb=a.val().BoundingBox(),b.val().BoundingBox()
-    if any(min(getattr(aa,k+'max'),getattr(bb,k+'max')) <=
-           max(getattr(aa,k+'min'),getattr(bb,k+'min')) for k in 'xyz'):
+    if not boxes_overlap(bounds(a),bounds(b)):
         return 0.0
     return volume(a.intersect(b))
 
@@ -53,32 +60,72 @@ def pairs(fixed,movers):
     yield from itertools.product(fixed.items(),movers.items())
     yield from itertools.combinations(movers.items(),2)
 
-def audit(step=30,tol=0.001):
+def scan(fixed,movers,tol,reference=False,static=False):
+    """Preserve original pair ordering and exact boolean argument ordering."""
+    candidates=itertools.combinations(fixed.items(),2) if static else pairs(fixed,movers)
+    cached={} if reference else {name:bounds(q) for name,q in itertools.chain(fixed.items(),movers.items())}
+    hits=[]
+    for (n1,q1),(n2,q2) in candidates:
+        if reference:
+            v=overlap(q1,q2)
+        else:
+            if not boxes_overlap(cached[n1],cached[n2]):
+                continue
+            v=volume(q1.intersect(q2))
+        if v>tol:
+            hits.append((tuple(sorted((n1,n2))),v))
+    return hits
+
+_WORKER=None
+
+def init_worker(tol):
+    global _WORKER
+    _WORKER=(*prepare(),tol)
+
+def scan_angle(deg):
+    fixed,templates,shaft,tol=_WORKER
+    started=time.perf_counter()
+    hits=scan(fixed,moving(templates,shaft,deg),tol)
+    return deg,hits,time.perf_counter()-started
+
+def audit(step=30,tol=0.001,workers=1,reference=False):
     if not isinstance(step,int) or step<=0 or 720%step:
         raise ValueError('step must be a positive integer divisor of 720')
     if not math.isfinite(tol) or tol<0:
         raise ValueError('invalid volume threshold')
+    if not isinstance(workers,int) or workers<1:
+        raise ValueError('workers must be positive')
+    if reference and workers!=1:
+        raise ValueError('reference mode requires one worker')
+    started=time.perf_counter()
     fixed,templates,shaft=prepare()
+    angles=list(range(0,720,step))
     results={}
-    def check(a,b,deg):
-        name1,q1=a; name2,q2=b
-        key=tuple(sorted((name1,name2)))
-        v=overlap(q1,q2)
-        if v>tol:
+    def record(hits,deg):
+        for key,v in hits:
             item=results.setdefault(key,{'parts':list(key),'max_overlap_mm3':0,'angle_deg':None,'samples':0})
             item['samples']+=1
             if v>item['max_overlap_mm3']:
                 item.update(max_overlap_mm3=v,angle_deg=deg)
-    for a,b in itertools.combinations(fixed.items(),2):
-        check(a,b,None)
-    # Valve events require the full 720-degree engine cycle.
-    for deg in range(0,720,step):
-        print(f'Audit {deg} degrees',flush=True)
-        for a,b in pairs(fixed,moving(templates,shaft,deg)):
-            check(a,b,deg)
+    record(scan(fixed,{},tol,reference=reference,static=True),None)
+    count=len(fixed)+len(moving(templates,shaft,0))
+    workers=min(workers,len(angles))
+    if workers==1:
+        for deg in angles:
+            t=time.perf_counter()
+            record(scan(fixed,moving(templates,shaft,deg),tol,reference=reference),deg)
+            print(f'Audit {deg} degrees ({time.perf_counter()-t:.2f}s)',flush=True)
+    else:
+        import multiprocessing
+        with ProcessPoolExecutor(max_workers=workers,mp_context=multiprocessing.get_context('spawn'),
+                                 initializer=init_worker,initargs=(tol,)) as pool:
+            for deg,hits,elapsed in pool.map(scan_angle,angles):
+                record(hits,deg)
+                print(f'Audit {deg} degrees ({elapsed:.2f}s worker time)',flush=True)
+    print(f'Audit wall time: {time.perf_counter()-started:.2f}s ({workers} worker(s))',flush=True)
     return {'schema':1,'step_deg':step,'threshold_mm3':tol,
-            'sample_angles_deg':list(range(0,720,step)),
-            'equivalent_cycle_deg':720,'components':len(fixed)+len(moving(templates,shaft,0)),
+            'sample_angles_deg':angles,
+            'equivalent_cycle_deg':720,'components':count,
             'collision_pairs':sorted(results.values(),key=lambda x:-x['max_overlap_mm3']),
             'status':'collisions_detected' if results else 'no_sampled_collisions'}
 
@@ -88,8 +135,10 @@ def main():
     parser.add_argument('--threshold',type=float,default=0.001)
     parser.add_argument('--output',type=Path,default=ROOT/'exports/collisions.json')
     parser.add_argument('--strict',action='store_true')
+    parser.add_argument('--workers',type=int,default=1,help='Independent CAD worker processes')
+    parser.add_argument('--reference',action='store_true',help='Original uncached serial pair checks')
     args=parser.parse_args()
-    report=audit(args.step,args.threshold)
+    report=audit(args.step,args.threshold,args.workers,args.reference)
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(report,indent=2)+'\n')
     print(f"{len(report['collision_pairs'])} colliding pairs; report: {args.output}")
