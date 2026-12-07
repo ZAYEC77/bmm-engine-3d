@@ -10,7 +10,7 @@ from models.audit_schedule import shard_angles
 from models.intersection_cache import open_cache, shape_digest
 from models.build import (
     ROOT, S, XS, MAIN_XS, pose, block, crank, piston, piston_ring,
-    rod, rod_cap, rod_shell, main_cap, main_shell, cyl, head_gasket, cylinder_head, top_shapes, top_poses, spring, spring_height_for_name,
+    rod, rod_cap, rod_shell, main_cap, main_shell, cyl, head_gasket, cylinder_head, top_shapes, top_poses, spring, spring_height_for_name, timing_shapes, timing_poses,
 )
 
 def volume(shape):
@@ -43,6 +43,7 @@ def prepare():
     for j in range(3):
         templates[f'ring{j+1}']=piston_ring(j)
     templates.update({'top:'+k:q for k,q in top_shapes().items()})
+    templates.update({'timing:'+k:q for k,q in timing_shapes().items()})
     return fixed,templates,crank()
 
 def moving_poses(templates,deg):
@@ -52,11 +53,13 @@ def moving_poses(templates,deg):
     for i,x in enumerate(XS):
         y,z,pin,angle=pose(math.radians(lower),i)
         for k in templates:
-            if k.startswith('top:'): continue
+            if k.startswith(('top:','timing:')): continue
             is_rod=k.startswith('rod')
             yield k,f'{k}_{i+1}',(x,y,z) if is_rod else (x,0,pin),angle if is_rod else 0
     for k,name,loc,angle in top_poses(deg):
         yield 'top:'+k,name,tuple(loc),angle
+    for k,name,loc,angle in timing_poses(deg):
+        yield 'timing:'+k,name,tuple(loc),angle
 
 def moving(templates,shaft,deg,transforms=None):
     result={}

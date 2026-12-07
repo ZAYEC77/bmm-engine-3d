@@ -348,6 +348,12 @@
       150
     ],
     "tensioner_travel": 15,
-    "belt_teeth": 104
+    "belt_teeth": 104,
+    "cam_extension_radius": 16,
+    "cam_extension_length": 26,
+    "cam_extension_x": -210,
+    "profile_root_depth": 2.5,
+    "profile_tip_offset": -0.8,
+    "profile_samples_per_tooth": 12
   }
 }

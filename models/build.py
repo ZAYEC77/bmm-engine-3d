@@ -285,6 +285,8 @@ def valve_cam_profile():
 @cached_shape
 def camshaft():
     q=cyl(VM['cam_base_radius'],HM['head_length']+16,axis='x')
+    td=S['timing_drive_model']
+    q=q.union(cyl(td['cam_extension_radius'],td['cam_extension_length'],(td['cam_extension_x'],0,0),'x'))
     for i,x in enumerate(XS):
         for kind,dx in [('intake',-HM['valve_x_offset']),('exhaust',HM['valve_x_offset']),('pd',0)]:
             center={'intake':450,'exhaust':270,'pd':0}[kind]
@@ -420,6 +422,40 @@ def top_poses(deg):
         yield 'rocker',f'rocker_{i+1}',(x,VM['rocker_axis_y'],HEAD_Z+VM['rocker_axis_z']),angle
         yield 'rocker_roller',f'rocker_roller_{i+1}',(x,roller[0],HEAD_Z+roller[1]),angle
 
+TD=S['timing_drive_model']
+
+def sprocket_profile(teeth):
+    """Estimated periodic rounded tooth envelope, not a conjugate belt profile."""
+    pitch=TD['pitch']
+    radius=teeth*pitch/(2*math.pi)
+    root=radius-TD['profile_root_depth']
+    tip=radius+TD['profile_tip_offset']
+    n=TD['profile_samples_per_tooth']
+    points=[]
+    for j in range(teeth*n):
+        phase=(j%n)/n
+        # Smooth cosine flanks with broad crown and root regions.
+        f=(1+math.cos(2*math.pi*phase))/2
+        rr=root+(tip-root)*f
+        a=2*math.pi*j/(teeth*n)
+        points.append((rr*math.cos(a),rr*math.sin(a)))
+    return points
+
+@cached_shape
+def timing_sprocket(teeth,bore):
+    width=TD['sprocket_face_width']
+    q=cq.Workplane('YZ').polyline(sprocket_profile(teeth)).close().extrude(width).translate((-width/2,0,0))
+    return q.cut(cyl(bore,width+2,axis='x'))
+
+def timing_shapes():
+    return {'timing_crank_sprocket':timing_sprocket(TD['crank_teeth'],TD['crank_bore_radius']),
+            'timing_cam_sprocket':timing_sprocket(TD['cam_teeth'],TD['cam_bore_radius'])}
+
+def timing_poses(deg):
+    x=TD['belt_x']
+    yield 'timing_crank_sprocket','timing_crank_sprocket',(x,0,0),-deg
+    yield 'timing_cam_sprocket','timing_cam_sprocket',(x,0,CAM_Z),-deg/2
+
 def mesh(q):
     v,f=q.val().tessellate(.35,.15)
     return {'vertices':[[round(c,5) for c in a.toTuple()] for a in v], 'faces':[list(t) for t in f]}
@@ -431,6 +467,8 @@ def build():
     shapes.update(head_gasket=head_gasket(),cylinder_head=cylinder_head())
     colors.update(head_gasket='#262c33',cylinder_head='#939ba3')
     shapes.update(top_shapes())
+    shapes.update(timing_shapes())
+    colors.update(timing_crank_sprocket='#a2a9ae',timing_cam_sprocket='#a2a9ae')
     colors.update(camshaft='#778797',valve='#c8cdd2',tappet='#909ba6',valve_spring='#59636d',injector='#343b43',injector_plunger='#aab2ba',rocker='#a28b68',rocker_axis='#778797',rocker_roller='#b6bec7')
     for i in range(3):
         shapes[f'piston_ring_{i+1}']=piston_ring(i)
@@ -462,6 +500,8 @@ def build():
             add(k,f'{k}_cyl_{i+1}',(x,0,pin))
     for k,name,loc,angle in top_poses(0):
         add(k,name,loc,angle,top_shape_at(shapes,k,name,0) if k=='valve_spring' else None)
+    for k,name,loc,angle in timing_poses(0):
+        add(k,name,loc,angle)
     ass.export(str(ROOT/'exports/bmm.step'))
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))
