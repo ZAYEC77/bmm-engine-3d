@@ -294,7 +294,7 @@ def head_gasket(galleries=True):
     return q.cut(gallery_drain_void()) if galleries else q
 
 @cached_shape
-def cylinder_head(galleries=True):
+def cylinder_head(galleries=True,exhaust=True):
     h=HM['head_height']; w=HM['head_width']; length=HM['head_length']
     q=box(length,w,20,(0,0,HEAD_Z+10))
     # Side walls, open cam chamber, and five transverse bearing webs.
@@ -315,6 +315,8 @@ def cylinder_head(galleries=True):
     if galleries:
         for void in gallery_head_voids(): q=q.cut(void)
         q=q.cut(gallery_drain_void())
+    if exhaust:
+        for void in exhaust_head_ports(): q=q.cut(void)
     return q
 
 VM=S['valvetrain_model']
@@ -980,6 +982,75 @@ def oil_flow_graph():
     edge('drain_bottom','sump',[(dx,dy,D-S['cast_block_model']['deck_thickness']-1),(dx,dy,-110),sump],'return')
     return dict(nodes=nodes,edges=edges,status='illustrative; physical local voids and conceptual links, not hydraulic simulation')
 
+TM=S['turbo_manifolds_model']
+
+def exhaust_port_z():
+    return HEAD_Z+10
+
+def exhaust_head_ports():
+    """Local blind side passages only; valve bowl connection is conceptual."""
+    end=TM['exhaust_port_inner_y']
+    return [gallery_drill((x,-67,exhaust_port_z()),(x,end,exhaust_port_z()),
+                          TM['exhaust_port_radius']) for x in XS]
+
+def exhaust_runner_wire(x):
+    # Mirrored converging bends in plan, tangent to the flange normal.
+    z=exhaust_port_z()
+    sign=1 if x<0 else -1
+    r=TM['runner_bend_radius']
+    a=math.radians(TM['runner_bend_angle_deg'])
+    start=cq.Vector(x,-67,z)
+    mid=cq.Vector(x+sign*r*(1-math.cos(a/2)),-67-r*math.sin(a/2),z)
+    end=cq.Vector(x+sign*r*(1-math.cos(a)),-67-r*math.sin(a),z)
+    y=TM['collector_y']
+    final=cq.Vector(end.x+sign*(end.y-y)*math.tan(a),y,z)
+    return cq.Wire.assembleEdges([cq.Edge.makeThreePointArc(start,mid,end),
+                                  cq.Edge.makeLine(end,final)])
+
+def exhaust_runner(x,radius):
+    plane=cq.Plane(origin=(x,-67,exhaust_port_z()),xDir=(1,0,0),normal=(0,-1,0))
+    return cq.Workplane(plane).circle(radius).sweep(exhaust_runner_wire(x),isFrenet=False)
+
+def turbine_center():
+    return (0,TM['turbine_y'],HEAD_Z+TM['turbine_z_offset'])
+
+def exhaust_gas_voids():
+    z=exhaust_port_z()
+    cy=TM['collector_y']
+    center=turbine_center()
+    # Planar collector cavity avoids intersecting long coaxial cylindrical faces.
+    return ([exhaust_runner(x,TM['runner_inner_radius']) for x in XS]+
+            [box(*TM['collector_inner'],(0,cy,z)),
+             cyl(TM['turbine_cavity_radius'],TM['turbine_cavity_length'],center,'x'),
+             cyl(TM['turbine_outlet_radius'],8,(-18,center[1],center[2]),'x')])
+
+@cached_shape
+def exhaust_manifold_turbine_housing():
+    z=exhaust_port_z()
+    f=TM['exhaust_flange_thickness']
+    q=box(TM['exhaust_flange_length'],f,TM['exhaust_flange_height'],(0,-67-f/2,z))
+    collector=box(*TM['collector_outer'],(0,TM['collector_y'],z))
+    # Rounded exterior corners, without claiming a measured volute profile.
+    collector=collector.edges('|X').fillet(5)
+    for x in XS:
+        q=q.union(exhaust_runner(x,TM['runner_outer_radius']))
+    q=q.union(collector)
+    q=q.union(cyl(TM['turbine_outer_radius'],TM['turbine_axial_length'],turbine_center(),'x'))
+    for void in exhaust_gas_voids(): q=q.cut(void)
+    return q
+
+@cached_shape
+def exhaust_manifold_gasket():
+    t=TM['exhaust_gasket_thickness']
+    z=exhaust_port_z()
+    q=box(TM['exhaust_flange_length'],t,TM['exhaust_flange_height'],(0,-66-t/2,z))
+    for x in XS: q=q.cut(cyl(TM['exhaust_port_radius'],t+2,(x,-66-t/2,z),'y'))
+    return q
+
+def exhaust_shapes():
+    return {'exhaust_manifold_turbine_housing':exhaust_manifold_turbine_housing(),
+            'exhaust_manifold_gasket':exhaust_manifold_gasket()}
+
 def mesh(q):
     v,f=q.val().tessellate(.35,.15)
     return {'vertices':[[round(c,5) for c in a.toTuple()] for a in v], 'faces':[list(t) for t in f]}
@@ -993,6 +1064,8 @@ def build():
     shapes.update(top_shapes())
     shapes.update(timing_shapes())
     shapes.update(lubrication_shapes())
+    shapes.update(exhaust_shapes())
+    colors.update(exhaust_manifold_turbine_housing='#88776b',exhaust_manifold_gasket='#b4a99c')
     colors.update(oil_filter_adapter='#8999a7',oil_filter='#c6a65e',oil_filter_cap='#404952')
     shapes.update(pump_shapes())
     colors.update(oil_pump_housing='#73818e',oil_pump_cover='#8594a0',oil_pump_drive_gear='#c2a773',oil_pump_driven_gear='#c2a773',oil_drive_crank_sprocket='#9fa9b2',oil_drive_pump_sprocket='#9fa9b2',oil_drive_chain='#545d66',oil_drive_chain_tensioner='#b19c75')
@@ -1037,6 +1110,7 @@ def build():
         add(k,k)
     for k,name,loc,angle in pump_poses(0):
         add(k,name,loc,angle)
+    for k in exhaust_shapes(): add(k,k)
     ass.export(str(ROOT/'exports/bmm.step'))
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))

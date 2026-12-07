@@ -1,0 +1,56 @@
+import pytest
+import cadquery as cq
+from models.build import (TM,XS,HEAD_Z,box,cylinder_head,exhaust_shapes,
+    exhaust_gas_voids,exhaust_head_ports,exhaust_manifold_gasket,
+    exhaust_manifold_turbine_housing,gallery_head_voids,gallery_drain_void)
+from models.collision_audit import overlap,volume,prepare,moving
+
+def test_exhaust_solid_validity():
+    for q in exhaust_shapes().values():
+        assert q.val().isValid()
+        assert len(q.solids().vals())==1
+    fixed,templates,shaft=prepare()
+    assert len(fixed)+len(moving(templates,shaft,0))==121
+
+def test_exhaust_runner_connectivity():
+    casting=exhaust_manifold_turbine_housing()
+    runners=exhaust_gas_voids()
+    collector,chamber,outlet=runners[4:]
+    for q in runners:
+        assert overlap(casting,q)<=.001
+    for q in runners[:4]:
+        assert overlap(q,collector)>0
+    assert overlap(collector,chamber)>0
+    assert overlap(chamber,outlet)>0
+    assert outlet.val().BoundingBox().xmin<-TM['turbine_axial_length']/2
+
+def test_exhaust_mount_and_gasket_fit():
+    head=cylinder_head()
+    gasket=exhaust_manifold_gasket()
+    casting=exhaust_manifold_turbine_housing()
+    for a,b in ((head,gasket),(gasket,casting),(head,casting)):
+        assert overlap(a,b)<=.001
+    assert head.val().distance(gasket.val())==pytest.approx(0,abs=1e-6)
+    assert gasket.val().distance(casting.val())==pytest.approx(0,abs=1e-6)
+    for q in exhaust_head_ports():
+        assert overlap(gasket,q)<=.001
+
+def test_exhaust_preserves_head_interfaces():
+    head=cylinder_head()
+    original=cylinder_head(exhaust=False)
+    for q in exhaust_head_ports():
+        assert overlap(original,q)>0
+        assert overlap(head,q)<=.001
+        for oil in [*gallery_head_voids(),gallery_drain_void()]:
+            assert overlap(q,oil)<=.001
+    assert head.val().isValid()
+    assert len(head.solids().vals())==1
+
+def test_exhaust_step_roundtrip(tmp_path):
+    for name,q in {**exhaust_shapes(),'head':cylinder_head()}.items():
+        path=tmp_path/(name+'.step')
+        cq.exporters.export(q,str(path))
+        restored=cq.importers.importStep(str(path))
+        assert restored.val().isValid(),name
+        assert len(restored.solids().vals())==1
+        assert volume(restored)==pytest.approx(volume(q),rel=1e-6)

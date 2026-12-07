@@ -48,7 +48,8 @@
       "head_model",
       "valvetrain_model",
       "timing_drive_model",
-      "lubrication_model"
+      "lubrication_model",
+      "turbo_manifolds_model"
     ],
     "sources": [
       "https://www.vag-technique.fr/ext_files/ssp/seat/SSP_115_Altea_freetrack.pdf#page=19",
@@ -500,5 +501,36 @@
     ],
     "gallery_drain_radius": 3,
     "gallery_head_branch_side": 6
+  },
+  "turbo_manifolds_model": {
+    "status": "estimated schematic integral exhaust casting; not OEM",
+    "exhaust_port_radius": 6,
+    "exhaust_port_inner_y": -42,
+    "exhaust_flange_length": 300,
+    "exhaust_flange_height": 22,
+    "exhaust_flange_thickness": 8,
+    "exhaust_gasket_thickness": 1,
+    "runner_outer_radius": 11,
+    "runner_inner_radius": 7,
+    "runner_bend_radius": 90,
+    "runner_bend_angle_deg": 24,
+    "collector_y": -120,
+    "collector_outer": [
+      292,
+      42,
+      42
+    ],
+    "collector_inner": [
+      280,
+      32,
+      32
+    ],
+    "turbine_y": -150,
+    "turbine_z_offset": -25,
+    "turbine_outer_radius": 45,
+    "turbine_axial_length": 40,
+    "turbine_cavity_radius": 32,
+    "turbine_cavity_length": 32,
+    "turbine_outlet_radius": 20
   }
 }
