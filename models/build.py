@@ -9,6 +9,12 @@ S=json.loads((ROOT/'specs/bmm.json').read_text())
 R=S['stroke']/2; L=S['rod_length']; P=S['pitch']; D=R+L+S['compression_height']+S['deck_clearance']
 XS=[(i-1.5)*P for i in range(4)]
 PH=[0,math.pi,math.pi,0]
+MAIN_XS=[i*P for i in range(-2,3)]
+M=S['main_support_model']
+BD=S['bearing_dimensions']['main']
+HOUSING=sum(BD['housing_diameter'])/2
+SHELL_WIDTH=sum(BD['shell_width'])/2
+SHELL_ID=S['main_journal_diameter']+M['diametral_clearance']
 
 def pose(a,i):
     t=a+PH[i]; y=R*math.sin(t); z=R*math.cos(t)
@@ -24,12 +30,35 @@ def cyl(r,h,c=(0,0,0),axis='z'):
     if axis=='y': q=q.rotate((0,0,0),(1,0,0),90)
     return q.translate(c)
 
+def main_shell(upper):
+    ring=cyl(HOUSING/2,SHELL_WIDTH,axis='x').cut(cyl(SHELL_ID/2,SHELL_WIDTH+2,axis='x'))
+    sign=1 if upper else -1
+    return ring.intersect(box(SHELL_WIDTH+2,HOUSING+2,HOUSING/2,(0,0,sign*HOUSING/4)))
+
+def main_cap():
+    q=box(M['cap_width'],2*M['cap_half_width'],M['cap_depth'],(0,0,-M['cap_depth']/2))
+    q=q.cut(cyl(HOUSING/2,M['cap_width']+2,axis='x'))
+    for y in [-M['bolt_offset'],M['bolt_offset']]:
+        q=q.cut(cyl(M['bolt_hole_diameter']/2,M['cap_depth']+2,(0,y,-M['cap_depth']/2)))
+    return q
+
+def main_saddle():
+    q=box(M['saddle_width'],142,78,(0,0,39))
+    q=q.cut(cyl(HOUSING/2,M['saddle_width']+2,axis='x'))
+    for y in [-M['bolt_offset'],M['bolt_offset']]:
+        q=q.cut(cyl(M['bolt_hole_diameter']/2,30,(0,y,14)))
+    return q
+
 def block():
     b=box(365,122,D-78,(0,0,(D+78)/2)).union(box(374,158,163,(0,0,-3.5)))
     b=b.cut(box(350,138,165,(0,0,-4.5)))
+    b=b.cut(box(380,138,30,(0,0,-78)))
+    b=b.cut(cyl(HOUSING/2,400,axis='x'))
     for x in XS: b=b.cut(cyl(S['bore']/2,D-78+4,(x,0,(D+78)/2)))
     for x in [-177,-88,0,88,177]:
         for side in [-1,1]: b=b.union(box(7,12,144,(x,side*63,154)))
+    for x in MAIN_XS:
+        b=b.union(main_saddle().translate((x,0,0)))
     return b
 
 def piston():
@@ -70,8 +99,8 @@ def mesh(q):
 
 def build():
     (ROOT/'exports').mkdir(exist_ok=True)
-    shapes={'block':block(),'crankshaft':crank(),'piston':piston(),'rod':rod(),'pin':cyl(S['pin_diameter']/2,S['pin_length'],axis='x')}
-    colors={'block':'#59616b','crankshaft':'#748da5','piston':'#d5d9de','rod':'#a28b68','pin':'#75818d'}
+    shapes={'block':block(),'crankshaft':crank(),'piston':piston(),'rod':rod(),'pin':cyl(S['pin_diameter']/2,S['pin_length'],axis='x'),'main_cap':main_cap(),'main_shell_upper':main_shell(True),'main_shell_lower':main_shell(False)}
+    colors={'block':'#59616b','crankshaft':'#748da5','piston':'#d5d9de','rod':'#a28b68','pin':'#75818d','main_cap':'#59616b','main_shell_upper':'#c2a773','main_shell_lower':'#c2a773'}
     for k,q in shapes.items():
         assert q.val().isValid(),k
         cq.exporters.export(q,str(ROOT/'exports'/f'{k}.step'))
@@ -84,6 +113,9 @@ def build():
         tf=trimesh.transformations.rotation_matrix(math.radians(angle),[1,0,0]); tf[:3,3]=loc
         scene.add_geometry(m,node_name=name,geom_name=name,transform=tf)
     add('block','block'); add('crankshaft','crankshaft')
+    for i,x in enumerate(MAIN_XS):
+        for k in ('main_cap','main_shell_upper','main_shell_lower'):
+            add(k,f'{k}_{i+1}',(x,0,0))
     for i,x in enumerate(XS):
         y,z,pin,angle=pose(0,i)
         add('rod',f'rod_{i+1}',(x,y,z),angle); add('piston',f'piston_{i+1}',(x,0,pin)); add('pin',f'pin_{i+1}',(x,0,pin))

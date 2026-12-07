@@ -39,7 +39,8 @@
     ],
     "estimated": [
       "pitch",
-      "deck_clearance"
+      "deck_clearance",
+      "main_support_model"
     ],
     "sources": [
       "https://www.vag-technique.fr/ext_files/ssp/seat/SSP_115_Altea_freetrack.pdf#page=19",
@@ -79,5 +80,14 @@
     },
     "source": "https://octanedistribution.com/engine.cfm?slug=bmm",
     "status": "aftermarket catalogue; not OEM drawing"
+  },
+  "main_support_model": {
+    "diametral_clearance": 0.06,
+    "saddle_width": 20,
+    "cap_width": 20,
+    "cap_half_width": 57,
+    "cap_depth": 44,
+    "bolt_offset": 45,
+    "bolt_hole_diameter": 11
   }
 }
