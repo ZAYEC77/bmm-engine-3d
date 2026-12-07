@@ -230,13 +230,76 @@ def cylinder_head():
         for dx in (-HM['valve_x_offset'],HM['valve_x_offset']):
             q=q.cut(cyl(HM['valve_seat_diameter']/2,6,(x+dx,0,HEAD_Z+2)))
             q=q.cut(cyl(HM['valve_stem_diameter']/2+1,24,(x+dx,0,HEAD_Z+10)))
-        q=q.cut(cyl(HM['injector_bore']/2,24,(x,0,HEAD_Z+10)))
+        q=q.cut(cyl(HM['injector_bore']/2,24,(x,S['valvetrain_model']['injector_y'],HEAD_Z+10)))
     for x in MAIN_XS:
         for y in (-HM['bolt_offset'],HM['bolt_offset']):
             q=q.cut(cyl(HM['bolt_hole_diameter']/2,h+2,(x,y,HEAD_Z+h/2)))
     # Cam tunnel: schematic clearance, not OEM bearing geometry.
     q=q.cut(cyl(17,length+2,(0,HM['cam_axis_y'],HEAD_Z+HM['cam_axis_height']),'x'))
     return q
+
+VM=S['valvetrain_model']
+CAM_Z=HEAD_Z+HM['cam_axis_height']
+
+def event_lift(deg,i,kind):
+    phase=(deg-VM['firing_offsets'][i])%720
+    center={'intake':450,'exhaust':270,'pd':0}[kind]
+    distance=abs((phase-center+360)%720-360)
+    half=85 if kind!='pd' else 45
+    return (VM['valve_lift'] if kind!='pd' else VM['injector_lift'])*(1+math.cos(math.pi*distance/half))/2 if distance<half else 0
+
+def camshaft():
+    q=cyl(VM['cam_base_radius'],HM['head_length']+16,axis='x')
+    for i,x in enumerate(XS):
+        for kind,dx in [('intake',-HM['valve_x_offset']),('exhaust',HM['valve_x_offset']),('pd',0)]:
+            center={'intake':450,'exhaust':270,'pd':0}[kind]
+            phase=math.radians((center+VM['firing_offsets'][i])/2)
+            # Eccentric illustrative lobes: maximum radius points down at event center.
+            e=VM['cam_lift']/2
+            lobe=cyl(VM['cam_base_radius']+e,VM['cam_width'],
+                     (x+dx,e*math.sin(phase),-e*math.cos(phase)),'x')
+            q=q.union(lobe)
+    return q
+
+def valve():
+    q=cyl(VM['valve_diameter']/2,3,(0,0,1.5))
+    return q.union(cyl(VM['stem_radius'],VM['stem_length'],(0,0,3+VM['stem_length']/2)))
+
+def tappet():
+    return cyl(VM['tappet_radius'],VM['tappet_height'],(0,0,VM['tappet_height']/2))
+
+def spring():
+    # Annular envelope, not a stress model; separate from stem.
+    return cyl(VM['spring_outer_radius'],VM['spring_height'],(0,0,VM['spring_height']/2)).cut(
+        cyl(VM['spring_inner_radius'],VM['spring_height']+2,(0,0,VM['spring_height']/2)))
+
+def injector():
+    q=cyl(4,18,(0,0,9)).union(cyl(VM['injector_radius'],34,(0,0,35)))
+    return q.union(box(12,16,14,(0,8,44)))
+
+def injector_plunger():
+    return cyl(5,14,(0,0,7))
+
+def rocker():
+    return box(10,26,8,(0,0,0))
+
+def top_shapes():
+    return {'camshaft':camshaft(),'valve':valve(),'tappet':tappet(),'valve_spring':spring(),
+            'injector':injector(),'injector_plunger':injector_plunger(),'rocker':rocker()}
+
+def top_poses(deg):
+    yield 'camshaft','camshaft',(0,0,CAM_Z),-deg/2
+    for i,x in enumerate(XS):
+        for kind,dx in [('intake',-HM['valve_x_offset']),('exhaust',HM['valve_x_offset'])]:
+            lift=event_lift(deg,i,kind)
+            loc=(x+dx,0,HEAD_Z+4-lift)
+            yield 'valve',f'valve_{kind}_{i+1}',loc,0
+            yield 'tappet',f'tappet_{kind}_{i+1}',(x+dx,0,HEAD_Z+51-lift),0
+            yield 'valve_spring',f'spring_{kind}_{i+1}',(x+dx,0,HEAD_Z+21),0
+        y=VM['injector_y']
+        yield 'injector',f'injector_{i+1}',(x,y,HEAD_Z),0
+        yield 'injector_plunger',f'plunger_{i+1}',(x,y,HEAD_Z+52-event_lift(deg,i,'pd')),0
+        yield 'rocker',f'rocker_{i+1}',(x,VM['rocker_axis_y'],HEAD_Z+VM['rocker_axis_z']),0
 
 def mesh(q):
     v,f=q.val().tessellate(.35,.15)
@@ -248,6 +311,8 @@ def build():
     colors={'block':'#59616b','crankshaft':'#748da5','piston':'#d5d9de','rod':'#a28b68','pin':'#75818d','main_cap':'#59616b','main_shell_upper':'#c2a773','main_shell_lower':'#c2a773','rod_cap':'#a28b68','rod_shell_upper':'#c2a773','rod_shell_lower':'#c2a773'}
     shapes.update(head_gasket=head_gasket(),cylinder_head=cylinder_head())
     colors.update(head_gasket='#262c33',cylinder_head='#939ba3')
+    shapes.update(top_shapes())
+    colors.update(camshaft='#778797',valve='#c8cdd2',tappet='#909ba6',valve_spring='#59636d',injector='#343b43',injector_plunger='#aab2ba',rocker='#a28b68')
     for i in range(3):
         shapes[f'piston_ring_{i+1}']=piston_ring(i)
         colors[f'piston_ring_{i+1}']='#343b43'
@@ -275,6 +340,8 @@ def build():
         for j in range(3):
             k=f'piston_ring_{j+1}'
             add(k,f'{k}_cyl_{i+1}',(x,0,pin))
+    for k,name,loc,angle in top_poses(0):
+        add(k,name,loc,angle)
     ass.export(str(ROOT/'exports/bmm.step'))
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))

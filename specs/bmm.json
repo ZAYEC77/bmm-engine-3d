@@ -45,7 +45,8 @@
       "cast_block_model",
       "crank_model",
       "piston_model",
-      "head_model"
+      "head_model",
+      "valvetrain_model"
     ],
     "sources": [
       "https://www.vag-technique.fr/ext_files/ssp/seat/SSP_115_Altea_freetrack.pdf#page=19",
@@ -269,5 +270,30 @@
     "injector_bore": 21,
     "cam_axis_height": 87,
     "cam_axis_y": 0
+  },
+  "valvetrain_model": {
+    "firing_offsets": [
+      0,
+      540,
+      180,
+      360
+    ],
+    "cam_base_radius": 16,
+    "cam_lift": 7,
+    "cam_width": 10,
+    "valve_lift": 7,
+    "valve_diameter": 30,
+    "stem_radius": 3.4,
+    "stem_length": 48,
+    "tappet_radius": 12,
+    "tappet_height": 10,
+    "spring_outer_radius": 10,
+    "spring_inner_radius": 7,
+    "spring_height": 25,
+    "injector_y": 32,
+    "injector_radius": 9,
+    "rocker_axis_y": 19,
+    "rocker_axis_z": 104,
+    "injector_lift": 3
   }
 }

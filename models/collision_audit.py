@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 from models.build import (
     ROOT, S, XS, MAIN_XS, pose, block, crank, piston, piston_ring,
-    rod, rod_cap, rod_shell, main_cap, main_shell, cyl, head_gasket, cylinder_head,
+    rod, rod_cap, rod_shell, main_cap, main_shell, cyl, head_gasket, cylinder_head, top_shapes, top_poses,
 )
 
 def volume(shape):
@@ -33,6 +33,7 @@ def prepare():
                'pin':cyl(S['pin_diameter']/2,S['pin_length'],axis='x')}
     for j in range(3):
         templates[f'ring{j+1}']=piston_ring(j)
+    templates.update({'top:'+k:q for k,q in top_shapes().items()})
     return fixed,templates,crank()
 
 def moving(templates,shaft,deg):
@@ -40,9 +41,12 @@ def moving(templates,shaft,deg):
     for i,x in enumerate(XS):
         y,z,pin,angle=pose(math.radians(deg),i)
         for k,q in templates.items():
+            if k.startswith('top:'): continue
             is_rod=k.startswith('rod')
             result[f'{k}_{i+1}']=placed(q,(x,y,z) if is_rod else (x,0,pin),
                                         angle if is_rod else 0)
+    for k,name,loc,angle in top_poses(deg):
+        result[name]=placed(templates['top:'+k],loc,angle)
     return result
 
 def pairs(fixed,movers):
@@ -50,8 +54,8 @@ def pairs(fixed,movers):
     yield from itertools.combinations(movers.items(),2)
 
 def audit(step=30,tol=0.001):
-    if not isinstance(step,int) or step<=0 or 360%step:
-        raise ValueError('step must be a positive integer divisor of 360')
+    if not isinstance(step,int) or step<=0 or 720%step:
+        raise ValueError('step must be a positive integer divisor of 720')
     if not math.isfinite(tol) or tol<0:
         raise ValueError('invalid volume threshold')
     fixed,templates,shaft=prepare()
@@ -67,14 +71,14 @@ def audit(step=30,tol=0.001):
                 item.update(max_overlap_mm3=v,angle_deg=deg)
     for a,b in itertools.combinations(fixed.items(),2):
         check(a,b,None)
-    # Cranktrain repeats after 360 degrees; second half of 720 is identical.
-    for deg in range(0,360,step):
+    # Valve events require the full 720-degree engine cycle.
+    for deg in range(0,720,step):
         print(f'Audit {deg} degrees',flush=True)
         for a,b in pairs(fixed,moving(templates,shaft,deg)):
             check(a,b,deg)
     return {'schema':1,'step_deg':step,'threshold_mm3':tol,
-            'sample_angles_deg':list(range(0,360,step)),
-            'equivalent_cycle_deg':720,'components':len(fixed)+1+4*len(templates),
+            'sample_angles_deg':list(range(0,720,step)),
+            'equivalent_cycle_deg':720,'components':len(fixed)+len(moving(templates,shaft,0)),
             'collision_pairs':sorted(results.values(),key=lambda x:-x['max_overlap_mm3']),
             'status':'collisions_detected' if results else 'no_sampled_collisions'}
 
