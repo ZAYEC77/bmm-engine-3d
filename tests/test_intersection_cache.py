@@ -19,3 +19,22 @@ class TestIntersectionCache(unittest.TestCase):
             self.assertEqual(c.volume(b,b,[0,0],lambda:2.0),2)
             self.assertEqual((c.hits,c.misses),(1,2))
             c.close()
+
+    def test_real_intersection_and_changed_pose(self):
+        from models.collision_audit import scan
+        a=box(4,4,4)
+        b=box(4,4,4)
+        ids={'a':shape_digest(a),'b':shape_digest(b)}
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'cache.sqlite'
+            for i in range(2):
+                cache=IntersectionCache(p)
+                for dx in (1,2):
+                    movers={'b':b.translate((dx,0,0))}
+                    poses={'b':((dx,0,0),0)}
+                    expected=scan({'a':a},movers,.001)
+                    self.assertGreater(expected[0][1],0)
+                    self.assertEqual(expected,scan({'a':a},movers,.001,transforms=poses,
+                                                  persistent=cache,identities=ids))
+                self.assertEqual((cache.hits,cache.misses),(0,2) if i==0 else (2,0))
+                cache.close()
