@@ -1037,7 +1037,9 @@ def exhaust_manifold_turbine_housing():
     q=q.union(collector)
     q=q.union(cyl(TM['turbine_outer_radius'],TM['turbine_axial_length'],turbine_center(),'x'))
     for void in exhaust_gas_voids(): q=q.cut(void)
-    return q
+    # CHRA shaft opening through the previously closed positive-X end.
+    _,y,z=turbine_center()
+    return q.cut(cyl(TM['turbo_shaft_bore_radius'],6,(18,y,z),'x'))
 
 @cached_shape
 def exhaust_manifold_gasket():
@@ -1050,6 +1052,97 @@ def exhaust_manifold_gasket():
 def exhaust_shapes():
     return {'exhaust_manifold_turbine_housing':exhaust_manifold_turbine_housing(),
             'exhaust_manifold_gasket':exhaust_manifold_gasket()}
+
+def turbo_world(q):
+    return q.translate(turbine_center())
+
+@cached_shape
+def turbo_center_housing():
+    x=TM['turbo_center_x']; h=TM['turbo_center_length']
+    q=cyl(TM['turbo_center_radius'],h,(x,0,0),'x')
+    q=q.cut(cyl(TM['turbo_shaft_bore_radius'],h+2,(x,0,0),'x'))
+    # Radial oil ports, terminating at the bearing bore.
+    q=q.cut(cyl(2.5,28,(x,0,14))).cut(cyl(4,28,(x,0,-14)))
+    return turbo_world(q)
+
+def compressor_voids():
+    lo,hi=TM['turbo_compressor_cavity_x']
+    x=TM['turbo_compressor_x']
+    return [cyl(TM['turbo_compressor_cavity_radius'],hi-lo,((lo+hi)/2,0,0),'x'),
+            cyl(TM['turbo_compressor_inlet_radius'],8,(98,0,0),'x'),
+            cyl(TM['turbo_shaft_bore_radius'],6,(57,0,0),'x'),
+            # Outlet on the side away from the exhaust collector.
+            cyl(TM['turbo_compressor_outlet_radius'],30,(x,-39,0),'y')]
+
+@cached_shape
+def turbo_compressor_housing():
+    x=TM['turbo_compressor_x']
+    q=cyl(TM['turbo_compressor_radius'],TM['turbo_compressor_length'],(x,0,0),'x')
+    q=q.union(cyl(23,24,(x,-46,0),'y'))
+    for void in compressor_voids(): q=q.cut(void)
+    return turbo_world(q)
+
+def turbo_wheel(x,r,n):
+    """Estimated swept-back planar blades integral with backplate/hub."""
+    w=TM['turbo_wheel_width']
+    q=cyl(r-1,2,(x-w/2+1,0,0),'x').union(cyl(8,w,(x,0,0),'x'))
+    for i in range(n):
+        a=2*math.pi*i/n
+        points=[]
+        for rr,off in [(7,0),(r*.6,.10),(r,.26),(r,.34),(r*.6,.19),(7,.13)]:
+            points.append((rr*math.cos(a+off),rr*math.sin(a+off)))
+        blade=cq.Workplane('YZ').polyline(points).close().extrude(w-1).translate((x-w/2+1,0,0))
+        q=q.union(blade)
+    return q
+
+@cached_shape
+def turbo_rotor():
+    lo,hi=TM['turbo_shaft_x']
+    q=cyl(TM['turbo_shaft_radius'],hi-lo,((lo+hi)/2,0,0),'x')
+    for prefix in ('turbine','compressor'):
+        q=q.union(turbo_wheel(TM['turbo_'+prefix+'_wheel_x'],
+                             TM['turbo_'+prefix+'_wheel_radius'],
+                             TM['turbo_'+prefix+'_blades']))
+    return q
+
+def turbo_swept_envelope():
+    """Conservative full revolution of both blade disks and shaft, local X."""
+    lo,hi=TM['turbo_shaft_x']
+    q=cyl(TM['turbo_shaft_radius'],hi-lo,((lo+hi)/2,0,0),'x')
+    for prefix in ('turbine','compressor'):
+        q=q.union(cyl(TM['turbo_'+prefix+'_wheel_radius'],TM['turbo_wheel_width'],
+                      (TM['turbo_'+prefix+'_wheel_x'],0,0),'x'))
+    return q
+
+@cached_shape
+def turbo_vnt_ring():
+    # Fixed nozzle-ring envelope with schematic inward vane tabs.
+    x=TM['turbo_vnt_x'];w=TM['turbo_vnt_width']
+    q=cyl(TM['turbo_vnt_outer_radius'],w,(x,0,0),'x').cut(
+        cyl(TM['turbo_vnt_inner_radius'],w+2,(x,0,0),'x'))
+    return turbo_world(q)
+
+@cached_shape
+def turbo_vacuum_actuator():
+    # Integrated canister and rod attached to lower CHRA surface.
+    x=TM['turbo_center_x']
+    r=TM['turbo_actuator_radius'];h=TM['turbo_actuator_length']
+    q=cyl(r,h,(x,0,-27-h/2-8))
+    q=q.union(cyl(3,8,(x,0,-31)))
+    return turbo_world(q)
+
+def turbo_fixed_shapes():
+    return {'turbo_center_housing':turbo_center_housing(),
+            'turbo_compressor_housing':turbo_compressor_housing(),
+            'turbo_vnt_ring':turbo_vnt_ring(),
+            'turbo_vacuum_actuator':turbo_vacuum_actuator()}
+
+def turbo_pose(phase=0):
+    return turbine_center(),phase%360
+
+def turbo_advance(phase,elapsed_seconds,rpm):
+    """Independent illustrative rotor clock, not a crank ratio."""
+    return (phase+elapsed_seconds*rpm*6)%360
 
 def mesh(q):
     v,f=q.val().tessellate(.35,.15)
@@ -1065,6 +1158,9 @@ def build():
     shapes.update(timing_shapes())
     shapes.update(lubrication_shapes())
     shapes.update(exhaust_shapes())
+    shapes.update(turbo_fixed_shapes())
+    shapes['turbo_rotor']=turbo_rotor()
+    colors.update(turbo_center_housing='#78838c',turbo_compressor_housing='#a2afb9',turbo_rotor='#c6b18c',turbo_vnt_ring='#ad9370',turbo_vacuum_actuator='#737d85')
     colors.update(exhaust_manifold_turbine_housing='#88776b',exhaust_manifold_gasket='#b4a99c')
     colors.update(oil_filter_adapter='#8999a7',oil_filter='#c6a65e',oil_filter_cap='#404952')
     shapes.update(pump_shapes())
@@ -1111,10 +1207,12 @@ def build():
     for k,name,loc,angle in pump_poses(0):
         add(k,name,loc,angle)
     for k in exhaust_shapes(): add(k,k)
+    for k in turbo_fixed_shapes(): add(k,k)
+    add('turbo_rotor','turbo_rotor',*turbo_pose())
     ass.export(str(ROOT/'exports/bmm.step'))
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))
-    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)},'oil_flow':oil_flow_graph()},separators=(',',':')))
+    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)},'oil_flow':oil_flow_graph(),'turbo_origin':turbine_center()},separators=(',',':')))
     template=(ROOT/'viewer/template.html').read_text()
     (ROOT/'viewer/index.html').write_text(template.replace('__GEOMETRY__',(ROOT/'viewer/geometry.json').read_text()))
     print('Exported',len(scene.geometry),'components')

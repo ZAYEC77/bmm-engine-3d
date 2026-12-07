@@ -1,0 +1,65 @@
+import pytest
+import cadquery as cq
+from models.build import (TM,turbo_rotor,turbo_fixed_shapes,turbo_swept_envelope,
+    turbo_pose,turbo_advance,turbo_world,exhaust_manifold_turbine_housing,
+    compressor_voids)
+from models.collision_audit import prepare,moving,placed,overlap,volume
+
+def test_turbo_rotor_single_solid():
+    for q in [turbo_rotor(),*turbo_fixed_shapes().values()]:
+        assert q.val().isValid()
+        assert len(q.solids().vals())==1
+
+def test_turbo_rotor_mount():
+    fixed=turbo_fixed_shapes()
+    chra=fixed['turbo_center_housing']
+    turbine=exhaust_manifold_turbine_housing()
+    compressor=fixed['turbo_compressor_housing']
+    assert turbine.val().distance(chra.val())==pytest.approx(0,abs=1e-6)
+    assert chra.val().distance(compressor.val())==pytest.approx(0,abs=1e-6)
+    assert chra.val().distance(fixed['turbo_vacuum_actuator'].val())==pytest.approx(0,abs=1e-6)
+
+def test_turbo_rotor_swept_clearance():
+    envelope=turbo_swept_envelope()
+    rotor=turbo_rotor()
+    assert volume(rotor)-overlap(rotor,envelope)<.001
+    swept=turbo_world(envelope)
+    fixed,templates,shaft=prepare()
+    for name,q in fixed.items():
+        assert overlap(swept,q)<=.001,name
+    for deg in range(0,721,15):
+        for name,q in moving(templates,shaft,deg).items():
+            if name!='turbo_rotor':
+                assert overlap(swept,q)<=.001,(deg,name)
+    for phase in range(0,360,5):
+        q=placed(rotor,*turbo_pose(phase))
+        assert volume(q)-overlap(q,swept)<.001
+
+def test_turbo_rotor_independent_kinematics():
+    assert turbo_advance(0,.25,120)==pytest.approx(180)
+    assert turbo_advance(35,1,0)==35
+    assert turbo_advance(0,.5,120)==pytest.approx(0)
+    fixed,templates,shaft=prepare()
+    for deg in (0,15,720):
+        transforms={}
+        parts=moving(templates,shaft,deg,transforms)
+        assert transforms['turbo_rotor']==turbo_pose(0)
+        assert len(parts)+len(fixed)==126
+
+def test_turbo_gas_path():
+    cavity,inlet,shaft,outlet=compressor_voids()
+    assert overlap(cavity,inlet)>0
+    assert overlap(cavity,outlet)>0
+    assert overlap(cavity,shaft)>0
+    housing=turbo_fixed_shapes()['turbo_compressor_housing']
+    for q in (cavity,inlet,shaft,outlet):
+        assert overlap(housing,turbo_world(q))<=.001
+
+def test_turbo_step_roundtrip(tmp_path):
+    for name,q in {**turbo_fixed_shapes(),'rotor':turbo_rotor()}.items():
+        path=tmp_path/(name+'.step')
+        cq.exporters.export(q,str(path))
+        restored=cq.importers.importStep(str(path))
+        assert restored.val().isValid(),name
+        assert len(restored.solids().vals())==1
+        assert volume(restored)==pytest.approx(volume(q),rel=1e-6)

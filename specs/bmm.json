@@ -531,6 +531,39 @@
     "turbine_axial_length": 40,
     "turbine_cavity_radius": 32,
     "turbine_cavity_length": 32,
-    "turbine_outlet_radius": 20
+    "turbine_outlet_radius": 20,
+    "turbo_shaft_radius": 4,
+    "turbo_shaft_bore_radius": 4.2,
+    "turbo_shaft_x": [
+      -12,
+      91
+    ],
+    "turbo_center_x": 37.5,
+    "turbo_center_length": 35,
+    "turbo_center_radius": 27,
+    "turbo_compressor_x": 77.5,
+    "turbo_compressor_length": 45,
+    "turbo_compressor_radius": 47,
+    "turbo_compressor_cavity_radius": 34,
+    "turbo_compressor_cavity_x": [
+      59,
+      96
+    ],
+    "turbo_compressor_inlet_radius": 21,
+    "turbo_compressor_outlet_radius": 19,
+    "turbo_turbine_wheel_x": -6,
+    "turbo_compressor_wheel_x": 80,
+    "turbo_turbine_wheel_radius": 29,
+    "turbo_compressor_wheel_radius": 31,
+    "turbo_wheel_width": 10,
+    "turbo_turbine_blades": 9,
+    "turbo_compressor_blades": 12,
+    "turbo_vnt_x": 10,
+    "turbo_vnt_width": 6,
+    "turbo_vnt_inner_radius": 30,
+    "turbo_vnt_outer_radius": 31.5,
+    "turbo_actuator_radius": 26,
+    "turbo_actuator_length": 35,
+    "turbo_demo_rpm": 120
   }
 }
