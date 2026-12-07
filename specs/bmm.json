@@ -289,11 +289,15 @@
     "tappet_height": 10,
     "spring_outer_radius": 10,
     "spring_inner_radius": 7,
-    "spring_height": 25,
+    "spring_height": 23,
     "injector_y": 32,
     "injector_radius": 9,
     "rocker_axis_y": 19,
-    "rocker_axis_z": 104,
-    "injector_lift": 3
+    "rocker_axis_z": 117,
+    "injector_lift": 3,
+    "valve_closed_z": 1,
+    "tappet_closed_z": 52,
+    "plunger_bore_radius": 5.1,
+    "plunger_bore_depth": 5
   }
 }

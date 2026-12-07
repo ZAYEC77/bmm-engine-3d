@@ -275,7 +275,9 @@ def spring():
 
 def injector():
     q=cyl(4,18,(0,0,9)).union(cyl(VM['injector_radius'],34,(0,0,35)))
-    return q.union(box(12,16,14,(0,8,44)))
+    q=q.union(box(12,16,14,(0,8,44)))
+    depth=VM['plunger_bore_depth']
+    return q.cut(cyl(VM['plunger_bore_radius'],depth+1,(0,0,52-depth/2+.5)))
 
 def injector_plunger():
     return cyl(5,14,(0,0,7))
@@ -292,9 +294,9 @@ def top_poses(deg):
     for i,x in enumerate(XS):
         for kind,dx in [('intake',-HM['valve_x_offset']),('exhaust',HM['valve_x_offset'])]:
             lift=event_lift(deg,i,kind)
-            loc=(x+dx,0,HEAD_Z+4-lift)
+            loc=(x+dx,0,HEAD_Z+VM['valve_closed_z']-lift)
             yield 'valve',f'valve_{kind}_{i+1}',loc,0
-            yield 'tappet',f'tappet_{kind}_{i+1}',(x+dx,0,HEAD_Z+51-lift),0
+            yield 'tappet',f'tappet_{kind}_{i+1}',(x+dx,0,HEAD_Z+VM['tappet_closed_z']-lift),0
             yield 'valve_spring',f'spring_{kind}_{i+1}',(x+dx,0,HEAD_Z+21),0
         y=VM['injector_y']
         yield 'injector',f'injector_{i+1}',(x,y,HEAD_Z),0

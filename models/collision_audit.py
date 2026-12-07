@@ -93,7 +93,7 @@ def main():
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(report,indent=2)+'\n')
     print(f"{len(report['collision_pairs'])} colliding pairs; report: {args.output}")
-    for item in report['collision_pairs'][:15]:
+    for item in report['collision_pairs']:
         print(f"{item['parts']}: {item['max_overlap_mm3']:.4f} mm3 at {item['angle_deg']} deg")
     return int(args.strict and bool(report['collision_pairs']))
 
