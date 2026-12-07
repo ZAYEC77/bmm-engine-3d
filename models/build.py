@@ -1726,6 +1726,10 @@ def valve_cover():
     bottom=HEAD_Z+HM['head_height'];roof=cover_roof_z()
     q=box(l,w,h,(0,0,bottom+h/2))
     q=q.cut(box(l-2*t,w-2*t,h,(0,0,bottom+h/2-t)))
+    # End-wall reliefs continue the head cam tunnel and clear the full
+    # rocker pivot shaft. Cut only the cover, not either rotating assembly.
+    q=q.cut(cyl(VM['cam_base_radius']+AM['cover_cam_radial_clearance'],l+2,(0,HM['cam_axis_y'],CAM_Z),'x'))
+    q=q.cut(cyl(VM['rocker_pivot_radius']+AM['cover_rocker_radial_clearance'],l+2,(0,VM['rocker_axis_y'],HEAD_Z+VM['rocker_axis_z']),'x'))
     for x,y,outer,inner,neck in [
         (*AM['filler_xy'],AM['filler_neck_outer_radius'],AM['filler_neck_inner_radius'],AM['filler_neck_height']),
         (*AM['breather_cover_xy'],AM['breather_od']/2,AM['breather_id']/2,AM['breather_neck_height'])]:

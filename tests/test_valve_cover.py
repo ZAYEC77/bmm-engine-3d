@@ -35,6 +35,11 @@ def test_cover_moving_clearance(deg):
     parts=moving(templates,shaft,deg)
     assert len(fixed)+len(parts)==163
     q=fixed['valve_cover']
+    # Explicit positive clearance for both previously intersecting shafts.
+    for name in ('camshaft','rocker_axis'):
+        v=parts[name]
+        assert overlap(q,v)<=.001,name
+        assert q.val().distance(v.val())>0,name
     for name,v in parts.items():
         a=q.val().BoundingBox();b=v.val().BoundingBox()
         if a.xmax<=b.xmin or b.xmax<=a.xmin or a.ymax<=b.ymin or b.ymax<=a.ymin or a.zmax<=b.zmin or b.zmax<=a.zmin:

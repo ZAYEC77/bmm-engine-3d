@@ -812,6 +812,8 @@
     "breather_high_z": 450,
     "breather_duct_x": 250,
     "breather_duct_boss_height": 45,
-    "cover_status": "estimated hollow shell; integrated breather and filler neck, no PCV calibration"
+    "cover_status": "estimated hollow shell; integrated breather and filler neck, no PCV calibration",
+    "cover_cam_radial_clearance": 1,
+    "cover_rocker_radial_clearance": 0.25
   }
 }
