@@ -7,7 +7,7 @@ from models.collision_audit import placed,overlap
 
 def test_sump_single_solid():
     shapes=lubrication_shapes()
-    assert set(shapes)=={'oil_sump','oil_sump_gasket','oil_drain_plug','oil_pickup_tube','oil_pickup_strainer'}
+    assert set(shapes)=={'oil_sump','oil_sump_gasket','oil_drain_plug','oil_pickup_tube','oil_pickup_strainer','oil_pump_housing','oil_pump_cover'}
     for name,q in shapes.items():
         assert q.val().isValid(),name
         assert len(q.solids().vals())==1,name

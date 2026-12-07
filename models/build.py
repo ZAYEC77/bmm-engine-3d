@@ -651,12 +651,94 @@ def oil_pickup_strainer():
                     (x+dx,y+dy,z+wall/2)))
     return q
 
+def pump_centers():
+    x=LM['pump_gear_x']
+    z=LM['pump_center'][2]
+    r=LM['pump_gear_pitch_radius']
+    return ((x,-r,z),(x,r,z))
+
+def pump_front():
+    return LM['pump_center'][0]-LM['pump_dimensions'][0]/2
+
+def pump_chamber_void():
+    front=pump_front()
+    depth=LM['pump_chamber_depth']
+    q=None
+    for _,y,z in pump_centers():
+        chamber=cyl(LM['pump_chamber_radius'],depth+1,(front+(depth-1)/2,y,z),'x')
+        q=chamber if q is None else q.union(chamber)
+    return q
+
+def pump_suction_void():
+    # Opens into the upper side of the two intersecting chamber bores.
+    x,y,z=LM['pickup_outlet_xyz']
+    start=LM['pump_gear_x']
+    return cyl(LM['pump_suction_diameter']/2,x-start+1,(start+(x-start+1)/2,y,z),'x')
+
+def pump_discharge_void():
+    # Separate lower port; future discharge gallery remains provisional.
+    x=LM['pump_gear_x']
+    z=LM['pump_center'][2]
+    bottom=z-LM['pump_dimensions'][2]/2
+    end=z-5
+    return cyl(LM['pump_discharge_diameter']/2,end-bottom+1,(x,0,(bottom+end-1)/2))
+
+@cached_shape
+def oil_pump_housing():
+    q=box(*LM['pump_dimensions'],LM['pump_center'])
+    q=q.cut(pump_chamber_void()).cut(pump_suction_void()).cut(pump_discharge_void())
+    front=pump_front()
+    for _,y,z in pump_centers():
+        q=q.cut(cyl(LM['pump_shaft_bore_radius'],18,(front+9,y,z),'x'))
+    return q
+
+@cached_shape
+def oil_pump_cover():
+    _,w,h=LM['pump_dimensions']
+    t=LM['pump_cover_thickness']
+    front=pump_front()
+    z=LM['pump_center'][2]
+    q=box(t,w,h,(front-t/2,0,z))
+    for _,y,z in pump_centers():
+        q=q.cut(cyl(LM['pump_shaft_bore_radius'],t+2,(front-t/2,y,z),'x'))
+    return q
+
+@cached_shape
+def oil_pump_gear():
+    # Narrow clearance-fit radial lobes, NOT involute/conjugate teeth.
+    n=LM['pump_gear_teeth']
+    samples=LM['pump_gear_samples_per_tooth']
+    period=2*math.pi/n
+    points=[]
+    for j in range(n*samples):
+        a=j*2*math.pi/(n*samples)
+        u=(a+period/2)%period-period/2
+        half=LM['pump_tooth_half_angle']
+        f=(1+math.cos(math.pi*u/half))/2 if abs(u)<half else 0
+        r=LM['pump_gear_root_radius']+(LM['pump_gear_tip_radius']-LM['pump_gear_root_radius'])*f
+        points.append((r*math.cos(a),r*math.sin(a)))
+    w=LM['pump_gear_width']
+    q=cq.Workplane('YZ').polyline(points).close().extrude(w).translate((-w/2,0,0))
+    lo=LM['pump_shaft_x_min']-LM['pump_gear_x']
+    hi=LM['pump_shaft_x_max']-LM['pump_gear_x']
+    return q.union(cyl(LM['pump_shaft_radius'],hi-lo,((hi+lo)/2,0,0),'x'))
+
+def pump_shapes():
+    q=oil_pump_gear()
+    return {'oil_pump_drive_gear':q,'oil_pump_driven_gear':q}
+
+def pump_poses(deg):
+    a,b=pump_centers()
+    yield 'oil_pump_drive_gear','oil_pump_drive_gear',a,-deg
+    yield 'oil_pump_driven_gear','oil_pump_driven_gear',b,deg+180/LM['pump_gear_teeth']
+
 def lubrication_shapes():
     """Fixed physical solids in engine coordinates."""
     return {'oil_sump':oil_sump(),'oil_sump_gasket':oil_sump_gasket(),
             'oil_drain_plug':oil_drain_plug(),
             'oil_pickup_tube':oil_pickup_tube(),
-            'oil_pickup_strainer':oil_pickup_strainer()}
+            'oil_pickup_strainer':oil_pickup_strainer(),
+            'oil_pump_housing':oil_pump_housing(),'oil_pump_cover':oil_pump_cover()}
 
 def mesh(q):
     v,f=q.val().tessellate(.35,.15)
@@ -671,6 +753,8 @@ def build():
     shapes.update(top_shapes())
     shapes.update(timing_shapes())
     shapes.update(lubrication_shapes())
+    shapes.update(pump_shapes())
+    colors.update(oil_pump_housing='#73818e',oil_pump_cover='#8594a0',oil_pump_drive_gear='#c2a773',oil_pump_driven_gear='#c2a773')
     colors.update(oil_sump='#657382',oil_sump_gasket='#373a40',oil_drain_plug='#a4a9af',oil_pickup_tube='#b0a17e',oil_pickup_strainer='#a5b2bb')
     colors.update(timing_crank_sprocket='#a2a9ae',timing_cam_sprocket='#a2a9ae',
                   timing_tensioner='#929da8',timing_idler='#929da8',
@@ -710,10 +794,12 @@ def build():
         add(k,name,loc,angle)
     for k in lubrication_shapes():
         add(k,k)
+    for k,name,loc,angle in pump_poses(0):
+        add(k,name,loc,angle)
     ass.export(str(ROOT/'exports/bmm.step'))
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))
-    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD)},separators=(',',':')))
+    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)}},separators=(',',':')))
     template=(ROOT/'viewer/template.html').read_text()
     (ROOT/'viewer/index.html').write_text(template.replace('__GEOMETRY__',(ROOT/'viewer/geometry.json').read_text()))
     print('Exported',len(scene.geometry),'components')
