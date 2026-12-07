@@ -18,10 +18,11 @@ def test_mounts_and_rotation():
     for q in shapes.values():
         assert q.val().isValid()
         assert len(q.solids().vals())==1
+    initial=list(timing_poses(0))
     for deg in range(0,721,30):
         poses=list(timing_poses(deg))
-        assert poses[0][3]==-deg
-        assert poses[1][3]==-deg/2
+        assert poses[0][3]-initial[0][3]==pytest.approx(-deg)
+        assert poses[1][3]-initial[1][3]==pytest.approx(-deg/2)
         for (k,name,loc,angle),shaft in zip(poses,shafts):
             assert overlap(placed(shapes[k],loc,angle),shaft)<=.001
             a,b=placed(shapes[k],loc).val().BoundingBox(),shaft.val().BoundingBox()

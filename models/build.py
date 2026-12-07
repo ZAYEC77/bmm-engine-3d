@@ -4,10 +4,10 @@ from pathlib import Path
 import cadquery as cq
 if __package__:
     from models.geometry_cache import cached_shape
-    from models.timing_drive import layout, Arc
+    from models.timing_drive import layout, Arc, wheel_kinematics
 else:
     from geometry_cache import cached_shape
-    from timing_drive import layout, Arc
+    from timing_drive import layout, Arc, wheel_kinematics
 import numpy as np
 import trimesh
 ROOT=Path(__file__).resolve().parents[1]
@@ -506,11 +506,12 @@ def timing_shapes():
 
 def timing_poses(deg):
     x=TD['belt_x']
-    yield 'timing_crank_sprocket','timing_crank_sprocket',(x,0,0),-deg
-    yield 'timing_cam_sprocket','timing_cam_sprocket',(x,0,CAM_Z),-deg/2
-    _,centers=timing_layout()
-    for k,i in [('timing_tensioner',4),('timing_idler',3),('timing_water_pump',1)]:
-        yield k,k,(x,*centers[i]),0
+    path,centers=timing_layout()
+    motion=wheel_kinematics(path,TD)
+    for k,i in [('timing_crank_sprocket',0),('timing_cam_sprocket',2),
+                ('timing_tensioner',4),('timing_idler',3),('timing_water_pump',1)]:
+        phase,ratio=motion[k]
+        yield k,k,(x,*centers[i]),phase+ratio*deg
     yield 'timing_belt','timing_belt',(x,0,0),0
 
 def mesh(q):
@@ -564,7 +565,7 @@ def build():
     ass.export(str(ROOT/'exports/bmm.step'))
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))
-    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)}},separators=(',',':')))
+    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD)},separators=(',',':')))
     template=(ROOT/'viewer/template.html').read_text()
     (ROOT/'viewer/index.html').write_text(template.replace('__GEOMETRY__',(ROOT/'viewer/geometry.json').read_text()))
     print('Exported',len(scene.geometry),'components')

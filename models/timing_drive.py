@@ -137,3 +137,42 @@ def layout(spec,cam_z):
         else:
             lo,elo=mid,error
     raise ValueError('belt length solver did not converge')
+
+
+def wheel_kinematics(path,spec):
+    """Return initial angles (degrees) and signed wheel/crank ratios.
+
+    Belt tooth zero is at s=0. A sprocket groove (half a tooth period
+    after a crown in the local profile) aligns with that periodic tooth
+    lattice on its contact arc. Angles are about the common +X axis.
+    """
+    result={}
+    length=0.0
+    names=('timing_crank_sprocket','timing_water_pump','timing_cam_sprocket',
+           'timing_idler','timing_tensioner')
+    counts=(spec['crank_teeth'],spec['pump_teeth'],spec['cam_teeth'],None,None)
+    r_crank=spec['crank_teeth']*spec['pitch']/TAU
+    for i,segment in enumerate(path.segments):
+        if isinstance(segment,Arc):
+            j=i//2
+            count=counts[j]
+            if count is not None:
+                period=TAU/count
+                phase=(segment.start_angle-length/segment.radius-period/2)%period
+                ratio=-r_crank/segment.radius
+            else:
+                phase=0.0
+                ratio=-r_crank/segment.radius
+            result[names[j]]=(math.degrees(phase),ratio)
+        length+=segment.length
+    return result
+
+def belt_travel(spec,deg):
+    """Signed displacement along the oriented pitch path, in mm."""
+    return -spec['crank_teeth']*spec['pitch']*deg/360
+
+def tooth_samples(path,spec,deg):
+    """Periodic tooth center and local frame; tooth indices are material labels."""
+    travel=belt_travel(spec,deg)
+    return tuple(path.sample_at_s(j*spec['pitch']+travel)
+                 for j in range(spec['belt_teeth']))
