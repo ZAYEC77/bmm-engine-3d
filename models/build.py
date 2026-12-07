@@ -1535,15 +1535,57 @@ def accessory_mount_bracket():
     # Flat side of block skirt at Y=95, two pads at unit ears.
     return box(24,10,148,(-150,100,0))
 
+def accessory_belt_layout():
+    v=AM
+    centers=((0,0),tuple(v['ac_center'][1:]),tuple(v['alternator_center'][1:]),tuple(v['tensioner_yz']))
+    d=v['damper_groove_depth']/2
+    radii=(v['damper_outer_radius']-d,v['ac_pulley_radius']-d,
+           v['alternator_pulley_radius']-d,
+           -(v['tensioner_radius']-v['belt_outer_offset']+v['tensioner_back_clearance']))
+    return solve_path(centers,radii)
+
+@cached_shape
+def accessory_belt():
+    path=accessory_belt_layout()
+    w=AM['belt_width'];out=AM['belt_outer_offset'];inside=AM['belt_backing_inner_offset']
+    def band(a,b,x,width):
+        solid=cq.Solid.extrudeLinear(belt_wire(path,a,x),[belt_wire(path,b,x)],cq.Vector(width,0,0))
+        return cq.Workplane('XY').newObject([solid])
+    q=band(out,inside,-w/2,w)
+    # Narrow rectangular longitudinal ribs provide clearance within the
+    # trapezoidal pulley grooves; overlap the backing for a true single solid.
+    rw=AM['belt_rib_width']
+    for x in damper_groove_centers():
+        q=q.union(band(inside-AM['belt_rib_overlap'],AM['belt_rib_tip_offset'],x-rw/2,rw))
+    return q.translate((AM['damper_x'],0,0))
+
+@cached_shape
+def accessory_tensioner_arm():
+    y,z=AM['tensioner_yz']
+    # Integral axle runs through the roller bore, supported by a fixed
+    # schematic arm seated on the existing bracket upper face Z=74.
+    lo=AM['damper_x']-AM['tensioner_width']/2
+    hi=-145
+    q=cyl(AM['tensioner_axle_radius'],hi-lo,((lo+hi)/2,y,z),'x')
+    return q.union(box(12,10,z-74,(-150,y,(z+74)/2)))
+
+@cached_shape
+def accessory_tensioner_roller():
+    return cyl(AM['tensioner_radius'],AM['tensioner_width'],axis='x').cut(
+        cyl(AM['tensioner_bore_radius'],AM['tensioner_width']+2,axis='x'))
+
 def accessory_fixed_shapes():
     return {'accessory_mount_bracket':accessory_mount_bracket(),
             'alternator_housing':alternator_housing(),
-            'ac_compressor_housing':ac_compressor_housing()}
+            'ac_compressor_housing':ac_compressor_housing(),
+            'accessory_tensioner_arm':accessory_tensioner_arm(),
+            'accessory_belt':accessory_belt()}
 
 def accessory_unit_moving_shapes():
     return {'alternator_rotor':alternator_rotor(),
             'alternator_pulley':alternator_pulley(),
-            'ac_compressor_pulley':ac_compressor_pulley()}
+            'ac_compressor_pulley':ac_compressor_pulley(),
+            'accessory_tensioner_roller':accessory_tensioner_roller()}
 
 def accessory_motion():
     ax,ay,az=AM['alternator_center']
@@ -1553,7 +1595,9 @@ def accessory_motion():
     d=AM['damper_groove_depth']/2
     ra=(AM['damper_outer_radius']-d)/(AM['alternator_pulley_radius']-d)
     rc=(AM['damper_outer_radius']-d)/(AM['ac_pulley_radius']-d)
-    return {'alternator_rotor':((ax,ay,az),-ra),
+    roller_ratio=-(AM['damper_outer_radius']-d)/accessory_belt_layout().segments[6].radius
+    return {'accessory_tensioner_roller':((x,*AM['tensioner_yz']),roller_ratio),
+            'alternator_rotor':((ax,ay,az),-ra),
             'alternator_pulley':((x,ay,az),-ra),
             'ac_compressor_pulley':((x,cy,cz),-rc)}
 
@@ -1584,6 +1628,7 @@ def build():
     shapes.update(accessory_shapes())
     shapes.update(accessory_fixed_shapes())
     shapes.update(accessory_unit_moving_shapes())
+    colors.update(accessory_tensioner_arm='#87939b',accessory_tensioner_roller='#9aa5ae',accessory_belt='#303438')
     colors.update(accessory_mount_bracket='#87939b',alternator_housing='#a3adb5',alternator_rotor='#a78b61',alternator_pulley='#77848d',ac_compressor_housing='#a3adb5',ac_compressor_pulley='#77848d')
     colors.update(accessory_crank_damper_hub='#89939b',accessory_crank_damper_ring='#68747f',accessory_crank_damper_elastomer='#303438')
     colors.update(turbo_oil_feed_line='#b9a46e',turbo_oil_return_line='#b9a46e',turbo_support='#747f88')

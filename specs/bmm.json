@@ -723,6 +723,22 @@
       -65,
       65
     ],
-    "unit_motion_status": "provisional crank-driven ideal ratios before belt installation"
+    "unit_motion_status": "ideal signed pitch-radius ratios; no slip or freewheel",
+    "belt_width": 23,
+    "belt_thickness": 4.5,
+    "belt_outer_offset": -4,
+    "belt_backing_inner_offset": -1.15,
+    "belt_rib_tip_offset": 0.5,
+    "belt_rib_width": 0.9,
+    "belt_rib_overlap": 0.2,
+    "tensioner_yz": [
+      100,
+      105
+    ],
+    "tensioner_radius": 32.5,
+    "tensioner_width": 25,
+    "tensioner_back_clearance": 0.15,
+    "tensioner_axle_radius": 5,
+    "tensioner_bore_radius": 5.1
   }
 }
