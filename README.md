@@ -1,8 +1,8 @@
-# BMM engine 3D — MVP 0.10
+# BMM engine 3D — MVP 0.11
 
 Parametric educational reconstruction of the VW EA188 2.0 TDI PD BMM engine (Škoda Octavia II). Not OEM CAD or a manufacturing drawing.
 
-[Interactive viewer](https://zayec77.github.io/bmm-engine-3d/) · [v0.10 validation report](docs/validation-v0.10.md) · [v0.9 validation report](docs/validation-v0.9.md) · [Collision report](https://zayec77.github.io/bmm-engine-3d/downloads/collisions.json)
+[Interactive viewer](https://zayec77.github.io/bmm-engine-3d/) · [v0.11 validation report](docs/validation-v0.11.md) · [v0.10 validation report](docs/validation-v0.10.md) · [v0.9 validation report](docs/validation-v0.9.md) · [Collision report](https://zayec77.github.io/bmm-engine-3d/downloads/collisions.json)
 
 ## Build
 
@@ -21,10 +21,10 @@ Open `viewer/index.html` in a WebGL browser after building. Three.js is loaded f
 
 ## Scope
 
-103 components: cranktrain, block, head and gasket, 12-lobe camshaft, eight valves/tappets/helical springs, four PD injector linkages and common rocker axis; six timing-drive bodies (22T crank and pump, 44T cam, two smooth rollers and a single 104-tooth belt). The live viewer animates the belt in material coordinates. The physical audit rebuilds the belt at 49 sampled crank angles including 720°. Sampled geometric interference audit; not a continuous clearance, stress, manufacturing or OEM tolerance validation. Not for machining or repair decisions.
+119 components: cranktrain, block, head and gasket, 12-lobe camshaft, eight valves/tappets/helical springs, four PD injector linkages and common rocker axis; six timing-drive bodies (22T crank and pump, 44T cam, two smooth rollers and a single 104-tooth belt). Sixteen lubrication bodies add the sump, seal, drain plug, pickup and strainer, schematic gear pump and chain drive, and cartridge filter assembly. Local oil galleries are voids in the existing block, gasket and head; a separate illustrative flow overlay distinguishes modeled local passages from conceptual links. The live viewer animates the belt in material coordinates. The physical audit rebuilds the belt at 49 sampled crank angles including 720°. Sampled geometric interference audit; not a continuous clearance, stress, manufacturing or OEM tolerance validation. Not for machining or repair decisions.
 
 ## Roadmap
 
-Next: v0.11 lubrication (specification first, then staged implementation), then turbo/manifolds, accessories, exploded view and v1.0 assembly validation. See [AGENTS.md](AGENTS.md) for current priorities.
+Next: v0.12 turbocharger and intake/exhaust manifolds (specification first, then staged implementation), then accessories, exploded view and v1.0 assembly validation. See [AGENTS.md](AGENTS.md) for current priorities.
 
 Parameter provenance is in `specs/bmm.json`.
