@@ -1643,18 +1643,86 @@ def air_filter_shapes():
     return {'air_filter_box':air_filter_box(),'air_filter_lid':air_filter_lid(),
             'air_filter_element':air_filter_element(),'air_filter_to_turbo_duct':air_filter_to_turbo_duct()}
 
+def tandem_mount_x():
+    return HM['head_length']/2
+
+def tandem_drive_origin():
+    return (tandem_mount_x()+8,0,CAM_Z)
+
+@cached_shape
+def tandem_pump_housing():
+    x=tandem_mount_x();l=AM['tandem_length']
+    q=box(l,AM['tandem_width'],AM['tandem_height'],(x+l/2,0,CAM_Z))
+    # Integrated mounting flange contacts the existing head side walls.
+    q=q.union(box(6,HM['head_width'],30,(x+3,0,HEAD_Z+70)))
+    # Blind coaxial chamber clears the existing cam end and coupling.
+    q=q.cut(cyl(AM['tandem_bore_radius'],42,(x+20,0,CAM_Z),'x'))
+    # Separate local fuel and vacuum port cavities; no hydraulic internals.
+    for side in (-1,1):
+        y=side*AM['tandem_fuel_port_y']
+        z=CAM_Z+AM['tandem_fuel_port_z_offset']
+        q=q.cut(cyl(AM['tandem_fuel_port_radius'],17,(x+l-7.5,y,z),'x'))
+    q=q.cut(cyl(AM['tandem_vacuum_port_radius'],17,(x+l-7.5,0,CAM_Z+30),'x'))
+    return q
+
+@cached_shape
+def tandem_pump_drive():
+    l=AM['tandem_drive_length']
+    return cyl(AM['tandem_drive_radius'],l,(l/2,0,0),'x')
+
+def fuel_filter_center():
+    return (AM['fuel_filter_x'],AM['fuel_filter_y'],
+            AM['fuel_filter_top']-AM['fuel_filter_height']/2)
+
+@cached_shape
+def fuel_filter_housing():
+    x,y,z=fuel_filter_center();h=AM['fuel_filter_height']
+    r=AM['fuel_filter_diameter']/2;t=AM['fuel_filter_wall']
+    q=cyl(r,h,(x,y,z))
+    q=q.cut(cyl(r-t,h-2*t,(x,y,z)))
+    # Two upper pump connections and two open vehicle-side interfaces.
+    for dx in (0,22):
+        for side in (-1,1):
+            q=q.cut(cyl(AM['fuel_line_id']/2,2*t+2,
+                (x+dx,y+side*AM['tandem_fuel_port_y'],AM['fuel_filter_top']-t/2)))
+    return q
+
+def fuel_line_points(feed):
+    side=1 if feed else -1
+    y=side*AM['tandem_fuel_port_y']
+    z=CAM_Z+AM['tandem_fuel_port_z_offset']
+    x=AM['fuel_filter_x']
+    return [(tandem_mount_x()+AM['tandem_length'],y,z),
+            (x,y,z),(x,y,AM['fuel_filter_top'])]
+
+def fuel_line_sweep(feed,radius):
+    pts=fuel_line_points(feed)
+    a,b=map(cq.Vector,pts[:2])
+    return cq.Workplane(cq.Plane(origin=a,normal=b-a)).circle(radius).sweep(
+        rounded_oil_route(pts,AM['fuel_line_bend']),isFrenet=False)
+
+@cached_shape
+def fuel_line(feed):
+    return fuel_line_sweep(feed,AM['fuel_line_od']/2).cut(
+        fuel_line_sweep(feed,AM['fuel_line_id']/2))
+
+def tandem_fuel_shapes():
+    return {'tandem_pump_housing':tandem_pump_housing(),
+            'fuel_filter_housing':fuel_filter_housing(),
+            'fuel_supply_line':fuel_line(True),'fuel_return_line':fuel_line(False)}
+
 def accessory_fixed_shapes():
     return {'accessory_mount_bracket':accessory_mount_bracket(),
             'alternator_housing':alternator_housing(),
             'ac_compressor_housing':ac_compressor_housing(),
             'accessory_tensioner_arm':accessory_tensioner_arm(),
-            'accessory_belt':accessory_belt(),**air_filter_shapes()}
+            'accessory_belt':accessory_belt(),**air_filter_shapes(),**tandem_fuel_shapes()}
 
 def accessory_unit_moving_shapes():
     return {'alternator_rotor':alternator_rotor(),
             'alternator_pulley':alternator_pulley(),
             'ac_compressor_pulley':ac_compressor_pulley(),
-            'accessory_tensioner_roller':accessory_tensioner_roller()}
+            'accessory_tensioner_roller':accessory_tensioner_roller(),'tandem_pump_drive':tandem_pump_drive()}
 
 def accessory_motion():
     ax,ay,az=AM['alternator_center']
@@ -1665,7 +1733,8 @@ def accessory_motion():
     ra=(AM['damper_outer_radius']-d)/(AM['alternator_pulley_radius']-d)
     rc=(AM['damper_outer_radius']-d)/(AM['ac_pulley_radius']-d)
     roller_ratio=-(AM['damper_outer_radius']-d)/accessory_belt_layout().segments[6].radius
-    return {'accessory_tensioner_roller':((x,*AM['tensioner_yz']),roller_ratio),
+    return {'tandem_pump_drive':(tandem_drive_origin(),-.5),
+            'accessory_tensioner_roller':((x,*AM['tensioner_yz']),roller_ratio),
             'alternator_rotor':((ax,ay,az),-ra),
             'alternator_pulley':((x,ay,az),-ra),
             'ac_compressor_pulley':((x,cy,cz),-rc)}
@@ -1697,6 +1766,7 @@ def build():
     shapes.update(accessory_shapes())
     shapes.update(accessory_fixed_shapes())
     shapes.update(accessory_unit_moving_shapes())
+    colors.update(tandem_pump_housing='#9ca5ad',tandem_pump_drive='#8498a9',fuel_filter_housing='#8d969e',fuel_supply_line='#d0bc8b',fuel_return_line='#6386a5')
     colors.update(air_filter_box='#353d45',air_filter_lid='#424b54',air_filter_element='#c9ad74',air_filter_to_turbo_duct='#39434b')
     colors.update(accessory_tensioner_arm='#87939b',accessory_tensioner_roller='#9aa5ae',accessory_belt='#303438')
     colors.update(accessory_mount_bracket='#87939b',alternator_housing='#a3adb5',alternator_rotor='#a78b61',alternator_pulley='#77848d',ac_compressor_housing='#a3adb5',ac_compressor_pulley='#77848d')

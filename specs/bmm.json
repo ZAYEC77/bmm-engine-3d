@@ -767,6 +767,28 @@
       380
     ],
     "airbox_transition_end_x": 150,
-    "airbox_catalog_ref": "MANN C 35 154, 345x136x70 catalog; CAD compact envelope explicitly estimated"
+    "airbox_catalog_ref": "MANN C 35 154, 345x136x70 catalog; CAD compact envelope explicitly estimated",
+    "tandem_length": 55,
+    "tandem_width": 85,
+    "tandem_height": 105,
+    "tandem_drive_radius": 8,
+    "tandem_drive_length": 32,
+    "tandem_bore_radius": 17,
+    "tandem_fuel_port_y": 25,
+    "tandem_fuel_port_z_offset": -20,
+    "tandem_fuel_port_radius": 3,
+    "tandem_vacuum_port_radius": 5,
+    "fuel_filter_x": 440,
+    "fuel_filter_y": 0,
+    "fuel_filter_top": 270,
+    "fuel_filter_diameter": 100,
+    "fuel_filter_height": 145,
+    "fuel_filter_wall": 3,
+    "fuel_line_od": 10,
+    "fuel_line_id": 6,
+    "fuel_line_bend": 12,
+    "tandem_reference": "038145209Q",
+    "fuel_filter_reference": "1K0127400K / PU 936/1 x",
+    "fuel_system_status": "estimated schematic; local open ports, remote filter envelope; internal pumping and filtration not simulated"
   }
 }
