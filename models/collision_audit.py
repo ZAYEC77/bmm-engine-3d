@@ -6,6 +6,7 @@ import math
 import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+from models.audit_schedule import shard_angles
 from models.build import (
     ROOT, S, XS, MAIN_XS, pose, block, crank, piston, piston_ring,
     rod, rod_cap, rod_shell, main_cap, main_shell, cyl, head_gasket, cylinder_head, top_shapes, top_poses,
@@ -129,14 +130,6 @@ def angle_batches(angles,workers):
     for i,group in enumerate(groups.values()):
         batches[i%len(batches)].extend(group)
     return [sorted(batch) for batch in batches]
-
-def shard_angles(step,shard,shards):
-    # Group matching cranktrain phases, preserving potential cache locality.
-    angles=list(range(0,720,step))
-    groups={}
-    for angle in angles:
-        groups.setdefault(angle%360,[]).append(angle)
-    return sorted(a for i,g in enumerate(groups.values()) if i%shards==shard for a in g)
 
 def audit(step=30,tol=0.001,workers=1,reference=False,reuse=True,shard=0,shards=1):
     if not isinstance(step,int) or step<=0 or 720%step:
