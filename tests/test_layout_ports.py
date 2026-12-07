@@ -22,8 +22,15 @@ def test_same_side_port_topology_and_separation():
     from models.build import intake_port_z,exhaust_port_z,intake_shapes,exhaust_shapes
     ip,ep=intake_head_ports(),exhaust_head_ports()
     assert intake_port_z()>exhaust_port_z()
+    # Same-side topology constrains the external entrance, not the internal endpoint.
+    # Exhaust now reaches the valve seat at the center plane; retain the strict
+    # negative-side bound for the still-blind intake passage.
     for q in ip+ep:
-        assert q.val().BoundingBox().ymax<0
+        assert q.val().BoundingBox().ymin == pytest.approx(-67, abs=1e-9)
+    for q in ip:
+        assert q.val().BoundingBox().ymax < 0
+    for q in ep:
+        assert q.val().BoundingBox().ymax == pytest.approx(0, abs=1e-9)
     for a in ip:
         for b in ep:
             assert overlap(a,b)<=.001
