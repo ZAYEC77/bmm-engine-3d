@@ -53,3 +53,7 @@ CI #87 (47943397892) at 67020878 completed/success: 316 tests in 269.58 s, conso
 ## dev.3c — estimated exhaust passage continuity
 
 CI #88 (47946491740) at e03db071 completed/success: 320 tests in 286.16 s, consolidated audit 49 angles, zero pairs, deploy success. Live Pages report not independently fetched. Extend each existing exhaust drill from Y=-42 to Y=0 at unchanged X offset +7, Z=HEAD_Z+10 and radius 6 mm. This estimated subtractive geometry intersects the corresponding existing exhaust valve seat pocket; the regression test checks positive intersection and a newly open interior probe. Flange, valves, cam timing, intake routing, BOM and collision gates unchanged. This is a straight schematic passage, not a measured OEM port or flow simulation. Intake remains blind: its elevated inlet faces an open cam chamber and a real enclosed route requires further casting evidence. No local CadQuery execution; CI required before advancing.
+
+### dev.3c validation correction
+
+CI #89 (47947846087) failed: 323 passed, one legacy topology assertion failed because the extended exhaust drill terminates at Y=0 (bounding box ymax 6.66e-16 mm). All four collision jobs and build succeeded; assembly and deploy skipped. Correct the test to explicitly verify all external entries at Y=-67, intake endpoints strictly negative, exhaust endpoints at Y=0 with 1e-9 mm numerical tolerance. Retain all separation, overlap, manifold and graph assertions and new seat continuity tests. No CAD change, collision tolerance change or pair exclusions. Repeat full CI before advancing.
