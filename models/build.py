@@ -114,6 +114,17 @@ def gallery_drain_void():
     return gallery_drill((x,y,D-S['cast_block_model']['deck_thickness']-1),
                          (x,y,HEAD_Z+21),lm['gallery_drain_radius'])
 
+def casting_relief(x, y, z, length, height, depth):
+    """Estimated shallow obround exterior pocket, open at the +Y face."""
+    radius=height/2
+    half=length/2-radius
+    center_y=y-depth/2+0.5
+    tool=box(2*half,depth+1,height,(x,center_y,z))
+    for dx in (-half,half):
+        tool=tool.union(cyl(radius,depth+1,(x+dx,center_y,z),'y'))
+    return tool
+
+
 @cached_shape
 def block(galleries=True):
     """Schematic casting, informed by the supplied BMP visual references."""
@@ -146,6 +157,9 @@ def block(galleries=True):
     for z in c['rib_levels']:
         for x in XS:
             b=b.union(cyl(c['barrel_radius']+5,c['rib_thickness'],(x,0,z)))
+    # Estimated shallow exterior casting reliefs; preserve deck sealing face.
+    for x in XS:
+        b=b.cut(casting_relief(x,width/2,D-10,44,4,2))
     # Finish bores after adding every reinforcement.
     for x in XS:
         b=b.cut(cyl(S['bore']/2,D-bottom+20,(x,0,(D+bottom)/2)))
@@ -312,6 +326,9 @@ def cylinder_head(galleries=True,exhaust=True,intake=True):
     for x in MAIN_XS:
         for y in (-HM['bolt_offset'],HM['bolt_offset']):
             q=q.cut(cyl(HM['bolt_hole_diameter']/2,h+2,(x,y,HEAD_Z+h/2)))
+    # Estimated radiator-side casting panels, away from oil gallery and flange.
+    for x in XS:
+        q=q.cut(casting_relief(x,w/2,HEAD_Z+60,48,16,2))
     # Cam tunnel: schematic clearance, not OEM bearing geometry.
     q=q.cut(cyl(17,length+2,(0,HM['cam_axis_y'],HEAD_Z+HM['cam_axis_height']),'x'))
     if galleries:
