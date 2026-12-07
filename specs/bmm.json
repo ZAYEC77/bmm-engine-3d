@@ -40,7 +40,8 @@
     "estimated": [
       "pitch",
       "deck_clearance",
-      "main_support_model"
+      "main_support_model",
+      "rod_support_model"
     ],
     "sources": [
       "https://www.vag-technique.fr/ext_files/ssp/seat/SSP_115_Altea_freetrack.pdf#page=19",
@@ -89,5 +90,15 @@
     "cap_depth": 44,
     "bolt_offset": 45,
     "bolt_hole_diameter": 11
+  },
+  "rod_support_model": {
+    "diametral_clearance": 0.05,
+    "big_end_width": 21,
+    "big_end_radius": 34,
+    "bolt_offset": 31,
+    "bolt_hole_diameter": 7,
+    "bolt_boss_radius": 6,
+    "small_end_radius": 19,
+    "small_end_width": 22
   }
 }
