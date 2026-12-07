@@ -9,6 +9,14 @@
 - Owner confirmed deployed collisions.json: 163 components, no_sampled_collisions, 49 samples 0–720 inclusive, step 15°, threshold 0.001 mm³, zero pairs.
 - Owner supplied screenshot of CAD MVP 0.13-dev.6. Pull-request-only equivalence jobs skipped on main, not counted as passed.
 
+## Verified release
+
+- [Release commit 3d667d48be2f103395145afc02a06f0b50a1a07f](https://github.com/ZAYEC77/bmm-engine-3d/commit/3d667d48be2f103395145afc02a06f0b50a1a07f).
+- [CI #82, run 47930411961](https://github.com/ZAYEC77/bmm-engine-3d/actions/runs/47930411961): completed/success, confirmed via GitHub API.
+- Owner external verification: 312 passed in 259.83 s; build, collision shards 0–3, tests, assemble and deploy succeeded. Equivalence skipped, not counted as passed.
+- Owner verified deployed collisions.json: 163 components, 0 pairs, 49 positions 0–720° inclusive at 15° increments, threshold 0.001 mm³, status no_sampled_collisions.
+- Owner supplied release screenshot showing CAD MVP 0.13 and explicitly accepted the release. Screenshot evidence remains in the conversation, not archived in this repository.
+
 ## Stage history
 
 | Stage | Commit | CI | BOM | Evidence |
@@ -22,6 +30,7 @@
 | dev.5 | 79382215 | #79 success | 160 | 295 tests |
 | dev.6 initial | aaea41c9 | #80 failure | 163 target | 9 failed, 303 passed; deploy skipped |
 | dev.6 fix | b5e45f7c | #81 success | 163 | 312 tests, clean assembled audit, deploy |
+| v0.13 release | 3d667d48 | #82 success | 163 | 312 tests, owner-confirmed 163/0/49 and release screenshot |
 
 Prior successful stages have owner-confirmed zero-pair deployed reports at 49 positions; final baseline independently checked. Failed stage not counted as validated.
 
@@ -69,7 +78,7 @@ CI #80 failed nine cover moving-clearance tests at camshaft. All four collision 
 | Exchange | STEP roundtrip tests and STEP/GLB/HTML smoke checks | Pass |
 | Collision audit | 49 positions, 0 pairs, 0.001 mm³ | Pass |
 | Functional deployment | CI #81 plus owner screenshot/report | Pass |
-| Release-label deployment | Exact release SHA CI and owner screenshot | Pending |
+| Release-label deployment | CI #82 success, owner-confirmed 163/0/49 and CAD MVP 0.13 screenshot | Pass |
 
 ## Visual verification register
 
@@ -83,10 +92,10 @@ Owner-supplied conversation screenshots, not archived repository image assets or
 | dev.4 | Remote air cleaner and MAF inlet duct |
 | dev.5 | Tandem pump, remote fuel housing and lines |
 | dev.6 fix | Transparent cover, shaft reliefs, raised EGR and full accessory assembly |
-| v0.13 | Pending release deployment screenshot |
+| v0.13 | Owner-confirmed release screenshot: CAD MVP 0.13, deployed assembly |
 
 ## Limitations and release gate
 
 Educational reconstruction, not OEM CAD, manufacturing or repair guidance. Estimated vehicle packaging; no VIN-confirmed fitment. No alternator electromagnetic simulation, freewheel/slip, calibrated tensioner travel, refrigerant circuit, fuel pumping/filtration, complete hydraulic/vacuum circuit, or calibrated PCV/oil separation. Gas/oil overlays are schematic, not CFD. Sampled clearance is not proof of continuous clearance, thermal behavior or durability. Existing STEP/GLB exports represent reference pose.
 
-Release commit changes documentation and viewer heading only; geometry, kinematics, BOM, tests, workflow and acceptance thresholds unchanged from b5e45f7c. No tag required by specification. Verify exact release CI, deployed 163/0/49 and viewer CAD MVP 0.13 before advancing v0.14. Release screenshot and CI evidence remain pending.
+Release commit changes documentation and viewer heading only; geometry, kinematics, BOM, tests, workflow and acceptance thresholds unchanged from b5e45f7c. No tag required by specification. Exact release CI, deployed 163/0/49 and viewer CAD MVP 0.13 have been confirmed; all release acceptance criteria are closed. Owner accepted v0.13 but explicitly withheld authorization to start v0.14. OWNER HOLD: do not begin v0.14 until separate owner authorization. This documentation-only acceptance update does not modify code, geometry, kinematics, tests or thresholds.
