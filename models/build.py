@@ -94,15 +94,47 @@ def block():
             b=b.cut(cyl(c['head_bolt_hole_diameter']/2,c['head_bolt_depth']+2,(x,side*c['head_bolt_lateral_offset'],D-c['head_bolt_depth']/2)))
     return b
 
+PM=S['piston_model']
+PISTON_R=(S['bore']-S['piston_clearance'])/2
+
+def piston_ring(i):
+    g=PM['grooves'][i]
+    z=S['compression_height']-g['offset']
+    outer=(S['bore']-PM['ring_bore_clearance'])/2
+    inner=PISTON_R-g['depth']+PM['ring_back_clearance']
+    h=g['width']-PM['ring_axial_clearance']
+    ring=cyl(outer,h,(0,0,z)).cut(cyl(inner,h+2,(0,0,z)))
+    # Installed split ring; the gap is illustrative, not a service limit.
+    return ring.cut(box(outer+2,PM['ring_gap'],h+2,((outer+2)/2,0,z)))
+
 def piston():
-    r=(S['bore']-S['piston_clearance'])/2; top=S['compression_height']; h=S['piston_height']
-    p=cyl(r,h,(0,0,top-h/2))
-    p=p.cut(cyl(S['bowl_diameter']/2,S['bowl_depth']+1,(0,0,top-S['bowl_depth']/2+.5)))
+    r=PISTON_R; top=S['compression_height']; bottom=top-S['piston_height']
+    # Crown relief and skirt envelope as a surface of revolution.
+    p=(cq.Workplane('XZ').polyline([(0,bottom),(r-.4,bottom),
+         (r,bottom+3),(r,top-1),(r-PM['crown_edge_relief'],top),(0,top)])
+         .close().revolve(360,(0,0),(0,1)))
+    # Re-entrant bowl, bounded by the catalogue diameter and depth.
+    depth=S['bowl_depth']; br=S['bowl_diameter']/2
+    bowl=(cq.Workplane('XZ').polyline([(0,top+1),(PM['bowl_throat_radius'],top+1),
+         (PM['bowl_throat_radius'],top-PM['bowl_shoulder_depth']),
+         (br,top-PM['bowl_max_radius_depth']),(br-1,top-depth+3),
+         (PM['bowl_floor_radius'],top-depth),(0,top-depth+2)])
+         .close().revolve(360,(0,0),(0,1)))
+    p=p.cut(bowl)
+    # Open underside and keep two pin bosses, with a central rod clearance.
+    cavity_top=bottom+PM['skirt_cavity_height']
+    cavity=cyl(r-PM['skirt_wall'],PM['skirt_cavity_height']+2,
+               (0,0,(bottom+cavity_top)/2-1))
+    p=p.cut(cavity)
+    for sign in (-1,1):
+        inner=PM['boss_inner_x']; outer=PM['boss_outer_x']
+        boss=cyl(PM['boss_radius'],outer-inner,(sign*(inner+outer)/2,0,0),'x')
+        p=p.union(boss.intersect(cyl(r,S['piston_height'],(0,0,top-S['piston_height']/2))))
+    p=p.cut(box(2*PM['boss_inner_x'],42,43,(0,0,-1.5)))
     p=p.cut(cyl(S['pin_diameter']/2,100,axis='x'))
-    p=p.cut(cyl(r-5,12,(0,0,top-h+6)))
-    p=p.cut(box(25,61,45,(0,0,-7)))
-    for z,w in [(top-10,1.75),(top-15,2),(top-21,3)]:
-        groove=cyl(r+.2,w,(0,0,z)).cut(cyl(r-2,w+2,(0,0,z)))
+    for g in PM['grooves']:
+        z=top-g['offset']; w=g['width']
+        groove=cyl(r+.2,w,(0,0,z)).cut(cyl(r-g['depth'],w+2,(0,0,z)))
         p=p.cut(groove)
     return p
 
@@ -173,6 +205,9 @@ def build():
     (ROOT/'exports').mkdir(exist_ok=True)
     shapes={'block':block(),'crankshaft':crank(),'piston':piston(),'rod':rod(),'pin':cyl(S['pin_diameter']/2,S['pin_length'],axis='x'),'main_cap':main_cap(),'main_shell_upper':main_shell(True),'main_shell_lower':main_shell(False),'rod_cap':rod_cap(),'rod_shell_upper':rod_shell(True),'rod_shell_lower':rod_shell(False)}
     colors={'block':'#59616b','crankshaft':'#748da5','piston':'#d5d9de','rod':'#a28b68','pin':'#75818d','main_cap':'#59616b','main_shell_upper':'#c2a773','main_shell_lower':'#c2a773','rod_cap':'#a28b68','rod_shell_upper':'#c2a773','rod_shell_lower':'#c2a773'}
+    for i in range(3):
+        shapes[f'piston_ring_{i+1}']=piston_ring(i)
+        colors[f'piston_ring_{i+1}']='#343b43'
     for k,q in shapes.items():
         assert q.val().isValid(),k
         cq.exporters.export(q,str(ROOT/'exports'/f'{k}.step'))
@@ -193,6 +228,9 @@ def build():
         for k in ('rod_cap','rod_shell_upper','rod_shell_lower'):
             add(k,f'{k}_{i+1}',(x,y,z),angle)
         add('rod',f'rod_{i+1}',(x,y,z),angle); add('piston',f'piston_{i+1}',(x,0,pin)); add('pin',f'pin_{i+1}',(x,0,pin))
+        for j in range(3):
+            k=f'piston_ring_{j+1}'
+            add(k,f'{k}_cyl_{i+1}',(x,0,pin))
     ass.export(str(ROOT/'exports/bmm.step'))
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))

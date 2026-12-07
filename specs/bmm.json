@@ -43,7 +43,8 @@
       "main_support_model",
       "rod_support_model",
       "cast_block_model",
-      "crank_model"
+      "crank_model",
+      "piston_model"
     ],
     "sources": [
       "https://www.vag-technique.fr/ext_files/ssp/seat/SSP_115_Altea_freetrack.pdf#page=19",
@@ -214,5 +215,38 @@
     "flange_bolt_circle": 64,
     "flange_hole_diameter": 10,
     "oil_hole_diameter": 4
+  },
+  "piston_model": {
+    "crown_edge_relief": 0.4,
+    "bowl_throat_radius": 16,
+    "bowl_floor_radius": 12,
+    "bowl_shoulder_depth": 4,
+    "bowl_max_radius_depth": 9,
+    "skirt_wall": 5,
+    "skirt_cavity_height": 24,
+    "boss_radius": 17,
+    "boss_inner_x": 13,
+    "boss_outer_x": 33,
+    "ring_gap": 0.4,
+    "ring_bore_clearance": 0.02,
+    "ring_axial_clearance": 0.1,
+    "ring_back_clearance": 0.2,
+    "grooves": [
+      {
+        "offset": 10,
+        "width": 1.75,
+        "depth": 3
+      },
+      {
+        "offset": 15,
+        "width": 2,
+        "depth": 3
+      },
+      {
+        "offset": 21,
+        "width": 3,
+        "depth": 3.3
+      }
+    ]
   }
 }
