@@ -23,7 +23,7 @@ jobs:
       - run: python -m models.collision_audit --step 15 --workers 2
       - name: Verify audit equivalence on sampled cycle
         if: github.event_name == 'pull_request'
-        run: python -m scripts.benchmark_collision --step 180 --workers 2
+        run: python -m scripts.benchmark_collision --step 90 --workers 2
       - uses: actions/upload-artifact@v4
         with:
           name: bmm-cad
