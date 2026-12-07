@@ -2,6 +2,10 @@
 import json, math
 from pathlib import Path
 import cadquery as cq
+if __package__:
+    from models.geometry_cache import cached_shape
+else:
+    from geometry_cache import cached_shape
 import numpy as np
 import trimesh
 ROOT=Path(__file__).resolve().parents[1]
@@ -36,11 +40,13 @@ def cyl(r,h,c=(0,0,0),axis='z'):
     if axis=='y': q=q.rotate((0,0,0),(1,0,0),90)
     return q.translate(c)
 
+@cached_shape
 def main_shell(upper):
     ring=cyl(HOUSING/2,SHELL_WIDTH,axis='x').cut(cyl(SHELL_ID/2,SHELL_WIDTH+2,axis='x'))
     sign=1 if upper else -1
     return ring.intersect(box(SHELL_WIDTH+2,HOUSING+2,HOUSING/2,(0,0,sign*HOUSING/4)))
 
+@cached_shape
 def main_cap():
     q=box(M['cap_width'],2*M['cap_half_width'],M['cap_depth'],(0,0,-M['cap_depth']/2))
     q=q.cut(cyl(HOUSING/2,M['cap_width']+2,axis='x'))
@@ -48,6 +54,7 @@ def main_cap():
         q=q.cut(cyl(M['bolt_hole_diameter']/2,M['cap_depth']+2,(0,y,-M['cap_depth']/2)))
     return q
 
+@cached_shape
 def main_saddle():
     q=box(M['saddle_width'],142,78,(0,0,39))
     q=q.cut(cyl(HOUSING/2,M['saddle_width']+2,axis='x'))
@@ -55,6 +62,7 @@ def main_saddle():
         q=q.cut(cyl(M['bolt_hole_diameter']/2,30,(0,y,14)))
     return q
 
+@cached_shape
 def block():
     """Schematic casting, informed by the supplied BMP visual references."""
     c=S['cast_block_model']
@@ -97,6 +105,7 @@ def block():
 PM=S['piston_model']
 PISTON_R=(S['bore']-S['piston_clearance'])/2
 
+@cached_shape
 def piston_ring(i):
     g=PM['grooves'][i]
     z=S['compression_height']-g['offset']
@@ -107,6 +116,7 @@ def piston_ring(i):
     # Installed split ring; the gap is illustrative, not a service limit.
     return ring.cut(box(outer+2,PM['ring_gap'],h+2,((outer+2)/2,0,z)))
 
+@cached_shape
 def piston():
     r=PISTON_R; top=S['compression_height']; bottom=top-S['piston_height']
     # Crown relief and skirt envelope as a surface of revolution.
@@ -146,6 +156,7 @@ def piston():
         p=p.cut(groove)
     return p
 
+@cached_shape
 def rod_big_end(upper):
     width=RM['big_end_width']; radius=RM['big_end_radius']
     q=cyl(radius,width,axis='x')
@@ -158,19 +169,23 @@ def rod_big_end(upper):
         q=q.cut(cyl(RM['bolt_hole_diameter']/2,2*radius+2,(0,y,0)))
     return q
 
+@cached_shape
 def rod():
     q=rod_big_end(True).union(box(13,24,L-12,(0,0,(L+12)/2)))
     q=q.union(cyl(RM['small_end_radius'],RM['small_end_width'],(0,0,L),'x'))
     return q.cut(cyl(ROD_HOUSING/2,40,axis='x')).cut(cyl(S['pin_diameter']/2,40,(0,0,L),'x'))
 
+@cached_shape
 def rod_cap():
     return rod_big_end(False)
 
+@cached_shape
 def rod_shell(upper):
     ring=cyl(ROD_HOUSING/2,ROD_SHELL_WIDTH,axis='x').cut(cyl(ROD_SHELL_ID/2,ROD_SHELL_WIDTH+2,axis='x'))
     sign=1 if upper else -1
     return ring.intersect(box(ROD_SHELL_WIDTH+2,ROD_HOUSING+2,ROD_HOUSING/2,(0,0,sign*ROD_HOUSING/4)))
 
+@cached_shape
 def crank_web(sign):
     """Estimated forged cheek silhouette in the YZ plane."""
     c=S['crank_model']
@@ -178,6 +193,7 @@ def crank_web(sign):
     return (cq.Workplane('YZ').polyline(outline).close()
             .extrude(c['web_width']).translate((-c['web_width']/2,0,0)))
 
+@cached_shape
 def crank():
     c=S['crank_model']
     main=S['main_journal_diameter']/2; jr=S['rod_journal_diameter']/2
@@ -208,6 +224,7 @@ def crank():
 HM=S['head_model']
 HEAD_Z=D+HM['gasket_thickness']
 
+@cached_shape
 def head_gasket():
     h=HM['gasket_thickness']
     q=box(HM['head_length'],HM['head_width'],h,(0,0,D+h/2))
@@ -218,6 +235,7 @@ def head_gasket():
             q=q.cut(cyl(HM['bolt_hole_diameter']/2,h+2,(x,y,D+h/2)))
     return q
 
+@cached_shape
 def cylinder_head():
     h=HM['head_height']; w=HM['head_width']; length=HM['head_length']
     q=box(length,w,20,(0,0,HEAD_Z+10))
@@ -264,6 +282,7 @@ def valve_cam_profile():
                        -h*math.cos(t)+dh*math.sin(t)))
     return points
 
+@cached_shape
 def camshaft():
     q=cyl(VM['cam_base_radius'],HM['head_length']+16,axis='x')
     for i,x in enumerate(XS):
@@ -283,27 +302,33 @@ def camshaft():
             q=q.union(lobe)
     return q
 
+@cached_shape
 def valve():
     q=cyl(VM['valve_diameter']/2,3,(0,0,1.5))
     return q.union(cyl(VM['stem_radius'],VM['stem_length'],(0,0,3+VM['stem_length']/2)))
 
+@cached_shape
 def tappet():
     return cyl(VM['tappet_radius'],VM['tappet_height'],(0,0,VM['tappet_height']/2))
 
+@cached_shape
 def spring():
     # Annular envelope, not a stress model; separate from stem.
     return cyl(VM['spring_outer_radius'],VM['spring_height'],(0,0,VM['spring_height']/2)).cut(
         cyl(VM['spring_inner_radius'],VM['spring_height']+2,(0,0,VM['spring_height']/2)))
 
+@cached_shape
 def injector():
     q=cyl(4,18,(0,0,9)).union(cyl(VM['injector_radius'],34,(0,0,35)))
     q=q.union(box(12,16,14,(0,8,44)))
     depth=VM['plunger_bore_depth']
     return q.cut(cyl(VM['plunger_bore_radius'],depth+1,(0,0,52-depth/2+.5)))
 
+@cached_shape
 def injector_plunger():
     return cyl(5,14,(0,0,7))
 
+@cached_shape
 def rocker():
     return box(10,26,8,(0,0,0))
 
