@@ -1,0 +1,50 @@
+{
+  "engine": "VW EA188 2.0 TDI PD BMM",
+  "units": "mm",
+  "bore": 81,
+  "stroke": 95.5,
+  "cylinders": 4,
+  "valves": 8,
+  "rod_length": 144,
+  "piston_height": 68.8,
+  "compression_height": 45.8,
+  "pin_diameter": 26,
+  "pin_length": 66,
+  "bowl_diameter": 38,
+  "bowl_depth": 17.5,
+  "pitch": 88,
+  "piston_clearance": 0.06,
+  "main_journal_diameter": 54,
+  "rod_journal_diameter": 50.868,
+  "deck_clearance": 0,
+  "provenance": {
+    "manufacturer_nominal": [
+      "bore",
+      "stroke",
+      "cylinders",
+      "valves"
+    ],
+    "aftermarket_catalog": [
+      "rod_length",
+      "piston_height",
+      "compression_height",
+      "pin_diameter",
+      "pin_length",
+      "bowl_diameter",
+      "bowl_depth",
+      "piston_clearance",
+      "rod_journal_diameter"
+    ],
+    "estimated": [
+      "pitch",
+      "main_journal_diameter",
+      "deck_clearance"
+    ],
+    "sources": [
+      "https://www.vag-technique.fr/ext_files/ssp/seat/SSP_115_Altea_freetrack.pdf#page=19",
+      "https://www.sparepartstore24.co.uk/vw-spares/golf-v-1k1/19961/10624/connecting-rod",
+      "https://octanedistribution.com/engine.cfm?slug=bmm",
+      "https://www.mehanika.ru/upload/iblock/f86/f86eaa93a5e1f3563bccfefaea1bff56.pdf#page=422"
+    ]
+  }
+}

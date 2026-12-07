@@ -1,0 +1,97 @@
+"""BMM educational reconstruction. X crank axis, Y lateral, Z up; mm."""
+import json, math
+from pathlib import Path
+import cadquery as cq
+import numpy as np
+import trimesh
+ROOT=Path(__file__).resolve().parents[1]
+S=json.loads((ROOT/'specs/bmm.json').read_text())
+R=S['stroke']/2; L=S['rod_length']; P=S['pitch']; D=R+L+S['compression_height']+S['deck_clearance']
+XS=[(i-1.5)*P for i in range(4)]
+PH=[0,math.pi,math.pi,0]
+
+def pose(a,i):
+    t=a+PH[i]; y=R*math.sin(t); z=R*math.cos(t)
+    pin=z+math.sqrt(L*L-y*y)
+    return y,z,pin,math.degrees(math.atan2(y,pin-z))
+
+def box(x,y,z,c=(0,0,0)):
+    return cq.Workplane('XY').box(x,y,z).translate(c)
+
+def cyl(r,h,c=(0,0,0),axis='z'):
+    q=cq.Workplane('XY').circle(r).extrude(h).translate((0,0,-h/2))
+    if axis=='x': q=q.rotate((0,0,0),(0,1,0),90)
+    if axis=='y': q=q.rotate((0,0,0),(1,0,0),90)
+    return q.translate(c)
+
+def block():
+    b=box(365,122,D-78,(0,0,(D+78)/2)).union(box(374,158,163,(0,0,-3.5)))
+    b=b.cut(box(350,138,165,(0,0,-4.5)))
+    for x in XS: b=b.cut(cyl(S['bore']/2,D-78+4,(x,0,(D+78)/2)))
+    for x in [-177,-88,0,88,177]:
+        for side in [-1,1]: b=b.union(box(7,12,144,(x,side*63,154)))
+    return b
+
+def piston():
+    r=(S['bore']-S['piston_clearance'])/2; top=S['compression_height']; h=S['piston_height']
+    p=cyl(r,h,(0,0,top-h/2))
+    p=p.cut(cyl(S['bowl_diameter']/2,S['bowl_depth']+1,(0,0,top-S['bowl_depth']/2+.5)))
+    p=p.cut(cyl(S['pin_diameter']/2,100,axis='x'))
+    p=p.cut(cyl(r-5,12,(0,0,top-h+6)))
+    p=p.cut(box(25,61,45,(0,0,-7)))
+    for z,w in [(top-10,1.75),(top-15,2),(top-21,3)]:
+        groove=cyl(r+.2,w,(0,0,z)).cut(cyl(r-2,w+2,(0,0,z)))
+        p=p.cut(groove)
+    return p
+
+def rod():
+    big=33; small=19; journal=S['rod_journal_diameter']/2
+    q=cyl(big,20,axis='x').union(cyl(small,22,(0,0,L),'x'))
+    q=q.union(box(13,24,L,(0,0,L/2)))
+    return q.cut(cyl(journal,40,axis='x')).cut(cyl(S['pin_diameter']/2,40,(0,0,L),'x'))
+
+def crank():
+    main=S['main_journal_diameter']/2; jr=S['rod_journal_diameter']/2
+    q=cyl(main,32,(-2*P,0,0),'x')
+    for x in [-P,0,P,2*P]: q=q.union(cyl(main,32,(x,0,0),'x'))
+    for i,x in enumerate(XS):
+        z=R*math.cos(PH[i]); q=q.union(cyl(jr,24,(x,0,z),'x'))
+        for dx in [-22,22]:
+            xx=x+dx
+            web=cyl(36,20,(xx,0,0),'x').union(cyl(32,20,(xx,0,z),'x'))
+            web=web.union(box(20,55,abs(z),(xx,0,z/2)))
+            web=web.union(cyl(32,20,(xx,0,-z*.85),'x')).union(box(20,48,abs(z)*.85,(xx,0,-z*.425)))
+            q=q.union(web)
+    return q.union(cyl(20,32,(-2*P-26,0,0),'x')).union(cyl(45,14,(2*P+20,0,0),'x'))
+
+def mesh(q):
+    v,f=q.val().tessellate(.35,.15)
+    return {'vertices':[[round(c,5) for c in a.toTuple()] for a in v], 'faces':[list(t) for t in f]}
+
+def build():
+    (ROOT/'exports').mkdir(exist_ok=True)
+    shapes={'block':block(),'crankshaft':crank(),'piston':piston(),'rod':rod(),'pin':cyl(S['pin_diameter']/2,S['pin_length'],axis='x')}
+    colors={'block':'#59616b','crankshaft':'#748da5','piston':'#d5d9de','rod':'#a28b68','pin':'#75818d'}
+    for k,q in shapes.items():
+        assert q.val().isValid(),k
+        cq.exporters.export(q,str(ROOT/'exports'/f'{k}.step'))
+    ass=cq.Assembly(name='BMM_MVP'); scene=trimesh.Scene(); data={}
+    for k,q in shapes.items(): data[k]=mesh(q)
+    def add(k,name,loc=(0,0,0),angle=0):
+        color=colors[k]; rgb=[int(color[j:j+2],16) for j in (1,3,5)]
+        ass.add(shapes[k],name=name,loc=cq.Location(cq.Vector(*loc),cq.Vector(1,0,0),angle),color=cq.Color(*(c/255 for c in rgb)))
+        m=trimesh.Trimesh(vertices=data[k]['vertices'],faces=data[k]['faces'],process=False); m.visual.face_colors=rgb+[255]
+        tf=trimesh.transformations.rotation_matrix(math.radians(angle),[1,0,0]); tf[:3,3]=loc
+        scene.add_geometry(m,node_name=name,geom_name=name,transform=tf)
+    add('block','block'); add('crankshaft','crankshaft')
+    for i,x in enumerate(XS):
+        y,z,pin,angle=pose(0,i)
+        add('rod',f'rod_{i+1}',(x,y,z),angle); add('piston',f'piston_{i+1}',(x,0,pin)); add('pin',f'pin_{i+1}',(x,0,pin))
+    ass.export(str(ROOT/'exports/bmm.step'))
+    scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
+    (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))
+    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'meshes':data,'colors':colors},separators=(',',':')))
+    template=(ROOT/'viewer/template.html').read_text()
+    (ROOT/'viewer/index.html').write_text(template.replace('__GEOMETRY__',(ROOT/'viewer/geometry.json').read_text()))
+    print('Exported',len(scene.geometry),'components')
+if __name__=='__main__': build()

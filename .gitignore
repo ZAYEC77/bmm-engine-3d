@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+exports/
+viewer/index.html
+viewer/geometry.json
