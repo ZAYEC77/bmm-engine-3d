@@ -506,7 +506,7 @@
   "turbo_manifolds_model": {
     "status": "estimated schematic integral exhaust casting; not OEM",
     "exhaust_port_radius": 6,
-    "exhaust_port_inner_y": -42,
+    "exhaust_port_inner_y": 0,
     "exhaust_flange_length": 300,
     "exhaust_flange_height": 22,
     "exhaust_flange_thickness": 8,
@@ -674,7 +674,7 @@
     "turbo_oil_supply_status": "physical CHRA port and tube; upstream pressure connection conceptual",
     "intake_port_x_offset": -7,
     "exhaust_port_x_offset": 7,
-    "head_port_layout_status": "Same-side staggered local ports; vertical separation estimated for schematic packaging, no verified valve-bowl geometry",
+    "head_port_layout_status": "Same-side staggered ports; estimated exhaust passage reaches existing seat pocket; intake remains blind; no verified valve-bowl geometry",
     "intake_port_z_offset": 45,
     "egr_route_status": "Short local straight connection; cooler and actual valve architecture pending refinement"
   },
