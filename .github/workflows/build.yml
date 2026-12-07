@@ -17,7 +17,8 @@ jobs:
           python-version: '3.11'
           cache: pip
       - run: python -m pip install -r requirements.txt
-      - run: python -m unittest discover -s tests -v
+      - run: python -m pip install pytest==8.3.5 pytest-xdist==3.6.1
+      - run: python -m pytest tests -n 2 --dist loadfile --durations=15
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -28,8 +29,28 @@ jobs:
           python-version: '3.11'
           cache: pip
       - run: python -m pip install -r requirements.txt
-      - run: python models/build.py
+      - name: Fingerprint inputs and installed environment
+        id: fingerprint
+        run: echo "digest=$(python -m scripts.ci_fingerprint)" >> "$GITHUB_OUTPUT"
+      - name: Restore CAD exports
+        id: result-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            exports/
+            viewer/index.html
+          key: ${{ runner.os }}-${{ runner.arch }}-cad-v1-${{ steps.fingerprint.outputs.digest }}-geometry
+      - if: steps.result-cache.outputs.cache-hit != 'true'
+        run: python models/build.py
       - run: python scripts/verify_exports.py
+      - name: Save verified result
+        if: steps.result-cache.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            exports/
+            viewer/index.html
+          key: ${{ steps.result-cache.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@v4
         with:
           name: cad-geometry
@@ -51,12 +72,28 @@ jobs:
           python-version: '3.11'
           cache: pip
       - run: python -m pip install -r requirements.txt
+      - name: Fingerprint inputs and installed environment
+        id: fingerprint
+        run: echo "digest=$(python -m scripts.ci_fingerprint)" >> "$GITHUB_OUTPUT"
+      - name: Restore collision shard
+        id: result-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: shard-${{ matrix.shard }}.json
+          key: ${{ runner.os }}-${{ runner.arch }}-cad-v1-${{ steps.fingerprint.outputs.digest }}-step15-shards4-shard${{ matrix.shard }}-workers2
       - name: Exact collision shard with resource telemetry
+        if: steps.result-cache.outputs.cache-hit != 'true'
         run: |
           nproc
           lscpu
           free -h
           /usr/bin/time -v python -m models.collision_audit --step 15 --workers 2 --shards 4 --shard ${{ matrix.shard }} --output shard-${{ matrix.shard }}.json
+      - name: Save verified result
+        if: steps.result-cache.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v4
+        with:
+          path: shard-${{ matrix.shard }}.json
+          key: ${{ steps.result-cache.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@v4
         with:
           name: collision-${{ matrix.shard }}
@@ -84,7 +121,6 @@ jobs:
         with:
           python-version: '3.11'
           cache: pip
-      - run: python -m pip install -r requirements.txt
       - uses: actions/download-artifact@v4
         with:
           name: cad-geometry
