@@ -67,7 +67,7 @@ def test_oil_graph_reachable_and_returns_to_sump():
 
 def test_flow_overlay_not_counted_as_component():
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0))==160
+    assert len(fixed)+len(moving(templates,shaft,0))==163
     assert not set(oil_flow_graph()['nodes']) & set(lubrication_shapes())
 
 

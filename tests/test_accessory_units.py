@@ -20,7 +20,7 @@ def test_unit_pulley_alignment():
 def test_unit_bom_and_clearance():
     fixed,templates,shaft=prepare()
     parts=moving(templates,shaft,0)
-    assert len(fixed)+len(parts)==160
+    assert len(fixed)+len(parts)==163
     for name,q in accessory_unit_moving_shapes().items():
         loc,ratio=accessory_motion()[name]
         for deg in (0,15,90,180,360,720):

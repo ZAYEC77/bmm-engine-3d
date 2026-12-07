@@ -29,7 +29,7 @@ def test_air_filter_open_ports_and_duct():
 
 def test_air_filter_packaging_and_bom():
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0))==160
+    assert len(fixed)+len(moving(templates,shaft,0))==163
     for name,q in air_filter_shapes().items():
         for other,v in {**charge_shapes(),**intake_shapes()}.items():
             assert overlap(q,v)<=.001,(name,other)

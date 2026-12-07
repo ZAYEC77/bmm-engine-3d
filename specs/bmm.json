@@ -628,7 +628,7 @@
     "egr_inner": 7,
     "egr_x": 130,
     "egr_route_y": 125,
-    "egr_top_offset": 145,
+    "egr_top_offset": 180,
     "charge_core_size": [
       500,
       40,
@@ -789,6 +789,29 @@
     "fuel_line_bend": 12,
     "tandem_reference": "038145209Q",
     "fuel_filter_reference": "1K0127400K / PU 936/1 x",
-    "fuel_system_status": "estimated schematic; local open ports, remote filter envelope; internal pumping and filtration not simulated"
+    "fuel_system_status": "estimated schematic; local open ports, remote filter envelope; internal pumping and filtration not simulated",
+    "valve_cover_height": 56,
+    "valve_cover_wall": 3,
+    "filler_xy": [
+      -70,
+      0
+    ],
+    "filler_neck_outer_radius": 20,
+    "filler_neck_inner_radius": 15,
+    "filler_neck_height": 12,
+    "filler_cap_radius": 22.5,
+    "filler_cap_height": 10,
+    "breather_cover_xy": [
+      0,
+      -40
+    ],
+    "breather_neck_height": 10,
+    "breather_od": 24,
+    "breather_id": 18,
+    "breather_bend": 18,
+    "breather_high_z": 450,
+    "breather_duct_x": 250,
+    "breather_duct_boss_height": 45,
+    "cover_status": "estimated hollow shell; integrated breather and filler neck, no PCV calibration"
   }
 }

@@ -1637,7 +1637,12 @@ def air_filter_duct_profile(inner=False):
 
 @cached_shape
 def air_filter_to_turbo_duct():
-    return air_filter_duct_profile().cut(air_filter_duct_profile(True))
+    _,y,z,_=airbox_layout()
+    x=AM['breather_duct_x'];h=AM['breather_duct_boss_height']
+    # Flat integrated branch seat; rectangular lumen avoids intersecting
+    # orthogonal cylindrical STEP surfaces. Preserve the main axial lumen.
+    outer=air_filter_duct_profile().union(box(26,26,h-25,(x,y,z+(h+25)/2)))
+    return outer.cut(air_filter_duct_profile(True)).cut(box(18,18,h-20+2,(x,y,z+(h+20)/2)))
 
 def air_filter_shapes():
     return {'air_filter_box':air_filter_box(),'air_filter_lid':air_filter_lid(),
@@ -1711,12 +1716,57 @@ def tandem_fuel_shapes():
             'fuel_filter_housing':fuel_filter_housing(),
             'fuel_supply_line':fuel_line(True),'fuel_return_line':fuel_line(False)}
 
+def cover_roof_z():
+    return HEAD_Z+HM['head_height']+AM['valve_cover_height']
+
+@cached_shape
+def valve_cover():
+    l,w=HM['head_length'],HM['head_width']
+    h=AM['valve_cover_height'];t=AM['valve_cover_wall']
+    bottom=HEAD_Z+HM['head_height'];roof=cover_roof_z()
+    q=box(l,w,h,(0,0,bottom+h/2))
+    q=q.cut(box(l-2*t,w-2*t,h,(0,0,bottom+h/2-t)))
+    for x,y,outer,inner,neck in [
+        (*AM['filler_xy'],AM['filler_neck_outer_radius'],AM['filler_neck_inner_radius'],AM['filler_neck_height']),
+        (*AM['breather_cover_xy'],AM['breather_od']/2,AM['breather_id']/2,AM['breather_neck_height'])]:
+        q=q.union(cyl(outer,neck+1,(x,y,roof+(neck-1)/2)))
+        q=q.cut(cyl(inner,neck+t+2,(x,y,roof+(neck-t)/2)))
+    return q
+
+@cached_shape
+def oil_filler_cap():
+    x,y=AM['filler_xy'];h=AM['filler_cap_height']
+    z=cover_roof_z()+AM['filler_neck_height']
+    # Removable flat seating cap with integral pilot into the neck.
+    q=cyl(AM['filler_cap_radius'],h,(x,y,z+h/2))
+    return q.union(cyl(AM['filler_neck_inner_radius']-.15,5,(x,y,z-1.5)))
+
+def breather_points():
+    x,y=AM['breather_cover_xy'];_,dy,dz,_=airbox_layout()
+    high=AM['breather_high_z'];endx=AM['breather_duct_x']
+    return [(x,y,cover_roof_z()+AM['breather_neck_height']),
+            (x,y,high),(x,dy,high),(endx,dy,high),
+            (endx,dy,dz+AM['breather_duct_boss_height'])]
+
+def breather_sweep(radius):
+    pts=breather_points();a,b=map(cq.Vector,pts[:2])
+    return cq.Workplane(cq.Plane(origin=a,normal=b-a)).circle(radius).sweep(
+        rounded_oil_route(pts,AM['breather_bend']),isFrenet=False)
+
+@cached_shape
+def crankcase_breather_hose():
+    return breather_sweep(AM['breather_od']/2).cut(breather_sweep(AM['breather_id']/2))
+
+def cover_shapes():
+    return {'valve_cover':valve_cover(),'oil_filler_cap':oil_filler_cap(),
+            'crankcase_breather_hose':crankcase_breather_hose()}
+
 def accessory_fixed_shapes():
     return {'accessory_mount_bracket':accessory_mount_bracket(),
             'alternator_housing':alternator_housing(),
             'ac_compressor_housing':ac_compressor_housing(),
             'accessory_tensioner_arm':accessory_tensioner_arm(),
-            'accessory_belt':accessory_belt(),**air_filter_shapes(),**tandem_fuel_shapes()}
+            'accessory_belt':accessory_belt(),**air_filter_shapes(),**tandem_fuel_shapes(),**cover_shapes()}
 
 def accessory_unit_moving_shapes():
     return {'alternator_rotor':alternator_rotor(),
@@ -1766,6 +1816,7 @@ def build():
     shapes.update(accessory_shapes())
     shapes.update(accessory_fixed_shapes())
     shapes.update(accessory_unit_moving_shapes())
+    colors.update(valve_cover='#39434b',oil_filler_cap='#34383c',crankcase_breather_hose='#40464c')
     colors.update(tandem_pump_housing='#9ca5ad',tandem_pump_drive='#8498a9',fuel_filter_housing='#8d969e',fuel_supply_line='#d0bc8b',fuel_return_line='#6386a5')
     colors.update(air_filter_box='#353d45',air_filter_lid='#424b54',air_filter_element='#c9ad74',air_filter_to_turbo_duct='#39434b')
     colors.update(accessory_tensioner_arm='#87939b',accessory_tensioner_roller='#9aa5ae',accessory_belt='#303438')
