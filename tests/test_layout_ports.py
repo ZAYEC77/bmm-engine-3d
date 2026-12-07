@@ -17,3 +17,20 @@ def test_staggered_port_interfaces(kind,positions,ports,gasket,side):
         assert p.val().Center().x==pytest.approx(x,abs=1e-6)
         assert overlap(q,p)<=.001
         assert graph['nodes'][f'{kind}_{i}'][0]==pytest.approx(x)
+
+def test_same_side_port_topology_and_separation():
+    from models.build import intake_port_z,exhaust_port_z,intake_shapes,exhaust_shapes
+    ip,ep=intake_head_ports(),exhaust_head_ports()
+    assert intake_port_z()>exhaust_port_z()
+    for q in ip+ep:
+        assert q.val().BoundingBox().ymax<0
+    for a in ip:
+        for b in ep:
+            assert overlap(a,b)<=.001
+            assert a.val().distance(b.val())>0
+    for a in intake_shapes().values():
+        for b in exhaust_shapes().values():
+            assert overlap(a,b)<=.001
+    graph=gas_flow_graph()
+    assert all(graph['nodes'][f'{kind}_{i}'][1]==-67
+               for kind in ('intake','exhaust') for i in range(4))

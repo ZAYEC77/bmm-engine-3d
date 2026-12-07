@@ -594,7 +594,7 @@
     "turbo_actuator_top_offset": -55,
     "turbo_actuator_rod_x_offset": 13,
     "intake_port_radius": 6,
-    "intake_port_inner_y": 42,
+    "intake_port_inner_y": -58,
     "intake_flange": [
       300,
       8,
@@ -602,8 +602,8 @@
     ],
     "intake_plenum_center": [
       0,
-      125,
-      20
+      -125,
+      65
     ],
     "intake_plenum_outer": [
       310,
@@ -627,7 +627,7 @@
     "egr_outer": 11,
     "egr_inner": 7,
     "egr_x": 130,
-    "egr_route_y": 125,
+    "egr_route_y": -120,
     "egr_top_offset": 180,
     "charge_core_size": [
       500,
@@ -674,7 +674,9 @@
     "turbo_oil_supply_status": "physical CHRA port and tube; upstream pressure connection conceptual",
     "intake_port_x_offset": -7,
     "exhaust_port_x_offset": 7,
-    "head_port_layout_status": "Interim staggered axial port interfaces; opposite-side intake is known provisional pending same-side relocation. Offsets estimated, not measured."
+    "head_port_layout_status": "Same-side staggered local ports; vertical separation estimated for schematic packaging, no verified valve-bowl geometry",
+    "intake_port_z_offset": 45,
+    "egr_route_status": "Short local straight connection; cooler and actual valve architecture pending refinement"
   },
   "accessory_model": {
     "status": "estimated 6PK damper, schematic shaft interface; not OEM",

@@ -1170,10 +1170,10 @@ def intake_port_xs():
     return [x+TM['intake_port_x_offset'] for x in XS]
 
 def intake_port_z():
-    return HEAD_Z+10
+    return HEAD_Z+TM['intake_port_z_offset']
 
 def intake_head_ports():
-    return [gallery_drill((x,67,intake_port_z()),(x,TM['intake_port_inner_y'],intake_port_z()),
+    return [gallery_drill((x,-67,intake_port_z()),(x,TM['intake_port_inner_y'],intake_port_z()),
                           TM['intake_port_radius']) for x in intake_port_xs()]
 
 def intake_plenum_center():
@@ -1182,12 +1182,12 @@ def intake_plenum_center():
 
 def intake_runner(x,radius):
     # Straight tilted runner, overlapping plenum at its near wall.
-    start=cq.Vector(x,67,intake_port_z())
-    end=cq.Vector(x,125,HEAD_Z+20)
+    start=cq.Vector(x,-67,intake_port_z())
+    end=cq.Vector(x,-125,HEAD_Z+65)
     path=cq.Wire.assembleEdges([cq.Edge.makeLine(start,end)])
     plane=cq.Plane(origin=start,xDir=(1,0,0),normal=end-start)
     q=cq.Workplane(plane).circle(radius).sweep(path,isFrenet=False)
-    return q.intersect(box(400,120,100,(0,127,HEAD_Z+20)))
+    return q.intersect(box(400,120,100,(0,-127,HEAD_Z+65)))
 
 def intake_flap_axis():
     _,y,z=intake_plenum_center()
@@ -1203,7 +1203,7 @@ def exhaust_egr_port():
 
 def intake_egr_port():
     x=TM['egr_x']
-    return cyl(TM['egr_inner'],8,(x,125,HEAD_Z+40))
+    return cyl(TM['egr_inner'],10,(x,TM['egr_route_y'],HEAD_Z+45))
 
 def intake_voids():
     return [intake_runner(x,TM['intake_runner_inner']) for x in intake_port_xs()]+[
@@ -1211,19 +1211,19 @@ def intake_voids():
 
 @cached_shape
 def intake_manifold():
-    q=box(*TM['intake_flange'],(0,71,intake_port_z()))
+    q=box(*TM['intake_flange'],(0,-71,intake_port_z()))
     # Runner profile starts at flange plane; extend the port to the flat face.
     for x in intake_port_xs(): q=q.union(intake_runner(x,TM['intake_runner_outer']))
     q=q.union(box(*TM['intake_plenum_outer'],intake_plenum_center()))
     for void in intake_voids(): q=q.cut(void)
-    for x in intake_port_xs(): q=q.cut(cyl(TM['intake_port_radius'],10,(x,71,intake_port_z()),'y'))
+    for x in intake_port_xs(): q=q.cut(cyl(TM['intake_port_radius'],10,(x,-71,intake_port_z()),'y'))
     return q
 
 @cached_shape
 def intake_manifold_gasket():
     l,_,h=TM['intake_flange']
-    q=box(l,1,h,(0,66.5,intake_port_z()))
-    for x in intake_port_xs(): q=q.cut(cyl(TM['intake_port_radius'],3,(x,66.5,intake_port_z()),'y'))
+    q=box(l,1,h,(0,-66.5,intake_port_z()))
+    for x in intake_port_xs(): q=q.cut(cyl(TM['intake_port_radius'],3,(x,-66.5,intake_port_z()),'y'))
     return q
 
 @cached_shape
@@ -1244,28 +1244,24 @@ def intake_flap_disc():
     return q.union(cyl(TM['intake_flap_shaft_radius'],60,(x,y,z)))
 
 def egr_centerline():
-    # Route over the head, outside the cam/rocker envelope; rounded bends.
-    x=TM['egr_x'];z=HEAD_Z
-    a=cq.Vector(x,-120,exhaust_port_z()+21)
-    b=cq.Vector(x,-120,z+TM['egr_top_offset']-20)
-    c=cq.Vector(x,-100,z+TM['egr_top_offset'])
-    d=cq.Vector(x,105,z+TM['egr_top_offset'])
-    e=cq.Vector(x,125,z+TM['egr_top_offset']-20)
-    f=cq.Vector(x,125,z+42)
-    k=20/math.sqrt(2)
-    return cq.Wire.assembleEdges([cq.Edge.makeLine(a,b),
-        cq.Edge.makeThreePointArc(b,cq.Vector(x,-100-k,b.z+k),c),
-        cq.Edge.makeLine(c,d),cq.Edge.makeThreePointArc(d,cq.Vector(x,105+k,e.z+k),e),
-        cq.Edge.makeLine(e,f)])
+    # Short provisional rear-side link between collector roof and plenum floor.
+    x=TM['egr_x'];y=TM['egr_route_y']
+    a=cq.Vector(x,y,exhaust_port_z()+TM['collector_outer'][2]/2)
+    b=cq.Vector(x,y,intake_plenum_center()[2]-TM['intake_plenum_outer'][2]/2)
+    return cq.Wire.assembleEdges([cq.Edge.makeLine(a,b)])
 
 def egr_lumen(radius):
-    x=TM['egr_x']
-    return cq.Workplane('XY',origin=(x,-120,exhaust_port_z()+21)).circle(radius).sweep(egr_centerline(),isFrenet=False)
+    x=TM['egr_x'];y=TM['egr_route_y']
+    a=exhaust_port_z()+TM['collector_outer'][2]/2
+    b=intake_plenum_center()[2]-TM['intake_plenum_outer'][2]/2
+    return cyl(radius,b-a,(x,y,(a+b)/2))
 
 @cached_shape
 def egr_valve_and_pipe():
     q=egr_lumen(TM['egr_outer'])
-    q=q.union(cyl(16,24,(TM['egr_x'],-120,HEAD_Z+80)))
+    a=exhaust_port_z()+TM['collector_outer'][2]/2
+    b=intake_plenum_center()[2]-TM['intake_plenum_outer'][2]/2
+    q=q.union(cyl(16,8,(TM['egr_x'],TM['egr_route_y'],(a+b)/2)))
     return q.cut(egr_lumen(TM['egr_inner']))
 
 def intake_shapes():
@@ -1438,8 +1434,8 @@ def gas_flow_graph():
     y,z=intake_flap_axis()
     edge('flap','plenum',[cold[-1],(155,y,z),(0,y,z)],'cold')
     for i,(x,ix,ex) in enumerate(zip(XS,intake_port_xs(),exhaust_port_xs())):
-        edge('plenum',f'intake_{i}',[(0,y,z),(ix,y,z),(ix,67,intake_port_z())],'cold',True)
-        edge(f'intake_{i}',f'exhaust_{i}',[(ix,67,intake_port_z()),(x,0,HEAD_Z),(ex,-67,exhaust_port_z())],'exhaust')
+        edge('plenum',f'intake_{i}',[(0,y,z),(ix,y,z),(ix,-67,intake_port_z())],'cold',True)
+        edge(f'intake_{i}',f'exhaust_{i}',[(ix,-67,intake_port_z()),(x,0,HEAD_Z),(ex,-67,exhaust_port_z())],'exhaust')
         pts=samples(exhaust_runner_wire(ex))
         pts[0]=(ex,-67,exhaust_port_z())
         edge(f'exhaust_{i}','collector',[*pts,(0,-120,exhaust_port_z())],'exhaust',True)
