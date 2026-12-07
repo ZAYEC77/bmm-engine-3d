@@ -459,6 +459,30 @@
       -195
     ],
     "oil_drive_pump_wall_bore_radius": 4.15,
-    "oil_drive_ratio_status": "estimated 23:23; crank count unverified; schematic external plane"
+    "oil_drive_ratio_status": "estimated 23:23; crank count unverified; schematic external plane",
+    "filter_architecture": "replaceable cartridge; MANN HU 719/7 x catalog dimensions; housing estimated",
+    "filter_xy": [
+      100,
+      145
+    ],
+    "filter_bottom": 25,
+    "filter_housing_radius": 40,
+    "filter_housing_height": 153,
+    "filter_wall": 3,
+    "filter_element_od": 71,
+    "filter_element_id": 33,
+    "filter_element_height": 141,
+    "filter_element_bottom": 31,
+    "filter_pleat_depth": 4,
+    "filter_pleats": 48,
+    "filter_cap_height": 8,
+    "filter_mount_y": [
+      95,
+      120
+    ],
+    "filter_mount_z": 45,
+    "filter_port_radius": 5,
+    "filter_return_x_offset": 0,
+    "filter_feed_x_offset": -24
   }
 }

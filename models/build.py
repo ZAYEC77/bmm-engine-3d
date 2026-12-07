@@ -812,6 +812,63 @@ def pump_poses(deg):
     yield 'oil_drive_crank_sprocket','oil_drive_crank_sprocket',(x,0,0),phases[0]-deg
     yield 'oil_drive_pump_sprocket','oil_drive_pump_sprocket',(x,a[1],a[2]),phases[1]-deg
 
+def filter_feed_void():
+    x,y=LM['filter_xy']
+    z=LM['filter_mount_z']
+    # Radial inlet into the annular space outside the cartridge.
+    return cyl(LM['filter_port_radius'],y-95+1,(x+LM['filter_feed_x_offset'],(y+95)/2,z),'y')
+
+def filter_return_void():
+    x,y=LM['filter_xy']
+    z=LM['filter_mount_z']
+    bottom=LM['filter_bottom']
+    # Clean-side passage runs below the cartridge, then rises into the core.
+    level=bottom+2
+    a=cyl(LM['filter_port_radius'],y-95+1,(x,(y+95)/2,level),'y')
+    b=cyl(LM['filter_port_radius'],LM['filter_element_bottom']-level+6,
+          (x,y,(level+LM['filter_element_bottom']+6)/2))
+    return a.union(b)
+
+@cached_shape
+def oil_filter_adapter():
+    """Integrated reusable canister and side mounting foot."""
+    x,y=LM['filter_xy']
+    z=LM['filter_bottom']
+    r=LM['filter_housing_radius']
+    h=LM['filter_housing_height']
+    w=LM['filter_wall']
+    # Keep the clean return below the element in a thick base.
+    q=cyl(r,h,(x,y,z+h/2))
+    q=q.union(box(62,35,46,(x,112.5,40)))
+    q=q.cut(cyl(r-w,h-6+1,(x,y,z+6+(h-6+1)/2)))
+    return q.cut(filter_feed_void()).cut(filter_return_void())
+
+@cached_shape
+def oil_filter():
+    """Single connected pleated cartridge envelope; no porous-media CFD."""
+    x,y=LM['filter_xy']
+    z=LM['filter_element_bottom']
+    h=LM['filter_element_height']
+    r=LM['filter_element_od']/2
+    ri=LM['filter_element_id']/2
+    n=LM['filter_pleats']
+    points=[]
+    for j in range(n*2):
+        a=math.pi*j/n
+        rr=r if j%2==0 else r-LM['filter_pleat_depth']
+        points.append((rr*math.cos(a),rr*math.sin(a)))
+    q=cq.Workplane('XY').polyline(points).close().extrude(h).translate((x,y,z))
+    return q.cut(cyl(ri,h+2,(x,y,z+h/2)))
+
+@cached_shape
+def oil_filter_cap():
+    x,y=LM['filter_xy']
+    z=LM['filter_bottom']+LM['filter_housing_height']
+    h=LM['filter_cap_height']
+    r=LM['filter_housing_radius']
+    return cyl(r,h,(x,y,z+h/2)).union(
+        cq.Workplane('XY').polygon(6,36).extrude(5).translate((x,y,z+h)))
+
 def lubrication_shapes():
     """Fixed physical solids in engine coordinates."""
     return {'oil_sump':oil_sump(),'oil_sump_gasket':oil_sump_gasket(),
@@ -819,7 +876,8 @@ def lubrication_shapes():
             'oil_pickup_tube':oil_pickup_tube(),
             'oil_pickup_strainer':oil_pickup_strainer(),
             'oil_pump_housing':oil_pump_housing(),'oil_pump_cover':oil_pump_cover(),
-            'oil_drive_chain':oil_drive_chain(),'oil_drive_chain_tensioner':oil_drive_chain_tensioner()}
+            'oil_drive_chain':oil_drive_chain(),'oil_drive_chain_tensioner':oil_drive_chain_tensioner(),
+            'oil_filter_adapter':oil_filter_adapter(),'oil_filter':oil_filter(),'oil_filter_cap':oil_filter_cap()}
 
 def mesh(q):
     v,f=q.val().tessellate(.35,.15)
@@ -834,6 +892,7 @@ def build():
     shapes.update(top_shapes())
     shapes.update(timing_shapes())
     shapes.update(lubrication_shapes())
+    colors.update(oil_filter_adapter='#8999a7',oil_filter='#c6a65e',oil_filter_cap='#404952')
     shapes.update(pump_shapes())
     colors.update(oil_pump_housing='#73818e',oil_pump_cover='#8594a0',oil_pump_drive_gear='#c2a773',oil_pump_driven_gear='#c2a773',oil_drive_crank_sprocket='#9fa9b2',oil_drive_pump_sprocket='#9fa9b2',oil_drive_chain='#545d66',oil_drive_chain_tensioner='#b19c75')
     colors.update(oil_sump='#657382',oil_sump_gasket='#373a40',oil_drain_plug='#a4a9af',oil_pickup_tube='#b0a17e',oil_pickup_strainer='#a5b2bb')
