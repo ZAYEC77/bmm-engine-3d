@@ -44,7 +44,8 @@
       "rod_support_model",
       "cast_block_model",
       "crank_model",
-      "piston_model"
+      "piston_model",
+      "head_model"
     ],
     "sources": [
       "https://www.vag-technique.fr/ext_files/ssp/seat/SSP_115_Altea_freetrack.pdf#page=19",
@@ -252,5 +253,21 @@
       "inner_x": 11.5,
       "upper_z": -15
     }
+  },
+  "head_model": {
+    "gasket_thickness": 1.5,
+    "gasket_bore": 82,
+    "head_length": 380,
+    "head_width": 132,
+    "head_height": 100,
+    "bolt_hole_diameter": 12,
+    "bolt_offset": 49,
+    "valve_x_offset": 19,
+    "valve_y_offset": 0,
+    "valve_seat_diameter": 32,
+    "valve_stem_diameter": 7,
+    "injector_bore": 21,
+    "cam_axis_height": 87,
+    "cam_axis_y": 0
   }
 }

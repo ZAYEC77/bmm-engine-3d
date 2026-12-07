@@ -205,6 +205,39 @@ def crank():
         q=q.cut(cyl(c['oil_hole_diameter']/2,8,(x,0,sign*(R+jr-2))))
     return q
 
+HM=S['head_model']
+HEAD_Z=D+HM['gasket_thickness']
+
+def head_gasket():
+    h=HM['gasket_thickness']
+    q=box(HM['head_length'],HM['head_width'],h,(0,0,D+h/2))
+    for x in XS:
+        q=q.cut(cyl(HM['gasket_bore']/2,h+2,(x,0,D+h/2)))
+    for x in MAIN_XS:
+        for y in (-HM['bolt_offset'],HM['bolt_offset']):
+            q=q.cut(cyl(HM['bolt_hole_diameter']/2,h+2,(x,y,D+h/2)))
+    return q
+
+def cylinder_head():
+    h=HM['head_height']; w=HM['head_width']; length=HM['head_length']
+    q=box(length,w,20,(0,0,HEAD_Z+10))
+    # Side walls, open cam chamber, and five transverse bearing webs.
+    for side in (-1,1):
+        q=q.union(box(length,12,h,(0,side*(w/2-6),HEAD_Z+h/2)))
+    for x in MAIN_XS:
+        q=q.union(box(16,w,h,(x,0,HEAD_Z+h/2)))
+    for x in XS:
+        for dx in (-HM['valve_x_offset'],HM['valve_x_offset']):
+            q=q.cut(cyl(HM['valve_seat_diameter']/2,6,(x+dx,0,HEAD_Z+2)))
+            q=q.cut(cyl(HM['valve_stem_diameter']/2+1,24,(x+dx,0,HEAD_Z+10)))
+        q=q.cut(cyl(HM['injector_bore']/2,24,(x,0,HEAD_Z+10)))
+    for x in MAIN_XS:
+        for y in (-HM['bolt_offset'],HM['bolt_offset']):
+            q=q.cut(cyl(HM['bolt_hole_diameter']/2,h+2,(x,y,HEAD_Z+h/2)))
+    # Cam tunnel: schematic clearance, not OEM bearing geometry.
+    q=q.cut(cyl(17,length+2,(0,HM['cam_axis_y'],HEAD_Z+HM['cam_axis_height']),'x'))
+    return q
+
 def mesh(q):
     v,f=q.val().tessellate(.35,.15)
     return {'vertices':[[round(c,5) for c in a.toTuple()] for a in v], 'faces':[list(t) for t in f]}
@@ -213,6 +246,8 @@ def build():
     (ROOT/'exports').mkdir(exist_ok=True)
     shapes={'block':block(),'crankshaft':crank(),'piston':piston(),'rod':rod(),'pin':cyl(S['pin_diameter']/2,S['pin_length'],axis='x'),'main_cap':main_cap(),'main_shell_upper':main_shell(True),'main_shell_lower':main_shell(False),'rod_cap':rod_cap(),'rod_shell_upper':rod_shell(True),'rod_shell_lower':rod_shell(False)}
     colors={'block':'#59616b','crankshaft':'#748da5','piston':'#d5d9de','rod':'#a28b68','pin':'#75818d','main_cap':'#59616b','main_shell_upper':'#c2a773','main_shell_lower':'#c2a773','rod_cap':'#a28b68','rod_shell_upper':'#c2a773','rod_shell_lower':'#c2a773'}
+    shapes.update(head_gasket=head_gasket(),cylinder_head=cylinder_head())
+    colors.update(head_gasket='#262c33',cylinder_head='#939ba3')
     for i in range(3):
         shapes[f'piston_ring_{i+1}']=piston_ring(i)
         colors[f'piston_ring_{i+1}']='#343b43'
@@ -228,6 +263,7 @@ def build():
         tf=trimesh.transformations.rotation_matrix(math.radians(angle),[1,0,0]); tf[:3,3]=loc
         scene.add_geometry(m,node_name=name,geom_name=name,transform=tf)
     add('block','block'); add('crankshaft','crankshaft')
+    add('head_gasket','head_gasket'); add('cylinder_head','cylinder_head')
     for i,x in enumerate(MAIN_XS):
         for k in ('main_cap','main_shell_upper','main_shell_lower'):
             add(k,f'{k}_{i+1}',(x,0,0))

@@ -1,0 +1,3 @@
+# Head and gasket v0.8
+
+Schematic 8-valve SOHC head casting and separate head gasket. Includes eight valve seat recesses, four injector bores, head bolt holes, side walls and five transverse cam support webs. All head dimensions are estimates, not OEM specifications. Valve seats, injector inclination, combustion face, port routing and cam support geometry need BMM-specific measurement. No actual valves or injector mechanisms in this stage. Head and gasket participate in the existing 360-degree cranktrain audit.
