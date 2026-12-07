@@ -49,7 +49,8 @@
       "valvetrain_model",
       "timing_drive_model",
       "lubrication_model",
-      "turbo_manifolds_model"
+      "turbo_manifolds_model",
+      "accessory_model"
     ],
     "sources": [
       "https://www.vag-technique.fr/ext_files/ssp/seat/SSP_115_Altea_freetrack.pdf#page=19",
@@ -671,5 +672,25 @@
     "turbo_support_width": 12,
     "turbo_support_thickness": 5,
     "turbo_oil_supply_status": "physical CHRA port and tube; upstream pressure connection conceptual"
+  },
+  "accessory_model": {
+    "status": "estimated 6PK damper, schematic shaft interface; not OEM",
+    "damper_x": -270,
+    "damper_width": 24,
+    "damper_hub_radius": 37.5,
+    "damper_elastomer_outer_radius": 43,
+    "damper_outer_radius": 72.5,
+    "damper_grooves": 6,
+    "damper_groove_pitch": 3.56,
+    "damper_groove_top_width": 2.8,
+    "damper_groove_root_width": 1.1,
+    "damper_groove_depth": 2,
+    "damper_bore_radius": 16.05,
+    "damper_extension_radius": 16,
+    "damper_extension_x": [
+      -270,
+      -241
+    ],
+    "damper_part_reference": "03G105243; applicability evidence, not measured dimensions"
   }
 }

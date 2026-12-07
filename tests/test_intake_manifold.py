@@ -11,7 +11,7 @@ def test_intake_solid_validity():
         assert q.val().isValid(),name
         assert len(q.solids().vals())==1,name
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0))==139
+    assert len(fixed)+len(moving(templates,shaft,0))==142
 
 def test_intake_manifold_connectivity():
     q=intake_shapes()['intake_manifold']

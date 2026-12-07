@@ -273,6 +273,8 @@ def crank():
     lm=S['lubrication_model']
     lo,hi=lm['oil_drive_crank_extension_x']
     q=q.union(cyl(lm['oil_drive_crank_extension_radius'],hi-lo,((lo+hi)/2,0,0),'x'))
+    am=S['accessory_model']; lo,hi=am['damper_extension_x']
+    q=q.union(cyl(am['damper_extension_radius'],hi-lo,((lo+hi)/2,0,0),'x'))
     # Illustrative radial oil outlets. Internal intersecting drillings are not reconstructed.
     for i,x in enumerate(XS):
         sign=1 if i in (0,3) else -1
@@ -1437,6 +1439,47 @@ def gas_flow_graph():
     edge('egr_out','plenum',[egr[-1],(TM['egr_x'],y,z),(0,y,z)],'egr')
     return dict(nodes=nodes,edges=edges,status='illustrative gas paths; no CFD or flow rates')
 
+AM=S['accessory_model']
+
+def damper_groove_centers():
+    return [(i-(AM['damper_grooves']-1)/2)*AM['damper_groove_pitch']
+            for i in range(AM['damper_grooves'])]
+
+@cached_shape
+def accessory_crank_damper_hub():
+    w=AM['damper_width']
+    q=cyl(AM['damper_hub_radius'],w,axis='x')
+    # Blind bore opens toward engine; flat bottom seats against crank extension.
+    return q.cut(cyl(AM['damper_bore_radius'],w/2+1,(w/4+.5,0,0),'x'))
+
+@cached_shape
+def accessory_crank_damper_elastomer():
+    w=AM['damper_width']
+    return cyl(AM['damper_elastomer_outer_radius'],w,axis='x').cut(
+        cyl(AM['damper_hub_radius'],w+2,axis='x'))
+
+@cached_shape
+def accessory_crank_damper_ring():
+    w=AM['damper_width'];r=AM['damper_outer_radius']
+    q=cyl(r,w,axis='x').cut(cyl(AM['damper_elastomer_outer_radius'],w+2,axis='x'))
+    top=AM['damper_groove_top_width']/2
+    root=AM['damper_groove_root_width']/2
+    d=AM['damper_groove_depth']
+    for x in damper_groove_centers():
+        profile=[(x-root,r-d),(x+root,r-d),(x+top,r),(x+top,r+1),(x-top,r+1),(x-top,r)]
+        cutter=cq.Workplane('XY').polyline(profile).close().revolve(360,(0,0),(1,0))
+        q=q.cut(cutter)
+    return q
+
+def accessory_shapes():
+    return {'accessory_crank_damper_hub':accessory_crank_damper_hub(),
+            'accessory_crank_damper_ring':accessory_crank_damper_ring(),
+            'accessory_crank_damper_elastomer':accessory_crank_damper_elastomer()}
+
+def accessory_poses(deg):
+    for k in accessory_shapes():
+        yield k,k,(AM['damper_x'],0,0),-(deg%360)
+
 def mesh(q):
     v,f=q.val().tessellate(.35,.15)
     return {'vertices':[[round(c,5) for c in a.toTuple()] for a in v], 'faces':[list(t) for t in f]}
@@ -1455,6 +1498,8 @@ def build():
     shapes.update(intake_shapes())
     shapes.update(charge_shapes())
     shapes.update(turbo_service_shapes())
+    shapes.update(accessory_shapes())
+    colors.update(accessory_crank_damper_hub='#89939b',accessory_crank_damper_ring='#68747f',accessory_crank_damper_elastomer='#303438')
     colors.update(turbo_oil_feed_line='#b9a46e',turbo_oil_return_line='#b9a46e',turbo_support='#747f88')
     colors.update(intercooler_core='#9caeb9',intercooler_inlet_tank='#8296a5',intercooler_outlet_tank='#8296a5',charge_pipe_hot='#9d8071',charge_pipe_cold='#7899af')
     colors.update(intake_manifold='#899ca9',intake_manifold_gasket='#454d54',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79')
@@ -1511,6 +1556,7 @@ def build():
     for k in charge_shapes(): add(k,k)
     for k in turbo_service_shapes(): add(k,k)
     add('turbo_rotor','turbo_rotor',*turbo_pose())
+    for k,name,loc,angle in accessory_poses(0): add(k,name,loc,angle)
     ass.export(str(ROOT/'exports/bmm.step'))
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))

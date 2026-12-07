@@ -10,7 +10,7 @@ from models.audit_schedule import shard_angles
 from models.intersection_cache import open_cache, shape_digest
 from models.build import (
     ROOT, S, XS, MAIN_XS, pose, block, crank, piston, piston_ring,
-    rod, rod_cap, rod_shell, main_cap, main_shell, cyl, head_gasket, cylinder_head, top_shapes, top_poses, spring, spring_height_for_name, timing_shapes, timing_poses, timing_belt, lubrication_shapes, pump_shapes, pump_poses, exhaust_shapes, turbo_fixed_shapes, turbo_rotor, turbo_pose, intake_shapes, charge_shapes, turbo_service_shapes,
+    rod, rod_cap, rod_shell, main_cap, main_shell, cyl, head_gasket, cylinder_head, top_shapes, top_poses, spring, spring_height_for_name, timing_shapes, timing_poses, timing_belt, lubrication_shapes, pump_shapes, pump_poses, exhaust_shapes, turbo_fixed_shapes, turbo_rotor, turbo_pose, intake_shapes, charge_shapes, turbo_service_shapes, accessory_shapes, accessory_poses,
 )
 
 def volume(shape):
@@ -52,6 +52,7 @@ def prepare():
     templates.update({'timing:'+k:q for k,q in timing_shapes().items()})
     templates.update({'pump:'+k:q for k,q in pump_shapes().items()})
     templates['turbo:rotor']=turbo_rotor()
+    templates.update({'accessory:'+k:q for k,q in accessory_shapes().items()})
     return fixed,templates,crank()
 
 def moving_poses(templates,deg):
@@ -61,7 +62,7 @@ def moving_poses(templates,deg):
     for i,x in enumerate(XS):
         y,z,pin,angle=pose(math.radians(lower),i)
         for k in templates:
-            if k.startswith(('top:','timing:','pump:','turbo:')): continue
+            if k.startswith(('top:','timing:','pump:','turbo:','accessory:')): continue
             is_rod=k.startswith('rod')
             yield k,f'{k}_{i+1}',(x,y,z) if is_rod else (x,0,pin),angle if is_rod else 0
     for k,name,loc,angle in top_poses(deg):
@@ -73,6 +74,8 @@ def moving_poses(templates,deg):
     # Representative independent rotor phase; swept envelope tested separately.
     loc,phase=turbo_pose(0)
     yield 'turbo:rotor','turbo_rotor',loc,phase
+    for k,name,loc,angle in accessory_poses(deg):
+        yield 'accessory:'+k,name,loc,angle
 
 def moving(templates,shaft,deg,transforms=None):
     result={}
