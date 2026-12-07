@@ -1,5 +1,5 @@
 import pytest
-from models.build import TD, timing_layout, timing_shapes, timing_poses
+from models.build import block, TD, timing_layout, timing_shapes, timing_poses
 from models.collision_audit import placed, overlap, volume
 
 def test_backing_volume_and_validity():
@@ -26,3 +26,15 @@ def test_mount_positions():
     pos={name:loc for k,name,loc,angle in timing_poses(0)}
     for name,i in [('timing_tensioner',4),('timing_idler',3),('timing_water_pump',1)]:
         assert pos[name]==(TD['belt_x'],*centers[i])
+
+def test_belt_block_positive_clearance():
+    shapes=timing_shapes()
+    k,name,loc,angle=next(p for p in timing_poses(0) if p[0]=='timing_belt')
+    belt=placed(shapes[k],loc,angle)
+    casting=block()
+    assert overlap(casting,belt)<=.001
+    # Positive separation of the actual solid bounding boxes along X
+    # guarantees positive Euclidean distance for every point of both solids.
+    axial_gap=casting.val().BoundingBox().xmin-belt.val().BoundingBox().xmax
+    assert axial_gap>=TD['block_axial_clearance_min']-1e-6
+    assert casting.val().distance(belt.val())>=TD['block_axial_clearance_min']-1e-6

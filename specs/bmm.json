@@ -334,7 +334,7 @@
     "cam_bore_radius": 16.05,
     "tensioner_radius": 28,
     "idler_radius": 24,
-    "belt_x": -208,
+    "belt_x": -213,
     "pump_yz": [
       65,
       130
@@ -359,6 +359,7 @@
     "roller_bore_radius": 8.05,
     "pump_bore_radius": 8.05,
     "pump_hub_radius": 14,
-    "pump_hub_length": 5
+    "pump_hub_length": 5,
+    "block_axial_clearance_min": 1.5
   }
 }
