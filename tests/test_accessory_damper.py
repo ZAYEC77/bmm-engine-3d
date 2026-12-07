@@ -38,7 +38,7 @@ def test_damper_crank_kinematics_and_bom():
     for deg in (0,15,180,360,720):
         transforms={}
         parts=moving(templates,shaft,deg,transforms)
-        assert len(fixed)+len(parts)==151
+        assert len(fixed)+len(parts)==155
         for k,name,loc,angle in accessory_poses(deg):
             if k not in accessory_shapes(): continue
             assert transforms[name]==(loc,angle)

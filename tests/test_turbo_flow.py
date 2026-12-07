@@ -46,7 +46,7 @@ def test_gas_graph_reachability():
 
 def test_turbo_service_bom():
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0))==151
+    assert len(fixed)+len(moving(templates,shaft,0))==155
     assert not set(gas_flow_graph()['nodes']) & set(fixed)
     assert turbine_center()[1]==-195
 

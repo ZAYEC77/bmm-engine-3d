@@ -1412,7 +1412,13 @@ def gas_flow_graph():
     hot=samples(charge_route(True));cold=samples(charge_route(False))
     hot[0]=charge_route_points(True)[0];hot[-1]=charge_route_points(True)[-1]
     cold[0]=charge_route_points(False)[0];cold[-1]=charge_route_points(False)[-1]
-    edge('ambient','compressor_in',[(140,ty,tz),(100,ty,tz)],'cold')
+    ax,ay,az,seam=airbox_layout()
+    left=ax-AM['airbox_size'][0]/2;right=ax+AM['airbox_size'][0]/2
+    dirty=seam-AM['airbox_size'][2]/2
+    edge('ambient','airbox_dirty',[(right+30,ay,dirty),(ax,ay,dirty)],'cold',True)
+    edge('airbox_dirty','airbox_clean',[(ax,ay,dirty),(ax,ay,az)],'cold')
+    edge('airbox_clean','duct_in',[(ax,ay,az),(left,ay,az)],'cold',True)
+    edge('duct_in','compressor_in',[(left,ay,az),(100,ty,tz)],'cold',True)
     edge('compressor_in','compressor_out',[(100,ty,tz),(cx,ty,tz),(cx,ty-60,tz)],'hot')
     edge('compressor_out','hot_start',[(cx,ty-60,tz),hot[0]],'hot',True)
     edge('hot_start','cooler_in',hot,'hot',True)
@@ -1574,12 +1580,75 @@ def accessory_tensioner_roller():
     return cyl(AM['tensioner_radius'],AM['tensioner_width'],axis='x').cut(
         cyl(AM['tensioner_bore_radius'],AM['tensioner_width']+2,axis='x'))
 
+def airbox_layout():
+    x=AM['airbox_x'];_,y,z=turbine_center()
+    l,w,h=AM['airbox_size']
+    seam=z-AM['airbox_lid_height']/2
+    return x,y,z,seam
+
+@cached_shape
+def air_filter_box():
+    x,y,z,seam=airbox_layout()
+    l,w,h=AM['airbox_size'];t=AM['airbox_wall']
+    q=box(l,w,h,(x,y,seam-h/2))
+    q=q.cut(box(l-2*t,w-2*t,h,(x,y,seam-h/2+t)))
+    py,pz=AM['airbox_dirty_port']
+    return q.cut(box(t+2,py,pz,(x+l/2,y,seam-h/2)))
+
+@cached_shape
+def air_filter_lid():
+    x,y,z,seam=airbox_layout()
+    l,w,_=AM['airbox_size'];h=AM['airbox_lid_height'];t=AM['airbox_wall']
+    q=box(l,w,h,(x,y,z))
+    q=q.cut(box(l-2*t,w-2*t,h,(x,y,z-t)))
+    return q.cut(cyl(AM['airbox_duct_id']/2,t+2,(x-l/2,y,z),'x'))
+
+@cached_shape
+def air_filter_element():
+    x,y,z,seam=airbox_layout()
+    l,w,_=AM['airbox_size'];t=AM['airbox_wall']
+    el,ew,eh=AM['airbox_element_size'];seal=AM['airbox_seal_thickness']
+    # Solid media envelope, not a porous-flow model. Integral perimeter
+    # spans the entire housing lumen, with no bypass around the media.
+    q=box(l-2*t,w-2*t,seal,(x,y,seam-seal/2))
+    n=AM['airbox_pleats'];pitch=el/n
+    points=[(-el/2,-seal+1),(el/2,-seal+1),(el/2,-eh)]
+    for i in range(n):
+        right=el/2-i*pitch
+        points.extend([(right-pitch/2,-seal-3),(right-pitch,-eh)])
+    media=cq.Workplane('XZ').polyline(points).close().extrude(ew/2,both=True).translate((x,y,seam))
+    # Continuous top web avoids zero-thickness valleys.
+    media=media.union(box(el,ew,3,(x,y,seam-seal-1)))
+    return q.union(media)
+
+def air_filter_duct_profile(inner=False):
+    x,y,z,seam=airbox_layout()
+    end=x-AM['airbox_size'][0]/2
+    start=TM['turbo_compressor_x']+TM['turbo_compressor_length']/2
+    mid=AM['airbox_transition_end_x']
+    radius=AM['airbox_duct_id' if inner else 'airbox_duct_od']/2
+    r=TM['turbo_compressor_inlet_radius']+(0 if inner else 3)
+    if inner:
+        pts=[(start-1,0),(start-1,r),(start,r),(mid,radius),(end+1,radius),(end+1,0)]
+    else:
+        a,b=AM['airbox_maf_x'];mr=AM['airbox_maf_od']/2
+        pts=[(start,0),(start,r),(mid,radius),(a,radius),(a,mr),(b,mr),(b,radius),(end,radius),(end,0)]
+    return cq.Workplane('XY').polyline(pts).close().revolve(360,(0,0),(1,0)).translate((0,y,z))
+
+@cached_shape
+def air_filter_to_turbo_duct():
+    return air_filter_duct_profile().cut(air_filter_duct_profile(True))
+
+def air_filter_shapes():
+    return {'air_filter_box':air_filter_box(),'air_filter_lid':air_filter_lid(),
+            'air_filter_element':air_filter_element(),'air_filter_to_turbo_duct':air_filter_to_turbo_duct()}
+
 def accessory_fixed_shapes():
     return {'accessory_mount_bracket':accessory_mount_bracket(),
             'alternator_housing':alternator_housing(),
             'ac_compressor_housing':ac_compressor_housing(),
             'accessory_tensioner_arm':accessory_tensioner_arm(),
-            'accessory_belt':accessory_belt()}
+            'accessory_belt':accessory_belt(),**air_filter_shapes()}
 
 def accessory_unit_moving_shapes():
     return {'alternator_rotor':alternator_rotor(),
@@ -1628,6 +1697,7 @@ def build():
     shapes.update(accessory_shapes())
     shapes.update(accessory_fixed_shapes())
     shapes.update(accessory_unit_moving_shapes())
+    colors.update(air_filter_box='#353d45',air_filter_lid='#424b54',air_filter_element='#c9ad74',air_filter_to_turbo_duct='#39434b')
     colors.update(accessory_tensioner_arm='#87939b',accessory_tensioner_roller='#9aa5ae',accessory_belt='#303438')
     colors.update(accessory_mount_bracket='#87939b',alternator_housing='#a3adb5',alternator_rotor='#a78b61',alternator_pulley='#77848d',ac_compressor_housing='#a3adb5',ac_compressor_pulley='#77848d')
     colors.update(accessory_crank_damper_hub='#89939b',accessory_crank_damper_ring='#68747f',accessory_crank_damper_elastomer='#303438')
