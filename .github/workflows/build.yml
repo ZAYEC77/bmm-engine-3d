@@ -76,6 +76,7 @@ jobs:
   collision:
     env:
       BMM_CAD_CACHE: .cad-cache
+      BMM_COLLISION_CACHE: .intersection-cache/volumes.sqlite
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
@@ -99,6 +100,13 @@ jobs:
       - name: Fingerprint inputs and installed environment
         id: fingerprint
         run: echo "digest=$(python -m scripts.ci_fingerprint)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: intersection-cache
+        with:
+          path: .intersection-cache
+          key: cad-intersections-v1-${{ runner.os }}-${{ runner.arch }}-shard${{ matrix.shard }}-${{ github.sha }}
+          restore-keys: |
+            cad-intersections-v1-${{ runner.os }}-${{ runner.arch }}-shard${{ matrix.shard }}-
       - name: Restore collision shard
         id: result-cache
         uses: actions/cache/restore@v4
@@ -118,6 +126,12 @@ jobs:
         with:
           path: shard-${{ matrix.shard }}.json
           key: ${{ steps.result-cache.outputs.cache-primary-key }}
+      - name: Save intersection cache on trusted main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.result-cache.outputs.cache-hit != 'true' && steps.intersection-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .intersection-cache
+          key: ${{ steps.intersection-cache.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@v4
         with:
           name: collision-${{ matrix.shard }}
@@ -135,6 +149,18 @@ jobs:
           cache: pip
       - run: python -m pip install -r requirements.txt
       - run: python -m scripts.verify_sharded_audit
+  incremental-equivalence:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -m scripts.verify_incremental_audit
   assemble:
     needs: [tests, build, collision]
     runs-on: ubuntu-24.04

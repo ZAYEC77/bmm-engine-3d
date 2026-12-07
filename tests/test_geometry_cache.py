@@ -19,3 +19,18 @@ class TestGeometryCache(unittest.TestCase):
         before=digest(generator_inputs(fn))
         with patch.dict(fn.__globals__['PM'],{'ring_gap':999}):
             self.assertNotEqual(before,digest(generator_inputs(fn)))
+
+    def test_cold_warm_placed_identity(self):
+        from models.build import block, main_cap, main_shell, head_gasket, cylinder_head
+        from models.collision_audit import placed
+        from models.intersection_cache import shape_digest
+        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ,{'BMM_CAD_CACHE':d}):
+            def identities():
+                return [shape_digest(placed(fn(*args),loc)) for fn,args,loc in (
+                    (block,(),(0,0,0)),
+                    (head_gasket,(),(0,0,0)),
+                    (cylinder_head,(),(0,0,0)),
+                    (main_cap,(),(44,0,0)),
+                    (main_shell,(True,),(44,0,0)),
+                    (main_shell,(False,),(44,0,0)))]
+            self.assertEqual(identities(),identities())
