@@ -525,7 +525,7 @@
       32,
       32
     ],
-    "turbine_y": -150,
+    "turbine_y": -195,
     "turbine_z_offset": -25,
     "turbine_outer_radius": 45,
     "turbine_axial_length": 40,
@@ -564,6 +564,33 @@
     "turbo_vnt_outer_radius": 31.5,
     "turbo_actuator_radius": 26,
     "turbo_actuator_length": 35,
-    "turbo_demo_rpm": 120
+    "turbo_demo_rpm": 120,
+    "turbine_neck_outer": [
+      28,
+      55,
+      20
+    ],
+    "turbine_neck_inner": [
+      20,
+      47,
+      10
+    ],
+    "turbine_neck_offset": [
+      0,
+      41.5,
+      24
+    ],
+    "turbo_compressor_outlet_outer": [
+      42,
+      28,
+      42
+    ],
+    "turbo_compressor_outlet_inner": [
+      38,
+      40,
+      38
+    ],
+    "turbo_actuator_top_offset": -55,
+    "turbo_actuator_rod_x_offset": 10
   }
 }

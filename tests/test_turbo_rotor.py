@@ -4,6 +4,7 @@ from models.build import (TM,turbo_rotor,turbo_fixed_shapes,turbo_swept_envelope
     turbo_pose,turbo_advance,turbo_world,exhaust_manifold_turbine_housing,
     compressor_voids)
 from models.collision_audit import prepare,moving,placed,overlap,volume
+from itertools import combinations
 
 def test_turbo_rotor_single_solid():
     for q in [turbo_rotor(),*turbo_fixed_shapes().values()]:
@@ -18,6 +19,10 @@ def test_turbo_rotor_mount():
     assert turbine.val().distance(chra.val())==pytest.approx(0,abs=1e-6)
     assert chra.val().distance(compressor.val())==pytest.approx(0,abs=1e-6)
     assert chra.val().distance(fixed['turbo_vacuum_actuator'].val())==pytest.approx(0,abs=1e-6)
+    # All static turbo interfaces, including the collector, must remain clear.
+    for (a,q),(b,v) in combinations({'exhaust':turbine,**fixed}.items(),2):
+        assert overlap(q,v)<=.001,(a,b)
+    assert turbine.val().distance(compressor.val())>.15
 
 def test_turbo_rotor_swept_clearance():
     envelope=turbo_swept_envelope()
@@ -62,4 +67,16 @@ def test_turbo_step_roundtrip(tmp_path):
         restored=cq.importers.importStep(str(path))
         assert restored.val().isValid(),name
         assert len(restored.solids().vals())==1
-        assert volume(restored)==pytest.approx(volume(q),rel=1e-6)
+        # Use converged integration for curved trimmed surfaces on both sides.
+        # Keep the original relative acceptance tolerance, not a looser one.
+        precise=lambda part: sum(s.Volume(tol=1e-9) for s in part.solids().vals())
+        assert precise(restored)==pytest.approx(precise(q),rel=1e-6),name
+
+
+def test_turbine_neck_connectivity():
+    from models.build import turbine_neck,exhaust_gas_voids
+    neck=turbine_neck(True)
+    collector,chamber,_=exhaust_gas_voids()[4:]
+    assert overlap(neck,collector)>0
+    assert overlap(neck,chamber)>0
+    assert overlap(neck,exhaust_manifold_turbine_housing())<=.001

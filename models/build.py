@@ -1014,13 +1014,19 @@ def exhaust_runner(x,radius):
 def turbine_center():
     return (0,TM['turbine_y'],HEAD_Z+TM['turbine_z_offset'])
 
+def turbine_neck(inner=False):
+    center=turbine_center()
+    offset=TM['turbine_neck_offset']
+    return box(*TM['turbine_neck_inner' if inner else 'turbine_neck_outer'],
+               tuple(a+b for a,b in zip(center,offset)))
+
 def exhaust_gas_voids():
     z=exhaust_port_z()
     cy=TM['collector_y']
     center=turbine_center()
     # Planar collector cavity avoids intersecting long coaxial cylindrical faces.
     return ([exhaust_runner(x,TM['runner_inner_radius']) for x in XS]+
-            [box(*TM['collector_inner'],(0,cy,z)),
+            [box(*TM['collector_inner'],(0,cy,z)).union(turbine_neck(True)),
              cyl(TM['turbine_cavity_radius'],TM['turbine_cavity_length'],center,'x'),
              cyl(TM['turbine_outlet_radius'],8,(-18,center[1],center[2]),'x')])
 
@@ -1034,7 +1040,7 @@ def exhaust_manifold_turbine_housing():
     collector=collector.edges('|X').fillet(5)
     for x in XS:
         q=q.union(exhaust_runner(x,TM['runner_outer_radius']))
-    q=q.union(collector)
+    q=q.union(collector).union(turbine_neck())
     q=q.union(cyl(TM['turbine_outer_radius'],TM['turbine_axial_length'],turbine_center(),'x'))
     for void in exhaust_gas_voids(): q=q.cut(void)
     # CHRA shaft opening through the previously closed positive-X end.
@@ -1072,13 +1078,14 @@ def compressor_voids():
             cyl(TM['turbo_compressor_inlet_radius'],8,(98,0,0),'x'),
             cyl(TM['turbo_shaft_bore_radius'],6,(57,0,0),'x'),
             # Outlet on the side away from the exhaust collector.
-            cyl(TM['turbo_compressor_outlet_radius'],30,(x,-39,0),'y')]
+            box(*TM['turbo_compressor_outlet_inner'],(x,-43,0))]
 
 @cached_shape
 def turbo_compressor_housing():
     x=TM['turbo_compressor_x']
     q=cyl(TM['turbo_compressor_radius'],TM['turbo_compressor_length'],(x,0,0),'x')
-    q=q.union(cyl(23,24,(x,-46,0),'y'))
+    # Planar outlet transition avoids perpendicular cylinder intersection curves.
+    q=q.union(box(*TM['turbo_compressor_outlet_outer'],(x,-46,0)))
     for void in compressor_voids(): q=q.cut(void)
     return turbo_world(q)
 
@@ -1127,8 +1134,12 @@ def turbo_vacuum_actuator():
     # Integrated canister and rod attached to lower CHRA surface.
     x=TM['turbo_center_x']
     r=TM['turbo_actuator_radius'];h=TM['turbo_actuator_length']
-    q=cyl(r,h,(x,0,-27-h/2-8))
-    q=q.union(cyl(3,8,(x,0,-31)))
+    top=TM['turbo_actuator_top_offset']
+    q=cyl(r,h,(x,0,top-h/2))
+    # Offset rod from the radial oil drain; keep canister below both casings.
+    rod_lo=top-1
+    rod_hi=-TM['turbo_center_radius']
+    q=q.union(cyl(3,rod_hi-rod_lo,(x+TM['turbo_actuator_rod_x_offset'],0,(rod_hi+rod_lo)/2)))
     return turbo_world(q)
 
 def turbo_fixed_shapes():
