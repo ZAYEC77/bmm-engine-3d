@@ -43,24 +43,44 @@ def prepare():
     templates.update({'top:'+k:q for k,q in top_shapes().items()})
     return fixed,templates,crank()
 
-def moving(templates,shaft,deg):
-    result={'crankshaft':placed(shaft,(0,0,0),-deg)}
+def moving_poses(templates,deg):
+    # The cranktrain is periodic after 360 degrees; upper events are not.
+    lower=deg%360
+    yield 'crankshaft','crankshaft',(0,0,0),-lower
     for i,x in enumerate(XS):
-        y,z,pin,angle=pose(math.radians(deg),i)
-        for k,q in templates.items():
+        y,z,pin,angle=pose(math.radians(lower),i)
+        for k in templates:
             if k.startswith('top:'): continue
             is_rod=k.startswith('rod')
-            result[f'{k}_{i+1}']=placed(q,(x,y,z) if is_rod else (x,0,pin),
-                                        angle if is_rod else 0)
+            yield k,f'{k}_{i+1}',(x,y,z) if is_rod else (x,0,pin),angle if is_rod else 0
     for k,name,loc,angle in top_poses(deg):
-        result[name]=placed(templates['top:'+k],loc,angle)
+        yield 'top:'+k,name,tuple(loc),angle
+
+def moving(templates,shaft,deg,transforms=None):
+    result={}
+    for k,name,loc,angle in moving_poses(templates,deg):
+        q=shaft if k=='crankshaft' else templates[k]
+        result[name]=placed(q,loc,angle)
+        if transforms is not None:
+            transforms[name]=(loc,angle)
     return result
+
+def pair_pose_key(n1,n2,transforms):
+    # Names identify immutable shapes within this audit. A fixed part is
+    # represented in world coordinates, so identity is its correct transform.
+    identity=((0,0,0),0)
+    a,b=transforms.get(n1,identity),transforms.get(n2,identity)
+    # Exact tuple equality only: no quantization or approximate pose matching.
+    if a==b:
+        return n1,n2,'rigid'
+    # Avoid floating-point subtraction or approximate relative pose keys.
+    return n1,n2,a,b
 
 def pairs(fixed,movers):
     yield from itertools.product(fixed.items(),movers.items())
     yield from itertools.combinations(movers.items(),2)
 
-def scan(fixed,movers,tol,reference=False,static=False):
+def scan(fixed,movers,tol,reference=False,static=False,transforms=None,volumes=None):
     """Preserve original pair ordering and exact boolean argument ordering."""
     candidates=itertools.combinations(fixed.items(),2) if static else pairs(fixed,movers)
     cached={} if reference else {name:bounds(q) for name,q in itertools.chain(fixed.items(),movers.items())}
@@ -71,7 +91,13 @@ def scan(fixed,movers,tol,reference=False,static=False):
         else:
             if not boxes_overlap(cached[n1],cached[n2]):
                 continue
-            v=volume(q1.intersect(q2))
+            key=pair_pose_key(n1,n2,transforms) if volumes is not None else None
+            if volumes is not None and key in volumes:
+                v=volumes[key]
+            else:
+                v=volume(q1.intersect(q2))
+                if volumes is not None:
+                    volumes[key]=v
         if v>tol:
             hits.append((tuple(sorted((n1,n2))),v))
     return hits
@@ -82,11 +108,27 @@ def init_worker(tol):
     global _WORKER
     _WORKER=(*prepare(),tol)
 
-def scan_angle(deg):
+def scan_angles(angles):
     fixed,templates,shaft,tol=_WORKER
-    started=time.perf_counter()
-    hits=scan(fixed,moving(templates,shaft,deg),tol)
-    return deg,hits,time.perf_counter()-started
+    volumes={}
+    result=[]
+    for deg in angles:
+        started=time.perf_counter()
+        transforms={}
+        movers=moving(templates,shaft,deg,transforms)
+        hits=scan(fixed,movers,tol,transforms=transforms,volumes=volumes)
+        result.append((deg,hits,time.perf_counter()-started))
+    return result
+
+def angle_batches(angles,workers):
+    # Assign corresponding angles in both revolutions to the same process.
+    groups={}
+    for deg in angles:
+        groups.setdefault(deg%360,[]).append(deg)
+    batches=[[] for _ in range(min(workers,len(groups)))]
+    for i,group in enumerate(groups.values()):
+        batches[i%len(batches)].extend(group)
+    return [sorted(batch) for batch in batches]
 
 def shard_angles(step,shard,shards):
     # Group matching cranktrain phases, preserving potential cache locality.
@@ -96,7 +138,7 @@ def shard_angles(step,shard,shards):
         groups.setdefault(angle%360,[]).append(angle)
     return sorted(a for i,g in enumerate(groups.values()) if i%shards==shard for a in g)
 
-def audit(step=30,tol=0.001,workers=1,reference=False,shard=0,shards=1):
+def audit(step=30,tol=0.001,workers=1,reference=False,reuse=True,shard=0,shards=1):
     if not isinstance(step,int) or step<=0 or 720%step:
         raise ValueError('step must be a positive integer divisor of 720')
     if not math.isfinite(tol) or tol<0:
@@ -122,15 +164,20 @@ def audit(step=30,tol=0.001,workers=1,reference=False,shard=0,shards=1):
     count=len(fixed)+len(moving(templates,shaft,0))
     workers=min(workers,len(angles))
     if workers==1:
+        volumes={} if reuse and not reference else None
         for deg in angles:
             t=time.perf_counter()
-            record(scan(fixed,moving(templates,shaft,deg),tol,reference=reference),deg)
+            transforms={}
+            movers=moving(templates,shaft,deg,transforms)
+            record(scan(fixed,movers,tol,reference=reference,transforms=transforms,volumes=volumes),deg)
             print(f'Audit {deg} degrees ({time.perf_counter()-t:.2f}s)',flush=True)
     else:
         import multiprocessing
         with ProcessPoolExecutor(max_workers=workers,mp_context=multiprocessing.get_context('spawn'),
                                  initializer=init_worker,initargs=(tol,)) as pool:
-            for deg,hits,elapsed in pool.map(scan_angle,angles):
+            batches=angle_batches(angles,workers) if reuse else [[deg] for deg in angles]
+            all_results=[item for batch in pool.map(scan_angles,batches) for item in batch]
+            for deg,hits,elapsed in sorted(all_results,key=lambda item:item[0]):
                 record(hits,deg)
                 print(f'Audit {deg} degrees ({elapsed:.2f}s worker time)',flush=True)
     print(f'Audit wall time: {time.perf_counter()-started:.2f}s ({workers} worker(s))',flush=True)
@@ -148,10 +195,11 @@ def main():
     parser.add_argument('--strict',action='store_true')
     parser.add_argument('--workers',type=int,default=1,help='Independent CAD worker processes')
     parser.add_argument('--reference',action='store_true',help='Original uncached serial pair checks')
+    parser.add_argument('--no-reuse',action='store_true',help='Disable cross-sample result reuse')
     parser.add_argument('--shard',type=int,default=0)
     parser.add_argument('--shards',type=int,default=1)
     args=parser.parse_args()
-    report=audit(args.step,args.threshold,args.workers,args.reference,args.shard,args.shards)
+    report=audit(args.step,args.threshold,args.workers,args.reference,not args.no_reuse,args.shard,args.shards)
     if args.shards>1:
         report.update(shard=args.shard,shards=args.shards)
     args.output.parent.mkdir(parents=True,exist_ok=True)
