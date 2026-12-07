@@ -627,6 +627,38 @@
     "egr_inner": 7,
     "egr_x": 130,
     "egr_route_y": 125,
-    "egr_top_offset": 145
+    "egr_top_offset": 145,
+    "charge_core_size": [
+      500,
+      40,
+      300
+    ],
+    "charge_core_center": [
+      0,
+      300,
+      80
+    ],
+    "charge_channel_count": 15,
+    "charge_channel_pitch": 20,
+    "charge_channel_size": [
+      502,
+      28,
+      12
+    ],
+    "charge_tank_size": [
+      50,
+      48,
+      300
+    ],
+    "charge_tank_inner": [
+      47,
+      40,
+      292
+    ],
+    "charge_duct_outer_radius": 22,
+    "charge_duct_inner_radius": 19,
+    "charge_bend_radius": 35,
+    "charge_hot_transition_length": 55,
+    "charge_route_status": "estimated remote installation; no verified vehicle packaging"
   }
 }

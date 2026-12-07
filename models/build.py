@@ -1262,6 +1262,76 @@ def intake_shapes():
             'intake_flap_housing':intake_flap_housing(),'intake_flap_disc':intake_flap_disc(),
             'egr_valve_and_pipe':egr_valve_and_pipe()}
 
+def charge_core_channels():
+    x,y,z=TM['charge_core_center']
+    n=TM['charge_channel_count']
+    return [box(*TM['charge_channel_size'],(x,y,z+(i-(n-1)/2)*TM['charge_channel_pitch']))
+            for i in range(n)]
+
+@cached_shape
+def intercooler_core():
+    q=box(*TM['charge_core_size'],TM['charge_core_center'])
+    for v in charge_core_channels(): q=q.cut(v)
+    return q
+
+def charge_tank_voids(sign):
+    return [box(*TM['charge_tank_inner'],(sign*272.5,300,80)),
+            cyl(TM['charge_duct_inner_radius'],24,(sign*306,300,80),'x')]
+
+@cached_shape
+def intercooler_tank(sign):
+    q=box(*TM['charge_tank_size'],(sign*275,300,80))
+    q=q.union(cyl(TM['charge_duct_outer_radius'],15,(sign*307.5,300,80),'x'))
+    for v in charge_tank_voids(sign): q=q.cut(v)
+    return q
+
+def charge_route_points(hot):
+    _,ty,tz=turbine_center()
+    x=TM['turbo_compressor_x']
+    y,z=intake_flap_axis()
+    if hot:
+        return [(x,ty-115,tz),(x,-390,tz),(380,-390,tz),
+                (380,-390,80),(380,300,80),(315,300,80)]
+    return [(-315,300,80),(-390,300,80),(-390,300,460),
+            (280,300,460),(280,y,460),(280,y,z),(200,y,z)]
+
+def charge_route(hot):
+    """Tangent quarter-circle bends on an orthogonal packaging route."""
+    vs=[cq.Vector(*p) for p in charge_route_points(hot)]
+    edges=[];prev=vs[0];r=TM['charge_bend_radius']
+    for a,b,c in zip(vs,vs[1:],vs[2:]):
+        u=(a-b).normalized();v=(c-b).normalized()
+        assert abs(u.dot(v))<1e-8
+        p=b+u*r;q=b+v*r
+        m=b+(u+v)*(r*(1-1/math.sqrt(2)))
+        edges.extend([cq.Edge.makeLine(prev,p),cq.Edge.makeThreePointArc(p,m,q)])
+        prev=q
+    edges.append(cq.Edge.makeLine(prev,vs[-1]))
+    return cq.Wire.assembleEdges(edges)
+
+def charge_sweep(hot,radius):
+    a,b=map(cq.Vector,charge_route_points(hot)[:2])
+    return cq.Workplane(cq.Plane(origin=a,normal=b-a)).circle(radius).sweep(charge_route(hot),isFrenet=False)
+
+def charge_transition(size,radius):
+    _,y,z=turbine_center()
+    x=TM['turbo_compressor_x']
+    plane=cq.Plane(origin=(x,y-60,z),xDir=(1,0,0),normal=(0,-1,0))
+    return cq.Workplane(plane).rect(size,size).workplane(offset=TM['charge_hot_transition_length']).circle(radius).loft()
+
+@cached_shape
+def charge_pipe(hot):
+    r=TM['charge_duct_outer_radius'];ri=TM['charge_duct_inner_radius']
+    q=charge_sweep(hot,r).cut(charge_sweep(hot,ri))
+    if hot: q=q.union(charge_transition(42,r).cut(charge_transition(38,ri)))
+    return q
+
+def charge_shapes():
+    return {'intercooler_core':intercooler_core(),
+            'intercooler_inlet_tank':intercooler_tank(1),
+            'intercooler_outlet_tank':intercooler_tank(-1),
+            'charge_pipe_hot':charge_pipe(True),'charge_pipe_cold':charge_pipe(False)}
+
 def mesh(q):
     v,f=q.val().tessellate(.35,.15)
     return {'vertices':[[round(c,5) for c in a.toTuple()] for a in v], 'faces':[list(t) for t in f]}
@@ -1278,6 +1348,8 @@ def build():
     shapes.update(exhaust_shapes())
     shapes.update(turbo_fixed_shapes())
     shapes.update(intake_shapes())
+    shapes.update(charge_shapes())
+    colors.update(intercooler_core='#9caeb9',intercooler_inlet_tank='#8296a5',intercooler_outlet_tank='#8296a5',charge_pipe_hot='#9d8071',charge_pipe_cold='#7899af')
     colors.update(intake_manifold='#899ca9',intake_manifold_gasket='#454d54',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79')
     shapes['turbo_rotor']=turbo_rotor()
     colors.update(turbo_center_housing='#78838c',turbo_compressor_housing='#a2afb9',turbo_rotor='#c6b18c',turbo_vnt_ring='#ad9370',turbo_vacuum_actuator='#737d85')
@@ -1329,6 +1401,7 @@ def build():
     for k in exhaust_shapes(): add(k,k)
     for k in turbo_fixed_shapes(): add(k,k)
     for k in intake_shapes(): add(k,k)
+    for k in charge_shapes(): add(k,k)
     add('turbo_rotor','turbo_rotor',*turbo_pose())
     ass.export(str(ROOT/'exports/bmm.step'))
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
