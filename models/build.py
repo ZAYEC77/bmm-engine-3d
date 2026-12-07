@@ -1014,7 +1014,7 @@ def exhaust_port_z():
     return HEAD_Z+10
 
 def exhaust_head_ports():
-    """Local blind side passages only; valve bowl connection is conceptual."""
+    """Estimated exhaust passage, extended toward its existing valve seat."""
     end=TM['exhaust_port_inner_y']
     return [gallery_drill((x,-67,exhaust_port_z()),(x,end,exhaust_port_z()),
                           TM['exhaust_port_radius']) for x in exhaust_port_xs()]
