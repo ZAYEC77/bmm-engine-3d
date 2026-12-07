@@ -23,7 +23,7 @@ def test_pump_gear_ratio_and_phase():
     assert math.dist(*pump_centers())==2*LM['pump_gear_pitch_radius']
     assert initial[1][3]==pytest.approx(180/LM['pump_gear_teeth'])
     for deg in range(0,721,15):
-        a,b=list(pump_poses(deg))
+        a,b=list(pump_poses(deg))[:2]
         assert a[3]==-deg
         assert b[3]-initial[1][3]==deg
 
@@ -42,7 +42,7 @@ def test_pump_gear_clearance():
     shapes=pump_shapes()
     # Finer than the main audit to exercise intermediate tooth phases.
     for deg in range(0,31):
-        gears=[placed(shapes[k],loc,angle) for k,name,loc,angle in pump_poses(deg)]
+        gears=[placed(shapes[k],loc,angle) for k,name,loc,angle in list(pump_poses(deg))[:2]]
         assert overlap(*gears)<=.001
         for q in gears:
             assert overlap(q,housing)<=.001

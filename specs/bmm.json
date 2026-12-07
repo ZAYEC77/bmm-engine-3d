@@ -432,6 +432,33 @@
     "pump_suction_diameter": 14,
     "pump_discharge_diameter": 10,
     "pump_sprocket_catalog_teeth": 23,
-    "pump_internal_architecture": "estimated external gear pair; BMM internals not verified"
+    "pump_internal_architecture": "estimated external gear pair; BMM internals not verified",
+    "oil_drive_crank_teeth": 23,
+    "oil_drive_pump_teeth": 23,
+    "oil_drive_pitch": 6.35,
+    "oil_drive_links": 66,
+    "oil_drive_width": 8,
+    "oil_drive_thickness": 3,
+    "oil_drive_x": -237,
+    "oil_drive_shoe_pitch_radius": 11.65,
+    "oil_drive_shoe_z": -67.5,
+    "oil_drive_shoe_y_bracket": [
+      12,
+      22
+    ],
+    "oil_drive_shoe_clearance": 0.15,
+    "oil_drive_tip_offset": -1.7,
+    "oil_drive_root_offset": -3,
+    "oil_drive_crank_extension_radius": 16,
+    "oil_drive_crank_extension_x": [
+      -243,
+      -221
+    ],
+    "oil_drive_pump_extension_x": [
+      -243,
+      -195
+    ],
+    "oil_drive_pump_wall_bore_radius": 4.15,
+    "oil_drive_ratio_status": "estimated 23:23; crank count unverified; schematic external plane"
   }
 }

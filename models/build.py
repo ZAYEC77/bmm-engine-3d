@@ -4,10 +4,10 @@ from pathlib import Path
 import cadquery as cq
 if __package__:
     from models.geometry_cache import cached_shape
-    from models.timing_drive import layout, Arc, wheel_kinematics, tooth_offset, tooth_breakpoints, viewer_path_payload
+    from models.timing_drive import layout, Arc, wheel_kinematics, tooth_offset, tooth_breakpoints, viewer_path_payload, solve_path
 else:
     from geometry_cache import cached_shape
-    from timing_drive import layout, Arc, wheel_kinematics, tooth_offset, tooth_breakpoints, viewer_path_payload
+    from timing_drive import layout, Arc, wheel_kinematics, tooth_offset, tooth_breakpoints, viewer_path_payload, solve_path
 import numpy as np
 import trimesh
 ROOT=Path(__file__).resolve().parents[1]
@@ -217,6 +217,9 @@ def crank():
         t=2*math.pi*i/c['flange_bolt_count']; rad=c['flange_bolt_circle']/2
         q=q.cut(cyl(c['flange_hole_diameter']/2,c['flange_width']+2,
                     (flange_x,rad*math.cos(t),rad*math.sin(t)),'x'))
+    lm=S['lubrication_model']
+    lo,hi=lm['oil_drive_crank_extension_x']
+    q=q.union(cyl(lm['oil_drive_crank_extension_radius'],hi-lo,((lo+hi)/2,0,0),'x'))
     # Illustrative radial oil outlets. Internal intersecting drillings are not reconstructed.
     for i,x in enumerate(XS):
         sign=1 if i in (0,3) else -1
@@ -568,7 +571,10 @@ def oil_sump():
     h=LM['drain_stem_length']
     q=q.union(cyl(LM['drain_head_diameter']/2+2,h,(x,y,bottom+h/2)))
     bore=(LM['drain_stem_diameter']+LM['drain_diametral_clearance'])/2
-    return q.cut(cyl(bore,h+2,(x,y,bottom+h/2)))
+    q=q.cut(cyl(bore,h+2,(x,y,bottom+h/2)))
+    # Schematic pump shaft exit through the negative-X pan wall.
+    _,py,pz=pump_centers()[0]
+    return q.cut(cyl(LM['oil_drive_pump_wall_bore_radius'],wall+2,(-length/2+wall/2,py,pz),'x'))
 
 @cached_shape
 def oil_sump_gasket():
@@ -704,7 +710,7 @@ def oil_pump_cover():
     return q
 
 @cached_shape
-def oil_pump_gear():
+def oil_pump_gear(drive=False):
     # Narrow clearance-fit radial lobes, NOT involute/conjugate teeth.
     n=LM['pump_gear_teeth']
     samples=LM['pump_gear_samples_per_tooth']
@@ -720,17 +726,91 @@ def oil_pump_gear():
     w=LM['pump_gear_width']
     q=cq.Workplane('YZ').polyline(points).close().extrude(w).translate((-w/2,0,0))
     lo=LM['pump_shaft_x_min']-LM['pump_gear_x']
+    if drive:
+        lo=LM['oil_drive_pump_extension_x'][0]-LM['pump_gear_x']
     hi=LM['pump_shaft_x_max']-LM['pump_gear_x']
     return q.union(cyl(LM['pump_shaft_radius'],hi-lo,((hi+lo)/2,0,0),'x'))
 
+def oil_drive_radius():
+    return LM['oil_drive_crank_teeth']*LM['oil_drive_pitch']/(2*math.pi)
+
+def oil_drive_layout():
+    """Exact tangent/arc chain envelope, adjusted to integer pitch length."""
+    _,py,pz=pump_centers()[0]
+    r=oil_drive_radius()
+    radii=(r,r,-LM['oil_drive_shoe_pitch_radius'])
+    target=LM['oil_drive_links']*LM['oil_drive_pitch']
+    def at(y):
+        centers=((0,0),(py,pz),(y,LM['oil_drive_shoe_z']))
+        return solve_path(centers,radii),centers
+    lo,hi=LM['oil_drive_shoe_y_bracket']
+    assert at(lo)[0].length>=target>=at(hi)[0].length
+    for _ in range(50):
+        mid=(lo+hi)/2
+        path,centers=at(mid)
+        if abs(path.length-target)<1e-9:
+            return path,centers
+        if path.length>target: lo=mid
+        else: hi=mid
+    raise ValueError('oil chain length did not converge')
+
+@cached_shape
+def oil_drive_sprocket(bore):
+    n=LM['oil_drive_crank_teeth']
+    r=oil_drive_radius()
+    points=[]
+    for j in range(n*16):
+        a=2*math.pi*j/(n*16)
+        rr=r+LM['oil_drive_root_offset']+(LM['oil_drive_tip_offset']-LM['oil_drive_root_offset'])*(1+math.cos(n*a))/2
+        points.append((rr*math.cos(a),rr*math.sin(a)))
+    w=LM['oil_drive_width']
+    return cq.Workplane('YZ').polyline(points).close().extrude(w).translate((-w/2,0,0)).cut(cyl(bore,w+2,axis='x'))
+
+def oil_drive_chain():
+    path,_=oil_drive_layout()
+    w=LM['oil_drive_width']
+    half=LM['oil_drive_thickness']/2
+    outer=belt_wire(path,-half,-w/2)
+    inner=belt_wire(path,half,-w/2)
+    solid=cq.Solid.extrudeLinear(outer,[inner],cq.Vector(w,0,0))
+    return cq.Workplane('XY').newObject([solid]).translate((LM['oil_drive_x'],0,0))
+
+def oil_drive_chain_tensioner():
+    _,centers=oil_drive_layout()
+    r=LM['oil_drive_shoe_pitch_radius']-LM['oil_drive_thickness']/2-LM['oil_drive_shoe_clearance']
+    # Fixed circular guide shoe envelope with integral through-bore;
+    # bracket/spring and actual mounting remain outside this schematic.
+    x=LM['oil_drive_x']
+    y,z=centers[2]
+    w=LM['oil_drive_width']
+    return cyl(r,w+2,(x,y,z),'x').cut(cyl(3,w+4,(x,y,z),'x'))
+
+def oil_drive_phases():
+    path,_=oil_drive_layout()
+    p=LM['oil_drive_pitch']
+    r=oil_drive_radius()
+    distance=0
+    phases=[]
+    for i,segment in enumerate(path.segments):
+        if i in (0,2):
+            phases.append(math.degrees((segment.start_angle-distance/r-math.pi/LM['oil_drive_crank_teeth'])%(p/r)))
+        distance+=segment.length
+    return phases
+
 def pump_shapes():
-    q=oil_pump_gear()
-    return {'oil_pump_drive_gear':q,'oil_pump_driven_gear':q}
+    return {'oil_pump_drive_gear':oil_pump_gear(True),
+            'oil_pump_driven_gear':oil_pump_gear(),
+            'oil_drive_crank_sprocket':oil_drive_sprocket(LM['oil_drive_crank_extension_radius']+.05),
+            'oil_drive_pump_sprocket':oil_drive_sprocket(LM['pump_shaft_radius']+.05)}
 
 def pump_poses(deg):
     a,b=pump_centers()
     yield 'oil_pump_drive_gear','oil_pump_drive_gear',a,-deg
     yield 'oil_pump_driven_gear','oil_pump_driven_gear',b,deg+180/LM['pump_gear_teeth']
+    phases=oil_drive_phases()
+    x=LM['oil_drive_x']
+    yield 'oil_drive_crank_sprocket','oil_drive_crank_sprocket',(x,0,0),phases[0]-deg
+    yield 'oil_drive_pump_sprocket','oil_drive_pump_sprocket',(x,a[1],a[2]),phases[1]-deg
 
 def lubrication_shapes():
     """Fixed physical solids in engine coordinates."""
@@ -738,7 +818,8 @@ def lubrication_shapes():
             'oil_drain_plug':oil_drain_plug(),
             'oil_pickup_tube':oil_pickup_tube(),
             'oil_pickup_strainer':oil_pickup_strainer(),
-            'oil_pump_housing':oil_pump_housing(),'oil_pump_cover':oil_pump_cover()}
+            'oil_pump_housing':oil_pump_housing(),'oil_pump_cover':oil_pump_cover(),
+            'oil_drive_chain':oil_drive_chain(),'oil_drive_chain_tensioner':oil_drive_chain_tensioner()}
 
 def mesh(q):
     v,f=q.val().tessellate(.35,.15)
@@ -754,7 +835,7 @@ def build():
     shapes.update(timing_shapes())
     shapes.update(lubrication_shapes())
     shapes.update(pump_shapes())
-    colors.update(oil_pump_housing='#73818e',oil_pump_cover='#8594a0',oil_pump_drive_gear='#c2a773',oil_pump_driven_gear='#c2a773')
+    colors.update(oil_pump_housing='#73818e',oil_pump_cover='#8594a0',oil_pump_drive_gear='#c2a773',oil_pump_driven_gear='#c2a773',oil_drive_crank_sprocket='#9fa9b2',oil_drive_pump_sprocket='#9fa9b2',oil_drive_chain='#545d66',oil_drive_chain_tensioner='#b19c75')
     colors.update(oil_sump='#657382',oil_sump_gasket='#373a40',oil_drain_plug='#a4a9af',oil_pickup_tube='#b0a17e',oil_pickup_strainer='#a5b2bb')
     colors.update(timing_crank_sprocket='#a2a9ae',timing_cam_sprocket='#a2a9ae',
                   timing_tensioner='#929da8',timing_idler='#929da8',
