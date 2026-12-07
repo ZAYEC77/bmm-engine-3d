@@ -1,0 +1,22 @@
+"""Smoke-test generated exchange files and viewer payload."""
+import json
+from pathlib import Path
+import cadquery as cq
+import trimesh
+ROOT = Path(__file__).resolve().parents[1]
+exports = ROOT / "exports"
+for name in ("block", "crankshaft", "piston", "rod", "pin", "bmm"):
+    path = exports / f"{name}.step"
+    assert path.stat().st_size > 100
+    imported = cq.importers.importStep(str(path))
+    assert imported.val().isValid(), name
+scene = trimesh.load(exports / "bmm.glb", force="scene")
+assert len(scene.graph.nodes_geometry) == 14
+assert 0.3 < max(scene.extents) < 0.7, scene.extents
+data = json.loads((ROOT / "viewer/geometry.json").read_text())
+assert set(data["meshes"]) == {"block", "crankshaft", "piston", "rod", "pin"}
+for name, mesh in data["meshes"].items():
+    assert mesh["vertices"] and mesh["faces"], name
+    assert all(len(f) == 3 and min(f) >= 0 and max(f) < len(mesh["vertices"]) for f in mesh["faces"]), name
+assert "__GEOMETRY__" not in (ROOT / "viewer/index.html").read_text()
+print("STEP, GLB and HTML smoke checks passed")
