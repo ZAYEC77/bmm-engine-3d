@@ -1845,8 +1845,13 @@ def head_port_floor(x, sign, radius, z, start_y, end_y):
     """Estimated continuous swept passage with a lateral PD bore bypass."""
     px=x+(TM['exhaust_port_x_offset'] if sign>0 else TM['intake_port_x_offset'])
     bx=x+sign*20
-    points=[(px,start_y,z),(px,50,z),(bx,50,z),
-            (bx,14,z),(px,14,z),(px,end_y,z)]
+    # Keep the bypass near the valve seat axis rather than returning
+    # toward the cylinder center, preserving the original end plane.
+    points=[(px,start_y,z),(px,50,z),(bx,50,z)]
+    # A 1 mm lateral correction cannot accommodate two 6.25 mm elbows.
+    # Use the bypass axis through the seat region; its offset is only 1 mm
+    # from the seat center in the current estimated geometry.
+    points.append((bx,end_y,z))
     # Keep a positive inner bend radius even for the 6 mm exhaust lumen.
     # The estimated 6.25 mm centerline radius fits the 13 mm lateral leg.
     wire=rounded_oil_route(points,6.25)
