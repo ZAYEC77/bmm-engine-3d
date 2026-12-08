@@ -1013,7 +1013,7 @@ def exhaust_port_xs():
 def exhaust_port_z():
     return HEAD_Z+10
 
-def exhaust_head_ports():
+def _legacy_exhaust_head_ports():
     """Estimated exhaust passage, extended toward its existing valve seat."""
     end=TM['exhaust_port_inner_y']
     return [gallery_drill((x,-67,exhaust_port_z()),(x,end,exhaust_port_z()),
@@ -1057,7 +1057,7 @@ def exhaust_gas_voids():
              cyl(TM['turbine_outlet_radius'],8,(-18,center[1],center[2]),'x')])
 
 @cached_shape
-def exhaust_manifold_turbine_housing():
+def _legacy_exhaust_manifold_turbine_housing():
     z=exhaust_port_z()
     f=TM['exhaust_flange_thickness']
     q=box(TM['exhaust_flange_length'],f,TM['exhaust_flange_height'],(0,-67-f/2,z))
@@ -1082,7 +1082,7 @@ def exhaust_manifold_turbine_housing():
     return q.cut(cyl(TM['turbo_shaft_bore_radius'],6,(18,y,z),'x'))
 
 @cached_shape
-def exhaust_manifold_gasket():
+def _legacy_exhaust_manifold_gasket():
     t=TM['exhaust_gasket_thickness']
     z=exhaust_port_z()
     q=box(TM['exhaust_flange_length'],t,TM['exhaust_flange_height'],(0,-66-t/2,z))
@@ -1196,7 +1196,7 @@ def intake_port_xs():
 def intake_port_z():
     return HEAD_Z+TM['intake_port_z_offset']
 
-def intake_head_ports():
+def _legacy_intake_head_ports():
     """Estimated enclosed intake path through side wall and head floor."""
     y=TM['intake_turn_y']
     z=HEAD_Z+TM['intake_floor_z_offset']
@@ -1245,7 +1245,7 @@ def intake_voids():
         box(*TM['intake_plenum_inner'],intake_plenum_center()),intake_flap_port(),intake_egr_port()]
 
 @cached_shape
-def intake_manifold():
+def _legacy_intake_manifold():
     q=box(*TM['intake_flange'],(0,-71,intake_port_z()))
     # Runner profile starts at flange plane; extend the port to the flat face.
     for x in intake_port_xs(): q=q.union(intake_runner(x,TM['intake_runner_outer']))
@@ -1255,14 +1255,14 @@ def intake_manifold():
     return q
 
 @cached_shape
-def intake_manifold_gasket():
+def _legacy_intake_manifold_gasket():
     l,_,h=TM['intake_flange']
     q=box(l,1,h,(0,-66.5,intake_port_z()))
     for x in intake_port_xs(): q=q.cut(cyl(TM['intake_port_radius'],3,(x,-66.5,intake_port_z()),'y'))
     return q
 
 @cached_shape
-def intake_flap_housing():
+def _legacy_intake_flap_housing():
     x=TM['intake_flap_x']; y,z=intake_flap_axis()
     h=TM['intake_flap_length']
     q=cyl(TM['intake_flap_radius'],h,(x,y,z),'x')
@@ -1272,7 +1272,7 @@ def intake_flap_housing():
     return q
 
 @cached_shape
-def intake_flap_disc():
+def _legacy_intake_flap_disc():
     x=TM['intake_flap_x'];y,z=intake_flap_axis()
     # Open position: plane XZ, shaft vertical; no crank synchronization.
     q=cyl(TM['intake_disc_radius'],TM['intake_disc_thickness'],(x,y,z),'y')
@@ -1292,7 +1292,7 @@ def egr_lumen(radius):
     return cyl(radius,b-a,(x,y,(a+b)/2))
 
 @cached_shape
-def egr_valve_and_pipe():
+def _legacy_egr_valve_and_pipe():
     q=egr_lumen(TM['egr_outer'])
     a=exhaust_port_z()+TM['collector_outer'][2]/2
     b=intake_plenum_center()[2]-TM['intake_plenum_outer'][2]/2
@@ -1820,6 +1820,40 @@ def crankcase_breather_hose():
 def cover_shapes():
     return {'valve_cover':valve_cover(),'oil_filler_cap':oil_filler_cap(),
             'crankcase_breather_hose':crankcase_breather_hose()}
+
+
+# dev.4d.1: local lateral relocation; do not reflect the engine or its motion.
+# The turbo housing is integral to the exhaust casting; its separate CHRA
+# and downstream services are intentionally migrated in the next increment.
+def _rear_side(shape):
+    return shape.mirror('XZ')
+
+def exhaust_head_ports():
+    return [_rear_side(q) for q in _legacy_exhaust_head_ports()]
+
+def intake_head_ports():
+    return [_rear_side(q) for q in _legacy_intake_head_ports()]
+
+def exhaust_manifold_turbine_housing():
+    return _rear_side(_legacy_exhaust_manifold_turbine_housing())
+
+def exhaust_manifold_gasket():
+    return _rear_side(_legacy_exhaust_manifold_gasket())
+
+def intake_manifold():
+    return _rear_side(_legacy_intake_manifold())
+
+def intake_manifold_gasket():
+    return _rear_side(_legacy_intake_manifold_gasket())
+
+def intake_flap_housing():
+    return _rear_side(_legacy_intake_flap_housing())
+
+def intake_flap_disc():
+    return _rear_side(_legacy_intake_flap_disc())
+
+def egr_valve_and_pipe():
+    return _rear_side(_legacy_egr_valve_and_pipe())
 
 def accessory_fixed_shapes():
     return {'accessory_mount_bracket':accessory_mount_bracket(),
