@@ -1455,7 +1455,8 @@ def gas_flow_graph():
     edge('ambient','airbox_dirty',[(right+30,ay,dirty),(ax,ay,dirty)],'cold',True)
     edge('airbox_dirty','airbox_clean',[(ax,ay,dirty),(ax,ay,az)],'cold')
     edge('airbox_clean','duct_in',[(ax,ay,az),(left,ay,az)],'cold',True)
-    edge('duct_in','compressor_in',[(left,ay,az),(100,ty,tz)],'cold',True)
+    route=air_filter_bend_points();path=samples(rounded_oil_route(route,AM['airbox_bend_radius']))
+    edge('duct_in','compressor_in',[(left,ay,az),*reversed(path[1:-1]),route[0],(100,ty,tz)],'cold',True)
     edge('compressor_in','compressor_out',[(100,ty,tz),(cx,ty,tz),(cx,ty-60,tz)],'hot')
     edge('compressor_out','hot_start',[(cx,ty-60,tz),hot[0]],'hot',True)
     edge('hot_start','cooler_in',hot,'hot',True)
@@ -1618,7 +1619,7 @@ def accessory_tensioner_roller():
         cyl(AM['tensioner_bore_radius'],AM['tensioner_width']+2,axis='x'))
 
 def airbox_layout():
-    x=AM['airbox_x'];_,y,z=turbine_center()
+    x=AM['airbox_x'];_,_,z=turbine_center();y=AM['airbox_y']
     l,w,h=AM['airbox_size']
     seam=z-AM['airbox_lid_height']/2
     return x,y,z,seam
@@ -1660,7 +1661,8 @@ def air_filter_element():
 
 def air_filter_duct_profile(inner=False):
     x,y,z,seam=airbox_layout()
-    end=x-AM['airbox_size'][0]/2
+    _,y,z=turbine_center()
+    end=AM['airbox_turn_x']-AM['airbox_bend_radius']-10
     start=TM['turbo_compressor_x']+TM['turbo_compressor_length']/2
     mid=AM['airbox_transition_end_x']
     radius=AM['airbox_duct_id' if inner else 'airbox_duct_od']/2
@@ -1670,11 +1672,22 @@ def air_filter_duct_profile(inner=False):
     else:
         a,b=AM['airbox_maf_x'];mr=AM['airbox_maf_od']/2
         pts=[(start,0),(start,r),(mid,radius),(a,radius),(a,mr),(b,mr),(b,radius),(end,radius),(end,0)]
-    return cq.Workplane('XY').polyline(pts).close().revolve(360,(0,0),(1,0)).translate((0,y,z))
+    straight=cq.Workplane('XY').polyline(pts).close().revolve(360,(0,0),(1,0)).translate((0,y,z))
+    points=air_filter_bend_points(inner)
+    a,b=map(cq.Vector,points[:2])
+    bent=cq.Workplane(cq.Plane(origin=a,normal=b-a)).circle(radius).sweep(
+        rounded_oil_route(points,AM['airbox_bend_radius']),isFrenet=False)
+    return straight.union(bent)
+
+def air_filter_bend_points(inner=False):
+    x,y,z,_=airbox_layout();_,ty,_=turbine_center()
+    turn=AM['airbox_turn_x'];r=AM['airbox_bend_radius']
+    return [(turn-r-11,ty,z),(turn,ty,z),(turn,y,z),
+            (x-AM['airbox_size'][0]/2+(1 if inner else 0),y,z)]
 
 @cached_shape
 def air_filter_to_turbo_duct():
-    _,y,z,_=airbox_layout()
+    _,y,z=turbine_center()
     x=AM['breather_duct_x'];h=AM['breather_duct_boss_height']
     # Flat integrated branch seat; rectangular lumen avoids intersecting
     # orthogonal cylindrical STEP surfaces. Preserve the main axial lumen.
@@ -1789,7 +1802,7 @@ def oil_filler_cap():
     return q.union(cyl(AM['filler_neck_inner_radius']-.15,5,(x,y,z-1.5)))
 
 def breather_points():
-    x,y=AM['breather_cover_xy'];_,dy,dz,_=airbox_layout()
+    x,y=AM['breather_cover_xy'];_,dy,dz=turbine_center()
     high=AM['breather_high_z'];endx=AM['breather_duct_x']
     return [(x,y,cover_roof_z()+AM['breather_neck_height']),
             (x,y,high),(x,dy,high),(endx,dy,high),
