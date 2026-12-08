@@ -53,4 +53,8 @@ def test_exhaust_step_roundtrip(tmp_path):
         restored=cq.importers.importStep(str(path))
         assert restored.val().isValid(),name
         assert len(restored.solids().vals())==1
-        assert volume(restored)==pytest.approx(volume(q),rel=1e-6)
+        a,b=volume(q),volume(restored)
+        if abs(a-b)>abs(a)*1e-6:
+            precise=lambda part:sum(s.Volume(tol=1e-7) for s in part.solids().vals())
+            a,b=precise(q),precise(restored)
+        assert b==pytest.approx(a,rel=1e-6)
