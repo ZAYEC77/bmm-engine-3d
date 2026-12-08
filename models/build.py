@@ -322,7 +322,7 @@ def cylinder_head(galleries=True,exhaust=True,intake=True):
         for dx in (-HM['valve_x_offset'],HM['valve_x_offset']):
             q=q.cut(cyl(HM['valve_seat_diameter']/2,6,(x+dx,0,HEAD_Z+2)))
             q=q.cut(cyl(HM['valve_stem_diameter']/2+1,24,(x+dx,0,HEAD_Z+10)))
-        q=q.cut(cyl(HM['injector_bore']/2,24,(x,S['valvetrain_model']['injector_y'],HEAD_Z+10)))
+        q=q.cut(head_injector_void(x))
     for x in MAIN_XS:
         for y in (-HM['bolt_offset'],HM['bolt_offset']):
             q=q.cut(cyl(HM['bolt_hole_diameter']/2,h+2,(x,y,HEAD_Z+h/2)))
@@ -1836,11 +1836,23 @@ def _rear_side(shape):
     # Reflect only the resulting solid, never the original workplane context.
     return cq.Workplane('XY').newObject([q.mirror('XZ',(0,0,0)) for q in shape.vals()])
 
+def head_injector_void(x, wall=0):
+    """Existing PD bore, optionally expanded by an estimated isolation wall."""
+    return cyl(HM['injector_bore']/2+wall,24+2*wall,
+               (x,VM['injector_y'],HEAD_Z+10))
+
+def isolated_head_ports(ports):
+    # Preserve the existing port entrances, valve bowls and PD kinematics.
+    # Local crescent-shaped restriction leaves a provisional 1 mm solid
+    # wall around each injector bore; not a measured BMM port profile.
+    return [_rear_side(q).cut(head_injector_void(x,1.0))
+            for x,q in zip(XS,ports)]
+
 def exhaust_head_ports():
-    return [_rear_side(q) for q in _legacy_exhaust_head_ports()]
+    return isolated_head_ports(_legacy_exhaust_head_ports())
 
 def intake_head_ports():
-    return [_rear_side(q) for q in _legacy_intake_head_ports()]
+    return isolated_head_ports(_legacy_intake_head_ports())
 
 def exhaust_manifold_turbine_housing():
     return _rear_side(_legacy_exhaust_manifold_turbine_housing())
