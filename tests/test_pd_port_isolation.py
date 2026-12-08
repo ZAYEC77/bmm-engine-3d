@@ -21,3 +21,18 @@ def test_pd_bore_isolation_and_port_continuity(i,kind,ports,sign):
              (x+sign*HM['valve_x_offset'],0,HEAD_Z+2))
     assert overlap(q,seat)>.001
     assert q.val().BoundingBox().ymax==pytest.approx(67,abs=1e-6)
+
+@pytest.mark.parametrize('i',range(4))
+def test_intake_bypass_elliptical_section(i):
+    import math
+    from models.build import TM,box
+    from models.collision_audit import volume
+    x=XS[i]-20
+    z=HEAD_Z+TM['intake_floor_z_offset']
+    radius=TM['intake_internal_radius']
+    # Straight portion of the bypass, away from transition bends.
+    section=intake_head_ports()[i].intersect(box(20,.2,20,(x,32,z)))
+    bb=section.val().BoundingBox()
+    assert bb.xlen==pytest.approx(2*radius*.9,abs=1e-5)
+    assert bb.zlen==pytest.approx(2*radius/.9,abs=1e-5)
+    assert volume(section)==pytest.approx(math.pi*radius**2*.2,rel=1e-5)
