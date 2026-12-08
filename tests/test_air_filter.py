@@ -1,7 +1,8 @@
 import pytest
 import cadquery as cq
 from models.build import (AM,TM,airbox_layout,air_filter_shapes,air_filter_duct_profile,
-    turbo_compressor_housing,charge_shapes,intake_shapes,box,cyl)
+    turbo_compressor_housing,charge_shapes,intake_shapes,box,cyl,
+    air_filter_bend_points,turbine_center,gas_flow_graph)
 from models.collision_audit import overlap,volume,prepare,moving
 
 def test_air_filter_mount_and_seal():
@@ -45,3 +46,18 @@ def test_air_filter_step_roundtrip(tmp_path,name):
     assert v.val().isValid()
     assert len(v.solids().vals())==1
     assert volume(v)==pytest.approx(volume(q),rel=1e-6)
+
+
+def test_airbox_forward_layout_and_flow_route():
+    x,y,z,_=airbox_layout()
+    _,ty,tz=turbine_center()
+    assert x>0 and y>0 and ty<0
+    assert y-AM['airbox_size'][1]/2>0
+    points=air_filter_bend_points()
+    assert points[0][1]==ty and points[-1]==(x-AM['airbox_size'][0]/2,y,z)
+    assert points[1][0]==points[2][0]
+    graph=gas_flow_graph()
+    edge=next(e for e in graph['edges'] if e['source']=='duct_in' and e['target']=='compressor_in')
+    assert edge['points'][0]==list(points[-1])
+    assert edge['points'][-1]==[100,ty,tz]
+    assert len(edge['points'])>3
