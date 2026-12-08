@@ -1851,7 +1851,17 @@ def head_port_floor(x, sign, radius, z, start_y, end_y):
     # The estimated 6.25 mm centerline radius fits the 13 mm lateral leg.
     wire=rounded_oil_route(points,6.25)
     plane=cq.Plane(origin=points[0],normal=(0,-1,0),xDir=(1,0,0))
-    return cq.Workplane(plane).circle(radius).sweep(wire,isFrenet=False)
+    # Exhaust keeps its circular flange interface. Intake floor receives an
+    # estimated vertically elongated elliptical profile (equal area to the
+    # original circle); its narrower plan width increases PD isolation.
+    profile=cq.Workplane(plane)
+    if sign<0:
+        width=radius*.9
+        height=radius/.9
+        profile=profile.ellipse(width,height)
+    else:
+        profile=profile.circle(radius)
+    return profile.sweep(wire,isFrenet=False)
 
 def exhaust_head_ports():
     z=exhaust_port_z()
