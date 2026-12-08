@@ -465,7 +465,7 @@
     "filter_architecture": "replaceable cartridge; MANN HU 719/7 x catalog dimensions; housing estimated",
     "filter_xy": [
       100,
-      145
+      -145
     ],
     "filter_bottom": 25,
     "filter_housing_radius": 40,
@@ -479,15 +479,15 @@
     "filter_pleats": 48,
     "filter_cap_height": 8,
     "filter_mount_y": [
-      95,
-      120
+      -95,
+      -120
     ],
     "filter_mount_z": 45,
     "filter_port_radius": 5,
     "filter_return_x_offset": 0,
     "filter_feed_x_offset": -24,
     "gallery_status": "estimated physical local drillings; conceptual interconnections; not sealed circuit",
-    "gallery_block_y": 91,
+    "gallery_block_y": -91,
     "gallery_radius": 2.5,
     "gallery_dirty_z": 12,
     "gallery_clean_z": 38,
@@ -643,7 +643,7 @@
     ],
     "charge_core_center": [
       0,
-      300,
+      -300,
       80
     ],
     "charge_channel_count": 15,
@@ -706,7 +706,7 @@
     "damper_part_reference": "03G105243; applicability evidence, not measured dimensions",
     "alternator_center": [
       -180.5,
-      175,
+      -175,
       95
     ],
     "alternator_radius": 65,
@@ -720,7 +720,7 @@
     "alternator_pulley_radius": 27.5,
     "ac_center": [
       -168,
-      175,
+      -175,
       -65
     ],
     "ac_radius": 57.5,
@@ -730,7 +730,7 @@
     "ac_bore_radius": 12.2,
     "unit_pulley_width": 25,
     "unit_mount_x": -150,
-    "unit_mount_y": 105,
+    "unit_mount_y": -105,
     "unit_mount_z": [
       -65,
       65
@@ -744,7 +744,7 @@
     "belt_rib_width": 0.9,
     "belt_rib_overlap": 0.2,
     "tensioner_yz": [
-      100,
+      -100,
       105
     ],
     "tensioner_radius": 32.5,
@@ -753,7 +753,7 @@
     "tensioner_axle_radius": 5,
     "tensioner_bore_radius": 5.1,
     "airbox_x": 570,
-    "airbox_y": 150,
+    "airbox_y": -150,
     "airbox_turn_x": 340,
     "airbox_bend_radius": 45,
     "airbox_size": [
@@ -818,7 +818,7 @@
     "filler_cap_height": 10,
     "breather_cover_xy": [
       0,
-      -40
+      40
     ],
     "breather_neck_height": 10,
     "breather_od": 24,
@@ -840,5 +840,15 @@
       45,
       115
     ]
+  },
+  "vehicle_layout": {
+    "status": "estimated BMM packaging; intermediate dev.4d, not validated",
+    "timing_side": "-X",
+    "gearbox_side": "+X",
+    "up": "+Z",
+    "radiator_side": "-Y",
+    "manifold_side": "+Y",
+    "turbo_center_y": 195,
+    "legacy_manifold_coordinates": "turbo_manifolds_model retains legacy local construction coordinates until source migration; stationary castings mapped across XZ"
   }
 }
