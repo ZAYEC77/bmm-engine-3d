@@ -17,6 +17,10 @@ for key in ('alternator_center','ac_center'):
     S['accessory_model'][key][1]=-abs(S['accessory_model'][key][1])
 S['accessory_model']['tensioner_yz'][0]=-abs(S['accessory_model']['tensioner_yz'][0])
 S['accessory_model']['unit_mount_y']=-abs(S['accessory_model']['unit_mount_y'])
+# dev.4d.4: relocate remote intake and charge-air hardware to vehicle front.
+S['accessory_model']['airbox_y']=-abs(S['accessory_model']['airbox_y'])
+S['accessory_model']['breather_cover_xy'][1]=abs(S['accessory_model']['breather_cover_xy'][1])
+S['turbo_manifolds_model']['charge_core_center'][1]=-abs(S['turbo_manifolds_model']['charge_core_center'][1])
 S['lubrication_model']['filter_xy'][1]=-abs(S['lubrication_model']['filter_xy'][1])
 S['lubrication_model']['gallery_block_y']=-abs(S['lubrication_model']['gallery_block_y'])
 S['lubrication_model']['filter_mount_y']=[-abs(y) for y in S['lubrication_model']['filter_mount_y']]
@@ -1329,13 +1333,13 @@ def intercooler_core():
     return q
 
 def charge_tank_voids(sign):
-    return [box(*TM['charge_tank_inner'],(sign*272.5,300,80)),
-            cyl(TM['charge_duct_inner_radius'],24,(sign*306,300,80),'x')]
+    return [box(*TM['charge_tank_inner'],(sign*272.5,-300,80)),
+            cyl(TM['charge_duct_inner_radius'],24,(sign*306,-300,80),'x')]
 
 @cached_shape
 def intercooler_tank(sign):
-    q=box(*TM['charge_tank_size'],(sign*275,300,80))
-    q=q.union(cyl(TM['charge_duct_outer_radius'],15,(sign*307.5,300,80),'x'))
+    q=box(*TM['charge_tank_size'],(sign*275,-300,80))
+    q=q.union(cyl(TM['charge_duct_outer_radius'],15,(sign*307.5,-300,80),'x'))
     for v in charge_tank_voids(sign): q=q.cut(v)
     return q
 
@@ -1344,10 +1348,10 @@ def charge_route_points(hot):
     x=TM['turbo_compressor_x']
     y,z=intake_flap_axis()
     if hot:
-        return [(x,ty-115,tz),(x,-390,tz),(380,-390,tz),
-                (380,-390,80),(380,300,80),(315,300,80)]
-    return [(-315,300,80),(-390,300,80),(-390,300,460),
-            (280,300,460),(280,y,460),(280,y,z),(200,y,z)]
+        return [(x,ty+115,tz),(x,390,tz),(380,390,tz),
+                (380,390,80),(380,-300,80),(315,-300,80)]
+    return [(-315,-300,80),(-390,-300,80),(-390,-300,460),
+            (280,-300,460),(280,-y,460),(280,-y,z),(200,-y,z)]
 
 def charge_route(hot):
     """Tangent quarter-circle bends on an orthogonal packaging route."""
@@ -1370,7 +1374,7 @@ def charge_sweep(hot,radius):
 def charge_transition(size,radius):
     _,y,z=turbine_center()
     x=TM['turbo_compressor_x']
-    plane=cq.Plane(origin=(x,y-60,z),xDir=(1,0,0),normal=(0,-1,0))
+    plane=cq.Plane(origin=(x,y+60,z),xDir=(1,0,0),normal=(0,1,0))
     return cq.Workplane(plane).rect(size,size).workplane(offset=TM['charge_hot_transition_length']).circle(radius).loft()
 
 @cached_shape
@@ -1469,28 +1473,28 @@ def gas_flow_graph():
     edge('airbox_clean','duct_in',[(ax,ay,az),(left,ay,az)],'cold',True)
     route=air_filter_bend_points();path=samples(rounded_oil_route(route,AM['airbox_bend_radius']))
     edge('duct_in','compressor_in',[(left,ay,az),*reversed(path[1:-1]),route[0],(100,ty,tz)],'cold',True)
-    edge('compressor_in','compressor_out',[(100,ty,tz),(cx,ty,tz),(cx,ty-60,tz)],'hot')
-    edge('compressor_out','hot_start',[(cx,ty-60,tz),hot[0]],'hot',True)
+    edge('compressor_in','compressor_out',[(100,ty,tz),(cx,ty,tz),(cx,ty+60,tz)],'hot')
+    edge('compressor_out','hot_start',[(cx,ty+60,tz),hot[0]],'hot',True)
     edge('hot_start','cooler_in',hot,'hot',True)
     # All 15 core channels, with tank distribution represented schematically.
     for i,q in enumerate(charge_core_channels()):
         z=q.val().Center().z
-        edge('cooler_in',f'core_in_{i}',[hot[-1],(272.5,300,80),(250,300,z)],'hot')
-        edge(f'core_in_{i}',f'core_out_{i}',[(250,300,z),(-250,300,z)],'cold',True)
-        edge(f'core_out_{i}','cooler_out',[(-250,300,z),(-272.5,300,80),cold[0]],'cold')
+        edge('cooler_in',f'core_in_{i}',[hot[-1],(272.5,-300,80),(250,-300,z)],'hot')
+        edge(f'core_in_{i}',f'core_out_{i}',[(250,-300,z),(-250,-300,z)],'cold',True)
+        edge(f'core_out_{i}','cooler_out',[(-250,-300,z),(-272.5,-300,80),cold[0]],'cold')
     edge('cooler_out','flap',cold,'cold',True)
-    y,z=intake_flap_axis()
+    y,z=intake_flap_axis(); y=-y
     edge('flap','plenum',[cold[-1],(155,y,z),(0,y,z)],'cold')
     for i,(x,ix,ex) in enumerate(zip(XS,intake_port_xs(),exhaust_port_xs())):
-        edge('plenum',f'intake_{i}',[(0,y,z),(ix,y,z),(ix,-67,intake_port_z())],'cold',True)
-        edge(f'intake_{i}',f'exhaust_{i}',[(ix,-67,intake_port_z()),(x,0,HEAD_Z),(ex,-67,exhaust_port_z())],'exhaust')
-        pts=samples(exhaust_runner_wire(ex))
-        pts[0]=(ex,-67,exhaust_port_z())
-        edge(f'exhaust_{i}','collector',[*pts,(0,-120,exhaust_port_z())],'exhaust',True)
-    edge('collector','turbine',[(0,-120,exhaust_port_z()),(0,ty+41.5,tz+24),(0,ty,tz)],'exhaust')
+        edge('plenum',f'intake_{i}',[(0,y,z),(ix,y,z),(ix,67,intake_port_z())],'cold',True)
+        edge(f'intake_{i}',f'exhaust_{i}',[(ix,67,intake_port_z()),(x,0,HEAD_Z),(ex,67,exhaust_port_z())],'exhaust')
+        pts=[(px,-py,pz) for px,py,pz in samples(exhaust_runner_wire(ex))]
+        pts[0]=(ex,67,exhaust_port_z())
+        edge(f'exhaust_{i}','collector',[*pts,(0,120,exhaust_port_z())],'exhaust',True)
+    edge('collector','turbine',[(0,120,exhaust_port_z()),(0,ty-41.5,tz+24),(0,ty,tz)],'exhaust')
     edge('turbine','dpf_interface',[(0,ty,tz),(-20,ty,tz),(-65,ty,tz)],'exhaust')
-    egr=samples(egr_centerline())
-    edge('collector','egr_in',[(0,-120,exhaust_port_z()),(TM['egr_x'],-120,exhaust_port_z()),egr[0]],'egr')
+    egr=[(px,-py,pz) for px,py,pz in samples(egr_centerline())]
+    edge('collector','egr_in',[(0,120,exhaust_port_z()),(TM['egr_x'],120,exhaust_port_z()),egr[0]],'egr')
     edge('egr_in','egr_out',egr,'egr',True)
     edge('egr_out','plenum',[egr[-1],(TM['egr_x'],y,z),(0,y,z)],'egr')
     return dict(nodes=nodes,edges=edges,status='illustrative gas paths; no CFD or flow rates')
