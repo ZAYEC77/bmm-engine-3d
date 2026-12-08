@@ -1841,31 +1841,36 @@ def head_injector_void(x, wall=0):
     return cyl(HM['injector_bore']/2+wall,24+2*wall,
                (x,VM['injector_y'],HEAD_Z+10))
 
-def isolated_head_ports(ports):
-    # Retain the original entrances and seat connections. Add an estimated
-    # lateral bypass around the PD bore before cutting its isolation envelope.
-    result=[]
-    for x,port in zip(XS,ports):
-        q=_rear_side(port)
-        radius=TM['intake_internal_radius'] if q.val().BoundingBox().zmax>HEAD_Z+20 else TM['exhaust_port_radius']
-        sign=-1 if q.val().Center().x<x else 1
-        px=x+sign*7
-        z=HEAD_Z+(TM['intake_floor_z_offset'] if sign<0 else 10)
-        bx=x+sign*20
-        # Overlap the original passage at Y=16 and Y=48; the middle
-        # leg stays outside the expanded injector bore.
-        for a,b in [((px,16,z),(bx,16,z)),
-                    ((bx,16,z),(bx,48,z)),
-                    ((bx,48,z),(px,48,z))]:
-            q=q.union(gallery_drill(a,b,radius))
-        result.append(q.cut(head_injector_void(x,1.0)))
-    return result
+def head_port_floor(x, sign, radius, z, start_y, end_y):
+    """Estimated continuous swept passage with a lateral PD bore bypass."""
+    px=x+sign*7
+    bx=x+sign*20
+    points=[(px,start_y,z),(px,50,z),(bx,50,z),
+            (bx,14,z),(px,14,z),(px,end_y,z)]
+    # The offset is 13 mm; 6 mm bends fit both lateral segments.
+    # Use a single sweep instead of intersecting perpendicular cylinders.
+    wire=rounded_oil_route(points,6.0)
+    plane=cq.Plane(origin=points[0],normal=(0,-1,0),xDir=(1,0,0))
+    return cq.Workplane(plane).circle(radius).sweep(wire,isFrenet=False)
 
 def exhaust_head_ports():
-    return isolated_head_ports(_legacy_exhaust_head_ports())
+    z=exhaust_port_z()
+    return [head_port_floor(x,1,TM['exhaust_port_radius'],z,67,0)
+            for x in XS]
 
 def intake_head_ports():
-    return isolated_head_ports(_legacy_intake_head_ports())
+    z=HEAD_Z+TM['intake_floor_z_offset']
+    radius=TM['intake_internal_radius']
+    result=[]
+    for x,px in zip(XS,intake_port_xs()):
+        entry=gallery_drill((px,67,intake_port_z()),
+                            (px,-TM['intake_port_inner_y'],intake_port_z()),
+                            TM['intake_port_radius'])
+        # Overlap the floor sweep with the existing vertical passage.
+        down=gallery_drill((px,60,z),(px,60,intake_port_z()),radius)
+        floor=head_port_floor(x,-1,radius,z,60,-TM['intake_seat_end_y'])
+        result.append(entry.union(down).union(floor))
+    return result
 
 def exhaust_manifold_turbine_housing():
     return _rear_side(_legacy_exhaust_manifold_turbine_housing())
