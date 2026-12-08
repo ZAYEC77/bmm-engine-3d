@@ -1037,8 +1037,12 @@ def exhaust_runner(x,radius):
     plane=cq.Plane(origin=(x,-67,exhaust_port_z()),xDir=(1,0,0),normal=(0,-1,0))
     return cq.Workplane(plane).circle(radius).sweep(exhaust_runner_wire(x),isFrenet=False)
 
-def turbine_center():
+def _legacy_turbine_center():
     return (0,TM['turbine_y'],HEAD_Z+TM['turbine_z_offset'])
+
+def turbine_center():
+    x,y,z=_legacy_turbine_center()
+    return x,-y,z
 
 def turbine_neck(inner=False):
     center=turbine_center()
@@ -1094,7 +1098,7 @@ def exhaust_shapes():
             'exhaust_manifold_gasket':exhaust_manifold_gasket()}
 
 def turbo_world(q):
-    return q.translate(turbine_center())
+    return _rear_side(q).translate(turbine_center())
 
 @cached_shape
 def turbo_center_housing():
@@ -1393,10 +1397,10 @@ def turbo_oil_points(feed):
     x=TM['turbo_center_x']
     if feed:
         # Upstream open boundary is provisional, on the exhaust side.
-        return [(x,y,z+30),(x,y,z+65),(x,-165,z+65),
-                (-175,-165,z+65),(-175,-165,45)]
-    return [(x,y,z-32),(x,y,z-43),(x,-130,z-43),
-            (x,-130,TM['turbo_oil_return_z']),(x,-95,TM['turbo_oil_return_z'])]
+        return [(x,y,z+30),(x,y,z+65),(x,165,z+65),
+                (-175,165,z+65),(-175,165,45)]
+    return [(x,y,z-32),(x,y,z-43),(x,130,z-43),
+            (x,130,TM['turbo_oil_return_z']),(x,95,TM['turbo_oil_return_z'])]
 
 def turbo_oil_wire(feed):
     return rounded_oil_route(turbo_oil_points(feed),
@@ -1409,7 +1413,7 @@ def turbo_oil_sweep(feed,radius):
 
 def turbo_sump_return_void():
     x,y,z=turbo_oil_points(False)[-1]
-    return cyl(TM['turbo_oil_return_id']/2,8,(x,y+3,z),'y')
+    return cyl(TM['turbo_oil_return_id']/2,8,(x,y-3,z),'y')
 
 @cached_shape
 def turbo_oil_line(feed):
@@ -1421,12 +1425,12 @@ def turbo_oil_line(feed):
 def turbo_support():
     # Schematic web from the outer side of the block skirt to the
     # underside of the exhaust collector, avoiding the rotor/oil lines.
-    # X=-110, Y=-95 mounting face on skirt, Z=60..70;
-    # outer leg at Y=-105 reaches collector lower face.
+    # X=-110, Y=95 mounting face on skirt, Z=60..70;
+    # outer leg at Y=105 reaches collector lower face.
     z=exhaust_port_z()-TM['collector_outer'][2]/2
-    q=box(12,14,10,(-110,-102,65))
-    q=q.union(box(12,5,z-64,(-110,-107.5,(z+64)/2)))
-    q=q.union(box(12,17,5,(-110,-113.5,z-2.5)))
+    q=box(12,14,10,(-110,102,65))
+    q=q.union(box(12,5,z-64,(-110,107.5,(z+64)/2)))
+    q=q.union(box(12,17,5,(-110,113.5,z-2.5)))
     return q
 
 def turbo_service_shapes():
@@ -1823,8 +1827,9 @@ def cover_shapes():
 
 
 # dev.4d.1: local lateral relocation; do not reflect the engine or its motion.
-# The turbo housing is integral to the exhaust casting; its separate CHRA
-# and downstream services are intentionally migrated in the next increment.
+# dev.4d.2: CHRA, compressor and oil services now follow +Y.
+# The integral exhaust casting still uses its legacy local construction.
+# Remaining vehicle-side routing and regression updates are separate increments.
 def _rear_side(shape):
     return shape.mirror('XZ')
 
