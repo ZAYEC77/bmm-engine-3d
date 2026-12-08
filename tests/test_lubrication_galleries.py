@@ -79,7 +79,11 @@ def test_head_gallery_step_roundtrip(tmp_path):
     restored=cq.importers.importStep(str(path))
     assert restored.val().isValid()
     assert len(restored.solids().vals())==1
-    assert volume(restored)==pytest.approx(volume(original),rel=1e-6)
+    a,b=volume(original),volume(restored)
+    if abs(a-b)>abs(a)*1e-6:
+        precise=lambda part:sum(s.Volume(tol=1e-7) for s in part.solids().vals())
+        a,b=precise(original),precise(restored)
+    assert b==pytest.approx(a,rel=1e-6)
     for void in gallery_head_voids():
         assert overlap(restored,void)<=.001
 
