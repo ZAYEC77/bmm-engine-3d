@@ -326,9 +326,15 @@ def cylinder_head(galleries=True,exhaust=True,intake=True):
     for x in MAIN_XS:
         for y in (-HM['bolt_offset'],HM['bolt_offset']):
             q=q.cut(cyl(HM['bolt_hole_diameter']/2,h+2,(x,y,HEAD_Z+h/2)))
-    # Estimated radiator-side casting panels, away from oil gallery and flange.
+    # Existing +Y panels are on the manifold/firewall side after dev.4d.
+    # Add shallow -Y casting panels in the upper wall, above the oil
+    # gallery and away from the deck and cover sealing surfaces.
+    # Reflect the cutting tool only (not the head or its moving assembly).
     for x in XS:
         q=q.cut(casting_relief(x,w/2,HEAD_Z+60,48,16,2))
+        tool=casting_relief(x,w/2,HEAD_Z+72,44,16,2)
+        q=q.cut(cq.Workplane('XY').newObject([v.mirror('XZ',(0,0,0))
+                                             for v in tool.vals()]))
     # Cam tunnel: schematic clearance, not OEM bearing geometry.
     q=q.cut(cyl(17,length+2,(0,HM['cam_axis_y'],HEAD_Z+HM['cam_axis_height']),'x'))
     if galleries:
