@@ -91,10 +91,10 @@ def gallery_block_voids():
 
 def gallery_head_routes():
     lm=S['lubrication_model']
-    y=lm['gallery_head_y']
+    y=-abs(lm['gallery_head_y'])
     z=HEAD_Z+lm['gallery_head_z_offset']
     e=lm['gallery_head_x_extent']
-    return [((-e,y,z),(e,y,z))]+[((x,53,z),(x,y+1,z)) for x in XS]
+    return [((-e,y,z),(e,y,z))]+[((x,-53,z),(x,y-1,z)) for x in XS]
 
 def gallery_head_voids():
     """Circular main gallery and square branches for STEP round-trip stability."""
@@ -971,7 +971,7 @@ def oil_flow_graph():
         edges.append(dict(source=a,target=b,points=points,kind=kind,physical=physical))
     y=lm['gallery_block_y']; x=lm['filter_xy'][0]; fx=x+lm['filter_feed_x_offset']
     z=lm['filter_bottom']; dz=lm['gallery_dirty_z']; cz=lm['gallery_clean_z']; start=lm['gallery_x_min']
-    hy=lm['gallery_head_y']; hz=HEAD_Z+lm['gallery_head_z_offset']; he=lm['gallery_head_x_extent']
+    hy=-abs(lm['gallery_head_y']); hz=HEAD_Z+lm['gallery_head_z_offset']; he=lm['gallery_head_x_extent']
     dx,dy=lm['gallery_drain_xy']
     sump=(-55,0,-161); pickup=(-55,0,-144); outlet=tuple(lm['pickup_outlet_xyz'])
     discharge=(lm['pump_gear_x'],0,lm['pump_center'][2]-lm['pump_dimensions'][2]/2)
@@ -995,7 +995,7 @@ def oil_flow_graph():
         edge('main_start',f'main_{i}',[(start,y,cz),(bx,y,cz),bearing],'pressure')
         edge(f'main_{i}','sump',[bearing,(bx,0,-110),sump],'return')
     for i,bx in enumerate(XS):
-        port=(bx,53,hz)
+        port=(bx,-53,hz)
         # Branches from the longitudinal head gallery are physical locally;
         # the route from the common graph node includes the gallery itself.
         edge('head_start',f'head_port_{i}',[(-he,hy,hz),(bx,hy,hz),port],'pressure',True)
@@ -1607,7 +1607,7 @@ def accessory_belt():
     rw=AM['belt_rib_width']
     for x in damper_groove_centers():
         q=q.union(band(inside-AM['belt_rib_overlap'],AM['belt_rib_tip_offset'],x-rw/2,rw))
-    return q.mirror('XZ').translate((AM['damper_x'],0,0))
+    return _rear_side(q).translate((AM['damper_x'],0,0))
 
 @cached_shape
 def accessory_tensioner_arm():
@@ -1833,7 +1833,8 @@ def cover_shapes():
 # The integral exhaust casting still uses its legacy local construction.
 # Remaining vehicle-side routing and regression updates are separate increments.
 def _rear_side(shape):
-    return shape.mirror('XZ')
+    # Reflect only the resulting solid, never the original workplane context.
+    return cq.Workplane('XY').newObject([q.mirror('XZ',(0,0,0)) for q in shape.vals()])
 
 def exhaust_head_ports():
     return [_rear_side(q) for q in _legacy_exhaust_head_ports()]
