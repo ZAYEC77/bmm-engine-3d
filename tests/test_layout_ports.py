@@ -14,7 +14,12 @@ def test_staggered_port_interfaces(kind,positions,ports,gasket,side):
     q=gasket()
     graph=gas_flow_graph()
     for i,(x,p) in enumerate(zip(expected,ports())):
-        assert p.val().Center().x==pytest.approx(x,abs=1e-6)
+        # The flange opening must retain its center; the asymmetric internal
+        # bypass intentionally changes the full passage's center of mass.
+        from models.build import box
+        bb=p.val().BoundingBox()
+        section=p.intersect(box(100,.1,100,(x,66.95,(bb.zmin+bb.zmax)/2)))
+        assert section.val().Center().x==pytest.approx(x,abs=1e-6)
         assert overlap(q,p)<=.001
         assert graph['nodes'][f'{kind}_{i}'][0]==pytest.approx(x)
 
