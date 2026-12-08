@@ -31,6 +31,7 @@ def test_accessory_belt_ribs_and_width():
             xx=AM['damper_x']+x+delta-.05
             probe=cq.Workplane('XY').newObject([cq.Solid.extrudeLinear(
                 belt_wire(path,0,xx),[belt_wire(path,.25,xx)],cq.Vector(.1,0,0))])
+            probe=cq.Workplane('XY').newObject([p.mirror('XZ',(0,0,0)) for p in probe.vals()])
             assert (overlap(q,probe)>.001)==expected
 
 def test_accessory_signed_speed_ratios():
