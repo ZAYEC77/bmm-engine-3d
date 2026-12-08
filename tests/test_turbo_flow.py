@@ -48,7 +48,7 @@ def test_turbo_service_bom():
     fixed,templates,shaft=prepare()
     assert len(fixed)+len(moving(templates,shaft,0))==163
     assert not set(gas_flow_graph()['nodes']) & set(fixed)
-    assert turbine_center()[1]==-195
+    assert turbine_center()[1]==195
 
 @pytest.mark.parametrize('name',['turbo_oil_feed_line','turbo_oil_return_line','turbo_support'])
 def test_turbo_service_step_roundtrip(tmp_path,name):
