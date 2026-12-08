@@ -13,7 +13,8 @@ def test_intake_port_seat_continuity(i):
     assert len(port.solids().vals()) == 1
     assert overlap(port, seat) > .001
     head = cylinder_head()
-    probe = box(2, 2, 2, (px, 25, HEAD_Z+8))
+    # Sample the solid floor outside the existing PD injector bore at Y=32.
+    probe = box(2, 2, 2, (px, 45, HEAD_Z+8))
     assert overlap(head, probe) <= .001
     assert overlap(cylinder_head(intake=False), probe) == pytest.approx(volume(probe), rel=1e-6)
     # The vertical passage must not open into the cam chamber.
