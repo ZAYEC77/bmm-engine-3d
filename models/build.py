@@ -1843,13 +1843,13 @@ def head_injector_void(x, wall=0):
 
 def head_port_floor(x, sign, radius, z, start_y, end_y):
     """Estimated continuous swept passage with a lateral PD bore bypass."""
-    px=x+sign*7
+    px=x+(TM['exhaust_port_x_offset'] if sign>0 else TM['intake_port_x_offset'])
     bx=x+sign*20
     points=[(px,start_y,z),(px,50,z),(bx,50,z),
             (bx,14,z),(px,14,z),(px,end_y,z)]
-    # The offset is 13 mm; 6 mm bends fit both lateral segments.
-    # Use a single sweep instead of intersecting perpendicular cylinders.
-    wire=rounded_oil_route(points,6.0)
+    # Keep a positive inner bend radius even for the 6 mm exhaust lumen.
+    # The estimated 6.25 mm centerline radius fits the 13 mm lateral leg.
+    wire=rounded_oil_route(points,6.25)
     plane=cq.Plane(origin=points[0],normal=(0,-1,0),xDir=(1,0,0))
     return cq.Workplane(plane).circle(radius).sweep(wire,isFrenet=False)
 
