@@ -89,3 +89,6 @@ dev.5b.2: intake floor ellipse semiaxes 0.9r and r/0.9 preserve nominal cross-se
 
 
 dev.5b.2 validated at 9d8eb9b3 (CI #112: 342 tests, 49 angles, zero colliding pairs, build and deploy success). dev.5b.3 removes the two unnecessary return bends at the seat end of the floor passages, retaining the lateral bypass axis at +/-20 mm (seat axis +/-19 mm). End planes, inlet flange, section profiles and valve kinematics are unchanged. Eight new terminal-lumen probes cover all seats. Estimated geometry, not OEM measurements; CI pending.
+
+
+dev.5b.3 validated at 31e3e9b0 (CI #113: 350 tests, 49 angles, zero colliding pairs, build and deploy success). dev.5c.1 adds four shallow upper-wall obround casting recesses on radiator side (-Y), estimated 44 x 16 x 2 mm at Z=HEAD_Z+72. Existing +Y panels retained; corrected outdated side comment. No changes to internal gas/oil passages, cover sealing surfaces, mounting envelopes or kinematics. Owner photograph supports front-side packaging but does not resolve precise casting features, so these are explicitly illustrative estimates. Four tests verify recess, backing and surrounding lands. CI pending.
