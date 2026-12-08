@@ -12,6 +12,14 @@ import numpy as np
 import trimesh
 ROOT=Path(__file__).resolve().parents[1]
 S=json.loads((ROOT/'specs/bmm.json').read_text())
+# dev.4d.3: front-side placement in the exported runtime specification.
+for key in ('alternator_center','ac_center'):
+    S['accessory_model'][key][1]=-abs(S['accessory_model'][key][1])
+S['accessory_model']['tensioner_yz'][0]=-abs(S['accessory_model']['tensioner_yz'][0])
+S['accessory_model']['unit_mount_y']=-abs(S['accessory_model']['unit_mount_y'])
+S['lubrication_model']['filter_xy'][1]=-abs(S['lubrication_model']['filter_xy'][1])
+S['lubrication_model']['gallery_block_y']=-abs(S['lubrication_model']['gallery_block_y'])
+S['lubrication_model']['filter_mount_y']=[-abs(y) for y in S['lubrication_model']['filter_mount_y']]
 R=S['stroke']/2; L=S['rod_length']; P=S['pitch']; D=R+L+S['compression_height']+S['deck_clearance']
 XS=[(i-1.5)*P for i in range(4)]
 PH=[0,math.pi,math.pi,0]
@@ -82,7 +90,7 @@ def gallery_block_routes():
                        ('clean',x,lm['gallery_clean_z'])]:
         result.extend([(name,((lm['gallery_x_min'],y,zz),(xx+1,y,zz))),
                        (name,((xx,y,min(z,zz)-1),(xx,y,max(z,zz)+1))),
-                       (name,((xx,y-1,z),(xx,96,z)))])
+                       (name,((xx,y+1,z),(xx,-96,z)))])
     return result
 
 def gallery_block_voids():
@@ -897,14 +905,14 @@ def filter_feed_void():
     x,y=LM['filter_xy']
     z=LM['filter_bottom']
     # Dirty feed below the cartridge; preserve the narrow annular gap.
-    return cyl(LM['filter_port_radius'],y-95+1,(x+LM['filter_feed_x_offset'],(y+95)/2,z),'y')
+    return cyl(LM['filter_port_radius'],abs(y+95)+1,(x+LM['filter_feed_x_offset'],(y-95)/2,z),'y')
 
 def filter_return_void():
     x,y=LM['filter_xy']
     bottom=LM['filter_bottom']
     # Clean-side passage runs below the cartridge, then rises into the core.
     level=bottom
-    a=cyl(LM['filter_port_radius'],y-95+1,(x,(y+95)/2,level),'y')
+    a=cyl(LM['filter_port_radius'],abs(y+95)+1,(x,(y-95)/2,level),'y')
     b=cyl(LM['filter_port_radius'],LM['filter_element_bottom']-level+6,
           (x,y,(level+LM['filter_element_bottom']+6)/2))
     return a.union(b)
@@ -919,7 +927,7 @@ def oil_filter_adapter():
     w=LM['filter_wall']
     # Keep the clean return below the element in a thick base.
     q=cyl(r,h,(x,y,z+h/2))
-    q=q.union(box(62,35,46,(x,112.5,40)))
+    q=q.union(box(62,35,46,(x,-112.5,40)))
     q=q.cut(cyl(r-w,h-6+1,(x,y,z+6+(h-6+1)/2)))
     return q.cut(filter_feed_void()).cut(filter_return_void())
 
@@ -983,11 +991,11 @@ def oil_flow_graph():
     edge('pickup','pump_in',pts,'suction',True)
     edge('pump_in','pump_out',[outlet,(-183.8,0,-124),discharge],'pressure')
     edge('pump_out','dirty_start',[discharge,(start,y,-105),(start,y,dz)],'pressure')
-    edge('dirty_start','filter_in',[(start,y,dz),(fx,y,dz),(fx,y,z),(fx,95,z)],'pressure',True)
-    edge('filter_in','filter_dirty',[(fx,95,z),(fx,145,z)],'pressure',True)
-    edge('filter_dirty','filter_clean',[(fx,145,z),(x+36,145,60),(x,145,60)],'pressure')
-    edge('filter_clean','filter_out',[(x,145,60),(x,145,z),(x,95,z)],'pressure')
-    edge('filter_out','main_start',[(x,95,z),(x,y,z),(x,y,cz),(start,y,cz)],'pressure',True)
+    edge('dirty_start','filter_in',[(start,y,dz),(fx,y,dz),(fx,y,z),(fx,-95,z)],'pressure',True)
+    edge('filter_in','filter_dirty',[(fx,-95,z),(fx,-145,z)],'pressure',True)
+    edge('filter_dirty','filter_clean',[(fx,-145,z),(x+36,-145,60),(x,-145,60)],'pressure')
+    edge('filter_clean','filter_out',[(x,-145,60),(x,-145,z),(x,-95,z)],'pressure')
+    edge('filter_out','main_start',[(x,-95,z),(x,y,z),(x,y,cz),(start,y,cz)],'pressure',True)
     edge('main_start','head_start',[(start,y,cz),(-160,y,110),(-he,hy,hz)],'pressure')
     edge('head_start','head_end',[(-he,hy,hz),(he,hy,hz)],'pressure',True)
     for i,bx in enumerate(MAIN_XS):
@@ -1546,7 +1554,7 @@ def alternator_housing():
         a=2*math.pi*i/12
         q=q.cut(box(20,8,18,(x+l/2-5,0,43)).rotate((0,0,0),(1,0,0),math.degrees(a)).translate((0,y,z)))
     # Integral mounting ear reaches flat bracket interface Y=105.
-    q=q.union(box(24,20,18,(-150,115,65)))
+    q=q.union(box(24,20,18,(-150,-115,65)))
     return q
 
 @cached_shape
@@ -1568,7 +1576,7 @@ def ac_compressor_housing():
     x,y,z=AM['ac_center']
     q=cyl(AM['ac_radius'],AM['ac_length'],(x,y,z),'x')
     q=q.cut(cyl(AM['ac_bore_radius'],AM['ac_length']+2,(x,y,z),'x'))
-    q=q.union(box(24,30,18,(-150,120,-65)))
+    q=q.union(box(24,30,18,(-150,-120,-65)))
     return q
 
 @cached_shape
@@ -1581,11 +1589,13 @@ def ac_compressor_pulley():
 @cached_shape
 def accessory_mount_bracket():
     # Flat side of block skirt at Y=95, two pads at unit ears.
-    return box(24,10,148,(-150,100,0))
+    return box(24,10,148,(-150,-100,0))
 
 def accessory_belt_layout():
     v=AM
-    centers=((0,0),tuple(v['ac_center'][1:]),tuple(v['alternator_center'][1:]),tuple(v['tensioner_yz']))
+    centers=((0,0),(-v['ac_center'][1],v['ac_center'][2]),
+             (-v['alternator_center'][1],v['alternator_center'][2]),
+             (-v['tensioner_yz'][0],v['tensioner_yz'][1]))
     d=v['damper_groove_depth']/2
     radii=(v['damper_outer_radius']-d,v['ac_pulley_radius']-d,
            v['alternator_pulley_radius']-d,
@@ -1605,7 +1615,7 @@ def accessory_belt():
     rw=AM['belt_rib_width']
     for x in damper_groove_centers():
         q=q.union(band(inside-AM['belt_rib_overlap'],AM['belt_rib_tip_offset'],x-rw/2,rw))
-    return q.translate((AM['damper_x'],0,0))
+    return q.mirror('XZ').translate((AM['damper_x'],0,0))
 
 @cached_shape
 def accessory_tensioner_arm():
