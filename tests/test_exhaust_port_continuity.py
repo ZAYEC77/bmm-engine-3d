@@ -10,6 +10,6 @@ def test_exhaust_port_seat_continuity(i):
                (x+HM['valve_x_offset'], 0, HEAD_Z+2))
     assert overlap(port, seat) > .001
     head = cylinder_head()
-    probe = box(2, 2, 2, (x+TM['exhaust_port_x_offset'], -25, HEAD_Z+10))
+    probe = box(2, 2, 2, (x+TM['exhaust_port_x_offset'], 25, HEAD_Z+10))
     assert overlap(head, probe) <= .001
     assert overlap(cylinder_head(exhaust=False), probe) == pytest.approx(volume(probe), rel=1e-6)
