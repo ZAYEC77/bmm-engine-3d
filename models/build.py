@@ -1067,7 +1067,14 @@ def exhaust_manifold_turbine_housing():
     for x in exhaust_port_xs():
         q=q.union(exhaust_runner(x,TM['runner_outer_radius']))
     q=q.union(collector).union(turbine_neck())
-    q=q.union(cyl(TM['turbine_outer_radius'],TM['turbine_axial_length'],turbine_center(),'x'))
+    # Estimated stepped outlet flange: retain the original outlet face and
+    # CHRA interface, relieve the exterior of the outlet-side housing only.
+    housing=cyl(TM['turbine_outer_radius'],TM['turbine_axial_length'],turbine_center(),'x')
+    x,y,tz=turbine_center()
+    relief_x=x-TM['turbine_axial_length']/2+TM['turbine_outlet_flange_width']+TM['turbine_outlet_relief_width']/2
+    relief=cyl(TM['turbine_outer_radius']+1,TM['turbine_outlet_relief_width'],(relief_x,y,tz),'x').cut(
+        cyl(TM['turbine_outlet_relief_radius'],TM['turbine_outlet_relief_width']+2,(relief_x,y,tz),'x'))
+    q=q.union(housing.cut(relief))
     for void in exhaust_gas_voids(): q=q.cut(void)
     q=q.cut(exhaust_egr_port())
     # CHRA shaft opening through the previously closed positive-X end.
