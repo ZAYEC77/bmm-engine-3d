@@ -1045,7 +1045,7 @@ def turbine_center():
     return x,-y,z
 
 def turbine_neck(inner=False):
-    center=turbine_center()
+    center=_legacy_turbine_center()
     offset=TM['turbine_neck_offset']
     return box(*TM['turbine_neck_inner' if inner else 'turbine_neck_outer'],
                tuple(a+b for a,b in zip(center,offset)))
@@ -1053,7 +1053,7 @@ def turbine_neck(inner=False):
 def exhaust_gas_voids():
     z=exhaust_port_z()
     cy=TM['collector_y']
-    center=turbine_center()
+    center=_legacy_turbine_center()
     # Planar collector cavity avoids intersecting long coaxial cylindrical faces.
     return ([exhaust_runner(x,TM['runner_inner_radius']) for x in exhaust_port_xs()]+
             [box(*TM['collector_inner'],(0,cy,z)).union(turbine_neck(True)),
@@ -1073,8 +1073,8 @@ def _legacy_exhaust_manifold_turbine_housing():
     q=q.union(collector).union(turbine_neck())
     # Estimated stepped outlet flange: retain the original outlet face and
     # CHRA interface, relieve the exterior of the outlet-side housing only.
-    housing=cyl(TM['turbine_outer_radius'],TM['turbine_axial_length'],turbine_center(),'x')
-    x,y,tz=turbine_center()
+    housing=cyl(TM['turbine_outer_radius'],TM['turbine_axial_length'],_legacy_turbine_center(),'x')
+    x,y,tz=_legacy_turbine_center()
     relief_x=x-TM['turbine_axial_length']/2+TM['turbine_outlet_flange_width']+TM['turbine_outlet_relief_width']/2
     relief=cyl(TM['turbine_outer_radius']+1,TM['turbine_outlet_relief_width'],(relief_x,y,tz),'x').cut(
         cyl(TM['turbine_outlet_relief_radius'],TM['turbine_outlet_relief_width']+2,(relief_x,y,tz),'x'))
@@ -1082,7 +1082,7 @@ def _legacy_exhaust_manifold_turbine_housing():
     for void in exhaust_gas_voids(): q=q.cut(void)
     q=q.cut(exhaust_egr_port())
     # CHRA shaft opening through the previously closed positive-X end.
-    _,y,z=turbine_center()
+    _,y,z=_legacy_turbine_center()
     return q.cut(cyl(TM['turbo_shaft_bore_radius'],6,(18,y,z),'x'))
 
 @cached_shape
