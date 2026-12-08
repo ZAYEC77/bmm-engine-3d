@@ -752,7 +752,10 @@
     "tensioner_back_clearance": 0.15,
     "tensioner_axle_radius": 5,
     "tensioner_bore_radius": 5.1,
-    "airbox_x": 600,
+    "airbox_x": 680,
+    "airbox_y": 150,
+    "airbox_turn_x": 450,
+    "airbox_bend_radius": 45,
     "airbox_size": [
       280,
       190,
@@ -775,8 +778,8 @@
     "airbox_duct_id": 59,
     "airbox_maf_od": 75,
     "airbox_maf_x": [
-      320,
-      380
+      310,
+      370
     ],
     "airbox_transition_end_x": 150,
     "airbox_catalog_ref": "MANN C 35 154, 345x136x70 catalog; CAD compact envelope explicitly estimated",
