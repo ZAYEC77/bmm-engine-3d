@@ -1842,11 +1842,24 @@ def head_injector_void(x, wall=0):
                (x,VM['injector_y'],HEAD_Z+10))
 
 def isolated_head_ports(ports):
-    # Preserve the existing port entrances, valve bowls and PD kinematics.
-    # Local crescent-shaped restriction leaves a provisional 1 mm solid
-    # wall around each injector bore; not a measured BMM port profile.
-    return [_rear_side(q).cut(head_injector_void(x,1.0))
-            for x,q in zip(XS,ports)]
+    # Retain the original entrances and seat connections. Add an estimated
+    # lateral bypass around the PD bore before cutting its isolation envelope.
+    result=[]
+    for x,port in zip(XS,ports):
+        q=_rear_side(port)
+        radius=TM['intake_internal_radius'] if q.val().BoundingBox().zmax>HEAD_Z+20 else TM['exhaust_port_radius']
+        sign=-1 if q.val().Center().x<x else 1
+        px=x+sign*7
+        z=HEAD_Z+(TM['intake_floor_z_offset'] if sign<0 else 10)
+        bx=x+sign*20
+        # Overlap the original passage at Y=16 and Y=48; the middle
+        # leg stays outside the expanded injector bore.
+        for a,b in [((px,16,z),(bx,16,z)),
+                    ((bx,16,z),(bx,48,z)),
+                    ((bx,48,z),(px,48,z))]:
+            q=q.union(gallery_drill(a,b,radius))
+        result.append(q.cut(head_injector_void(x,1.0)))
+    return result
 
 def exhaust_head_ports():
     return isolated_head_ports(_legacy_exhaust_head_ports())
