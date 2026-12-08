@@ -1190,8 +1190,19 @@ def intake_port_z():
     return HEAD_Z+TM['intake_port_z_offset']
 
 def intake_head_ports():
-    return [gallery_drill((x,-67,intake_port_z()),(x,TM['intake_port_inner_y'],intake_port_z()),
-                          TM['intake_port_radius']) for x in intake_port_xs()]
+    """Estimated enclosed intake path through side wall and head floor."""
+    y=TM['intake_turn_y']
+    z=HEAD_Z+TM['intake_floor_z_offset']
+    radius=TM['intake_internal_radius']
+    result=[]
+    for x in intake_port_xs():
+        entry=gallery_drill((x,-67,intake_port_z()),
+                            (x,TM['intake_port_inner_y'],intake_port_z()),
+                            TM['intake_port_radius'])
+        down=gallery_drill((x,y,z),(x,y,intake_port_z()),radius)
+        floor=gallery_drill((x,y,z),(x,TM['intake_seat_end_y'],z),radius)
+        result.append(entry.union(down).union(floor))
+    return result
 
 def intake_plenum_center():
     x,y,z=TM['intake_plenum_center']
