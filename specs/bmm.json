@@ -595,6 +595,10 @@
     "turbo_actuator_rod_x_offset": 13,
     "intake_port_radius": 6,
     "intake_port_inner_y": -58,
+    "intake_turn_y": -60,
+    "intake_floor_z_offset": 8,
+    "intake_internal_radius": 4,
+    "intake_seat_end_y": -2,
     "intake_flange": [
       300,
       8,
@@ -674,7 +678,7 @@
     "turbo_oil_supply_status": "physical CHRA port and tube; upstream pressure connection conceptual",
     "intake_port_x_offset": -7,
     "exhaust_port_x_offset": 7,
-    "head_port_layout_status": "Same-side staggered ports; estimated exhaust passage reaches existing seat pocket; intake remains blind; no verified valve-bowl geometry",
+    "head_port_layout_status": "Same-side staggered ports; estimated exhaust and intake passages reach existing seat pockets; no verified valve-bowl geometry",
     "intake_port_z_offset": 45,
     "egr_route_status": "Short local straight connection; cooler and actual valve architecture pending refinement"
   },
