@@ -25,12 +25,14 @@ def test_same_side_port_topology_and_separation():
     # Same-side topology constrains the external entrance, not the internal endpoint.
     # Exhaust now reaches the valve seat at the center plane; retain the strict
     # negative-side bound for the intake passage.
+    # OCCT Boolean results can enlarge bounding boxes by the BRep tolerance.
+    # This is a coordinate check only; collision volume gates are unchanged.
     for q in ip+ep:
-        assert q.val().BoundingBox().ymin == pytest.approx(-67, abs=1e-9)
+        assert q.val().BoundingBox().ymin == pytest.approx(-67, abs=1e-6)
     for q in ip:
-        assert q.val().BoundingBox().ymax == pytest.approx(TM['intake_seat_end_y'], abs=1e-9)
+        assert q.val().BoundingBox().ymax == pytest.approx(TM['intake_seat_end_y'], abs=1e-6)
     for q in ep:
-        assert q.val().BoundingBox().ymax == pytest.approx(0, abs=1e-9)
+        assert q.val().BoundingBox().ymax == pytest.approx(0, abs=1e-6)
     for a in ip:
         for b in ep:
             assert overlap(a,b)<=.001
