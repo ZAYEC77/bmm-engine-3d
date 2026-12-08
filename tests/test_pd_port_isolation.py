@@ -36,3 +36,16 @@ def test_intake_bypass_elliptical_section(i):
     assert bb.xlen==pytest.approx(2*radius*.9,abs=1e-5)
     assert bb.zlen==pytest.approx(2*radius/.9,abs=1e-5)
     assert volume(section)==pytest.approx(math.pi*radius**2*.2,rel=1e-5)
+
+@pytest.mark.parametrize('i',range(4))
+@pytest.mark.parametrize('ports,sign,z_offset,end_y',[
+    (exhaust_head_ports,1,10,0),
+    (intake_head_ports,-1,8,2),
+])
+def test_terminal_port_aligned_with_valve_seat(i,ports,sign,z_offset,end_y):
+    from models.build import box
+    from models.collision_audit import volume
+    x=XS[i]+sign*HM['valve_x_offset']
+    probe=box(2,1,2,(x,end_y+1,HEAD_Z+z_offset))
+    assert overlap(ports()[i],probe)==pytest.approx(volume(probe),rel=1e-6)
+    assert overlap(cylinder_head(),probe)<=.001
