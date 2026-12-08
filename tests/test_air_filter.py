@@ -51,8 +51,8 @@ def test_air_filter_step_roundtrip(tmp_path,name):
 def test_airbox_forward_layout_and_flow_route():
     x,y,z,_=airbox_layout()
     _,ty,tz=turbine_center()
-    assert x>0 and y>0 and ty<0
-    assert y-AM['airbox_size'][1]/2>0
+    assert x>0 and y<0 and ty>0
+    assert y+AM['airbox_size'][1]/2<0
     points=air_filter_bend_points()
     assert points[0][1]==ty and points[-1]==(x-AM['airbox_size'][0]/2,y,z)
     assert points[1][0]==points[2][0]
