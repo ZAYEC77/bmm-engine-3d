@@ -12,18 +12,6 @@ import numpy as np
 import trimesh
 ROOT=Path(__file__).resolve().parents[1]
 S=json.loads((ROOT/'specs/bmm.json').read_text())
-# dev.4d.3: front-side placement in the exported runtime specification.
-for key in ('alternator_center','ac_center'):
-    S['accessory_model'][key][1]=-abs(S['accessory_model'][key][1])
-S['accessory_model']['tensioner_yz'][0]=-abs(S['accessory_model']['tensioner_yz'][0])
-S['accessory_model']['unit_mount_y']=-abs(S['accessory_model']['unit_mount_y'])
-# dev.4d.4: relocate remote intake and charge-air hardware to vehicle front.
-S['accessory_model']['airbox_y']=-abs(S['accessory_model']['airbox_y'])
-S['accessory_model']['breather_cover_xy'][1]=abs(S['accessory_model']['breather_cover_xy'][1])
-S['turbo_manifolds_model']['charge_core_center'][1]=-abs(S['turbo_manifolds_model']['charge_core_center'][1])
-S['lubrication_model']['filter_xy'][1]=-abs(S['lubrication_model']['filter_xy'][1])
-S['lubrication_model']['gallery_block_y']=-abs(S['lubrication_model']['gallery_block_y'])
-S['lubrication_model']['filter_mount_y']=[-abs(y) for y in S['lubrication_model']['filter_mount_y']]
 R=S['stroke']/2; L=S['rod_length']; P=S['pitch']; D=R+L+S['compression_height']+S['deck_clearance']
 XS=[(i-1.5)*P for i in range(4)]
 PH=[0,math.pi,math.pi,0]
@@ -1993,9 +1981,10 @@ def build():
     add('turbo_rotor','turbo_rotor',*turbo_pose())
     for k in accessory_fixed_shapes(): add(k,k)
     for k,name,loc,angle in accessory_poses(0): add(k,name,loc,angle)
-    ass.export(str(ROOT/'exports/bmm.step'))
+    # Export the shared CAD assembly to GLB first, then STEP.
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))
+    ass.export(str(ROOT/'exports/bmm.step'))
     (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)},'oil_flow':oil_flow_graph(),'turbo_origin':turbine_center(),'gas_flow':gas_flow_graph()},separators=(',',':')))
     template=(ROOT/'viewer/template.html').read_text()
     (ROOT/'viewer/index.html').write_text(template.replace('__GEOMETRY__',(ROOT/'viewer/geometry.json').read_text()))
