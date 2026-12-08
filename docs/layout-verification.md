@@ -86,3 +86,6 @@ Owner accepted dev.4d (viewer HEAD 4f7e0c17, CI #107 success). Frame: timing -X,
 dev.5a.2 (8698d0fb, CI #110) validated swept lateral bypasses instead of intersecting cylindrical cuts. dev.5b.1 (806284af, CI #111) validated 338 tests, 49 angles, zero colliding pairs and deployment. Bend radius 6.25 mm avoids zero inner radius for the 6 mm exhaust section. PD bore exclusion envelope 1 mm is an estimated minimum, not measured wall thickness.
 
 dev.5b.2: intake floor ellipse semiaxes 0.9r and r/0.9 preserve nominal cross-sectional area, reduce lateral width, and preserve circular external flange and exhaust geometry. Profile is an illustrative design estimate, not a measured OEM section or CFD result. Four added section regressions verify dimensions and area in the straight bypass. Existing continuity, PD isolation, STEP and mechanical gates retained. CI pending.
+
+
+dev.5b.2 validated at 9d8eb9b3 (CI #112: 342 tests, 49 angles, zero colliding pairs, build and deploy success). dev.5b.3 removes the two unnecessary return bends at the seat end of the floor passages, retaining the lateral bypass axis at +/-20 mm (seat axis +/-19 mm). End planes, inlet flange, section profiles and valve kinematics are unchanged. Eight new terminal-lumen probes cover all seats. Estimated geometry, not OEM measurements; CI pending.
