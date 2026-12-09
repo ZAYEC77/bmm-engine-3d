@@ -84,3 +84,22 @@ def test_block_radiator_side_deck_relief(x):
         assert overlap(q,land)==pytest.approx(volume(land),rel=1e-6)
     assert q.val().isValid()
     assert len(q.solids().vals())==1
+
+
+@pytest.mark.parametrize("sx", (-1,1))
+@pytest.mark.parametrize("sy", (-1,1))
+def test_block_deck_corner_relief(sx,sy):
+    c=S['cast_block_model']
+    q=block()
+    x=sx*(c['deck_length']/2-.25)
+    y=sy*(c['deck_width']/2-.25)
+    z=D-c['deck_thickness']/2
+    removed=box(.2,.2,1,(x,y,z))
+    assert overlap(q,removed)<=.001
+    for land_z in (D-1,D-c['deck_thickness']+1):
+        land=box(.2,.2,1,(x,y,land_z))
+        assert overlap(q,land)==pytest.approx(volume(land),rel=1e-6)
+    backing=box(.4,.4,1,(sx*(c['deck_length']/2-4),y,z))
+    assert overlap(q,backing)==pytest.approx(volume(backing),rel=1e-6)
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
