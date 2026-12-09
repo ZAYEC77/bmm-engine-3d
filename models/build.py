@@ -160,6 +160,12 @@ def block(galleries=True):
     # Estimated shallow exterior casting reliefs; preserve deck sealing face.
     for x in XS:
         b=b.cut(casting_relief(x,width/2,D-10,44,4,2))
+    # Shallow radiator-side deck casting reliefs below the sealing plane.
+    # Retain the 14 mm deck envelope and all head bolt lands.
+    for x in XS:
+        tool=casting_relief(x,width/2,D-8,40,6,1.5)
+        b=b.cut(cq.Workplane('XY').newObject([v.mirror('XZ',(0,0,0))
+                                             for v in tool.vals()]))
     # Finish bores after adding every reinforcement.
     for x in XS:
         b=b.cut(cyl(S['bore']/2,D-bottom+20,(x,0,(D+bottom)/2)))
