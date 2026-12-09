@@ -76,6 +76,32 @@
       "id": "bmm_tandem_variants",
       "url": "https://www.mecatechnic.com/en-GB/p/tandem-pump-seals-for-skoda-octavia-1z_GH24590",
       "kind": "supplier_cross_reference"
+    },
+    {
+      "id": "bmm_timing_service",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/enginecrankshaft_group_pistons/disassembling_and_assembling_engine/removing_and_installing_toothed_belt_for_engine_with_engine_identification_characters_bmm/",
+      "kind": "workshop_manual"
+    },
+    {
+      "id": "bmm_water_pump_service",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/engine_cooling/removing_and_installing_parts_of_the_cooling_system/removing_and_installing_coolant_pump/",
+      "kind": "workshop_manual"
+    },
+    {
+      "id": "bmm_belt_crossref",
+      "url": "https://carpartregister.com/part/120HTDP30/",
+      "kind": "supplier_cross_reference"
+    },
+    {
+      "id": "bmm_belt_skf",
+      "url": "https://www.autodoc.parts/skf/7765011",
+      "kind": "supplier_cross_reference"
+    },
+    {
+      "id": "bmm_belt_kit",
+      "url": "https://carpartregister.com/part/10147041/",
+      "kind": "supplier_cross_reference",
+      "note": "Mixed application kit cross-references; individual parts not isolated to BMM."
     }
   ],
   "parts": [
@@ -1584,6 +1610,13 @@
       "status": "represented",
       "mesh_keys": [
         "timing_crank_sprocket"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_timing_service",
+          "locator": "position / section 22",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -1595,6 +1628,13 @@
       "status": "represented",
       "mesh_keys": [
         "timing_cam_sprocket"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_timing_service",
+          "locator": "position / section 11",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -1606,7 +1646,15 @@
       "status": "partial",
       "mesh_keys": [
         "timing_tensioner"
-      ]
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_timing_service",
+          "locator": "position / section 9",
+          "claim": "component_presence"
+        }
+      ],
+      "mapping_note": "Smooth roller only; eccentric adjustment, pointer and mounting mechanism not represented."
     },
     {
       "id": "timing.004",
@@ -1617,6 +1665,13 @@
       "status": "represented",
       "mesh_keys": [
         "timing_idler"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_timing_service",
+          "locator": "position / section 21",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -1628,7 +1683,8 @@
       "status": "represented",
       "mesh_keys": [
         "timing_water_pump"
-      ]
+      ],
+      "mapping_note": "Schematic pulley and hub only, not complete coolant pump. Tooth count remains an estimate."
     },
     {
       "id": "timing.006",
@@ -1636,9 +1692,64 @@
       "scope": "core",
       "name": "Timing belt",
       "quantity": 1,
-      "status": "represented",
+      "status": "partial",
       "mesh_keys": [
         "timing_belt"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_timing_service",
+          "locator": "position / section 7",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_belt_crossref",
+          "locator": "120 HTDP 30; BMM application and OE references",
+          "claim": "oem_cross_reference"
+        },
+        {
+          "source_id": "bmm_belt_skf",
+          "locator": "SKF VKMT 01142; 120 teeth, 30 mm width, OE 038109119P",
+          "claim": "oem_cross_reference"
+        }
+      ],
+      "mapping_note": "Model: 104 teeth, 25 mm width, 990.6 mm nominal pitch length. BMM-listed aftermarket belt: 120 teeth, 30 mm width, 1143 mm nominal pitch length. Do not change solver parameters without full geometry/kinematics validation.",
+      "reference_dimensions": {
+        "teeth": 120,
+        "width_mm": 30,
+        "pitch_mm": 9.525,
+        "pitch_length_mm": 1143,
+        "source_ids": [
+          "bmm_belt_crossref",
+          "bmm_belt_skf"
+        ],
+        "note": "Pitch derived from nominal 120 HTDP 30 profile; pitch length calculated. Aftermarket catalogue evidence, not measured OEM geometry or VIN verification."
+      },
+      "oem_references": [
+        {
+          "number": "038109119L",
+          "quantity": 1,
+          "source_id": "bmm_belt_crossref",
+          "locator": "120 HTDP 30 cross-reference list; BMM application",
+          "confidence": "candidate",
+          "scope": "component"
+        },
+        {
+          "number": "038109119P",
+          "quantity": 1,
+          "source_id": "bmm_belt_crossref",
+          "locator": "120 HTDP 30 cross-reference list; BMM application",
+          "confidence": "candidate",
+          "scope": "component"
+        },
+        {
+          "number": "038109119S",
+          "quantity": 1,
+          "source_id": "bmm_belt_crossref",
+          "locator": "120 HTDP 30 cross-reference list; BMM application",
+          "confidence": "candidate",
+          "scope": "component"
+        }
       ]
     },
     {
@@ -1654,6 +1765,11 @@
           "source_id": "bmm_head_service",
           "locator": "diagram position 18",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_timing_service",
+          "locator": "position / section 13",
+          "claim": "component_presence"
         }
       ]
     },
@@ -1664,7 +1780,14 @@
       "name": "Cam sprocket bolts",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_timing_service",
+          "locator": "position / section 10",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "timing.009",
@@ -1673,7 +1796,14 @@
       "name": "Crank sprocket central bolt",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_timing_service",
+          "locator": "position / section 23",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "timing.010",
@@ -1701,7 +1831,14 @@
       "name": "Upper timing cover",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_timing_service",
+          "locator": "position / section 6",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "timing.013",
@@ -1710,7 +1847,14 @@
       "name": "Middle timing cover",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_timing_service",
+          "locator": "position / section 5",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "timing.014",
@@ -1719,16 +1863,31 @@
       "name": "Lower timing cover",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_timing_service",
+          "locator": "position / section 3",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "timing.015",
       "group": "timing",
       "scope": "core",
       "name": "Rear timing shield",
-      "quantity": null,
+      "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_timing_service",
+          "locator": "position / section 15",
+          "claim": "component_presence"
+        }
+      ],
+      "quantity_note": "One rear guard shown in BMM workshop overview."
     },
     {
       "id": "timing.016",
@@ -1737,7 +1896,14 @@
       "name": "Timing cover clips and bolts",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_timing_service",
+          "locator": "position / section 4, 14, 25 (guard fasteners)",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "timing.017",
@@ -1746,7 +1912,19 @@
       "name": "Water pump body",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_timing_service",
+          "locator": "position / section 19",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_water_pump_service",
+          "locator": "position 2",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "timing.018",
@@ -1774,7 +1952,19 @@
       "name": "Water pump O-ring",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_timing_service",
+          "locator": "position / section 18",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_water_pump_service",
+          "locator": "position 3",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "timing.021",
@@ -1783,7 +1973,80 @@
       "name": "Water pump fasteners",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_water_pump_service",
+          "locator": "position 1",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "timing.022",
+      "group": "timing",
+      "scope": "core",
+      "name": "Camshaft hub central bolt",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_timing_service",
+          "locator": "position / section 12",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "timing.023",
+      "group": "timing",
+      "scope": "core",
+      "name": "Hall sensor G40 trigger rotor",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_timing_service",
+          "locator": "position / section 13 (hub includes G40 rotor)",
+          "claim": "component_presence"
+        }
+      ],
+      "mapping_note": "Rotor is part of hub assembly; not an additional independent service part."
+    },
+    {
+      "id": "timing.024",
+      "group": "timing",
+      "scope": "core",
+      "name": "Rear timing guard rubber grommet",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_timing_service",
+          "locator": "position / section 16",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "timing.025",
+      "group": "timing",
+      "scope": "core",
+      "name": "Timing-side engine support fixing bolts",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_timing_service",
+          "locator": "Engine support bracket: three screws for illustrated variant",
+          "claim": "component_presence"
+        }
+      ],
+      "quantity_note": "Three illustrated for March 2007 onward variant; exact VIN applicability unresolved."
     },
     {
       "id": "oil.001",
@@ -2749,7 +3012,14 @@
       "name": "Damper bolts",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_timing_service",
+          "locator": "position / section 1",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "accessory.021",
@@ -2767,7 +3037,14 @@
       "name": "Engine mount bracket timing side",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_timing_service",
+          "locator": "position / section Engine support bracket; variants before/after March 2007",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "accessory.023",
