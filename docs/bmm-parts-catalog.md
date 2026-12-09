@@ -1,6 +1,6 @@
 # BMM engineering parts catalog
 
-The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering inventory for the EA188 2.0 TDI PD BMM in the Octavia II reference installation. It is separate from the generated physical assembly BOM: 262 inventory rows are not 262 individual solids or OEM orderable parts.
+The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering inventory for the EA188 2.0 TDI PD BMM in the Octavia II reference installation. It is separate from the generated physical assembly BOM: 272 inventory rows are not 272 individual solids or OEM orderable parts.
 
 | Group | Rows |
 | --- | ---: |
@@ -8,14 +8,14 @@ The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering
 | Head and valve gear | 30 |
 | PD injection and tandem pump | 33 |
 | Timing | 25 |
-| Lubrication | 32 |
+| Lubrication | 42 |
 | Air and exhaust | 30 |
 | Cooling | 12 |
 | Accessories | 24 |
 | Vehicle systems | 42 |
-| Total | 262 |
+| Total | 272 |
 
-Current: 79 represented, 17 partial, 166 unmapped; 91 distinct mesh keys. A shared mesh key can map to multiple inventory rows (e.g. intake/exhaust valves or the combined exhaust manifold/turbine casting). Do not sum these mappings to obtain physical instance counts. The existing 163-body assembly is unchanged.
+Current: 76 represented, 20 partial, 176 unmapped; 91 distinct mesh keys. A shared mesh key can map to multiple inventory rows (e.g. intake/exhaust valves or the combined exhaust manifold/turbine casting). Do not sum these mappings to obtain physical instance counts. The existing 163-body assembly is unchanged.
 
 ## Data contract
 
@@ -67,6 +67,12 @@ The SKF VKMT 01142 and 120 HTDP 30 cross-reference pages support the replacement
 
 ## Catalog v2.4 — block and cranktrain
 
-262 inventory rows, 88 with explicit evidence, 18 with 21 OEM cross-references, all 91 mesh keys retained. BMM-listed MAHLE replacement piston set distinguishes cylinders 1–2 (0280600) and 3–4 (0280700), two each. Preserve block.006 for the first pair and add block.034 for the second pair. Both remain partial and share the existing piston mesh. Supplier lists height 70 mm versus model 68.8 mm; compression height 45.8 mm, pin diameter 26 mm and length 66 mm agree. Cooling duct and oil jet cut-out are listed, but exact profiles and variant differences are unresolved. OE 038107065KL is a candidate for the first pair, not VIN verified. The listed 81.01 mm bore is not treated as a measured piston diameter.
+At v2.4: 262 inventory rows, 88 with explicit evidence, 18 with 21 OEM cross-references, all 91 mesh keys retained. BMM-listed MAHLE replacement piston set distinguishes cylinders 1–2 (0280600) and 3–4 (0280700), two each. Preserve block.006 for the first pair and add block.034 for the second pair. Both remain partial and share the existing piston mesh. Supplier lists height 70 mm versus model 68.8 mm; compression height 45.8 mm, pin diameter 26 mm and length 66 mm agree. Cooling duct and oil jet cut-out are listed, but exact profiles and variant differences are unresolved. OE 038107065KL is a candidate for the first pair, not VIN verified. The listed 81.01 mm bore is not treated as a measured piston diameter.
 
 Optional supplier_references distinguish manufacturer identifiers from OEM numbers; quantity may be null. Reference dimensions cite source IDs and remain independent of CAD parameters. Supplier BMM bearing excerpt supports rod journal range 50.858–50.878 mm and housing range 53.700–53.712 mm, consistent with current model specification; it does not establish upper/lower shell interchange. The thrust washer reference is a candidate, with manufacturer and quantity unresolved; full supplier page could not be opened. Shared 2.0 PD workshop lubrication overview identifies right-angle piston cooling nozzles, associated pressure valves and timing-side sealing flange. No precise BMM-specific crankshaft, flywheel or rear seal part numbers established in this increment. Do not infer them from other EA188 engines. CI #132 on v2.3: tests/build/collision/assemble success, both equivalence jobs cancelled, deploy skipped; latest full CI required. No CAD changes.
+
+## Catalog v2.5 — lubrication
+
+272 inventory rows, 130 with evidence, 24 with 27 OEM cross-references, all 91 mesh keys retained. Shared 2.0 PD workshop lubrication and filter-holder diagrams establish a gear pump with chain drive, spring tensioner, two locating sleeves, 12 bar pump relief valve, piston jet valves opening at 2.5–3.2 bar, F1 switch nominally 0.7 bar, G266 sender, silicone sump sealing interface, water-cooled oil cooler and integrated oil retaining valve. The valve and tensioner spring are internal service-assembly parts, not additional orderable assemblies. Added ten rows for locating sleeves, retaining bolt, tensioner spring, dipstick funnel, wiring brackets, retaining valve, pressure switch seal, cooler plug and filter holder fasteners. Specific pump internals, exact crank sprocket teeth and chain path remain unresolved.
+
+BMM-listed supplier references: pump assembly 038115105C, pump sprocket 038115121C (23 teeth), chain 038115230D, tensioner 038115130, F1 switch 038919081K; intake pipe 038115251B is only a broad-engine candidate. The iwis kit cross-reference to 038115230D lists 46 links versus 66 in the schematic model. This is a candidate discrepancy, not measured OEM fitment; chain pitch and link counting convention must be checked before changing the solver. MANN HU 719/7 x replacement dimensions 71/33/141 mm match model nominal OD/ID/height; filter housing variants require verification. No VIN-specific claims. No geometry or kinematics changes; full CI required.
