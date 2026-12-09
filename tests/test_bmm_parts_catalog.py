@@ -138,3 +138,22 @@ def test_cranktrain_piston_variants_and_supplier_evidence():
         assert p["reference_dimensions"]["compression_height_mm"] == 45.8
     assert parts["block.031"]["quantity"] == 4
     assert parts["block.031"]["status"] == "unmapped"
+
+
+def test_lubrication_reference_inventory():
+    catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
+    parts = {p["id"]: p for p in catalog["parts"]}
+    assert parts["oil.012"]["reference_dimensions"]["teeth"] == 23
+    chain = parts["oil.013"]
+    assert chain["reference_dimensions"]["links"] == 46
+    assert chain["status"] == "partial"
+    assert chain["mesh_keys"] == ["oil_drive_chain"]
+    assert parts["oil.018"]["reference_dimensions"]["opening_pressure_bar"] == 12
+    assert parts["block.032"]["reference_dimensions"]["opening_pressure_bar"] == [2.5, 3.2]
+    assert parts["oil.030"]["reference_dimensions"]["nominal_switch_pressure_bar"] == 0.7
+    assert parts["oil.033"]["quantity"] == 2
+    for part_id in ("oil.033", "oil.035", "oil.039"):
+        assert parts[part_id]["status"] == "unmapped"
+        assert parts[part_id]["evidence"]
+    assert parts["oil.002"]["status"] == "partial"
+    assert parts["oil.002"]["mesh_keys"] == ["oil_sump_gasket"]
