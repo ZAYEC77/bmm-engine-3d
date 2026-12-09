@@ -101,3 +101,6 @@ dev.5c.2 validated at e53f97a1 (CI #115: 358 tests, 49 angles, zero colliding pa
 
 
 dev.5c.3 validated at 0ecdf0df (CI #118: 361 tests, 49 angles, zero colliding pairs, build and deploy success). dev.6a.1 adds four estimated shallow obround radiator-side block deck casting reliefs, 40 x 6 x 1.5 mm at Z=D-8, preserving upper sealing plane, lower deck land and bolt locations. Existing +Y reliefs retained. Subtractive change within the existing envelope; no modifications to cylinder bores, bearing interfaces, oil gallery generators or kinematics. Four regressions verify pocket, backing and upper/lower lands. Dimensions are schematic rather than OEM measurements; CI pending.
+
+
+dev.6a.1 validated at 7dfab274 (CI #119: 365 tests, 49 angles, zero colliding pairs, build and deploy success). dev.6a.2 adds estimated R3 corner reliefs to the middle 8 mm of the 14 mm upper block deck wall, retaining 3 mm lands at both ends and the complete head gasket mating plane. Subtractive change at the four extreme corners, no changes to bore geometry, bearing seats, oil gallery generators or kinematics. Four regressions check removed corner material, retained lands and backing. Relief termination and radius are schematic rather than OEM measurements. CI pending.
