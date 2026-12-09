@@ -32,3 +32,21 @@ def test_radiator_side_upper_head_casting_panels(x):
     for dz in (-10,10):
         land=box(4,1,1,(x,y+1,z+dz))
         assert overlap(head,land)==pytest.approx(volume(land),rel=1e-6)
+
+
+@pytest.mark.parametrize("sx", (-1,1))
+@pytest.mark.parametrize("sy", (-1,1))
+def test_upper_head_casting_corner_relief(sx,sy):
+    head=cylinder_head()
+    x=sx*(HM['head_length']/2-.35)
+    y=sy*(HM['head_width']/2-.35)
+    h=HM['head_height']
+    removed=box(.3,.3,1,(x,y,HEAD_Z+h/2))
+    assert overlap(head,removed)<=.001
+    for z in (HEAD_Z+10, HEAD_Z+h-2):
+        land=box(.3,.3,1,(x,y,z))
+        assert overlap(head,land)==pytest.approx(volume(land),rel=1e-6)
+    backing=box(.5,.5,1,(sx*(HM['head_length']/2-5),y,HEAD_Z+h/2))
+    assert overlap(head,backing)==pytest.approx(volume(backing),rel=1e-6)
+    assert head.val().isValid()
+    assert len(head.solids().vals())==1
