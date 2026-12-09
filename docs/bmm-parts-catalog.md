@@ -1,21 +1,21 @@
 # BMM engineering parts catalog
 
-The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering inventory for the EA188 2.0 TDI PD BMM in the Octavia II reference installation. It is separate from the generated physical assembly BOM: 250 inventory rows are not 245 individual solids or OEM orderable parts.
+The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering inventory for the EA188 2.0 TDI PD BMM in the Octavia II reference installation. It is separate from the generated physical assembly BOM: 257 inventory rows are not 257 individual solids or OEM orderable parts.
 
 | Group | Rows |
 | --- | ---: |
 | Block and cranktrain | 33 |
 | Head and valve gear | 30 |
-| PD injection and tandem pump | 26 |
+| PD injection and tandem pump | 33 |
 | Timing | 21 |
 | Lubrication | 32 |
 | Air and exhaust | 30 |
 | Cooling | 12 |
 | Accessories | 24 |
 | Vehicle systems | 42 |
-| Total | 250 |
+| Total | 257 |
 
-Current: 82 represented, 13 partial, 155 unmapped; 91 distinct mesh keys. A shared mesh key can map to multiple inventory rows (e.g. intake/exhaust valves or the combined exhaust manifold/turbine casting). Do not sum these mappings to obtain physical instance counts. The existing 163-body assembly is unchanged.
+Current: 81 represented, 14 partial, 162 unmapped; 91 distinct mesh keys. A shared mesh key can map to multiple inventory rows (e.g. intake/exhaust valves or the combined exhaust manifold/turbine casting). Do not sum these mappings to obtain physical instance counts. The existing 163-body assembly is unchanged.
 
 ## Data contract
 
@@ -34,10 +34,18 @@ For a truly exhaustive OEM list, establish VIN/production date and equipment, en
 
 ## Catalog v2.1 — head and valve gear evidence
 
-35 rows now have explicit evidence; 13 rows have OEM cross-references (including an assembled head reference). The BMM workshop valve-gear diagram distinguishes outer and inner springs (positions 13 and 14), so the original head.012 ID is retained for the outer spring and classified partial. The additional inner spring is head.027 (unmapped). Real nominal total: 16 springs across eight valves; current model: eight schematic springs. No geometry changes in this PR.
+At v2.1, 35 rows had explicit evidence; 13 rows had OEM cross-references (including an assembled head reference). The BMM workshop valve-gear diagram distinguishes outer and inner springs (positions 13 and 14), so the original head.012 ID is retained for the outer spring and classified partial. The additional inner spring is head.027 (unmapped). Real nominal total: 16 springs across eight valves; current model: eight schematic springs. No geometry changes in this PR.
 
 Additional rows: head bolt washers, mixing tube and associated seals, coolant flange O-ring. Cam bearing shells: nominal ten. Original IDs and mesh keys preserved.
 
 Evidence objects contain source_id, locator and claim. OEM references additionally contain number, quantity, confidence (candidate or engine_code_match), and scope (component or assembly_containing_component). A component reference is not an order recommendation. Candidate means the mixed-engine secondary EPC row is not explicitly filtered to BMM; engine_code_match means the source explicitly identifies BMM, not VIN verification. The assembled head number must not be interpreted as a bare casting number. Primary workshop diagrams establish component presence, not supplier numbers. Conflicting EPC entries and supersessions must be resolved before claiming exact fitment.
 
 The next increment should investigate injection and timing, then oil/cooling/EGR. Keep geometry fixes separate and respect the existing owner hold on v0.14. Static data checks performed; full CAD CI pending.
+
+## Catalog v2.2 — PD injection and tandem pump
+
+53 rows now have explicit evidence; 16 rows have 17 OEM references. The BMM injector workshop illustration identifies three O-rings, heat-protection seal, circlip, ball pin, adjuster, locknut, clamp and fasteners. The previous seal aggregate ID pd.010 now denotes the upper O-ring; pd.027–030 enumerate the remaining seals and circlip. Four of each are nominal for the four cylinders. pd.031 is the separately identifiable ball pin. The tandem pump procedure confirms camshaft drive engagement, separate supply and return hoses, sealing interface and distinct upper M8/lower M6 mounting screws (pd.032–033). Their exact counts are unresolved; pd.024 is a non-additive family record. The tandem housing is now partial because the modeled shell does not represent the complete fuel/vacuum pump. Supplier internals remain unresolved; the workshop manual prohibits disassembling the pump in service.
+
+Injector 038130073BQ and tandem gasket 038145215 are BMM-listed supplier cross-references, not VIN-verified fitment. Injector 038130073BK and pump 038145209Q are candidates only; no supersession relationship is asserted. Assembly numbers are not component housing numbers.
+
+CI #124 on v2.1 had 372 passed and one failed: Python isupper() rejects digit-only OEM identifiers. The validator now uses ASCII uppercase alphanumeric fullmatch, accepting digit-only identifiers without accepting lowercase or punctuation. Build, all collision shards and both equivalence jobs passed in #124; assemble/deploy skipped. New full CI required; no geometry or audit changes.
