@@ -165,6 +165,19 @@ def block(galleries=True):
             rib=cyl(c['barrel_radius']+5,c['rib_thickness'],(x,0,z))
             rib=rib.edges('%CIRCLE').fillet(1)
             b=b.union(rib)
+    # The barrel ribs terminate before the web reinforcement at Y=49.
+    # Add estimated local transverse gussets at the three intermediate
+    # webs, linking adjacent barrel ribs without extending beyond Y=54.
+    # The rounded rectangular profile is a schematic junction, not an
+    # OEM-measured casting or a structural fillet of the fused solid.
+    for z in c['rib_levels']:
+        for x in MAIN_XS[1:-1]:
+            for side in (-1,1):
+                bridge=box(44,12,c['rib_thickness'],(x,side*30,z))
+                b=b.union(bridge.edges('|Z').fillet(2))
+                # Link the transverse bridge to the existing vertical web.
+                neck=box(9,14,c['rib_thickness'],(x,side*39,z))
+                b=b.union(neck.edges('|Z').fillet(1))
     # Estimated shallow exterior casting reliefs; preserve deck sealing face.
     for x in XS:
         b=b.cut(casting_relief(x,width/2,D-10,44,4,2))
