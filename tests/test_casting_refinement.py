@@ -103,3 +103,22 @@ def test_block_deck_corner_relief(sx,sy):
     assert overlap(q,backing)==pytest.approx(volume(backing),rel=1e-6)
     assert q.val().isValid()
     assert len(q.solids().vals())==1
+
+
+@pytest.mark.parametrize("x", XS)
+@pytest.mark.parametrize("side", (-1,1))
+def test_block_horizontal_rib_rounded_lip(x,side):
+    c=S['cast_block_model']
+    q=block()
+    r=c['barrel_radius']+5
+    for z in c['rib_levels']:
+        # At the middle of the rib its original radial extent remains.
+        mid=box(.2,.2,.2,(x,side*(r-.15),z))
+        assert overlap(q,mid)==pytest.approx(volume(mid),rel=1e-6)
+        # Near the top edge the R1 lip removes the sharp outer corner.
+        corner=box(.2,.2,.2,(x,side*(r-.15),z+c['rib_thickness']/2-.15))
+        assert overlap(q,corner)<=.001
+        core=box(.2,.2,.2,(x,side*(r-1.5),z+c['rib_thickness']/2-.15))
+        assert overlap(q,core)==pytest.approx(volume(core),rel=1e-6)
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
