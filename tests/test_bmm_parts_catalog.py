@@ -90,3 +90,22 @@ def test_bmm_pd_seals_and_ball_pin():
     assert parts["pd.024"]["quantity"] is None
     for part_id in ("pd.032", "pd.033"):
         assert parts[part_id]["quantity"] is None
+
+
+def test_bmm_timing_catalog_reference():
+    catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
+    parts = {p["id"]: p for p in catalog["parts"]}
+    source_ids = {s["id"] for s in catalog["sources"]}
+    belt = parts["timing.006"]
+    dims = belt["reference_dimensions"]
+    assert dims["teeth"] == 120 and dims["width_mm"] == 30
+    assert abs(dims["teeth"] * dims["pitch_mm"] - dims["pitch_length_mm"]) < 1e-8
+    assert set(dims["source_ids"]) <= source_ids
+    assert belt["status"] == "partial"
+    assert belt["mesh_keys"] == ["timing_belt"]
+    for part_id in ("timing.012", "timing.013", "timing.014", "timing.015",
+                    "timing.022", "timing.023", "timing.024"):
+        p = parts[part_id]
+        assert p["quantity"] == 1
+        assert p["status"] == "unmapped"
+        assert any(e["source_id"] == "bmm_timing_service" for e in p["evidence"])
