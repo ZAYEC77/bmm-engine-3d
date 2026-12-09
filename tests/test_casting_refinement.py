@@ -68,3 +68,19 @@ def test_head_web_aligned_casting_ribs(x):
     assert overlap(head,rib)==pytest.approx(volume(rib),rel=1e-6)
     assert head.val().isValid()
     assert len(head.solids().vals())==1
+
+
+@pytest.mark.parametrize("x", XS)
+def test_block_radiator_side_deck_relief(x):
+    q=block()
+    y=-S['cast_block_model']['deck_width']/2
+    z=D-8
+    pocket=box(4,.5,1,(x,y+.75,z))
+    backing=box(4,.5,1,(x,y+2.5,z))
+    assert overlap(q,pocket)<=.001
+    assert overlap(q,backing)==pytest.approx(volume(backing),rel=1e-6)
+    for dz in (-4.5,4.5):
+        land=box(4,.5,1,(x,y+.75,z+dz))
+        assert overlap(q,land)==pytest.approx(volume(land),rel=1e-6)
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
