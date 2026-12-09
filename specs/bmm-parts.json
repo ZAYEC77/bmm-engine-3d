@@ -1,7 +1,7 @@
 {
   "engine": "EA188 2.0 TDI PD BMM",
   "vehicle_reference": "Skoda Octavia II (1Z)",
-  "schema_version": 1,
+  "schema_version": 2,
   "scope_note": "Engineering inventory, not exhaustive OEM EPC or VIN-specific order list. Quantities are nominal estimates unless separately verified; null means unresolved. Vehicle equipment and internal supplier assembly details require verification. Mesh keys are shape dictionary keys in models/build.py, not individual scene node IDs. represented means schematic geometry exists, not OEM accuracy. partial means combined, simplified or shared representation. unmapped means no explicit mesh association, not proof of absence. Repeated keys are intentional for shared or combined geometry. Integral holes, galleries and casting features are not standalone parts.",
   "sources": [
     {
@@ -24,6 +24,28 @@
     {
       "id": "repository",
       "path": "models/build.py"
+    },
+    {
+      "id": "bmm_head_service",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/engine_cylinder_head_valve_gear/removing_and_installing_cylinder_head/summary_of_components_for_engine_with_engine_identification_characters_bmm/sticky-snack.php",
+      "kind": "workshop_manual"
+    },
+    {
+      "id": "epc_2010_valves",
+      "url": "https://oemwolf.com/skoda/czech_republic/octavia/2010_for_vins_from_1z_a_000_001/engine/camshaft_valves_and_timing_belt_page_2.html",
+      "kind": "secondary_epc",
+      "note": "Mixed engine codes; unfiltered rows are candidates only. BMM camshaft explicitly identified."
+    },
+    {
+      "id": "epc_2005_head",
+      "url": "https://oemwolf.com/skoda/czech_republic/octavia/2005_for_vins_from_1z_5_000_001/engine/cylinder_block_and_head_page_5.html",
+      "kind": "secondary_epc",
+      "note": "Mixed engine codes; BMM assembled head explicitly identified."
+    },
+    {
+      "id": "bmm_cam_crossref",
+      "url": "https://www.kmotorshop.com/en/content/detail/96/list-of-the-most-wanted-components-for-pd-engines",
+      "kind": "supplier_cross_reference"
     }
   ],
   "parts": [
@@ -361,6 +383,28 @@
       "status": "represented",
       "mesh_keys": [
         "cylinder_head"
+      ],
+      "evidence": [
+        {
+          "source_id": "valves",
+          "locator": "diagram position 1",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_head_service",
+          "locator": "diagram position 19",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "038103267EX",
+          "quantity": 1,
+          "source_id": "epc_2005_head",
+          "locator": "Head with valves and camshaft without injectors; explicitly fits BMM",
+          "confidence": "engine_code_match",
+          "scope": "assembly_containing_component"
+        }
       ]
     },
     {
@@ -372,6 +416,13 @@
       "status": "represented",
       "mesh_keys": [
         "head_gasket"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_head_service",
+          "locator": "diagram position 13",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -381,7 +432,14 @@
       "name": "Cylinder head bolts",
       "quantity": 10,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_head_service",
+          "locator": "diagram position 20",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "head.004",
@@ -392,6 +450,28 @@
       "status": "represented",
       "mesh_keys": [
         "camshaft"
+      ],
+      "evidence": [
+        {
+          "source_id": "valves",
+          "locator": "diagram position 3",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_cam_crossref",
+          "locator": "HV0164 / BMM / 038109101AH",
+          "claim": "oem_cross_reference"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "038109101AH",
+          "quantity": 1,
+          "source_id": "epc_2010_valves",
+          "locator": "Camshaft, explicitly BMM / D7N",
+          "confidence": "engine_code_match",
+          "scope": "component"
+        }
       ]
     },
     {
@@ -401,16 +481,41 @@
       "name": "Camshaft bearing caps",
       "quantity": 5,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "valves",
+          "locator": "diagram position 5",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "head.006",
       "group": "head",
       "scope": "core",
       "name": "Camshaft bearing shells",
-      "quantity": null,
+      "quantity": 10,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "valves",
+          "locator": "diagram position 2, 4",
+          "claim": "component_presence"
+        }
+      ],
+      "quantity_note": "Five bearing stations, two shells per station; secondary EPC lists ten.",
+      "oem_references": [
+        {
+          "number": "038103673C",
+          "quantity": 10,
+          "source_id": "epc_2010_valves",
+          "locator": "Camshaft bearing shell",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
     },
     {
       "id": "head.007",
@@ -428,7 +533,14 @@
       "name": "Camshaft bearing cap bolts",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "valves",
+          "locator": "diagram position 6",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "head.009",
@@ -439,6 +551,23 @@
       "status": "partial",
       "mesh_keys": [
         "valve"
+      ],
+      "evidence": [
+        {
+          "source_id": "valves",
+          "locator": "diagram position 19",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "038109601E",
+          "quantity": 4,
+          "source_id": "epc_2010_valves",
+          "locator": "Inlet valve",
+          "confidence": "candidate",
+          "scope": "component"
+        }
       ]
     },
     {
@@ -450,6 +579,23 @@
       "status": "partial",
       "mesh_keys": [
         "valve"
+      ],
+      "evidence": [
+        {
+          "source_id": "valves",
+          "locator": "diagram position 19",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "038109611E",
+          "quantity": 4,
+          "source_id": "epc_2010_valves",
+          "locator": "Exhaust valve",
+          "confidence": "candidate",
+          "scope": "component"
+        }
       ]
     },
     {
@@ -461,17 +607,52 @@
       "status": "represented",
       "mesh_keys": [
         "tappet"
+      ],
+      "evidence": [
+        {
+          "source_id": "valves",
+          "locator": "diagram position 10",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "038109309C",
+          "quantity": 8,
+          "source_id": "epc_2010_valves",
+          "locator": "Tappets 35 mm",
+          "confidence": "candidate",
+          "scope": "component"
+        }
       ]
     },
     {
       "id": "head.012",
       "group": "head",
       "scope": "core",
-      "name": "Valve springs",
+      "name": "Outer valve springs",
       "quantity": 8,
-      "status": "represented",
+      "status": "partial",
       "mesh_keys": [
         "valve_spring"
+      ],
+      "evidence": [
+        {
+          "source_id": "valves",
+          "locator": "diagram position 13",
+          "claim": "component_presence"
+        }
+      ],
+      "mapping_note": "Single schematic spring per valve; inner spring absent. Existing shape not dimensionally verified as outer spring.",
+      "oem_references": [
+        {
+          "number": "038109623F",
+          "quantity": 8,
+          "source_id": "epc_2010_valves",
+          "locator": "Outer spring",
+          "confidence": "candidate",
+          "scope": "component"
+        }
       ]
     },
     {
@@ -481,7 +662,24 @@
       "name": "Valve spring retainers",
       "quantity": 8,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "valves",
+          "locator": "diagram position 12",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "021109641C",
+          "quantity": 8,
+          "source_id": "epc_2010_valves",
+          "locator": "Upper spring disc",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
     },
     {
       "id": "head.014",
@@ -490,7 +688,24 @@
       "name": "Valve keepers",
       "quantity": 16,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "valves",
+          "locator": "diagram position 11",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "021109651",
+          "quantity": 16,
+          "source_id": "epc_2010_valves",
+          "locator": "Split cotter",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
     },
     {
       "id": "head.015",
@@ -499,7 +714,24 @@
       "name": "Valve stem seals",
       "quantity": 8,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "valves",
+          "locator": "diagram position 15",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "027109675",
+          "quantity": 8,
+          "source_id": "epc_2010_valves",
+          "locator": "Stem seal 7 mm",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
     },
     {
       "id": "head.016",
@@ -508,7 +740,14 @@
       "name": "Valve guides",
       "quantity": 8,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "valves",
+          "locator": "diagram position 16",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "head.017",
@@ -528,6 +767,13 @@
       "status": "represented",
       "mesh_keys": [
         "valve_cover"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_head_service",
+          "locator": "diagram position 25",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -537,7 +783,14 @@
       "name": "Cover gasket",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_head_service",
+          "locator": "diagram position 21",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "head.020",
@@ -546,7 +799,14 @@
       "name": "Cover fasteners",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_head_service",
+          "locator": "diagram position 4",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "head.021",
@@ -557,6 +817,13 @@
       "status": "represented",
       "mesh_keys": [
         "oil_filler_cap"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_head_service",
+          "locator": "diagram position 2",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -586,6 +853,13 @@
       "status": "represented",
       "mesh_keys": [
         "crankcase_breather_hose"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_head_service",
+          "locator": "diagram position 3",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -607,6 +881,80 @@
       "mesh_keys": []
     },
     {
+      "id": "head.027",
+      "group": "head",
+      "scope": "core",
+      "name": "Inner valve springs",
+      "quantity": 8,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "valves",
+          "locator": "diagram position 14",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "038109633",
+          "quantity": 8,
+          "source_id": "epc_2010_valves",
+          "locator": "Inner spring",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "head.028",
+      "group": "head",
+      "scope": "core",
+      "name": "Cylinder head bolt washers",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "valves",
+          "locator": "diagram position 9",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "head.029",
+      "group": "head",
+      "scope": "core",
+      "name": "Cylinder head mixing tube",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_head_service",
+          "locator": "diagram position 12",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "head.030",
+      "group": "head",
+      "scope": "core",
+      "name": "Cylinder head mixing tube seals",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_head_service",
+          "locator": "diagram position 11",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
       "id": "pd.001",
       "group": "pd",
       "scope": "core",
@@ -615,6 +963,13 @@
       "status": "partial",
       "mesh_keys": [
         "injector"
+      ],
+      "evidence": [
+        {
+          "source_id": "valves",
+          "locator": "diagram position 17",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -659,6 +1014,13 @@
       "status": "represented",
       "mesh_keys": [
         "rocker_axis"
+      ],
+      "evidence": [
+        {
+          "source_id": "valves",
+          "locator": "diagram position 8",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -732,7 +1094,17 @@
       "name": "Rocker adjuster screws",
       "quantity": 4,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "oem_references": [
+        {
+          "number": "WHT000530",
+          "quantity": 4,
+          "source_id": "epc_2010_valves",
+          "locator": "Adjusting screw",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
     },
     {
       "id": "pd.014",
@@ -741,7 +1113,17 @@
       "name": "Rocker adjuster locknuts",
       "quantity": 4,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "oem_references": [
+        {
+          "number": "N10412901",
+          "quantity": 4,
+          "source_id": "epc_2010_valves",
+          "locator": "Nut",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
     },
     {
       "id": "pd.015",
@@ -779,6 +1161,13 @@
       "status": "represented",
       "mesh_keys": [
         "tandem_pump_housing"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_head_service",
+          "locator": "diagram position 5",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -848,6 +1237,13 @@
       "status": "represented",
       "mesh_keys": [
         "fuel_supply_line"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_head_service",
+          "locator": "diagram position 23",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -859,6 +1255,13 @@
       "status": "represented",
       "mesh_keys": [
         "fuel_return_line"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_head_service",
+          "locator": "diagram position 22",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -934,7 +1337,14 @@
       "name": "Cam sprocket hub",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_head_service",
+          "locator": "diagram position 18",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "timing.008",
@@ -1700,7 +2110,14 @@
       "name": "Engine coolant flange",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_head_service",
+          "locator": "diagram position 8",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "cooling.002",
@@ -1764,7 +2181,14 @@
       "name": "Engine coolant hoses",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_head_service",
+          "locator": "diagram position 24",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "cooling.009",
@@ -1792,6 +2216,22 @@
       "quantity": null,
       "status": "unmapped",
       "mesh_keys": []
+    },
+    {
+      "id": "cooling.012",
+      "group": "cooling",
+      "scope": "core",
+      "name": "Coolant flange O-ring",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_head_service",
+          "locator": "diagram position 9",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "accessory.001",
@@ -2311,7 +2751,14 @@
       "name": "Brake booster vacuum hose",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_head_service",
+          "locator": "diagram position 1",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.029",
@@ -2401,7 +2848,14 @@
       "name": "Cam position sensor G40",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_head_service",
+          "locator": "diagram position 14",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.039",
