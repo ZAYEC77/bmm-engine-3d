@@ -1,0 +1,2443 @@
+{
+  "engine": "EA188 2.0 TDI PD BMM",
+  "vehicle_reference": "Skoda Octavia II (1Z)",
+  "schema_version": 1,
+  "scope_note": "Engineering inventory, not exhaustive OEM EPC or VIN-specific order list. Quantities are nominal estimates unless separately verified; null means unresolved. Vehicle equipment and internal supplier assembly details require verification. Mesh keys are shape dictionary keys in models/build.py, not individual scene node IDs. represented means schematic geometry exists, not OEM accuracy. partial means combined, simplified or shared representation. unmapped means no explicit mesh association, not proof of absence. Repeated keys are intentional for shared or combined geometry. Integral holes, galleries and casting features are not standalone parts.",
+  "sources": [
+    {
+      "id": "workshop",
+      "url": "https://www.manualslib.com/manual/2980541/Skoda-Octavia-Ii-2004.html",
+      "note": "Workshop manual repair-group structure; shared BKD/AZV/BMM sections require applicability checks."
+    },
+    {
+      "id": "valves",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/engine_cylinder_head_valve_gear/repairing_valve_gear/summary_of_components_for_engine_with_engine_identification_characters_bmm/"
+    },
+    {
+      "id": "intake",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/fuel_preparation_system_diesel_injection/repairing_diesel_direct_injection_system/intake_manifold_summary_of_components_for_engine_with_engine_identification_characters_bmm/"
+    },
+    {
+      "id": "electrical",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/fuel_preparation_system_diesel_injection/repairing_diesel_direct_injection_system/fitting_locations_for_engine_with_engine_identification_characters_bmm_overview/"
+    },
+    {
+      "id": "repository",
+      "path": "models/build.py"
+    }
+  ],
+  "parts": [
+    {
+      "id": "block.001",
+      "group": "block",
+      "scope": "core",
+      "name": "Cylinder block",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "block"
+      ]
+    },
+    {
+      "id": "block.002",
+      "group": "block",
+      "scope": "core",
+      "name": "Crankshaft",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "crankshaft"
+      ]
+    },
+    {
+      "id": "block.003",
+      "group": "block",
+      "scope": "core",
+      "name": "Main bearing caps",
+      "quantity": 5,
+      "status": "represented",
+      "mesh_keys": [
+        "main_cap"
+      ]
+    },
+    {
+      "id": "block.004",
+      "group": "block",
+      "scope": "core",
+      "name": "Upper main bearing shells",
+      "quantity": 5,
+      "status": "represented",
+      "mesh_keys": [
+        "main_shell_upper"
+      ]
+    },
+    {
+      "id": "block.005",
+      "group": "block",
+      "scope": "core",
+      "name": "Lower main bearing shells",
+      "quantity": 5,
+      "status": "represented",
+      "mesh_keys": [
+        "main_shell_lower"
+      ]
+    },
+    {
+      "id": "block.006",
+      "group": "block",
+      "scope": "core",
+      "name": "Pistons",
+      "quantity": 4,
+      "status": "represented",
+      "mesh_keys": [
+        "piston"
+      ]
+    },
+    {
+      "id": "block.007",
+      "group": "block",
+      "scope": "core",
+      "name": "Connecting rods",
+      "quantity": 4,
+      "status": "represented",
+      "mesh_keys": [
+        "rod"
+      ]
+    },
+    {
+      "id": "block.008",
+      "group": "block",
+      "scope": "core",
+      "name": "Connecting rod caps",
+      "quantity": 4,
+      "status": "represented",
+      "mesh_keys": [
+        "rod_cap"
+      ]
+    },
+    {
+      "id": "block.009",
+      "group": "block",
+      "scope": "core",
+      "name": "Upper rod bearing shells",
+      "quantity": 4,
+      "status": "represented",
+      "mesh_keys": [
+        "rod_shell_upper"
+      ]
+    },
+    {
+      "id": "block.010",
+      "group": "block",
+      "scope": "core",
+      "name": "Lower rod bearing shells",
+      "quantity": 4,
+      "status": "represented",
+      "mesh_keys": [
+        "rod_shell_lower"
+      ]
+    },
+    {
+      "id": "block.011",
+      "group": "block",
+      "scope": "core",
+      "name": "Piston pins",
+      "quantity": 4,
+      "status": "represented",
+      "mesh_keys": [
+        "pin"
+      ]
+    },
+    {
+      "id": "block.012",
+      "group": "block",
+      "scope": "core",
+      "name": "First compression rings",
+      "quantity": 4,
+      "status": "represented",
+      "mesh_keys": [
+        "piston_ring_1"
+      ]
+    },
+    {
+      "id": "block.013",
+      "group": "block",
+      "scope": "core",
+      "name": "Second compression rings",
+      "quantity": 4,
+      "status": "represented",
+      "mesh_keys": [
+        "piston_ring_2"
+      ]
+    },
+    {
+      "id": "block.014",
+      "group": "block",
+      "scope": "core",
+      "name": "Oil control rings",
+      "quantity": 4,
+      "status": "represented",
+      "mesh_keys": [
+        "piston_ring_3"
+      ]
+    },
+    {
+      "id": "block.015",
+      "group": "block",
+      "scope": "core",
+      "name": "Piston pin circlips",
+      "quantity": 8,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "block.016",
+      "group": "block",
+      "scope": "core",
+      "name": "Small end bushes",
+      "quantity": 4,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "block.017",
+      "group": "block",
+      "scope": "core",
+      "name": "Crankshaft thrust washers",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "block.018",
+      "group": "block",
+      "scope": "core",
+      "name": "Main bearing cap bolts",
+      "quantity": 10,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "block.019",
+      "group": "block",
+      "scope": "core",
+      "name": "Connecting rod bolts",
+      "quantity": 8,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "block.020",
+      "group": "block",
+      "scope": "core",
+      "name": "Front crankshaft seal",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "block.021",
+      "group": "block",
+      "scope": "core",
+      "name": "Rear crankshaft seal",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "block.022",
+      "group": "block",
+      "scope": "core",
+      "name": "Front sealing flange",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "block.023",
+      "group": "block",
+      "scope": "core",
+      "name": "Rear sealing flange",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "block.024",
+      "group": "block",
+      "scope": "core",
+      "name": "Crankshaft trigger wheel",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "block.025",
+      "group": "block",
+      "scope": "core",
+      "name": "Flywheel or drive plate",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "block.026",
+      "group": "block",
+      "scope": "core",
+      "name": "Flywheel bolts",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "block.027",
+      "group": "block",
+      "scope": "core",
+      "name": "Block core plugs",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "block.028",
+      "group": "block",
+      "scope": "core",
+      "name": "Oil gallery plugs",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "block.029",
+      "group": "block",
+      "scope": "core",
+      "name": "Head locating dowels",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "block.030",
+      "group": "block",
+      "scope": "core",
+      "name": "Gearbox locating dowels",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "block.031",
+      "group": "block",
+      "scope": "core",
+      "name": "Piston cooling oil jets",
+      "quantity": 4,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "block.032",
+      "group": "block",
+      "scope": "core",
+      "name": "Oil jet retaining hardware",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "block.033",
+      "group": "block",
+      "scope": "core",
+      "name": "Block coolant drain or plugs",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "head.001",
+      "group": "head",
+      "scope": "core",
+      "name": "Cylinder head casting",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "cylinder_head"
+      ]
+    },
+    {
+      "id": "head.002",
+      "group": "head",
+      "scope": "core",
+      "name": "Head gasket",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "head_gasket"
+      ]
+    },
+    {
+      "id": "head.003",
+      "group": "head",
+      "scope": "core",
+      "name": "Cylinder head bolts",
+      "quantity": 10,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "head.004",
+      "group": "head",
+      "scope": "core",
+      "name": "Camshaft",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "camshaft"
+      ]
+    },
+    {
+      "id": "head.005",
+      "group": "head",
+      "scope": "core",
+      "name": "Camshaft bearing caps",
+      "quantity": 5,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "head.006",
+      "group": "head",
+      "scope": "core",
+      "name": "Camshaft bearing shells",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "head.007",
+      "group": "head",
+      "scope": "core",
+      "name": "Camshaft seal",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "head.008",
+      "group": "head",
+      "scope": "core",
+      "name": "Camshaft bearing cap bolts",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "head.009",
+      "group": "head",
+      "scope": "core",
+      "name": "Intake valves",
+      "quantity": 4,
+      "status": "partial",
+      "mesh_keys": [
+        "valve"
+      ]
+    },
+    {
+      "id": "head.010",
+      "group": "head",
+      "scope": "core",
+      "name": "Exhaust valves",
+      "quantity": 4,
+      "status": "partial",
+      "mesh_keys": [
+        "valve"
+      ]
+    },
+    {
+      "id": "head.011",
+      "group": "head",
+      "scope": "core",
+      "name": "Hydraulic bucket tappets",
+      "quantity": 8,
+      "status": "represented",
+      "mesh_keys": [
+        "tappet"
+      ]
+    },
+    {
+      "id": "head.012",
+      "group": "head",
+      "scope": "core",
+      "name": "Valve springs",
+      "quantity": 8,
+      "status": "represented",
+      "mesh_keys": [
+        "valve_spring"
+      ]
+    },
+    {
+      "id": "head.013",
+      "group": "head",
+      "scope": "core",
+      "name": "Valve spring retainers",
+      "quantity": 8,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "head.014",
+      "group": "head",
+      "scope": "core",
+      "name": "Valve keepers",
+      "quantity": 16,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "head.015",
+      "group": "head",
+      "scope": "core",
+      "name": "Valve stem seals",
+      "quantity": 8,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "head.016",
+      "group": "head",
+      "scope": "core",
+      "name": "Valve guides",
+      "quantity": 8,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "head.017",
+      "group": "head",
+      "scope": "core",
+      "name": "Valve seat inserts",
+      "quantity": 8,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "head.018",
+      "group": "head",
+      "scope": "core",
+      "name": "Cylinder head cover",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "valve_cover"
+      ]
+    },
+    {
+      "id": "head.019",
+      "group": "head",
+      "scope": "core",
+      "name": "Cover gasket",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "head.020",
+      "group": "head",
+      "scope": "core",
+      "name": "Cover fasteners",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "head.021",
+      "group": "head",
+      "scope": "core",
+      "name": "Oil filler cap",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "oil_filler_cap"
+      ]
+    },
+    {
+      "id": "head.022",
+      "group": "head",
+      "scope": "core",
+      "name": "Filler cap seal",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "head.023",
+      "group": "head",
+      "scope": "core",
+      "name": "Crankcase ventilation separator",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "head.024",
+      "group": "head",
+      "scope": "core",
+      "name": "Breather hose",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "crankcase_breather_hose"
+      ]
+    },
+    {
+      "id": "head.025",
+      "group": "head",
+      "scope": "core",
+      "name": "Breather pressure regulator",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "head.026",
+      "group": "head",
+      "scope": "core",
+      "name": "Glow plugs",
+      "quantity": 4,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "pd.001",
+      "group": "pd",
+      "scope": "core",
+      "name": "Unit injector bodies",
+      "quantity": 4,
+      "status": "partial",
+      "mesh_keys": [
+        "injector"
+      ]
+    },
+    {
+      "id": "pd.002",
+      "group": "pd",
+      "scope": "core",
+      "name": "Injector plungers",
+      "quantity": 4,
+      "status": "represented",
+      "mesh_keys": [
+        "injector_plunger"
+      ]
+    },
+    {
+      "id": "pd.003",
+      "group": "pd",
+      "scope": "core",
+      "name": "Injector rocker arms",
+      "quantity": 4,
+      "status": "represented",
+      "mesh_keys": [
+        "rocker"
+      ]
+    },
+    {
+      "id": "pd.004",
+      "group": "pd",
+      "scope": "core",
+      "name": "Rocker rollers",
+      "quantity": 4,
+      "status": "represented",
+      "mesh_keys": [
+        "rocker_roller"
+      ]
+    },
+    {
+      "id": "pd.005",
+      "group": "pd",
+      "scope": "core",
+      "name": "Rocker shaft",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "rocker_axis"
+      ]
+    },
+    {
+      "id": "pd.006",
+      "group": "pd",
+      "scope": "core",
+      "name": "Injector nozzles",
+      "quantity": 4,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "pd.007",
+      "group": "pd",
+      "scope": "core",
+      "name": "Injector needles",
+      "quantity": 4,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "pd.008",
+      "group": "pd",
+      "scope": "core",
+      "name": "Injector solenoid valves",
+      "quantity": 4,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "pd.009",
+      "group": "pd",
+      "scope": "core",
+      "name": "Injector plunger springs",
+      "quantity": 4,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "pd.010",
+      "group": "pd",
+      "scope": "core",
+      "name": "Injector seals and heat shields",
+      "quantity": null,
+      "quantity_note": "4 sets",
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "pd.011",
+      "group": "pd",
+      "scope": "core",
+      "name": "Injector clamps",
+      "quantity": 4,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "pd.012",
+      "group": "pd",
+      "scope": "core",
+      "name": "Injector clamp bolts",
+      "quantity": 4,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "pd.013",
+      "group": "pd",
+      "scope": "core",
+      "name": "Rocker adjuster screws",
+      "quantity": 4,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "pd.014",
+      "group": "pd",
+      "scope": "core",
+      "name": "Rocker adjuster locknuts",
+      "quantity": 4,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "pd.015",
+      "group": "pd",
+      "scope": "core",
+      "name": "Rocker shaft fasteners",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "pd.016",
+      "group": "pd",
+      "scope": "core",
+      "name": "Injector internal harness",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "pd.017",
+      "group": "pd",
+      "scope": "core",
+      "name": "Cylinder head fuel gallery plugs",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "pd.018",
+      "group": "pd",
+      "scope": "core",
+      "name": "Tandem pump housing",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "tandem_pump_housing"
+      ]
+    },
+    {
+      "id": "pd.019",
+      "group": "pd",
+      "scope": "core",
+      "name": "Tandem pump coupling",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "tandem_pump_drive"
+      ]
+    },
+    {
+      "id": "pd.020",
+      "group": "pd",
+      "scope": "core",
+      "name": "Tandem pump gasket",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "pd.021",
+      "group": "pd",
+      "scope": "core",
+      "name": "Tandem fuel pumping internals",
+      "quantity": null,
+      "quantity_note": "1 set",
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "pd.022",
+      "group": "pd",
+      "scope": "core",
+      "name": "Tandem vacuum pumping internals",
+      "quantity": null,
+      "quantity_note": "1 set",
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "pd.023",
+      "group": "pd",
+      "scope": "core",
+      "name": "Tandem pump check valve",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "pd.024",
+      "group": "pd",
+      "scope": "core",
+      "name": "Tandem pump fasteners",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "pd.025",
+      "group": "pd",
+      "scope": "core",
+      "name": "Fuel supply hose",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "fuel_supply_line"
+      ]
+    },
+    {
+      "id": "pd.026",
+      "group": "pd",
+      "scope": "core",
+      "name": "Fuel return hose",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "fuel_return_line"
+      ]
+    },
+    {
+      "id": "timing.001",
+      "group": "timing",
+      "scope": "core",
+      "name": "Crank timing sprocket",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "timing_crank_sprocket"
+      ]
+    },
+    {
+      "id": "timing.002",
+      "group": "timing",
+      "scope": "core",
+      "name": "Cam timing sprocket",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "timing_cam_sprocket"
+      ]
+    },
+    {
+      "id": "timing.003",
+      "group": "timing",
+      "scope": "core",
+      "name": "Timing tensioner",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "timing_tensioner"
+      ]
+    },
+    {
+      "id": "timing.004",
+      "group": "timing",
+      "scope": "core",
+      "name": "Timing idler",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "timing_idler"
+      ]
+    },
+    {
+      "id": "timing.005",
+      "group": "timing",
+      "scope": "core",
+      "name": "Water pump toothed pulley and hub",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "timing_water_pump"
+      ]
+    },
+    {
+      "id": "timing.006",
+      "group": "timing",
+      "scope": "core",
+      "name": "Timing belt",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "timing_belt"
+      ]
+    },
+    {
+      "id": "timing.007",
+      "group": "timing",
+      "scope": "core",
+      "name": "Cam sprocket hub",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "timing.008",
+      "group": "timing",
+      "scope": "core",
+      "name": "Cam sprocket bolts",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "timing.009",
+      "group": "timing",
+      "scope": "core",
+      "name": "Crank sprocket central bolt",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "timing.010",
+      "group": "timing",
+      "scope": "core",
+      "name": "Timing tensioner stud and nut",
+      "quantity": null,
+      "quantity_note": "1 set",
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "timing.011",
+      "group": "timing",
+      "scope": "core",
+      "name": "Timing idler fastener",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "timing.012",
+      "group": "timing",
+      "scope": "core",
+      "name": "Upper timing cover",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "timing.013",
+      "group": "timing",
+      "scope": "core",
+      "name": "Middle timing cover",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "timing.014",
+      "group": "timing",
+      "scope": "core",
+      "name": "Lower timing cover",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "timing.015",
+      "group": "timing",
+      "scope": "core",
+      "name": "Rear timing shield",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "timing.016",
+      "group": "timing",
+      "scope": "core",
+      "name": "Timing cover clips and bolts",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "timing.017",
+      "group": "timing",
+      "scope": "core",
+      "name": "Water pump body",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "timing.018",
+      "group": "timing",
+      "scope": "core",
+      "name": "Water pump impeller",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "timing.019",
+      "group": "timing",
+      "scope": "core",
+      "name": "Water pump bearing and seal",
+      "quantity": null,
+      "quantity_note": "1 set",
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "timing.020",
+      "group": "timing",
+      "scope": "core",
+      "name": "Water pump O-ring",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "timing.021",
+      "group": "timing",
+      "scope": "core",
+      "name": "Water pump fasteners",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "oil.001",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil sump",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "oil_sump"
+      ]
+    },
+    {
+      "id": "oil.002",
+      "group": "oil",
+      "scope": "core",
+      "name": "Sump sealing interface",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "oil_sump_gasket"
+      ]
+    },
+    {
+      "id": "oil.003",
+      "group": "oil",
+      "scope": "core",
+      "name": "Drain plug",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "oil_drain_plug"
+      ]
+    },
+    {
+      "id": "oil.004",
+      "group": "oil",
+      "scope": "core",
+      "name": "Drain plug seal",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "oil.005",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil pickup tube",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "oil_pickup_tube"
+      ]
+    },
+    {
+      "id": "oil.006",
+      "group": "oil",
+      "scope": "core",
+      "name": "Pickup strainer",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "oil_pickup_strainer"
+      ]
+    },
+    {
+      "id": "oil.007",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil pump housing",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "oil_pump_housing"
+      ]
+    },
+    {
+      "id": "oil.008",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil pump cover",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "oil_pump_cover"
+      ]
+    },
+    {
+      "id": "oil.009",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil pump drive gear",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "oil_pump_drive_gear"
+      ]
+    },
+    {
+      "id": "oil.010",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil pump driven gear",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "oil_pump_driven_gear"
+      ]
+    },
+    {
+      "id": "oil.011",
+      "group": "oil",
+      "scope": "core",
+      "name": "Crank oil drive sprocket",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "oil_drive_crank_sprocket"
+      ]
+    },
+    {
+      "id": "oil.012",
+      "group": "oil",
+      "scope": "core",
+      "name": "Pump oil drive sprocket",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "oil_drive_pump_sprocket"
+      ]
+    },
+    {
+      "id": "oil.013",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil pump drive chain",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "oil_drive_chain"
+      ]
+    },
+    {
+      "id": "oil.014",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil chain tensioner",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "oil_drive_chain_tensioner"
+      ]
+    },
+    {
+      "id": "oil.015",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil filter housing or adapter",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "oil_filter_adapter"
+      ]
+    },
+    {
+      "id": "oil.016",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil filter cartridge",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "oil_filter"
+      ]
+    },
+    {
+      "id": "oil.017",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil filter cap",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "oil_filter_cap"
+      ]
+    },
+    {
+      "id": "oil.018",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil pressure relief valve",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "oil.019",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil pump and pickup seals",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "oil.020",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil pump fasteners",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "oil.021",
+      "group": "oil",
+      "scope": "core",
+      "name": "Sump fasteners",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "oil.022",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil baffle",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "oil.023",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil cooler heat exchanger",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "oil.024",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil cooler seals",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "oil.025",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil filter cap O-ring",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "oil.026",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil filter housing gasket",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "oil.027",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil dipstick",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "oil.028",
+      "group": "oil",
+      "scope": "core",
+      "name": "Dipstick guide tube",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "oil.029",
+      "group": "oil",
+      "scope": "core",
+      "name": "Dipstick tube seal",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "oil.030",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil pressure switch",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "oil.031",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil level and temperature sensor G266",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "oil.032",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil level sensor seal",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "air_exhaust.001",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Exhaust manifold",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "exhaust_manifold_turbine_housing"
+      ]
+    },
+    {
+      "id": "air_exhaust.002",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Turbine housing",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "exhaust_manifold_turbine_housing"
+      ]
+    },
+    {
+      "id": "air_exhaust.003",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Exhaust manifold gasket",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "exhaust_manifold_gasket"
+      ]
+    },
+    {
+      "id": "air_exhaust.004",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Turbo center housing",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "turbo_center_housing"
+      ]
+    },
+    {
+      "id": "air_exhaust.005",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Compressor housing",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "turbo_compressor_housing"
+      ]
+    },
+    {
+      "id": "air_exhaust.006",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Turbo shaft and wheels",
+      "quantity": null,
+      "quantity_note": "1 set",
+      "status": "partial",
+      "mesh_keys": [
+        "turbo_rotor"
+      ]
+    },
+    {
+      "id": "air_exhaust.007",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "VNT mechanism",
+      "quantity": null,
+      "quantity_note": "1 set",
+      "status": "partial",
+      "mesh_keys": [
+        "turbo_vnt_ring"
+      ]
+    },
+    {
+      "id": "air_exhaust.008",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Turbo vacuum actuator",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "turbo_vacuum_actuator"
+      ]
+    },
+    {
+      "id": "air_exhaust.009",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Turbo oil supply pipe",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "turbo_oil_feed_line"
+      ]
+    },
+    {
+      "id": "air_exhaust.010",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Turbo oil drain pipe",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "turbo_oil_return_line"
+      ]
+    },
+    {
+      "id": "air_exhaust.011",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Turbo support bracket",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "turbo_support"
+      ]
+    },
+    {
+      "id": "air_exhaust.012",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Turbo bearings and seals",
+      "quantity": null,
+      "quantity_note": "1 set",
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "air_exhaust.013",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Turbo actuator linkage",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "air_exhaust.014",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Turbo oil pipe seals and unions",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "air_exhaust.015",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Manifold studs and nuts",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "air_exhaust.016",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Turbo heat shield",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "air_exhaust.017",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Intake manifold",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "intake_manifold"
+      ]
+    },
+    {
+      "id": "air_exhaust.018",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Intake manifold gasket",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "intake_manifold_gasket"
+      ]
+    },
+    {
+      "id": "air_exhaust.019",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Intake shutoff flap housing",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "intake_flap_housing"
+      ]
+    },
+    {
+      "id": "air_exhaust.020",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Intake shutoff flap disc",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "intake_flap_disc"
+      ]
+    },
+    {
+      "id": "air_exhaust.021",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Intake flap motor V157",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "air_exhaust.022",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "EGR valve N18",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "egr_valve_and_pipe"
+      ]
+    },
+    {
+      "id": "air_exhaust.023",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "EGR connecting pipe",
+      "quantity": null,
+      "status": "partial",
+      "mesh_keys": [
+        "egr_valve_and_pipe"
+      ]
+    },
+    {
+      "id": "air_exhaust.024",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "EGR position sensor G212 and motor V338",
+      "quantity": null,
+      "quantity_note": "1 set",
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "air_exhaust.025",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "EGR cooler",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "air_exhaust.026",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "EGR cooler bypass flap and actuator",
+      "quantity": null,
+      "quantity_note": "1 set",
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "air_exhaust.027",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "EGR pipe and cooler gaskets",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "air_exhaust.028",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "EGR cooler coolant pipes",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "air_exhaust.029",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Exhaust outlet gasket or clamp",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "air_exhaust.030",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Intake and EGR fasteners",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "cooling.001",
+      "group": "cooling",
+      "scope": "core",
+      "name": "Engine coolant flange",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "cooling.002",
+      "group": "cooling",
+      "scope": "core",
+      "name": "Thermostat",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "cooling.003",
+      "group": "cooling",
+      "scope": "core",
+      "name": "Thermostat housing",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "cooling.004",
+      "group": "cooling",
+      "scope": "core",
+      "name": "Thermostat seal",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "cooling.005",
+      "group": "cooling",
+      "scope": "core",
+      "name": "Coolant temperature sender G62",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "cooling.006",
+      "group": "cooling",
+      "scope": "core",
+      "name": "Coolant sender seal and retaining clip",
+      "quantity": null,
+      "quantity_note": "1 set",
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "cooling.007",
+      "group": "cooling",
+      "scope": "core",
+      "name": "Coolant distribution pipes",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "cooling.008",
+      "group": "cooling",
+      "scope": "core",
+      "name": "Engine coolant hoses",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "cooling.009",
+      "group": "cooling",
+      "scope": "core",
+      "name": "Oil cooler coolant hoses",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "cooling.010",
+      "group": "cooling",
+      "scope": "core",
+      "name": "Coolant hose clamps and quick connectors",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "cooling.011",
+      "group": "cooling",
+      "scope": "core",
+      "name": "Coolant pipe retaining bolts",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "accessory.001",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Crank damper hub",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "accessory_crank_damper_hub"
+      ]
+    },
+    {
+      "id": "accessory.002",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Crank damper outer ring",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "accessory_crank_damper_ring"
+      ]
+    },
+    {
+      "id": "accessory.003",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Crank damper elastomer",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "accessory_crank_damper_elastomer"
+      ]
+    },
+    {
+      "id": "accessory.004",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Accessory mount bracket",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "accessory_mount_bracket"
+      ]
+    },
+    {
+      "id": "accessory.005",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Alternator housing",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "alternator_housing"
+      ]
+    },
+    {
+      "id": "accessory.006",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Alternator rotor",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "alternator_rotor"
+      ]
+    },
+    {
+      "id": "accessory.007",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Alternator pulley",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "alternator_pulley"
+      ]
+    },
+    {
+      "id": "accessory.008",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "AC compressor housing",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "ac_compressor_housing"
+      ]
+    },
+    {
+      "id": "accessory.009",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "AC compressor pulley",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "ac_compressor_pulley"
+      ]
+    },
+    {
+      "id": "accessory.010",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Accessory tensioner arm",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "accessory_tensioner_arm"
+      ]
+    },
+    {
+      "id": "accessory.011",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Accessory tensioner roller",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "accessory_tensioner_roller"
+      ]
+    },
+    {
+      "id": "accessory.012",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Accessory belt",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "accessory_belt"
+      ]
+    },
+    {
+      "id": "accessory.013",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Alternator stator",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "accessory.014",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Alternator bearings",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "accessory.015",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Alternator regulator and rectifier",
+      "quantity": null,
+      "quantity_note": "1 set",
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "accessory.016",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "AC compressor internals",
+      "quantity": null,
+      "quantity_note": "1 set",
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "accessory.017",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "AC compressor control valve",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "accessory.018",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Accessory tensioner spring and pivot",
+      "quantity": null,
+      "quantity_note": "1 set",
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "accessory.019",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Accessory mounting fasteners",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "accessory.020",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Damper bolts",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "accessory.021",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Engine lifting eyes",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "accessory.022",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Engine mount bracket timing side",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "accessory.023",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Engine mount bracket gearbox side",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "accessory.024",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Starter motor",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.001",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Air filter box",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "air_filter_box"
+      ]
+    },
+    {
+      "id": "remote.002",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Air filter lid",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "air_filter_lid"
+      ]
+    },
+    {
+      "id": "remote.003",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Air filter element",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "air_filter_element"
+      ]
+    },
+    {
+      "id": "remote.004",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Air cleaner outlet duct",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "air_filter_to_turbo_duct"
+      ]
+    },
+    {
+      "id": "remote.005",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Mass airflow sensor G70",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "air_filter_to_turbo_duct"
+      ]
+    },
+    {
+      "id": "remote.006",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Air cleaner inlet snorkel",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.007",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Intercooler core",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "intercooler_core"
+      ]
+    },
+    {
+      "id": "remote.008",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Intercooler inlet tank",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "intercooler_inlet_tank"
+      ]
+    },
+    {
+      "id": "remote.009",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Intercooler outlet tank",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "intercooler_outlet_tank"
+      ]
+    },
+    {
+      "id": "remote.010",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Hot charge pipe",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "charge_pipe_hot"
+      ]
+    },
+    {
+      "id": "remote.011",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Cold charge pipe",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "charge_pipe_cold"
+      ]
+    },
+    {
+      "id": "remote.012",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Charge pipe seals and clips",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.013",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Boost pressure and intake temperature sensor G31/G42",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.014",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Fuel filter housing",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "fuel_filter_housing"
+      ]
+    },
+    {
+      "id": "remote.015",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Fuel filter element",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.016",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Fuel filter lid and seal",
+      "quantity": null,
+      "quantity_note": "1 set",
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.017",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Fuel tank lift pump",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.018",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Fuel tank lines",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.019",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Fuel cooler if equipped",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.020",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Radiator",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.021",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Expansion tank and cap",
+      "quantity": null,
+      "quantity_note": "1 set",
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.022",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Radiator fans and shroud",
+      "quantity": null,
+      "quantity_note": "1 set",
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.023",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Heater hoses",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.024",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Vacuum reservoir",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.025",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Turbo control solenoid N75",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.026",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "EGR cooler control solenoid",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.027",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Vacuum lines and check valves",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.028",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Brake booster vacuum hose",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.029",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Diesel particulate filter",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.030",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Exhaust downpipe",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.031",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Exhaust temperature sensors",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.032",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "DPF differential pressure sensor G450",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.033",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "DPF pressure tubes",
+      "quantity": 2,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.034",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Exhaust oxygen sensor if equipped",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.035",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Engine ECU",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.036",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Engine wiring harness",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.037",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Crank position sensor G28",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.038",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Cam position sensor G40",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.039",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Glow plug control unit",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.040",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Glow plug harness",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.041",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Engine mounts",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    },
+    {
+      "id": "remote.042",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "AC refrigerant lines",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": []
+    }
+  ]
+}
