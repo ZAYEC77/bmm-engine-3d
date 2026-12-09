@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_catalog_integrity():
     catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
-    assert catalog["schema_version"] == 1
+    assert catalog["schema_version"] == 2
     parts = catalog["parts"]
     ids = [p["id"] for p in parts]
     assert len(ids) == len(set(ids))
@@ -44,3 +44,32 @@ def test_catalog_covers_export_color_registry():
     catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
     mapped = {k for p in catalog["parts"] for k in p["mesh_keys"]}
     assert mapped == keys, {"unknown": sorted(mapped - keys), "unmapped": sorted(keys - mapped)}
+
+
+def test_catalog_evidence_and_oem_references():
+    catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
+    source_ids = [s["id"] for s in catalog["sources"]]
+    assert len(source_ids) == len(set(source_ids))
+    for p in catalog["parts"]:
+        for e in p.get("evidence", []):
+            assert e["source_id"] in source_ids
+            assert e["locator"].strip()
+            assert e["claim"] in {"component_presence", "oem_cross_reference"}
+        for ref in p.get("oem_references", []):
+            assert ref["source_id"] in source_ids
+            assert ref["locator"].strip()
+            assert ref["number"].isalnum() and ref["number"].isupper()
+            assert type(ref["quantity"]) is int and ref["quantity"] > 0
+            assert ref["confidence"] in {"candidate", "engine_code_match"}
+            assert ref["scope"] in {"component", "assembly_containing_component"}
+
+
+def test_bmm_dual_valve_springs():
+    parts = {p["id"]: p for p in json.loads(
+        (ROOT / "specs/bmm-parts.json").read_text())["parts"]}
+    outer, inner = parts["head.012"], parts["head.027"]
+    assert outer["quantity"] == inner["quantity"] == 8
+    assert outer["status"] == "partial"
+    assert outer["mesh_keys"] == ["valve_spring"]
+    assert inner["status"] == "unmapped"
+    assert not inner["mesh_keys"]
