@@ -156,7 +156,12 @@ def block(galleries=True):
     # Horizontal cast ribs following the barrel envelopes.
     for z in c['rib_levels']:
         for x in XS:
-            b=b.union(cyl(c['barrel_radius']+5,c['rib_thickness'],(x,0,z)))
+            # Rounded outer lip reduces the sharp edge of each cast rib.
+            # Radius is illustrative; preserve the full nominal rib extent
+            # at mid-height and the underlying cylinder barrel envelope.
+            rib=cyl(c['barrel_radius']+5,c['rib_thickness'],(x,0,z))
+            rib=rib.edges('%CIRCLE').fillet(1)
+            b=b.union(rib)
     # Estimated shallow exterior casting reliefs; preserve deck sealing face.
     for x in XS:
         b=b.cut(casting_relief(x,width/2,D-10,44,4,2))
