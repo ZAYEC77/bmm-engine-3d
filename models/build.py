@@ -345,6 +345,16 @@ def cylinder_head(galleries=True,exhaust=True,intake=True):
         tool=casting_relief(x,w/2,HEAD_Z+72,44,16,2)
         q=q.cut(cq.Workplane('XY').newObject([v.mirror('XZ',(0,0,0))
                                              for v in tool.vals()]))
+    # Estimated shallow reliefs leave integral vertical ribs aligned with
+    # the three intermediate bearing webs. Stay within the existing outer
+    # envelope instead of adding unverified protrusions into accessory space.
+    for x in MAIN_XS[1:-1]:
+        for dx in (-8,8):
+            center=(x+dx,w/2,HEAD_Z+44)
+            tool=casting_relief(*center,26,10,1.5).rotate(
+                center,(center[0],center[1]+1,center[2]),90)
+            q=q.cut(cq.Workplane('XY').newObject([v.mirror('XZ',(0,0,0))
+                                                 for v in tool.vals()]))
     # Cam tunnel: schematic clearance, not OEM bearing geometry.
     q=q.cut(cyl(17,length+2,(0,HM['cam_axis_y'],HEAD_Z+HM['cam_axis_height']),'x'))
     if galleries:
