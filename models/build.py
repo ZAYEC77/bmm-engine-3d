@@ -152,7 +152,10 @@ def block(galleries=True):
         b=b.union(main_saddle().translate((x,0,0)))
         b=b.union(box(M['saddle_width'],174,12,(x,0,bottom+4)))
         for side in [-1,1]:
-            b=b.union(box(9,18,D-bottom,(x,side*49,(D+bottom)/2)))
+            # Estimated R1 vertical rib section, retaining the original
+            # width, depth and full height of the web reinforcement.
+            rib=box(9,18,D-bottom,(x,side*49,(D+bottom)/2))
+            b=b.union(rib.edges('|Z').fillet(1))
     # Horizontal cast ribs following the barrel envelopes.
     for z in c['rib_levels']:
         for x in XS:
