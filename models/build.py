@@ -326,6 +326,16 @@ def cylinder_head(galleries=True,exhaust=True,intake=True):
     for x in MAIN_XS:
         for y in (-HM['bolt_offset'],HM['bolt_offset']):
             q=q.cut(cyl(HM['bolt_hole_diameter']/2,h+2,(x,y,HEAD_Z+h/2)))
+    # Round only the upper casting's four external vertical corners.
+    # Keep 20 mm deck and top sealing lands intact. The tool is the
+    # difference between rectangular and rounded envelopes, extended
+    # into the interior of the head only at the extreme corners.
+    corner_height=h-24
+    # Preserve bottom deck and top 4 mm of the head.
+    corner_z=HEAD_Z+20+corner_height/2
+    envelope=box(length,w,corner_height,(0,0,corner_z))
+    rounded=envelope.edges('|Z').fillet(4)
+    q=q.cut(envelope.cut(rounded))
     # Existing +Y panels are on the manifold/firewall side after dev.4d.
     # Add shallow -Y casting panels in the upper wall, above the oil
     # gallery and away from the deck and cover sealing surfaces.
