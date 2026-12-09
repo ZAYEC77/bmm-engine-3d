@@ -139,3 +139,21 @@ def test_block_vertical_rib_rounded_section(x,side):
     assert overlap(q,core)==pytest.approx(volume(core),rel=1e-6)
     assert q.val().isValid()
     assert len(q.solids().vals())==1
+
+
+@pytest.mark.parametrize("x", MAIN_XS[1:-1])
+@pytest.mark.parametrize("side", (-1,1))
+def test_block_rib_junction_neck(x,side):
+    c=S['cast_block_model']
+    q=block()
+    for z in c['rib_levels']:
+        # Outside both adjacent circular rib envelopes and below the
+        # vertical reinforcement's inner edge (|Y|=40).
+        neck=box(2,1,1,(x,side*37,z))
+        assert overlap(q,neck)==pytest.approx(volume(neck),rel=1e-6)
+        gap=box(2,1,1,(x,side*37,z+5))
+        assert overlap(q,gap)<=.001
+        web=box(2,1,1,(x,side*44,z))
+        assert overlap(q,web)==pytest.approx(volume(web),rel=1e-6)
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
