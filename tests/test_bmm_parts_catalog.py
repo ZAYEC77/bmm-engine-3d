@@ -74,3 +74,19 @@ def test_bmm_dual_valve_springs():
     assert outer["mesh_keys"] == ["valve_spring"]
     assert inner["status"] == "unmapped"
     assert not inner["mesh_keys"]
+
+
+def test_bmm_pd_seals_and_ball_pin():
+    parts = {p["id"]: p for p in json.loads(
+        (ROOT / "specs/bmm-parts.json").read_text())["parts"]}
+    for part_id in ("pd.010", "pd.027", "pd.028", "pd.029", "pd.030", "pd.031"):
+        p = parts[part_id]
+        assert p["quantity"] == 4
+        assert p["status"] == "unmapped"
+        assert not p["mesh_keys"]
+        assert any(e["source_id"] == "bmm_pd_service" for e in p["evidence"])
+    assert parts["pd.018"]["status"] == "partial"
+    assert parts["pd.018"]["mesh_keys"] == ["tandem_pump_housing"]
+    assert parts["pd.024"]["quantity"] is None
+    for part_id in ("pd.032", "pd.033"):
+        assert parts[part_id]["quantity"] is None
