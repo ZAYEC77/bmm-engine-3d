@@ -1,10 +1,10 @@
 # BMM engineering parts catalog
 
-The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering inventory for the EA188 2.0 TDI PD BMM in the Octavia II reference installation. It is separate from the generated physical assembly BOM: 261 inventory rows are not 261 individual solids or OEM orderable parts.
+The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering inventory for the EA188 2.0 TDI PD BMM in the Octavia II reference installation. It is separate from the generated physical assembly BOM: 262 inventory rows are not 262 individual solids or OEM orderable parts.
 
 | Group | Rows |
 | --- | ---: |
-| Block and cranktrain | 33 |
+| Block and cranktrain | 34 |
 | Head and valve gear | 30 |
 | PD injection and tandem pump | 33 |
 | Timing | 25 |
@@ -13,9 +13,9 @@ The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering
 | Cooling | 12 |
 | Accessories | 24 |
 | Vehicle systems | 42 |
-| Total | 261 |
+| Total | 262 |
 
-Current: 80 represented, 15 partial, 166 unmapped; 91 distinct mesh keys. A shared mesh key can map to multiple inventory rows (e.g. intake/exhaust valves or the combined exhaust manifold/turbine casting). Do not sum these mappings to obtain physical instance counts. The existing 163-body assembly is unchanged.
+Current: 79 represented, 17 partial, 166 unmapped; 91 distinct mesh keys. A shared mesh key can map to multiple inventory rows (e.g. intake/exhaust valves or the combined exhaust manifold/turbine casting). Do not sum these mappings to obtain physical instance counts. The existing 163-body assembly is unchanged.
 
 ## Data contract
 
@@ -52,7 +52,7 @@ CI #124 on v2.1 had 372 passed and one failed: Python isupper() rejects digit-on
 
 ## Catalog v2.3 — timing drive and coolant pump
 
-261 inventory rows, 74 with evidence, 17 with 20 OEM cross-references; all 91 mesh keys retained. The BMM timing workshop overview identifies four separate guards (positions 3, 5, 6, 15), eccentric tensioner (9), cam sprocket (11), hub and Hall sensor G40 rotor (13), rubber grommet (16), coolant pump and O-ring (19, 18), guide pulley (21), crank sprocket (22), and fasteners. The pump procedure independently establishes pump body, seal and mounting fasteners. Added hub bolt, integral sensor rotor, rear guard grommet and engine support fastener family. Rotor is part of the hub, not an extra service assembly. Engine support changes at March 2007, so exact fastener applicability is unresolved. Supplier pump internals and exact tooth count remain unresolved.
+At v2.3: 261 inventory rows, 74 with evidence, 17 with 20 OEM cross-references; all 91 mesh keys retained. The BMM timing workshop overview identifies four separate guards (positions 3, 5, 6, 15), eccentric tensioner (9), cam sprocket (11), hub and Hall sensor G40 rotor (13), rubber grommet (16), coolant pump and O-ring (19, 18), guide pulley (21), crank sprocket (22), and fasteners. The pump procedure independently establishes pump body, seal and mounting fasteners. Added hub bolt, integral sensor rotor, rear guard grommet and engine support fastener family. Rotor is part of the hub, not an extra service assembly. Engine support changes at March 2007, so exact fastener applicability is unresolved. Supplier pump internals and exact tooth count remain unresolved.
 
 ### Timing belt discrepancy
 
@@ -64,3 +64,9 @@ CI #124 on v2.1 had 372 passed and one failed: Python isupper() rejects digit-on
 | Nominal pitch length (mm) | 990.6 | 1143 |
 
 The SKF VKMT 01142 and 120 HTDP 30 cross-reference pages support the replacement belt dimensions; the latter lists BMM applications. OE 038109119L/P/S are candidate cross-references, not verified VIN-specific or supersession relationships. Nominal pitch length is derived, not measured. The belt mapping is now partial. The current solver and physical assembly are unchanged. Future geometry work must independently verify actual sprocket and pump tooth counts, cover/mount envelope and belt route; then solve tensioner location, synchronize viewer, audit, exports and kinematics and retain the existing full collision gate. Do not simply increase belt length or stretch the path. See [timing-drive-spec.md](timing-drive-spec.md). This is a catalog correction, not authorization for a new geometry stage or v0.14.
+
+## Catalog v2.4 — block and cranktrain
+
+262 inventory rows, 88 with explicit evidence, 18 with 21 OEM cross-references, all 91 mesh keys retained. BMM-listed MAHLE replacement piston set distinguishes cylinders 1–2 (0280600) and 3–4 (0280700), two each. Preserve block.006 for the first pair and add block.034 for the second pair. Both remain partial and share the existing piston mesh. Supplier lists height 70 mm versus model 68.8 mm; compression height 45.8 mm, pin diameter 26 mm and length 66 mm agree. Cooling duct and oil jet cut-out are listed, but exact profiles and variant differences are unresolved. OE 038107065KL is a candidate for the first pair, not VIN verified. The listed 81.01 mm bore is not treated as a measured piston diameter.
+
+Optional supplier_references distinguish manufacturer identifiers from OEM numbers; quantity may be null. Reference dimensions cite source IDs and remain independent of CAD parameters. Supplier BMM bearing excerpt supports rod journal range 50.858–50.878 mm and housing range 53.700–53.712 mm, consistent with current model specification; it does not establish upper/lower shell interchange. The thrust washer reference is a candidate, with manufacturer and quantity unresolved; full supplier page could not be opened. Shared 2.0 PD workshop lubrication overview identifies right-angle piston cooling nozzles, associated pressure valves and timing-side sealing flange. No precise BMM-specific crankshaft, flywheel or rear seal part numbers established in this increment. Do not infer them from other EA188 engines. CI #132 on v2.3: tests/build/collision/assemble success, both equivalence jobs cancelled, deploy skipped; latest full CI required. No CAD changes.
