@@ -92,3 +92,6 @@ dev.5b.2 validated at 9d8eb9b3 (CI #112: 342 tests, 49 angles, zero colliding pa
 
 
 dev.5b.3 validated at 31e3e9b0 (CI #113: 350 tests, 49 angles, zero colliding pairs, build and deploy success). dev.5c.1 adds four shallow upper-wall obround casting recesses on radiator side (-Y), estimated 44 x 16 x 2 mm at Z=HEAD_Z+72. Existing +Y panels retained; corrected outdated side comment. No changes to internal gas/oil passages, cover sealing surfaces, mounting envelopes or kinematics. Owner photograph supports front-side packaging but does not resolve precise casting features, so these are explicitly illustrative estimates. Four tests verify recess, backing and surrounding lands. CI pending.
+
+
+dev.5c.1 validated at 6f23cd13 (CI #114: 354 tests, 49 angles, zero colliding pairs, build and deploy success). dev.5c.2 introduces estimated R4 mm corner reliefs in the upper head casting between HEAD_Z+20 and HEAD_Z+head_height-4, retaining the bottom deck and top 4 mm sealing land. Only subtractive changes at the four outer corners; no internal passage or kinematic changes. Four added regressions check the relieved corners, retained sealing lands and backing. The abrupt termination of the relief is schematic, and dimensions are not OEM measurements. CI pending.
