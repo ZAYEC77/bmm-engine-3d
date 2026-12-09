@@ -50,3 +50,21 @@ def test_upper_head_casting_corner_relief(sx,sy):
     assert overlap(head,backing)==pytest.approx(volume(backing),rel=1e-6)
     assert head.val().isValid()
     assert len(head.solids().vals())==1
+
+
+from models.build import MAIN_XS
+
+@pytest.mark.parametrize("x", MAIN_XS[1:-1])
+def test_head_web_aligned_casting_ribs(x):
+    head=cylinder_head()
+    y=-HM['head_width']/2
+    z=HEAD_Z+44
+    for dx in (-8,8):
+        pocket=box(2,.5,2,(x+dx,y+.75,z))
+        backing=box(2,.5,2,(x+dx,y+2.5,z))
+        assert overlap(head,pocket)<=.001
+        assert overlap(head,backing)==pytest.approx(volume(backing),rel=1e-6)
+    rib=box(4,.5,2,(x,y+.75,z))
+    assert overlap(head,rib)==pytest.approx(volume(rib),rel=1e-6)
+    assert head.val().isValid()
+    assert len(head.solids().vals())==1
