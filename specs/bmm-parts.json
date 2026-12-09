@@ -46,6 +46,36 @@
       "id": "bmm_cam_crossref",
       "url": "https://www.kmotorshop.com/en/content/detail/96/list-of-the-most-wanted-components-for-pd-engines",
       "kind": "supplier_cross_reference"
+    },
+    {
+      "id": "bmm_pd_service",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/fuel_preparation_system_diesel_injection/repairing_diesel_direct_injection_system/repairing_the_unit_injectors_for_engine_with_engine_identification_characters_bmm/",
+      "kind": "workshop_manual"
+    },
+    {
+      "id": "bmm_pd_seals",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/fuel_preparation_system_diesel_injection/repairing_diesel_direct_injection_system/replacing_o-rings_of_unit_injector_for_engine_with_engine_identification_characters_bmm/",
+      "kind": "workshop_manual"
+    },
+    {
+      "id": "bmm_tandem_service",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/fuel_supply_gas_operation/removing_and_installing_parts_of_the_fuel_supply_system/removing_and_installing_tandem_pump_vehicles_with_engine_identification_characters_bmm/",
+      "kind": "workshop_manual"
+    },
+    {
+      "id": "bmm_pd_crossref",
+      "url": "https://tip-tec.de/Einspritzduese-Pumpe-Duese-0414720312-PDE-Audi-VW-Seat-Skoda-Octavia-Superb-20-TDI-038130073BQ",
+      "kind": "supplier_cross_reference"
+    },
+    {
+      "id": "bmm_tandem_gasket",
+      "url": "https://www.skoda-parts.com/spare-part/038145215-gasket-for-tandem-pump-skoda-13917.html",
+      "kind": "supplier_cross_reference"
+    },
+    {
+      "id": "bmm_tandem_variants",
+      "url": "https://www.mecatechnic.com/en-GB/p/tandem-pump-seals-for-skoda-octavia-1z_GH24590",
+      "kind": "supplier_cross_reference"
     }
   ],
   "parts": [
@@ -969,6 +999,29 @@
           "source_id": "valves",
           "locator": "diagram position 17",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_pd_service",
+          "locator": "diagram position 6",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "038130073BQ",
+          "quantity": 4,
+          "source_id": "bmm_pd_crossref",
+          "locator": "Complete Bosch 0414720312 unit injector, BMM listed",
+          "confidence": "engine_code_match",
+          "scope": "assembly_containing_component"
+        },
+        {
+          "number": "038130073BK",
+          "quantity": 4,
+          "source_id": "bmm_pd_crossref",
+          "locator": "Listed cross-reference; variant/supersession not independently established",
+          "confidence": "candidate",
+          "scope": "assembly_containing_component"
         }
       ]
     },
@@ -992,6 +1045,13 @@
       "status": "represented",
       "mesh_keys": [
         "rocker"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_pd_service",
+          "locator": "diagram position 2 (shaft with levers)",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -1019,6 +1079,11 @@
         {
           "source_id": "valves",
           "locator": "diagram position 8",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_pd_service",
+          "locator": "diagram position 2",
           "claim": "component_presence"
         }
       ]
@@ -1063,11 +1128,23 @@
       "id": "pd.010",
       "group": "pd",
       "scope": "core",
-      "name": "Injector seals and heat shields",
-      "quantity": null,
-      "quantity_note": "4 sets",
+      "name": "Injector upper O-ring",
+      "quantity": 4,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "mapping_note": "Former aggregate injector seals row; split into individual seals and circlip in v2.2.",
+      "evidence": [
+        {
+          "source_id": "bmm_pd_service",
+          "locator": "diagram position 7",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_pd_seals",
+          "locator": "Removing / installing the three seals, heat-protection seal and circlip",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "pd.011",
@@ -1076,7 +1153,14 @@
       "name": "Injector clamps",
       "quantity": 4,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_pd_service",
+          "locator": "diagram position 13",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "pd.012",
@@ -1085,7 +1169,14 @@
       "name": "Injector clamp bolts",
       "quantity": 4,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_pd_service",
+          "locator": "diagram position 14",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "pd.013",
@@ -1103,6 +1194,13 @@
           "locator": "Adjusting screw",
           "confidence": "candidate",
           "scope": "component"
+        }
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_pd_service",
+          "locator": "diagram position 4",
+          "claim": "component_presence"
         }
       ]
     },
@@ -1123,6 +1221,13 @@
           "confidence": "candidate",
           "scope": "component"
         }
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_pd_service",
+          "locator": "diagram position 3",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -1132,7 +1237,14 @@
       "name": "Rocker shaft fasteners",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_pd_service",
+          "locator": "diagram position 1",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "pd.016",
@@ -1141,7 +1253,14 @@
       "name": "Injector internal harness",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_tandem_service",
+          "locator": "Removal: central injector electrical plug",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "pd.017",
@@ -1158,7 +1277,7 @@
       "scope": "core",
       "name": "Tandem pump housing",
       "quantity": 1,
-      "status": "represented",
+      "status": "partial",
       "mesh_keys": [
         "tandem_pump_housing"
       ],
@@ -1167,6 +1286,22 @@
           "source_id": "bmm_head_service",
           "locator": "diagram position 5",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_tandem_service",
+          "locator": "Removal: pump assembly from cylinder head",
+          "claim": "component_presence"
+        }
+      ],
+      "mapping_note": "Schematic housing, not complete fuel/vacuum pump; internal parts unverified; manual prohibits disassembly.",
+      "oem_references": [
+        {
+          "number": "038145209Q",
+          "quantity": 1,
+          "source_id": "bmm_tandem_variants",
+          "locator": "BMM listed for second-generation pump seal compatibility; pump variant not established",
+          "confidence": "candidate",
+          "scope": "assembly_containing_component"
         }
       ]
     },
@@ -1179,6 +1314,13 @@
       "status": "represented",
       "mesh_keys": [
         "tandem_pump_drive"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_tandem_service",
+          "locator": "Installation: drive engagement with camshaft",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -1188,7 +1330,24 @@
       "name": "Tandem pump gasket",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_tandem_service",
+          "locator": "Installation: replace tandem pump seals",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "038145215",
+          "quantity": 1,
+          "source_id": "bmm_tandem_gasket",
+          "locator": "Octavia II BMM 11/2005–10/2008 compatibility",
+          "confidence": "engine_code_match",
+          "scope": "component"
+        }
+      ]
     },
     {
       "id": "pd.021",
@@ -1198,7 +1357,8 @@
       "quantity": null,
       "quantity_note": "1 set",
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "mapping_note": "Supplier-specific internals not established by workshop procedure; no inferred gear or vane layout."
     },
     {
       "id": "pd.022",
@@ -1208,7 +1368,8 @@
       "quantity": null,
       "quantity_note": "1 set",
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "mapping_note": "Supplier-specific internals not established by workshop procedure; no inferred gear or vane layout."
     },
     {
       "id": "pd.023",
@@ -1226,7 +1387,15 @@
       "name": "Tandem pump fasteners",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "mapping_note": "Aggregate fastener family, not an additional physical part; see pd.032 and pd.033.",
+      "evidence": [
+        {
+          "source_id": "bmm_tandem_service",
+          "locator": "Installation: upper and lower fixing screws",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "pd.025",
@@ -1242,6 +1411,11 @@
         {
           "source_id": "bmm_head_service",
           "locator": "diagram position 23",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_tandem_service",
+          "locator": "Removal: white-marked supply hose",
           "claim": "component_presence"
         }
       ]
@@ -1260,6 +1434,143 @@
         {
           "source_id": "bmm_head_service",
           "locator": "diagram position 22",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_tandem_service",
+          "locator": "Removal: blue-marked return hose",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "pd.027",
+      "group": "pd",
+      "scope": "core",
+      "name": "Injector middle O-ring",
+      "quantity": 4,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_pd_service",
+          "locator": "diagram position 8",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_pd_seals",
+          "locator": "Removing / installing the three seals, heat-protection seal and circlip",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "pd.028",
+      "group": "pd",
+      "scope": "core",
+      "name": "Injector lower O-ring",
+      "quantity": 4,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_pd_service",
+          "locator": "diagram position 9",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_pd_seals",
+          "locator": "Removing / installing the three seals, heat-protection seal and circlip",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "pd.029",
+      "group": "pd",
+      "scope": "core",
+      "name": "Injector heat-protection seal",
+      "quantity": 4,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_pd_service",
+          "locator": "diagram position 10",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_pd_seals",
+          "locator": "Removing / installing the three seals, heat-protection seal and circlip",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "pd.030",
+      "group": "pd",
+      "scope": "core",
+      "name": "Injector seal circlip",
+      "quantity": 4,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_pd_service",
+          "locator": "diagram position 11",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_pd_seals",
+          "locator": "Removing / installing the three seals, heat-protection seal and circlip",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "pd.031",
+      "group": "pd",
+      "scope": "core",
+      "name": "Injector ball pin",
+      "quantity": 4,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_pd_service",
+          "locator": "diagram position 5",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "pd.032",
+      "group": "pd",
+      "scope": "core",
+      "name": "Tandem pump upper M8 fixing screws",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_tandem_service",
+          "locator": "Installation: upper M8 screws",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "pd.033",
+      "group": "pd",
+      "scope": "core",
+      "name": "Tandem pump lower M6 fixing screws",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_tandem_service",
+          "locator": "Installation: lower M6 screws",
           "claim": "component_presence"
         }
       ]
