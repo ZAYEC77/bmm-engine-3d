@@ -166,6 +166,11 @@ def block(galleries=True):
         tool=casting_relief(x,width/2,D-8,40,6,1.5)
         b=b.cut(cq.Workplane('XY').newObject([v.mirror('XZ',(0,0,0))
                                              for v in tool.vals()]))
+    # Estimated R3 corner reliefs in the middle of the upper deck wall.
+    # Keep the top and bottom 3 mm lands and the full head gasket plane.
+    corner_height=deck-6
+    envelope=box(length,width,corner_height,(0,0,D-deck/2))
+    b=b.cut(envelope.cut(envelope.edges('|Z').fillet(3)))
     # Finish bores after adding every reinforcement.
     for x in XS:
         b=b.cut(cyl(S['bore']/2,D-bottom+20,(x,0,(D+bottom)/2)))
