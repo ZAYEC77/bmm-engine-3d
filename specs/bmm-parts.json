@@ -125,6 +125,31 @@
       "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/engine_lubrication/removing_and_installing_parts_of_the_lubrication_system/",
       "kind": "workshop_manual",
       "note": "Shared 2.0 PD engine chapter; check engine-specific variants."
+    },
+    {
+      "id": "pd20_oil_filter_service",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/engine_lubrication/removing_and_installing_parts_of_the_lubrication_system/disassembling_and_assembling_oil_filter_holder/",
+      "kind": "workshop_manual"
+    },
+    {
+      "id": "bmm_oil_parts",
+      "url": "https://www.skoda-parts.com/catalog/octavia-2/spare-parts/engine/lubrication/oil-pump-suction-strainer-38.html?sort=partnr",
+      "kind": "supplier_cross_reference"
+    },
+    {
+      "id": "oil_chain_iwis",
+      "url": "https://www.autodoc.parts/car-parts/oem/038115230d",
+      "kind": "supplier_cross_reference"
+    },
+    {
+      "id": "bmm_oil_pressure",
+      "url": "https://www.skoda-parts.com/spare-part/038919081k-oil-pressure-switch-hella-52411.html",
+      "kind": "supplier_cross_reference"
+    },
+    {
+      "id": "bmm_filter_mann_dims",
+      "url": "https://shop.actualarticle.co.uk/offer/e91a23be20bb2585eec3534b946cd65a",
+      "kind": "supplier_cross_reference"
     }
   ],
   "parts": [
@@ -604,7 +629,17 @@
           "claim": "component_presence"
         }
       ],
-      "quantity_note": "Exact BMM quantity and retention arrangement not independently established."
+      "quantity_note": "Exact BMM quantity and retention arrangement not independently established.",
+      "reference_dimensions": {
+        "opening_pressure_bar": [
+          2.5,
+          3.2
+        ],
+        "source_ids": [
+          "pd20_lubrication_service"
+        ],
+        "note": "Piston jet pressure valve; shared 2.0 PD workshop chapter."
+      }
     },
     {
       "id": "block.033",
@@ -2281,18 +2316,33 @@
       "status": "represented",
       "mesh_keys": [
         "oil_sump"
+      ],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 13",
+          "claim": "component_presence"
+        }
       ]
     },
     {
       "id": "oil.002",
       "group": "oil",
       "scope": "core",
-      "name": "Sump sealing interface",
+      "name": "Sump silicone sealing interface",
       "quantity": 1,
       "status": "partial",
       "mesh_keys": [
         "oil_sump_gasket"
-      ]
+      ],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 13 (silicone sealant)",
+          "claim": "component_presence"
+        }
+      ],
+      "mapping_note": "Workshop specifies applied sealant D 176 404 A2; existing solid gasket is a schematic interface, not a separate OEM gasket."
     },
     {
       "id": "oil.003",
@@ -2303,6 +2353,13 @@
       "status": "represented",
       "mesh_keys": [
         "oil_drain_plug"
+      ],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 14",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -2312,7 +2369,14 @@
       "name": "Drain plug seal",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 14 (seal)",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "oil.005",
@@ -2323,6 +2387,23 @@
       "status": "represented",
       "mesh_keys": [
         "oil_pickup_tube"
+      ],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 11",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "038115251B",
+          "quantity": 1,
+          "source_id": "bmm_oil_parts",
+          "locator": "Oil intake pipe, broad 2.0 TDI applicability only",
+          "confidence": "candidate",
+          "scope": "assembly_containing_component"
+        }
       ]
     },
     {
@@ -2334,6 +2415,13 @@
       "status": "represented",
       "mesh_keys": [
         "oil_pickup_strainer"
+      ],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 11 (strainer)",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -2345,6 +2433,23 @@
       "status": "represented",
       "mesh_keys": [
         "oil_pump_housing"
+      ],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 18",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "038115105C",
+          "quantity": 1,
+          "source_id": "bmm_oil_parts",
+          "locator": "Oil pump assembly, BMM explicitly listed",
+          "confidence": "engine_code_match",
+          "scope": "assembly_containing_component"
+        }
       ]
     },
     {
@@ -2356,6 +2461,13 @@
       "status": "represented",
       "mesh_keys": [
         "oil_pump_cover"
+      ],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 18 (cover)",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -2367,6 +2479,13 @@
       "status": "represented",
       "mesh_keys": [
         "oil_pump_drive_gear"
+      ],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 18 (gears)",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -2378,6 +2497,13 @@
       "status": "represented",
       "mesh_keys": [
         "oil_pump_driven_gear"
+      ],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 18 (gears)",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -2389,6 +2515,13 @@
       "status": "represented",
       "mesh_keys": [
         "oil_drive_crank_sprocket"
+      ],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 4",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -2400,6 +2533,29 @@
       "status": "represented",
       "mesh_keys": [
         "oil_drive_pump_sprocket"
+      ],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 19",
+          "claim": "component_presence"
+        }
+      ],
+      "reference_dimensions": {
+        "teeth": 23,
+        "source_ids": [
+          "bmm_oil_parts"
+        ]
+      },
+      "oem_references": [
+        {
+          "number": "038115121C",
+          "quantity": 1,
+          "source_id": "bmm_oil_parts",
+          "locator": "Pump timing wheel, BMM listed, 23 teeth",
+          "confidence": "engine_code_match",
+          "scope": "component"
+        }
       ]
     },
     {
@@ -2408,9 +2564,40 @@
       "scope": "core",
       "name": "Oil pump drive chain",
       "quantity": 1,
-      "status": "represented",
+      "status": "partial",
       "mesh_keys": [
         "oil_drive_chain"
+      ],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 23",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "oil_chain_iwis",
+          "locator": "iwis chain kit, OE 038115230D, 46 links",
+          "claim": "oem_cross_reference"
+        }
+      ],
+      "mapping_note": "Model uses 66 links; iwis replacement kit cross-referenced to 038115230D lists 46 links. Exact VIN applicability and link convention unresolved; retain solver.",
+      "reference_dimensions": {
+        "links": 46,
+        "source_ids": [
+          "oil_chain_iwis",
+          "bmm_oil_parts"
+        ],
+        "note": "Aftermarket iwis cross-reference to BMM-listed OE chain; candidate, not measured or VIN-verified."
+      },
+      "oem_references": [
+        {
+          "number": "038115230D",
+          "quantity": 1,
+          "source_id": "bmm_oil_parts",
+          "locator": "Oil pump drive chain, BMM listed",
+          "confidence": "engine_code_match",
+          "scope": "component"
+        }
       ]
     },
     {
@@ -2419,9 +2606,27 @@
       "scope": "core",
       "name": "Oil chain tensioner",
       "quantity": 1,
-      "status": "represented",
+      "status": "partial",
       "mesh_keys": [
         "oil_drive_chain_tensioner"
+      ],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 25",
+          "claim": "component_presence"
+        }
+      ],
+      "mapping_note": "Schematic tensioner shoe; separate spring absent. Spring is integral to service assembly.",
+      "oem_references": [
+        {
+          "number": "038115130",
+          "quantity": 1,
+          "source_id": "bmm_oil_parts",
+          "locator": "Chain tensioner, BMM listed",
+          "confidence": "engine_code_match",
+          "scope": "assembly_containing_component"
+        }
       ]
     },
     {
@@ -2430,10 +2635,18 @@
       "scope": "core",
       "name": "Oil filter housing or adapter",
       "quantity": 1,
-      "status": "represented",
+      "status": "partial",
       "mesh_keys": [
         "oil_filter_adapter"
-      ]
+      ],
+      "evidence": [
+        {
+          "source_id": "pd20_oil_filter_service",
+          "locator": "Position 6",
+          "claim": "component_presence"
+        }
+      ],
+      "mapping_note": "Schematic filter holder lacks integrated oil retaining valve and separate cooler."
     },
     {
       "id": "oil.016",
@@ -2444,6 +2657,36 @@
       "status": "represented",
       "mesh_keys": [
         "oil_filter"
+      ],
+      "evidence": [
+        {
+          "source_id": "pd20_oil_filter_service",
+          "locator": "Position 11",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_filter_mann_dims",
+          "locator": "HU 719/7 x dimensions and engine codes",
+          "claim": "oem_cross_reference"
+        }
+      ],
+      "reference_dimensions": {
+        "height_mm": 141,
+        "outer_diameter_mm": 71,
+        "inner_diameter_mm": 33,
+        "source_ids": [
+          "bmm_filter_mann_dims"
+        ]
+      },
+      "supplier_references": [
+        {
+          "manufacturer": "MANN-FILTER",
+          "number": "HU7197X",
+          "quantity": 1,
+          "source_id": "bmm_filter_mann_dims",
+          "locator": "HU 719/7 x; BMM listed; punctuation normalized",
+          "confidence": "engine_code_match"
+        }
       ]
     },
     {
@@ -2455,6 +2698,13 @@
       "status": "represented",
       "mesh_keys": [
         "oil_filter_cap"
+      ],
+      "evidence": [
+        {
+          "source_id": "pd20_oil_filter_service",
+          "locator": "Position 9",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -2464,7 +2714,21 @@
       "name": "Oil pressure relief valve",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 18 (pressure valve)",
+          "claim": "component_presence"
+        }
+      ],
+      "reference_dimensions": {
+        "opening_pressure_bar": 12,
+        "source_ids": [
+          "pd20_lubrication_service"
+        ],
+        "note": "Workshop nominal relief pressure; not operating oil pressure."
+      }
     },
     {
       "id": "oil.019",
@@ -2473,7 +2737,14 @@
       "name": "Oil pump and pickup seals",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 10",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "oil.020",
@@ -2482,7 +2753,14 @@
       "name": "Oil pump fasteners",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 18 (cover fixing)",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "oil.021",
@@ -2500,7 +2778,14 @@
       "name": "Oil baffle",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 12",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "oil.023",
@@ -2509,7 +2794,14 @@
       "name": "Oil cooler heat exchanger",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_oil_filter_service",
+          "locator": "Position 3",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "oil.024",
@@ -2518,7 +2810,14 @@
       "name": "Oil cooler seals",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_oil_filter_service",
+          "locator": "Position 4",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "oil.025",
@@ -2527,7 +2826,14 @@
       "name": "Oil filter cap O-ring",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_oil_filter_service",
+          "locator": "Position 10",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "oil.026",
@@ -2536,7 +2842,14 @@
       "name": "Oil filter housing gasket",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_oil_filter_service",
+          "locator": "Position 2",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "oil.027",
@@ -2545,7 +2858,14 @@
       "name": "Oil dipstick",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 5",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "oil.028",
@@ -2554,7 +2874,14 @@
       "name": "Dipstick guide tube",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 7",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "oil.029",
@@ -2572,7 +2899,30 @@
       "name": "Oil pressure switch",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_oil_filter_service",
+          "locator": "Position 8",
+          "claim": "component_presence"
+        }
+      ],
+      "reference_dimensions": {
+        "nominal_switch_pressure_bar": 0.7,
+        "source_ids": [
+          "pd20_oil_filter_service"
+        ]
+      },
+      "oem_references": [
+        {
+          "number": "038919081K",
+          "quantity": 1,
+          "source_id": "bmm_oil_pressure",
+          "locator": "BMM explicitly listed; Hella replacement cross-reference",
+          "confidence": "engine_code_match",
+          "scope": "component"
+        }
+      ]
     },
     {
       "id": "oil.031",
@@ -2581,7 +2931,14 @@
       "name": "Oil level and temperature sensor G266",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 16",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "oil.032",
@@ -2590,7 +2947,176 @@
       "name": "Oil level sensor seal",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 17",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "oil.033",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil pump locating sleeves",
+      "quantity": 2,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 18 (two locating sleeves)",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "oil.034",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil pump sprocket retaining bolt",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 22",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "oil.035",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil chain tensioner spring",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 25 (spring)",
+          "claim": "component_presence"
+        }
+      ],
+      "mapping_note": "Internal part of non-disassembled service tensioner; no additional service assembly."
+    },
+    {
+      "id": "oil.036",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil dipstick guide funnel",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 6",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "oil.037",
+      "group": "oil",
+      "scope": "core",
+      "name": "Upper G266 wiring bracket",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 3",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "oil.038",
+      "group": "oil",
+      "scope": "core",
+      "name": "Lower G266 wiring bracket",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 20",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "oil.039",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil filter holder integrated retaining valve",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_oil_filter_service",
+          "locator": "Position 6 (retaining valve)",
+          "claim": "component_presence"
+        }
+      ],
+      "mapping_note": "Integrated non-individually replaceable valve; not a separate OEM orderable part."
+    },
+    {
+      "id": "oil.040",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil pressure switch sealing ring",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_oil_filter_service",
+          "locator": "Position 7",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "oil.041",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil cooler screw plug",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_oil_filter_service",
+          "locator": "Position 1",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "oil.042",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil filter holder fixing bolts",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_oil_filter_service",
+          "locator": "Position 5",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "air_exhaust.001",
@@ -2691,6 +3217,13 @@
       "status": "represented",
       "mesh_keys": [
         "turbo_oil_feed_line"
+      ],
+      "evidence": [
+        {
+          "source_id": "pd20_oil_filter_service",
+          "locator": "Position 12",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -2741,7 +3274,14 @@
       "name": "Turbo oil pipe seals and unions",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_oil_filter_service",
+          "locator": "Position 13",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "air_exhaust.015",
