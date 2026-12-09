@@ -109,3 +109,32 @@ def test_bmm_timing_catalog_reference():
         assert p["quantity"] == 1
         assert p["status"] == "unmapped"
         assert any(e["source_id"] == "bmm_timing_service" for e in p["evidence"])
+
+
+def test_cranktrain_piston_variants_and_supplier_evidence():
+    catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
+    parts = {p["id"]: p for p in catalog["parts"]}
+    sources = {s["id"] for s in catalog["sources"]}
+    for p in parts.values():
+        for ref in p.get("supplier_references", []):
+            assert ref["source_id"] in sources
+            assert ref["manufacturer"].strip()
+            assert re.fullmatch(r"[A-Z0-9]+", ref["number"])
+            assert ref["quantity"] is None or (
+                type(ref["quantity"]) is int and ref["quantity"] > 0
+            )
+            assert ref["confidence"] in {"candidate", "engine_code_match"}
+            assert ref["locator"].strip()
+        if "reference_dimensions" in p:
+            assert set(p["reference_dimensions"]["source_ids"]) <= sources
+            assert p["reference_dimensions"]["source_ids"]
+    variants = [parts["block.006"], parts["block.034"]]
+    assert sum(p["quantity"] for p in variants) == 4
+    for p, number in zip(variants, ("0280600", "0280700")):
+        assert p["quantity"] == 2
+        assert p["status"] == "partial"
+        assert p["mesh_keys"] == ["piston"]
+        assert p["supplier_references"][0]["number"] == number
+        assert p["reference_dimensions"]["compression_height_mm"] == 45.8
+    assert parts["block.031"]["quantity"] == 4
+    assert parts["block.031"]["status"] == "unmapped"
