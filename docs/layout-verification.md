@@ -104,3 +104,8 @@ dev.5c.3 validated at 0ecdf0df (CI #118: 361 tests, 49 angles, zero colliding pa
 
 
 dev.6a.1 validated at 7dfab274 (CI #119: 365 tests, 49 angles, zero colliding pairs, build and deploy success). dev.6a.2 adds estimated R3 corner reliefs to the middle 8 mm of the 14 mm upper block deck wall, retaining 3 mm lands at both ends and the complete head gasket mating plane. Subtractive change at the four extreme corners, no changes to bore geometry, bearing seats, oil gallery generators or kinematics. Four regressions check removed corner material, retained lands and backing. Relief termination and radius are schematic rather than OEM measurements. CI pending.
+
+
+dev.6a.2 validated at 6b02e8d0 (CI #122: 369 tests, 49 angles, zero colliding pairs, build and deploy success). dev.6b.1 rounds the upper and lower circular outer edges of the twelve horizontal barrel-rib primitives with an estimated R1 mm fillet, before union into the casting. Nominal mid-height radius 54 mm, axial thickness 5 mm, underlying barrel radius 49 mm and existing rib elevations are retained. No added outward material or changed bore, bearing, oil gallery or moving component generators. Eight regression cases sample both lateral sides of every cylinder at all three rib levels; verify the retained mid-height/core material and removal at the outer lip. No measured OEM rib section or structural validation; CI pending.
+
+Integration base 47124770 (PR #15 engineering parts catalog, CI #123 success: 371 tests, 49 angles, zero colliding pairs, deploy success). The four changed files were unchanged by PR #15; the catalog and its coverage tests are retained. Expected total after the eight new rib cases: 379 tests. The integrated CAD change still requires its own CI.
