@@ -102,6 +102,29 @@
       "url": "https://carpartregister.com/part/10147041/",
       "kind": "supplier_cross_reference",
       "note": "Mixed application kit cross-references; individual parts not isolated to BMM."
+    },
+    {
+      "id": "bmm_piston_mahle_set",
+      "url": "https://www.shopbhp.com/products/vw-audi-seat-skoda-2-0-tdi-a3-a4-golf-v-bmm-bhw-bpw-std-bore-mahle-pistons-x4",
+      "kind": "supplier_cross_reference",
+      "note": "Retailer lists BMM among applications; Mahle cylinder-specific variants and dimensions, not VIN validation."
+    },
+    {
+      "id": "bmm_piston_mahle_12",
+      "url": "https://autocompass.com.ua/533463-porshen-vw-81-01-2-0tdi-bpw-bmm-bmp-bss-bww-cbha-cyl-1-2-pr-vo-mahle.html",
+      "kind": "supplier_cross_reference"
+    },
+    {
+      "id": "bmm_bearing_supplier",
+      "url": "https://octanedistribution.com/engine.cfm?slug=bmm",
+      "kind": "supplier_cross_reference",
+      "note": "Search excerpt and existing spec provenance; full supplier page not accessible in this review."
+    },
+    {
+      "id": "pd20_lubrication_service",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/engine_lubrication/removing_and_installing_parts_of_the_lubrication_system/",
+      "kind": "workshop_manual",
+      "note": "Shared 2.0 PD engine chapter; check engine-specific variants."
     }
   ],
   "parts": [
@@ -164,11 +187,49 @@
       "id": "block.006",
       "group": "block",
       "scope": "core",
-      "name": "Pistons",
-      "quantity": 4,
-      "status": "represented",
+      "name": "Pistons (cylinders 1–2)",
+      "quantity": 2,
+      "status": "partial",
       "mesh_keys": [
         "piston"
+      ],
+      "mapping_note": "Original piston ID retained for cylinders 1–2. Shared schematic mesh; cylinder-specific differences unresolved. Internal cooling gallery and oil-jet cut-out not verified in model.",
+      "evidence": [
+        {
+          "source_id": "bmm_piston_mahle_set",
+          "locator": "Description: cylinder-specific Mahle piston variant 0280600",
+          "claim": "oem_cross_reference"
+        }
+      ],
+      "supplier_references": [
+        {
+          "manufacturer": "MAHLE",
+          "number": "0280600",
+          "quantity": 2,
+          "source_id": "bmm_piston_mahle_set",
+          "locator": "Cylinder-specific replacement piston",
+          "confidence": "engine_code_match"
+        }
+      ],
+      "reference_dimensions": {
+        "height_mm": 70,
+        "compression_height_mm": 45.8,
+        "pin_diameter_mm": 26,
+        "pin_length_mm": 66,
+        "source_ids": [
+          "bmm_piston_mahle_set"
+        ],
+        "note": "Replacement catalogue dimensions; 81.01 mm is listed as bore, not measured piston diameter. Internal cooling duct and oil jet cut-out listed; exact geometry unresolved."
+      },
+      "oem_references": [
+        {
+          "number": "038107065KL",
+          "quantity": 2,
+          "source_id": "bmm_piston_mahle_12",
+          "locator": "MAHLE 028 06 00, cylinders 1–2; retailer OE cross-reference",
+          "confidence": "candidate",
+          "scope": "component"
+        }
       ]
     },
     {
@@ -202,7 +263,28 @@
       "status": "represented",
       "mesh_keys": [
         "rod_shell_upper"
-      ]
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_bearing_supplier",
+          "locator": "BMM connecting rod bearing 029PL19908000; shaft and housing diameter ranges",
+          "claim": "oem_cross_reference"
+        }
+      ],
+      "reference_dimensions": {
+        "shaft_diameter_mm": [
+          50.858,
+          50.878
+        ],
+        "housing_diameter_mm": [
+          53.7,
+          53.712
+        ],
+        "source_ids": [
+          "bmm_bearing_supplier"
+        ],
+        "note": "Supplier excerpt; not a measured crankshaft or verified upper/lower shell interchange."
+      }
     },
     {
       "id": "block.010",
@@ -213,7 +295,28 @@
       "status": "represented",
       "mesh_keys": [
         "rod_shell_lower"
-      ]
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_bearing_supplier",
+          "locator": "BMM connecting rod bearing 029PL19908000; shaft and housing diameter ranges",
+          "claim": "oem_cross_reference"
+        }
+      ],
+      "reference_dimensions": {
+        "shaft_diameter_mm": [
+          50.858,
+          50.878
+        ],
+        "housing_diameter_mm": [
+          53.7,
+          53.712
+        ],
+        "source_ids": [
+          "bmm_bearing_supplier"
+        ],
+        "note": "Supplier excerpt; not a measured crankshaft or verified upper/lower shell interchange."
+      }
     },
     {
       "id": "block.011",
@@ -224,6 +327,13 @@
       "status": "represented",
       "mesh_keys": [
         "pin"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_piston_mahle_set",
+          "locator": "Description: pistons supplied with rings, pin and clips; exact individual ring profiles not specified",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -235,6 +345,13 @@
       "status": "represented",
       "mesh_keys": [
         "piston_ring_1"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_piston_mahle_set",
+          "locator": "Description: pistons supplied with rings, pin and clips; exact individual ring profiles not specified",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -246,6 +363,13 @@
       "status": "represented",
       "mesh_keys": [
         "piston_ring_2"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_piston_mahle_set",
+          "locator": "Description: pistons supplied with rings, pin and clips; exact individual ring profiles not specified",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -257,6 +381,13 @@
       "status": "represented",
       "mesh_keys": [
         "piston_ring_3"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_piston_mahle_set",
+          "locator": "Description: pistons supplied with rings, pin and clips; exact individual ring profiles not specified",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -266,7 +397,15 @@
       "name": "Piston pin circlips",
       "quantity": 8,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_piston_mahle_set",
+          "locator": "Description: pistons supplied with rings, pin and clips; exact individual ring profiles not specified",
+          "claim": "component_presence"
+        }
+      ],
+      "quantity_note": "Nominal two clips per pin; kit confirms clips but not count."
     },
     {
       "id": "block.016",
@@ -284,7 +423,24 @@
       "name": "Crankshaft thrust washers",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_bearing_supplier",
+          "locator": "BMM thrust washer 029AS18668000",
+          "claim": "oem_cross_reference"
+        }
+      ],
+      "supplier_references": [
+        {
+          "manufacturer": "unverified",
+          "number": "029AS18668000",
+          "quantity": null,
+          "source_id": "bmm_bearing_supplier",
+          "locator": "BMM thrust washer search excerpt",
+          "confidence": "candidate"
+        }
+      ]
     },
     {
       "id": "block.018",
@@ -311,7 +467,14 @@
       "name": "Front crankshaft seal",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 24: referenced crankshaft seal replacement procedure",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "block.021",
@@ -329,7 +492,14 @@
       "name": "Front sealing flange",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 24: timing-side sealing flange",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "block.023",
@@ -410,16 +580,31 @@
       "name": "Piston cooling oil jets",
       "quantity": 4,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 8: piston cooling nozzle, right-angle bend",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "block.032",
       "group": "block",
       "scope": "core",
-      "name": "Oil jet retaining hardware",
+      "name": "Piston oil jet pressure-relief valves / retaining hardware",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "pd20_lubrication_service",
+          "locator": "Position 9: pressure relief valve",
+          "claim": "component_presence"
+        }
+      ],
+      "quantity_note": "Exact BMM quantity and retention arrangement not independently established."
     },
     {
       "id": "block.033",
@@ -429,6 +614,45 @@
       "quantity": null,
       "status": "unmapped",
       "mesh_keys": []
+    },
+    {
+      "id": "block.034",
+      "group": "block",
+      "scope": "core",
+      "name": "Pistons (cylinders 3–4)",
+      "quantity": 2,
+      "status": "partial",
+      "mesh_keys": [
+        "piston"
+      ],
+      "mapping_note": "Same schematic mesh as cylinders 1–2; not a distinct CAD solid type. Internal cooling gallery and oil-jet cut-out not verified in model.",
+      "evidence": [
+        {
+          "source_id": "bmm_piston_mahle_set",
+          "locator": "Description: cylinder-specific Mahle piston variant 0280700",
+          "claim": "oem_cross_reference"
+        }
+      ],
+      "supplier_references": [
+        {
+          "manufacturer": "MAHLE",
+          "number": "0280700",
+          "quantity": 2,
+          "source_id": "bmm_piston_mahle_set",
+          "locator": "Cylinder-specific replacement piston",
+          "confidence": "engine_code_match"
+        }
+      ],
+      "reference_dimensions": {
+        "height_mm": 70,
+        "compression_height_mm": 45.8,
+        "pin_diameter_mm": 26,
+        "pin_length_mm": 66,
+        "source_ids": [
+          "bmm_piston_mahle_set"
+        ],
+        "note": "Replacement catalogue dimensions; 81.01 mm is listed as bore, not measured piston diameter. Internal cooling duct and oil jet cut-out listed; exact geometry unresolved."
+      }
     },
     {
       "id": "head.001",
