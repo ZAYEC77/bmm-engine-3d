@@ -122,3 +122,20 @@ def test_block_horizontal_rib_rounded_lip(x,side):
         assert overlap(q,core)==pytest.approx(volume(core),rel=1e-6)
     assert q.val().isValid()
     assert len(q.solids().vals())==1
+
+
+@pytest.mark.parametrize("x", MAIN_XS)
+@pytest.mark.parametrize("side", (-1,1))
+def test_block_vertical_rib_rounded_section(x,side):
+    c=S['cast_block_model']
+    q=block()
+    # Between the horizontal ribs, above the lower bridge and below deck.
+    z=(c['rib_levels'][0]+c['rib_levels'][1])/2
+    mid=box(.2,.2,1,(x,side*57.85,z))
+    corner=box(.2,.2,1,(x+4.35,side*57.85,z))
+    core=box(.2,.2,1,(x+3,side*57.85,z))
+    assert overlap(q,mid)==pytest.approx(volume(mid),rel=1e-6)
+    assert overlap(q,corner)<=.001
+    assert overlap(q,core)==pytest.approx(volume(core),rel=1e-6)
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
