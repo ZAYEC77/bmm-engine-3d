@@ -1,0 +1,73 @@
+name: Pages publisher
+on:
+  workflow_run:
+    workflows: [CAD build]
+    types: [completed]
+  pull_request_target:
+    types: [closed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Assemble verified production and same-repository PR previews
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p site
+          get_run() {
+            gh api --method GET "repos/$REPO/actions/workflows/build.yml/runs" -f branch="$1" -f event="$2" -f head_sha="$3" -f status=success -f per_page=100 --jq '.workflow_runs[0].id // empty'
+          }
+          install_site() {
+            local run="$1" destination="$2" tmp
+            tmp=$(mktemp -d)
+            gh run download "$run" --repo "$REPO" --name bmm-cad --dir "$tmp"
+            mkdir -p "$destination/downloads"
+            install -m 644 "$tmp/viewer/index.html" "$destination/index.html"
+            for file in bmm.step bmm.glb collisions.json; do
+              install -m 644 "$tmp/exports/$file" "$destination/downloads/$file"
+            done
+            rm -rf "$tmp"
+          }
+          main_sha=$(gh api "repos/$REPO/branches/main" --jq .commit.sha)
+          main_run=$(get_run main push "$main_sha")
+          if [[ -z "$main_run" ]]; then
+            echo "::error::Current main has no successful CAD build; refusing to replace production"
+            exit 1
+          fi
+          install_site "$main_run" site
+          gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" --jq '.[] | select(.base.ref == "main" and .head.repo.full_name == .base.repo.full_name and .head.ref == "feat/viewer-drawer") | [.number,.head.ref,.head.sha] | @tsv' > "$RUNNER_TEMP/previews.tsv"
+          while IFS=$'\t' read -r number branch sha; do
+            [[ "$number" =~ ^[0-9]+$ ]] || exit 1
+            run=$(get_run "$branch" pull_request "$sha")
+            if [[ -n "$run" ]]; then
+              install_site "$run" "site/previews/pr-$number"
+            fi
+          done < "$RUNNER_TEMP/previews.tsv"
+          [[ "$(gh api "repos/$REPO/branches/main" --jq .commit.sha)" == "$main_sha" ]] || { echo "::error::main changed during assembly"; exit 1; }
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: deployment
