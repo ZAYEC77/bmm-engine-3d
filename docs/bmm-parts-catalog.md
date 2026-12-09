@@ -1,21 +1,21 @@
 # BMM engineering parts catalog
 
-The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering inventory for the EA188 2.0 TDI PD BMM in the Octavia II reference installation. It is separate from the generated physical assembly BOM: 257 inventory rows are not 257 individual solids or OEM orderable parts.
+The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering inventory for the EA188 2.0 TDI PD BMM in the Octavia II reference installation. It is separate from the generated physical assembly BOM: 261 inventory rows are not 261 individual solids or OEM orderable parts.
 
 | Group | Rows |
 | --- | ---: |
 | Block and cranktrain | 33 |
 | Head and valve gear | 30 |
 | PD injection and tandem pump | 33 |
-| Timing | 21 |
+| Timing | 25 |
 | Lubrication | 32 |
 | Air and exhaust | 30 |
 | Cooling | 12 |
 | Accessories | 24 |
 | Vehicle systems | 42 |
-| Total | 257 |
+| Total | 261 |
 
-Current: 81 represented, 14 partial, 162 unmapped; 91 distinct mesh keys. A shared mesh key can map to multiple inventory rows (e.g. intake/exhaust valves or the combined exhaust manifold/turbine casting). Do not sum these mappings to obtain physical instance counts. The existing 163-body assembly is unchanged.
+Current: 80 represented, 15 partial, 166 unmapped; 91 distinct mesh keys. A shared mesh key can map to multiple inventory rows (e.g. intake/exhaust valves or the combined exhaust manifold/turbine casting). Do not sum these mappings to obtain physical instance counts. The existing 163-body assembly is unchanged.
 
 ## Data contract
 
@@ -44,8 +44,23 @@ The next increment should investigate injection and timing, then oil/cooling/EGR
 
 ## Catalog v2.2 — PD injection and tandem pump
 
-53 rows now have explicit evidence; 16 rows have 17 OEM references. The BMM injector workshop illustration identifies three O-rings, heat-protection seal, circlip, ball pin, adjuster, locknut, clamp and fasteners. The previous seal aggregate ID pd.010 now denotes the upper O-ring; pd.027–030 enumerate the remaining seals and circlip. Four of each are nominal for the four cylinders. pd.031 is the separately identifiable ball pin. The tandem pump procedure confirms camshaft drive engagement, separate supply and return hoses, sealing interface and distinct upper M8/lower M6 mounting screws (pd.032–033). Their exact counts are unresolved; pd.024 is a non-additive family record. The tandem housing is now partial because the modeled shell does not represent the complete fuel/vacuum pump. Supplier internals remain unresolved; the workshop manual prohibits disassembling the pump in service.
+At v2.2, 53 rows had explicit evidence; 16 rows had 17 OEM references. The BMM injector workshop illustration identifies three O-rings, heat-protection seal, circlip, ball pin, adjuster, locknut, clamp and fasteners. The previous seal aggregate ID pd.010 now denotes the upper O-ring; pd.027–030 enumerate the remaining seals and circlip. Four of each are nominal for the four cylinders. pd.031 is the separately identifiable ball pin. The tandem pump procedure confirms camshaft drive engagement, separate supply and return hoses, sealing interface and distinct upper M8/lower M6 mounting screws (pd.032–033). Their exact counts are unresolved; pd.024 is a non-additive family record. The tandem housing is now partial because the modeled shell does not represent the complete fuel/vacuum pump. Supplier internals remain unresolved; the workshop manual prohibits disassembling the pump in service.
 
 Injector 038130073BQ and tandem gasket 038145215 are BMM-listed supplier cross-references, not VIN-verified fitment. Injector 038130073BK and pump 038145209Q are candidates only; no supersession relationship is asserted. Assembly numbers are not component housing numbers.
 
 CI #124 on v2.1 had 372 passed and one failed: Python isupper() rejects digit-only OEM identifiers. The validator now uses ASCII uppercase alphanumeric fullmatch, accepting digit-only identifiers without accepting lowercase or punctuation. Build, all collision shards and both equivalence jobs passed in #124; assemble/deploy skipped. New full CI required; no geometry or audit changes.
+
+## Catalog v2.3 — timing drive and coolant pump
+
+261 inventory rows, 74 with evidence, 17 with 20 OEM cross-references; all 91 mesh keys retained. The BMM timing workshop overview identifies four separate guards (positions 3, 5, 6, 15), eccentric tensioner (9), cam sprocket (11), hub and Hall sensor G40 rotor (13), rubber grommet (16), coolant pump and O-ring (19, 18), guide pulley (21), crank sprocket (22), and fasteners. The pump procedure independently establishes pump body, seal and mounting fasteners. Added hub bolt, integral sensor rotor, rear guard grommet and engine support fastener family. Rotor is part of the hub, not an extra service assembly. Engine support changes at March 2007, so exact fastener applicability is unresolved. Supplier pump internals and exact tooth count remain unresolved.
+
+### Timing belt discrepancy
+
+| Parameter | Model (estimated, v0.10) | BMM-listed aftermarket reference |
+| --- | ---: | ---: |
+| Teeth | 104 | 120 |
+| Width (mm) | 25 | 30 |
+| Pitch (mm) | 9.525 | 9.525 |
+| Nominal pitch length (mm) | 990.6 | 1143 |
+
+The SKF VKMT 01142 and 120 HTDP 30 cross-reference pages support the replacement belt dimensions; the latter lists BMM applications. OE 038109119L/P/S are candidate cross-references, not verified VIN-specific or supersession relationships. Nominal pitch length is derived, not measured. The belt mapping is now partial. The current solver and physical assembly are unchanged. Future geometry work must independently verify actual sprocket and pump tooth counts, cover/mount envelope and belt route; then solve tensioner location, synchronize viewer, audit, exports and kinematics and retain the existing full collision gate. Do not simply increase belt length or stretch the path. See [timing-drive-spec.md](timing-drive-spec.md). This is a catalog correction, not authorization for a new geometry stage or v0.14.
