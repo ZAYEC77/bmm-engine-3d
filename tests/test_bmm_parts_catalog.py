@@ -1,6 +1,7 @@
 """Catalog integrity checks without loading CadQuery or generating geometry."""
 import ast
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,7 +59,7 @@ def test_catalog_evidence_and_oem_references():
         for ref in p.get("oem_references", []):
             assert ref["source_id"] in source_ids
             assert ref["locator"].strip()
-            assert ref["number"].isalnum() and ref["number"].isupper()
+            assert re.fullmatch(r"[A-Z0-9]+", ref["number"])
             assert type(ref["quantity"]) is int and ref["quantity"] > 0
             assert ref["confidence"] in {"candidate", "engine_code_match"}
             assert ref["scope"] in {"component", "assembly_containing_component"}
