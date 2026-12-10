@@ -1,6 +1,7 @@
 """Catalog integrity checks without loading CadQuery or generating geometry."""
 import ast
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -8,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_catalog_integrity():
     catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
-    assert catalog["schema_version"] == 1
+    assert catalog["schema_version"] == 3
     parts = catalog["parts"]
     ids = [p["id"] for p in parts]
     assert len(ids) == len(set(ids))
@@ -44,3 +45,239 @@ def test_catalog_covers_export_color_registry():
     catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
     mapped = {k for p in catalog["parts"] for k in p["mesh_keys"]}
     assert mapped == keys, {"unknown": sorted(mapped - keys), "unmapped": sorted(keys - mapped)}
+
+
+def test_catalog_evidence_and_oem_references():
+    catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
+    source_ids = [s["id"] for s in catalog["sources"]]
+    assert len(source_ids) == len(set(source_ids))
+    for p in catalog["parts"]:
+        for e in p.get("evidence", []):
+            assert e["source_id"] in source_ids
+            assert e["locator"].strip()
+            assert e["claim"] in {"component_presence", "oem_cross_reference"}
+        for ref in p.get("oem_references", []):
+            assert ref["source_id"] in source_ids
+            assert ref["locator"].strip()
+            assert re.fullmatch(r"[A-Z0-9]+", ref["number"])
+            assert type(ref["quantity"]) is int and ref["quantity"] > 0
+            assert ref["confidence"] in {"candidate", "engine_code_match"}
+            assert ref["scope"] in {"component", "assembly_containing_component"}
+
+
+def test_bmm_dual_valve_springs():
+    parts = {p["id"]: p for p in json.loads(
+        (ROOT / "specs/bmm-parts.json").read_text())["parts"]}
+    outer, inner = parts["head.012"], parts["head.027"]
+    assert outer["quantity"] == inner["quantity"] == 8
+    assert outer["status"] == "partial"
+    assert outer["mesh_keys"] == ["valve_spring"]
+    assert inner["status"] == "unmapped"
+    assert not inner["mesh_keys"]
+
+
+def test_bmm_pd_seals_and_ball_pin():
+    parts = {p["id"]: p for p in json.loads(
+        (ROOT / "specs/bmm-parts.json").read_text())["parts"]}
+    for part_id in ("pd.010", "pd.027", "pd.028", "pd.029", "pd.030", "pd.031"):
+        p = parts[part_id]
+        assert p["quantity"] == 4
+        assert p["status"] == "unmapped"
+        assert not p["mesh_keys"]
+        assert any(e["source_id"] == "bmm_pd_service" for e in p["evidence"])
+    assert parts["pd.018"]["status"] == "partial"
+    assert parts["pd.018"]["mesh_keys"] == ["tandem_pump_housing"]
+    assert parts["pd.024"]["quantity"] is None
+    for part_id in ("pd.032", "pd.033"):
+        assert parts[part_id]["quantity"] is None
+
+
+def test_bmm_timing_catalog_reference():
+    catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
+    parts = {p["id"]: p for p in catalog["parts"]}
+    source_ids = {s["id"] for s in catalog["sources"]}
+    belt = parts["timing.006"]
+    dims = belt["reference_dimensions"]
+    assert dims["teeth"] == 120 and dims["width_mm"] == 30
+    assert abs(dims["teeth"] * dims["pitch_mm"] - dims["pitch_length_mm"]) < 1e-8
+    assert set(dims["source_ids"]) <= source_ids
+    assert belt["status"] == "partial"
+    assert belt["mesh_keys"] == ["timing_belt"]
+    for part_id in ("timing.012", "timing.013", "timing.014", "timing.015",
+                    "timing.022", "timing.023", "timing.024"):
+        p = parts[part_id]
+        assert p["quantity"] == 1
+        assert p["status"] == "unmapped"
+        assert any(e["source_id"] == "bmm_timing_service" for e in p["evidence"])
+
+
+def test_cranktrain_piston_variants_and_supplier_evidence():
+    catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
+    parts = {p["id"]: p for p in catalog["parts"]}
+    sources = {s["id"] for s in catalog["sources"]}
+    for p in parts.values():
+        for ref in p.get("supplier_references", []):
+            assert ref["source_id"] in sources
+            assert ref["manufacturer"].strip()
+            assert re.fullmatch(r"[A-Z0-9]+", ref["number"])
+            assert ref["quantity"] is None or (
+                type(ref["quantity"]) is int and ref["quantity"] > 0
+            )
+            assert ref["confidence"] in {"candidate", "engine_code_match"}
+            assert ref["locator"].strip()
+        if "reference_dimensions" in p:
+            assert set(p["reference_dimensions"]["source_ids"]) <= sources
+            assert p["reference_dimensions"]["source_ids"]
+    variants = [parts["block.006"], parts["block.034"]]
+    assert sum(p["quantity"] for p in variants) == 4
+    for p, number in zip(variants, ("0280600", "0280700")):
+        assert p["quantity"] == 2
+        assert p["status"] == "partial"
+        assert p["mesh_keys"] == ["piston"]
+        assert p["supplier_references"][0]["number"] == number
+        assert p["reference_dimensions"]["compression_height_mm"] == 45.8
+    assert parts["block.031"]["quantity"] == 4
+    assert parts["block.031"]["status"] == "unmapped"
+
+
+def test_lubrication_reference_inventory():
+    catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
+    parts = {p["id"]: p for p in catalog["parts"]}
+    assert parts["oil.012"]["reference_dimensions"]["teeth"] == 23
+    chain = parts["oil.013"]
+    assert chain["reference_dimensions"]["links"] == 46
+    assert chain["status"] == "partial"
+    assert chain["mesh_keys"] == ["oil_drive_chain"]
+    assert parts["oil.018"]["reference_dimensions"]["opening_pressure_bar"] == 12
+    assert parts["block.032"]["reference_dimensions"]["opening_pressure_bar"] == [2.5, 3.2]
+    assert parts["oil.030"]["reference_dimensions"]["nominal_switch_pressure_bar"] == 0.7
+    assert parts["oil.033"]["quantity"] == 2
+    for part_id in ("oil.033", "oil.035", "oil.039"):
+        assert parts[part_id]["status"] == "unmapped"
+        assert parts[part_id]["evidence"]
+    assert parts["oil.002"]["status"] == "partial"
+    assert parts["oil.002"]["mesh_keys"] == ["oil_sump_gasket"]
+
+
+def test_bmm_turbo_egr_and_vacuum_inventory():
+    catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
+    parts = {p["id"]: p for p in catalog["parts"]}
+    manifold, turbine = parts["air_exhaust.001"], parts["air_exhaust.002"]
+    assert manifold["mesh_keys"] == turbine["mesh_keys"] == [
+        "exhaust_manifold_turbine_housing"]
+    assert turbine["supplier_references"][0]["number"] == "GTB1646MV"
+    assert all(r["scope"] == "assembly_containing_component"
+               for r in turbine["oem_references"])
+    assert parts["air_exhaust.024"]["name"] == "EGR valve position sensor G212"
+    assert parts["air_exhaust.034"]["name"] == "EGR valve actuator motor V338"
+    assert parts["remote.026"]["name"] == "EGR cooler changeover solenoid N345"
+    for part_id in ("air_exhaust.024", "air_exhaust.033", "air_exhaust.034",
+                    "air_exhaust.039", "air_exhaust.040", "remote.026",
+                    "remote.044"):
+        p = parts[part_id]
+        assert p["status"] == "unmapped"
+        assert p["evidence"]
+    assert parts["remote.044"]["quantity"] == 2
+    assert parts["air_exhaust.016"]["quantity"] == 2
+
+
+def test_bmm_cooling_inventory_and_optional_vehicle_equipment():
+    catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
+    parts = {p["id"]: p for p in catalog["parts"]}
+    thermostat = parts["cooling.002"]
+    dims = thermostat["reference_dimensions"]
+    assert (dims["opening_temperature_c"], dims["fully_open_temperature_c"],
+            dims["min_stroke_mm"]) == (87, 102, 7)
+    assert any(r["number"] == "03G121113A" and
+               r["confidence"] == "engine_code_match"
+               for r in thermostat["oem_references"])
+    for part_id in ("cooling.005", "cooling.017", "remote.046",
+                    "remote.047", "remote.048"):
+        assert parts[part_id]["quantity"] == 1
+        assert parts[part_id]["evidence"]
+    for part_id in ("cooling.018", "remote.053", "remote.054"):
+        p = parts[part_id]
+        assert p["scope"] == "vehicle"
+        assert p["quantity"] is None
+        assert p["quantity_note"]
+    assert parts["remote.051"]["quantity"] == 2
+    assert parts["air_exhaust.028"]["quantity"] == 2
+
+
+def test_bmm_electrical_and_accessory_inventory():
+    catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
+    parts = {p["id"]: p for p in catalog["parts"]}
+    for part_id, code in (("remote.031", "G235"), ("remote.055", "G448"),
+                          ("remote.056", "G495"), ("remote.034", "G39"),
+                          ("remote.058", "G81"), ("remote.035", "J248"),
+                          ("remote.039", "J179")):
+        p = parts[part_id]
+        assert code in p["name"]
+        assert p["quantity"] == 1
+        assert any(e["source_id"] == "electrical" for e in p["evidence"])
+    assert parts["remote.064"]["quantity"] is None
+    assert parts["accessory.007"]["status"] == "partial"
+    assert parts["accessory.012"]["reference_dimensions"]["ribs"] == 6
+    assert parts["accessory.012"]["reference_dimensions"]["nominal_length_mm"] == 1050
+    assert all(r["scope"] == "assembly_containing_component"
+               for r in parts["accessory.010"]["oem_references"])
+
+
+def test_catalog_navigation_hierarchy_and_quantity_semantics():
+    catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
+    nodes = {n["id"]: n for n in catalog["nodes"]}
+    parts = {p["id"]: p for p in catalog["parts"]}
+    assert len(nodes) == len(catalog["nodes"])
+    assert not nodes.keys() & parts.keys()
+    for n in nodes.values():
+        assert n["kind"] in {"group", "assembly"}
+        assert "quantity" not in n and "mesh_keys" not in n
+        if n["kind"] == "group":
+            assert n["parent_id"] is None
+            assert n["id"] == "group." + n["group"]
+        else:
+            assert n["parent_id"] in nodes
+        seen = set()
+        cursor = n
+        while cursor is not None:
+            assert cursor["id"] not in seen
+            seen.add(cursor["id"])
+            assert cursor["group"] == n["group"]
+            cursor = nodes[cursor["parent_id"]] if cursor["parent_id"] else None
+    for p in parts.values():
+        assert nodes[p["parent_id"]]["group"] == p["group"]
+        assert p["part_kind"] in {"component", "component_family",
+                                  "integrated_component", "service_assembly",
+                                  "material_interface"}
+        assert p["quantity_basis"] == (
+            "unresolved" if p["quantity"] is None else "nominal_per_engine")
+        if p["quantity"] is None:
+            assert p["quantity_note"].strip()
+        applicability = p["applicability"]
+        assert applicability["status"] in {"reference_configuration",
+                                           "conditional", "variant_unresolved"}
+        if applicability["status"] != "reference_configuration":
+            assert applicability["condition"].strip()
+    assert parts["air_exhaust.001"]["parent_id"] == "assembly.turbo"
+    assert parts["air_exhaust.002"]["parent_id"] == "assembly.turbo"
+    assert parts["oil.002"]["part_kind"] == "material_interface"
+    assert parts["pd.024"]["part_kind"] == "component_family"
+    assert parts["remote.048"]["part_kind"] == "integrated_component"
+    assert parts["remote.053"]["applicability"]["status"] == "conditional"
+
+
+def test_factory_valve_dimensions_and_review_provenance():
+    catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
+    parts = {p["id"]: p for p in catalog["parts"]}
+    sources = {s["id"] for s in catalog["sources"]}
+    assert set(catalog["source_review"]["checked_source_ids"]) <= sources
+    for part_id, diameter, stem, length in (
+        ("head.009", 35.95, 6.980, 89.45),
+        ("head.010", 31.45, 6.965, 89.05),
+    ):
+        dims = parts[part_id]["reference_dimensions"]
+        assert (dims["head_diameter_mm"], dims["stem_diameter_mm"],
+                dims["length_mm"], dims["seat_angle_deg"]) == (
+                    diameter, stem, length, 45)
+        assert "bmm_valve_dimensions" in dims["source_ids"]
+    assert "bmm_chain_tecdoc" in parts["oil.013"]["reference_dimensions"]["source_ids"]
