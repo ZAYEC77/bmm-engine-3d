@@ -12,10 +12,11 @@ def fingerprint(root):
     h=hashlib.sha256()
     # Hash every tracked input except documentation. Conservative invalidation
     # includes tests/workflows and any future model inputs, not just known files.
+    # The HTML template is presentation-only; CI always renders it from geometry.json.
     paths=subprocess.check_output(['git','ls-files','-z'],cwd=root).split(b'\0')
     for raw in sorted(filter(None,paths)):
         name=raw.decode('utf-8')
-        if name.startswith('docs/') or name.endswith('.md'):
+        if name == 'viewer/template.html' or name.startswith('docs/') or name.endswith('.md'):
             continue
         path=root/name
         if not path.is_file():

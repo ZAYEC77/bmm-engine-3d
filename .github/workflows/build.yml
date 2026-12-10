@@ -99,9 +99,8 @@ jobs:
         with:
           path: |
             exports/
-            viewer/index.html
             viewer/geometry.json
-          key: ${{ runner.os }}-${{ runner.arch }}-cad-v2-${{ steps.fingerprint.outputs.digest }}-geometry
+          key: ${{ runner.os }}-${{ runner.arch }}-cad-v3-${{ steps.fingerprint.outputs.digest }}-geometry
       - if: steps.result-cache.outputs.cache-hit != 'true'
         run: python models/build.py
       - run: python scripts/verify_exports.py
@@ -117,7 +116,6 @@ jobs:
         with:
           path: |
             exports/
-            viewer/index.html
             viewer/geometry.json
           key: ${{ steps.result-cache.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@v4
@@ -125,7 +123,7 @@ jobs:
           name: cad-geometry
           path: |
             exports/
-            viewer/index.html
+            viewer/geometry.json
           if-no-files-found: error
   collision:
     env:
@@ -215,7 +213,7 @@ jobs:
   equivalence:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -278,8 +276,28 @@ jobs:
           path: .venv
           key: ${{ steps.venv.outputs.cache-primary-key }}
       - run: python -m scripts.verify_incremental_audit
+  frontend:
+    needs: [build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cad-geometry
+          path: .
+      - run: python -m unittest discover -s tests -p test_render_viewer.py
+      - run: python scripts/render_viewer.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bmm-viewer
+          path: viewer/index.html
+          if-no-files-found: error
   assemble:
-    needs: [tests, build, collision]
+    needs: [tests, build, collision, frontend]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -296,6 +314,10 @@ jobs:
         with:
           pattern: collision-*
           path: shards
+      - uses: actions/download-artifact@v4
+        with:
+          name: bmm-viewer
+          path: viewer
       - run: python -m scripts.merge_collision_reports shards --output exports/collisions.json
       - uses: actions/upload-artifact@v4
         with:

@@ -24,5 +24,4 @@ assert data['oil_flow']['edges'] and any(e['physical'] for e in data['oil_flow']
 assert any(not e['physical'] for e in data['oil_flow']['edges'])
 assert data['timing_path']['teeth']==104
 assert abs(data['timing_path']['length']-104*data['timing_path']['pitch'])<.01
-assert "__GEOMETRY__" not in (ROOT / "viewer/index.html").read_text()
-print("STEP, GLB and HTML smoke checks passed")
+print("STEP, GLB and geometry payload smoke checks passed")
