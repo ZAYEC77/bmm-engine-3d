@@ -1,6 +1,6 @@
 # BMM engineering parts catalog
 
-The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering inventory for the EA188 2.0 TDI PD BMM in the Octavia II reference installation. It is separate from the generated physical assembly BOM: 300 inventory rows are not 300 individual solids or OEM orderable parts.
+The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering inventory for the EA188 2.0 TDI PD BMM in the Octavia II reference installation. It is separate from the generated physical assembly BOM: 313 inventory rows are not 313 individual solids or OEM orderable parts.
 
 | Group | Rows |
 | --- | ---: |
@@ -12,10 +12,10 @@ The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering
 | Air and exhaust | 40 |
 | Cooling | 18 |
 | Accessories | 24 |
-| Vehicle systems | 54 |
-| Total | 300 |
+| Vehicle systems | 67 |
+| Total | 313 |
 
-Current: 76 represented, 20 partial, 204 unmapped; 91 distinct mesh keys. A shared mesh key can map to multiple inventory rows (e.g. intake/exhaust valves or the combined exhaust manifold/turbine casting). Do not sum these mappings to obtain physical instance counts. The existing 163-body assembly is unchanged.
+Current: 75 represented, 21 partial, 217 unmapped; 91 distinct mesh keys. A shared mesh key can map to multiple inventory rows (e.g. intake/exhaust valves or the combined exhaust manifold/turbine casting). Do not sum these mappings to obtain physical instance counts. The existing 163-body assembly is unchanged.
 
 ## Data contract
 
@@ -87,6 +87,16 @@ CI #142 on v2.5: tests, build, all four collision jobs, incremental-equivalence 
 
 ## Catalog v2.7 — cooling
 
-300 rows, 202 with explicit evidence, 36 with 46 OEM cross-references; all 91 mesh keys retained. BMM engine-side, body-side and coolant circuit workshop diagrams establish the thermostat (87 C initial opening, 102 C fully open, at least 7 mm stroke), G62 and G83 sensors, separate coolant pipes and distributor, V7 and V35 fans, integrated J293 controller, radiator hoses and sealing rings. Split former seal/clip, tank/cap and fan/shroud aggregates while retaining IDs. Added 16 rows; automatic transmission ATF cooler, auxiliary heater and its rear pipes have vehicle scope and unresolved conditional quantities. EGR cooler hoses are two in the dedicated diagram. Cabin heater and oil cooler are distinct heat exchangers. No claim of a complete modeled coolant circuit.
+At v2.7: 300 rows, 202 with explicit evidence, 36 with 46 OEM cross-references; all 91 mesh keys retained. BMM engine-side, body-side and coolant circuit workshop diagrams establish the thermostat (87 C initial opening, 102 C fully open, at least 7 mm stroke), G62 and G83 sensors, separate coolant pipes and distributor, V7 and V35 fans, integrated J293 controller, radiator hoses and sealing rings. Split former seal/clip, tank/cap and fan/shroud aggregates while retaining IDs. Added 16 rows; automatic transmission ATF cooler, auxiliary heater and its rear pipes have vehicle scope and unresolved conditional quantities. EGR cooler hoses are two in the dedicated diagram. Cabin heater and oil cooler are distinct heat exchangers. No claim of a complete modeled coolant circuit.
 
 EPC explicitly identifies BMM thermostat 03G121113A; independent supplier lists MAHLE TX10987D. BMM-listed supplier references include cylinder-head flange 03G121132B and thermostat cover 03L121121A. Candidate numbers: thermostat O-ring 038121119B, G83 06A919501A (EPC engine and PR-code labels conflict), pump assemblies 038121011J/JX (D7N row), coolant pipes 03G121065AA/AC (exact position and variant unresolved), expansion tank 1K0121407A and cap 3B0121321. Do not treat alternative references as simultaneous parts. Pump remains cataloged under timing to avoid duplicate count. No VIN verification or measured CAD geometry. CI #148 on previous HEAD was in progress when checked; latest CI required.
+
+## Catalog v2.8 — accessories and electrical equipment
+
+313 rows, 228 with evidence, 38 with 49 OEM cross-references; all 91 original mesh keys retained. The BMM electrical fitting overview identifies J248 ECU, J179 glow controller, G81 fuel temperature sender, G235/G507 upstream turbo, G448/G506 upstream DPF, G495/G527 downstream DPF, G39 lambda probe with Z19 heater, G450 pressure sensor, G28/G40 and G31/G42. Alternative designations do not denote extra sensors. Added 13 vehicle rows including the three-sensor split, fuel temperature sender, relay and fuse carrier, connector carrier, pedal inputs and warning lamp. The clutch sender is conditional on manual transmission; lambda heater and dual pedal channels are integrated components, not separate service assemblies. Injector solenoids N240–N243 and glow plugs Q10–Q13 are mapped to existing family records.
+
+BMM-listed accessory tensioner assembly references 03G903315C/D are alternatives; belt 03G903137B is a mixed-application candidate. A BMM with AC replacement kit specifies 6PK1050S (six ribs, nominal 1050 mm). Alternator pulley mapping is partial because the freewheel mechanism is not represented; kit guidance alone does not establish the exact original alternator/pulley variant. Alternator output, compressor model, starter, engine mount variants and many individual sensor numbers remain unresolved. No CAD changes.
+
+## End of first evidence pass (v2.1–v2.8)
+
+All eight planned research increments are documented. This is not a claim of exhaustive OEM coverage: 85 rows still lack explicit evidence and 275 lack OEM cross-references. Counts include integrated parts, alternatives and vehicle-specific equipment; do not interpret them as a physical BOM. Before merging, verify latest CI and review source links and locators, particularly shared-engine diagrams and mixed-application references. Future viewer integration and geometry corrections require separate changes. Existing roadmap and owner hold remain unchanged.
