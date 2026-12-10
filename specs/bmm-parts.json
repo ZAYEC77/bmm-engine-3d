@@ -225,6 +225,21 @@
       "id": "bmm_cooling_pipes",
       "url": "https://www.skoda-parts.com/catalog/octavia-2/spare-parts/engine/cooling/cooling-hoses-and-tubes-expansion-container-44.html?sort=partnr",
       "kind": "supplier_cross_reference"
+    },
+    {
+      "id": "bmm_accessory_belt",
+      "url": "https://www.onlinecarparts.co.uk/car-brands/spare-parts-skoda/octavia-1z3/20001/14410/v-ribbed-belt-kit.html",
+      "kind": "supplier_cross_reference"
+    },
+    {
+      "id": "bmm_accessory_tensioner",
+      "url": "https://www.skoda-parts.com/spare-part/03g903315d-belt-idler-tensioning-element-skoda-39228.html",
+      "kind": "supplier_cross_reference"
+    },
+    {
+      "id": "bmm_accessory_kit",
+      "url": "https://carpartregister.com/part/VKMA31022/",
+      "kind": "supplier_cross_reference"
     }
   ],
   "parts": [
@@ -1280,7 +1295,14 @@
       "name": "Glow plugs",
       "quantity": 4,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 19, 22 (Q10–Q13)",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "head.027",
@@ -1375,6 +1397,11 @@
         {
           "source_id": "bmm_pd_service",
           "locator": "diagram position 6",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 9",
           "claim": "component_presence"
         }
       ],
@@ -1485,7 +1512,14 @@
       "name": "Injector solenoid valves",
       "quantity": 4,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 9, N240–N243",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "pd.009",
@@ -1631,6 +1665,11 @@
           "source_id": "bmm_tandem_service",
           "locator": "Removal: central injector electrical plug",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 16",
+          "claim": "component_presence"
         }
       ]
     },
@@ -1667,6 +1706,11 @@
         {
           "source_id": "bmm_vacuum_service",
           "locator": "Position / diagram 9",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 15",
           "claim": "component_presence"
         }
       ],
@@ -3638,6 +3682,11 @@
           "source_id": "intake",
           "locator": "Position 5",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 1",
+          "claim": "component_presence"
         }
       ]
     },
@@ -3655,6 +3704,11 @@
         {
           "source_id": "intake",
           "locator": "Position 8",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 4",
           "claim": "component_presence"
         }
       ],
@@ -3701,6 +3755,11 @@
         {
           "source_id": "intake",
           "locator": "Position 8",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 4",
           "claim": "component_presence"
         }
       ]
@@ -3894,6 +3953,11 @@
         {
           "source_id": "intake",
           "locator": "Position 8",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 4",
           "claim": "component_presence"
         }
       ]
@@ -4156,6 +4220,11 @@
           "source_id": "electrical",
           "locator": "G62 fitting location, position 11",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 11",
+          "claim": "component_presence"
         }
       ]
     },
@@ -4359,6 +4428,11 @@
           "source_id": "bmm_cooling_engine",
           "locator": "Position 18",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 21",
+          "claim": "component_presence"
         }
       ],
       "oem_references": [
@@ -4461,9 +4535,17 @@
       "scope": "attached",
       "name": "Alternator pulley",
       "quantity": 1,
-      "status": "represented",
+      "status": "partial",
       "mesh_keys": [
         "alternator_pulley"
+      ],
+      "mapping_note": "Rigid schematic pulley; overrunning clutch applicability/geometry requires variant confirmation.",
+      "evidence": [
+        {
+          "source_id": "bmm_accessory_kit",
+          "locator": "Replacement kit specifies checking alternator freewheel clutch",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -4497,6 +4579,31 @@
       "status": "represented",
       "mesh_keys": [
         "accessory_tensioner_arm"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_accessory_tensioner",
+          "locator": "BMM-listed tensioning element assembly; internal construction not independently established",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "03G903315C",
+          "quantity": 1,
+          "source_id": "bmm_accessory_tensioner",
+          "locator": "BMM-listed tensioner assembly cross-reference",
+          "confidence": "engine_code_match",
+          "scope": "assembly_containing_component"
+        },
+        {
+          "number": "03G903315D",
+          "quantity": 1,
+          "source_id": "bmm_accessory_tensioner",
+          "locator": "BMM-listed tensioner assembly cross-reference",
+          "confidence": "engine_code_match",
+          "scope": "assembly_containing_component"
+        }
       ]
     },
     {
@@ -4508,6 +4615,13 @@
       "status": "represented",
       "mesh_keys": [
         "accessory_tensioner_roller"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_accessory_tensioner",
+          "locator": "BMM-listed tensioning element assembly; internal construction not independently established",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -4519,6 +4633,41 @@
       "status": "represented",
       "mesh_keys": [
         "accessory_belt"
+      ],
+      "reference_dimensions": {
+        "ribs": 6,
+        "nominal_length_mm": 1050,
+        "source_ids": [
+          "bmm_accessory_belt"
+        ],
+        "note": "Replacement belt 6PK1050S in BMM with AC kit; actual configuration and routing require VIN verification."
+      },
+      "evidence": [
+        {
+          "source_id": "bmm_accessory_belt",
+          "locator": "BMM ACR AC kit 6PK1050S",
+          "claim": "oem_cross_reference"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "03G903137B",
+          "quantity": 1,
+          "source_id": "bmm_accessory_kit",
+          "locator": "Mixed application belt kit OE cross-reference",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ],
+      "supplier_references": [
+        {
+          "manufacturer": "unspecified",
+          "number": "6PK1050S",
+          "quantity": 1,
+          "source_id": "bmm_accessory_belt",
+          "locator": "BMM with AC kit belt designation",
+          "confidence": "engine_code_match"
+        }
       ]
     },
     {
@@ -4576,7 +4725,14 @@
       "quantity": null,
       "quantity_note": "1 set",
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_accessory_tensioner",
+          "locator": "BMM-listed tensioning element assembly; internal construction not independently established",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "accessory.019",
@@ -4719,6 +4875,11 @@
           "source_id": "bmm_air_filter_service",
           "locator": "Position 2 (G70)",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 14",
+          "claim": "component_presence"
         }
       ]
     },
@@ -4816,7 +4977,14 @@
       "name": "Boost pressure and intake temperature sensor G31/G42",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 23",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.014",
@@ -4985,6 +5153,11 @@
           "source_id": "bmm_vacuum_service",
           "locator": "Position / diagram 6",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 12",
+          "claim": "component_presence"
         }
       ]
     },
@@ -5005,6 +5178,11 @@
         {
           "source_id": "bmm_egr_cooling",
           "locator": "Position 12",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 10",
           "claim": "component_presence"
         }
       ]
@@ -5083,8 +5261,8 @@
       "id": "remote.031",
       "group": "remote",
       "scope": "vehicle",
-      "name": "Exhaust temperature sensors",
-      "quantity": null,
+      "name": "Exhaust temperature sender G235 / G507 upstream turbo",
+      "quantity": 1,
       "status": "unmapped",
       "mesh_keys": [],
       "evidence": [
@@ -5092,8 +5270,14 @@
           "source_id": "bmm_turbo_service",
           "locator": "Position 20 (G235/G507 upstream of turbo)",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 8",
+          "claim": "component_presence"
         }
-      ]
+      ],
+      "mapping_note": "Former aggregate; G448/G506 and G495/G527 now remote.055/056. Alternative designations do not imply extra sensors."
     },
     {
       "id": "remote.032",
@@ -5102,7 +5286,14 @@
       "name": "DPF differential pressure sensor G450",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 7",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.033",
@@ -5117,19 +5308,34 @@
       "id": "remote.034",
       "group": "remote",
       "scope": "vehicle",
-      "name": "Exhaust oxygen sensor if equipped",
-      "quantity": null,
+      "name": "Lambda probe G39",
+      "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "quantity_note": "BMM workshop reference installation; confirm emissions equipment by VIN.",
+      "evidence": [
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 3",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.035",
       "group": "remote",
       "scope": "vehicle",
-      "name": "Engine ECU",
+      "name": "Engine ECU J248",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 5",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.036",
@@ -5147,7 +5353,14 @@
       "name": "Crank position sensor G28",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 17",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.038",
@@ -5162,6 +5375,11 @@
           "source_id": "bmm_head_service",
           "locator": "diagram position 14",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 20, 24",
+          "claim": "component_presence"
         }
       ]
     },
@@ -5169,10 +5387,17 @@
       "id": "remote.039",
       "group": "remote",
       "scope": "vehicle",
-      "name": "Glow plug control unit",
+      "name": "Automatic glow period control unit J179",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations F",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.040",
@@ -5412,6 +5637,217 @@
         {
           "source_id": "bmm_cooling_circuit",
           "locator": "Position 11",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "remote.055",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Exhaust temperature sender G448 / G506 upstream DPF",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 6",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "remote.056",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Exhaust temperature sender G495 / G527 downstream DPF",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 2",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "remote.057",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Lambda probe heater Z19",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "mapping_note": "Integrated heater in G39 probe; not an additional orderable probe.",
+      "evidence": [
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 3",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "remote.058",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Fuel temperature sender G81",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 18",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "remote.059",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Fuel pump relay J17",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations D",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "remote.060",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Terminal 30 supply relay J317",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations G",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "remote.061",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Terminal 15 supply relay J329",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations G",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "remote.062",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Accelerator pedal sender assembly G79 / G185",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "mapping_note": "Two sensor channels in one pedal assembly.",
+      "evidence": [
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations B",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "remote.063",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Brake pedal switches F / F63",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations C",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "remote.064",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Clutch position sender G476",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "quantity_note": "Manual transmission configuration only.",
+      "evidence": [
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations E",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "remote.065",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Engine electronics warning lamp K149",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations A",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "remote.066",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Engine compartment relay and fuse carrier",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations G",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "remote.067",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Partition wall sensor connector carrier",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "electrical",
+          "locator": "BMM fitting locations 13",
           "claim": "component_presence"
         }
       ]
