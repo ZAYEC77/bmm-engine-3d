@@ -264,3 +264,20 @@ def test_catalog_navigation_hierarchy_and_quantity_semantics():
     assert parts["pd.024"]["part_kind"] == "component_family"
     assert parts["remote.048"]["part_kind"] == "integrated_component"
     assert parts["remote.053"]["applicability"]["status"] == "conditional"
+
+
+def test_factory_valve_dimensions_and_review_provenance():
+    catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
+    parts = {p["id"]: p for p in catalog["parts"]}
+    sources = {s["id"] for s in catalog["sources"]}
+    assert set(catalog["source_review"]["checked_source_ids"]) <= sources
+    for part_id, diameter, stem, length in (
+        ("head.009", 35.95, 6.980, 89.45),
+        ("head.010", 31.45, 6.965, 89.05),
+    ):
+        dims = parts[part_id]["reference_dimensions"]
+        assert (dims["head_diameter_mm"], dims["stem_diameter_mm"],
+                dims["length_mm"], dims["seat_angle_deg"]) == (
+                    diameter, stem, length, 45)
+        assert "bmm_valve_dimensions" in dims["source_ids"]
+    assert "bmm_chain_tecdoc" in parts["oil.013"]["reference_dimensions"]["source_ids"]
