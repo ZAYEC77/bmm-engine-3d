@@ -157,3 +157,25 @@ def test_lubrication_reference_inventory():
         assert parts[part_id]["evidence"]
     assert parts["oil.002"]["status"] == "partial"
     assert parts["oil.002"]["mesh_keys"] == ["oil_sump_gasket"]
+
+
+def test_bmm_turbo_egr_and_vacuum_inventory():
+    catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
+    parts = {p["id"]: p for p in catalog["parts"]}
+    manifold, turbine = parts["air_exhaust.001"], parts["air_exhaust.002"]
+    assert manifold["mesh_keys"] == turbine["mesh_keys"] == [
+        "exhaust_manifold_turbine_housing"]
+    assert turbine["supplier_references"][0]["number"] == "GTB1646MV"
+    assert all(r["scope"] == "assembly_containing_component"
+               for r in turbine["oem_references"])
+    assert parts["air_exhaust.024"]["name"] == "EGR valve position sensor G212"
+    assert parts["air_exhaust.034"]["name"] == "EGR valve actuator motor V338"
+    assert parts["remote.026"]["name"] == "EGR cooler changeover solenoid N345"
+    for part_id in ("air_exhaust.024", "air_exhaust.033", "air_exhaust.034",
+                    "air_exhaust.039", "air_exhaust.040", "remote.026",
+                    "remote.044"):
+        p = parts[part_id]
+        assert p["status"] == "unmapped"
+        assert p["evidence"]
+    assert parts["remote.044"]["quantity"] == 2
+    assert parts["air_exhaust.016"]["quantity"] == 2
