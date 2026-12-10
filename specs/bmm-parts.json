@@ -150,6 +150,46 @@
       "id": "bmm_filter_mann_dims",
       "url": "https://shop.actualarticle.co.uk/offer/e91a23be20bb2585eec3534b946cd65a",
       "kind": "supplier_cross_reference"
+    },
+    {
+      "id": "bmm_turbo_service",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/exhaust_turbocharger_g-charger/charge-air_system_with_exhaust_gas_turbocharger_part_2/removing_and_installing_exhaust_gas_turbocharger_for_engine_with_engine_identification_characters_bmm/",
+      "kind": "workshop_manual"
+    },
+    {
+      "id": "bmm_vacuum_service",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/exhaust_turbocharger_g-charger/charge-air_system_with_exhaust_gas_turbocharger_part_1/connection_diagram_for_vacuum_hoses_for_engine_with_engine_identification_characters_bmm/",
+      "kind": "workshop_manual"
+    },
+    {
+      "id": "bmm_egr_service",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/exhaust_system/exhaust_gas_recirculation_system/removing_and_installing_parts_of_the_exhaust_gas_recirculation_system_for_engine_with_engine_identification_characters_bmm/",
+      "kind": "workshop_manual"
+    },
+    {
+      "id": "bmm_turbo_garrett",
+      "url": "https://darksidedevelopments.com/products/garrett-gtb1646mv-turbocharger-for-2-0-tdi-8v-bmm-bmp.html",
+      "kind": "supplier_cross_reference"
+    },
+    {
+      "id": "bmm_turbo_skoda",
+      "url": "https://www.skoda-parts.com/spare-part/03g253010x-turbocharger-2-0tdi-103kw-garrett-24690.html",
+      "kind": "supplier_cross_reference"
+    },
+    {
+      "id": "bmm_egr_valve",
+      "url": "https://www.skoda-parts.com/spare-part/03g131501n-egr-valve-1-4tdi-1-9tdi-2-0tdi-skoda-14381.html",
+      "kind": "supplier_cross_reference"
+    },
+    {
+      "id": "bmm_egr_cooler",
+      "url": "https://www.skoda-parts.com/spare-part/03g131512ad-flue-gas-return-cooler-skoda-16967.html",
+      "kind": "supplier_cross_reference"
+    },
+    {
+      "id": "bmm_air_filter_service",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/fuel_preparation_system_diesel_injection/repairing_diesel_direct_injection_system/removing_and_installing_air_filter_for_engine_with_engine_identification_characters_bmm/",
+      "kind": "workshop_manual"
     }
   ],
   "parts": [
@@ -1575,6 +1615,11 @@
         {
           "source_id": "bmm_tandem_service",
           "locator": "Removal: pump assembly from cylinder head",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_vacuum_service",
+          "locator": "Position / diagram 9",
           "claim": "component_presence"
         }
       ],
@@ -3127,7 +3172,15 @@
       "status": "partial",
       "mesh_keys": [
         "exhaust_manifold_turbine_housing"
-      ]
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_turbo_service",
+          "locator": "Position 10 (combined turbo/manifold)",
+          "claim": "component_presence"
+        }
+      ],
+      "mapping_note": "Combined turbo and exhaust manifold replaced as one service assembly; shared CAD casting key."
     },
     {
       "id": "air_exhaust.002",
@@ -3138,6 +3191,79 @@
       "status": "partial",
       "mesh_keys": [
         "exhaust_manifold_turbine_housing"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_turbo_service",
+          "locator": "Position 10 (combined turbo/manifold)",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_turbo_garrett",
+          "locator": "GTB1646MV and VW cross-references, Octavia BMM",
+          "claim": "oem_cross_reference"
+        }
+      ],
+      "mapping_note": "Combined turbo and exhaust manifold replaced as one service assembly; shared CAD casting key.",
+      "oem_references": [
+        {
+          "number": "03G253010",
+          "quantity": 1,
+          "source_id": "bmm_turbo_garrett",
+          "locator": "BMM-listed Garrett GTB1646MV complete turbo/manifold cross-reference; variant not VIN established",
+          "confidence": "engine_code_match",
+          "scope": "assembly_containing_component"
+        },
+        {
+          "number": "03G253014N",
+          "quantity": 1,
+          "source_id": "bmm_turbo_garrett",
+          "locator": "BMM-listed Garrett GTB1646MV complete turbo/manifold cross-reference; variant not VIN established",
+          "confidence": "engine_code_match",
+          "scope": "assembly_containing_component"
+        },
+        {
+          "number": "03G253016H",
+          "quantity": 1,
+          "source_id": "bmm_turbo_garrett",
+          "locator": "BMM-listed Garrett GTB1646MV complete turbo/manifold cross-reference; variant not VIN established",
+          "confidence": "engine_code_match",
+          "scope": "assembly_containing_component"
+        },
+        {
+          "number": "03G253019L",
+          "quantity": 1,
+          "source_id": "bmm_turbo_garrett",
+          "locator": "BMM-listed Garrett GTB1646MV complete turbo/manifold cross-reference; variant not VIN established",
+          "confidence": "engine_code_match",
+          "scope": "assembly_containing_component"
+        },
+        {
+          "number": "03G253016M",
+          "quantity": 1,
+          "source_id": "bmm_turbo_garrett",
+          "locator": "BMM-listed Garrett GTB1646MV complete turbo/manifold cross-reference; variant not VIN established",
+          "confidence": "engine_code_match",
+          "scope": "assembly_containing_component"
+        },
+        {
+          "number": "03G253010X",
+          "quantity": 1,
+          "source_id": "bmm_turbo_skoda",
+          "locator": "BMM-listed complete turbo assembly; supplier cross-reference",
+          "confidence": "engine_code_match",
+          "scope": "assembly_containing_component"
+        }
+      ],
+      "supplier_references": [
+        {
+          "manufacturer": "Garrett",
+          "number": "GTB1646MV",
+          "quantity": 1,
+          "source_id": "bmm_turbo_garrett",
+          "locator": "Supplier model designation; BMM listed",
+          "confidence": "engine_code_match"
+        }
       ]
     },
     {
@@ -3195,7 +3321,8 @@
       "status": "partial",
       "mesh_keys": [
         "turbo_vnt_ring"
-      ]
+      ],
+      "mapping_note": "Schematic VNT ring only; Garrett reference does not establish actual vane count, dimensions or linkage geometry."
     },
     {
       "id": "air_exhaust.008",
@@ -3206,7 +3333,15 @@
       "status": "represented",
       "mesh_keys": [
         "turbo_vacuum_actuator"
-      ]
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_turbo_service",
+          "locator": "Position 5",
+          "claim": "component_presence"
+        }
+      ],
+      "mapping_note": "Vacuum actuator is part of the turbo assembly according to BMM service overview; not separately replaceable in that procedure."
     },
     {
       "id": "air_exhaust.009",
@@ -3223,6 +3358,11 @@
           "source_id": "pd20_oil_filter_service",
           "locator": "Position 12",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_turbo_service",
+          "locator": "Position 4",
+          "claim": "component_presence"
         }
       ]
     },
@@ -3235,6 +3375,13 @@
       "status": "represented",
       "mesh_keys": [
         "turbo_oil_return_line"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_turbo_service",
+          "locator": "Position 19 (return line support), 17–18 (connection)",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -3246,6 +3393,13 @@
       "status": "represented",
       "mesh_keys": [
         "turbo_support"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_turbo_service",
+          "locator": "Position 19",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -3280,6 +3434,11 @@
           "source_id": "pd20_oil_filter_service",
           "locator": "Position 13",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_turbo_service",
+          "locator": "Position 17–18",
+          "claim": "component_presence"
         }
       ]
     },
@@ -3297,9 +3456,17 @@
       "group": "air_exhaust",
       "scope": "core",
       "name": "Turbo heat shield",
-      "quantity": null,
+      "quantity": 2,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "quantity_note": "Two shield positions 3 and 21 in BMM turbo overview.",
+      "evidence": [
+        {
+          "source_id": "bmm_turbo_service",
+          "locator": "Position 3, 21",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "air_exhaust.017",
@@ -3310,6 +3477,13 @@
       "status": "represented",
       "mesh_keys": [
         "intake_manifold"
+      ],
+      "evidence": [
+        {
+          "source_id": "intake",
+          "locator": "Position 2",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -3321,6 +3495,13 @@
       "status": "represented",
       "mesh_keys": [
         "intake_manifold_gasket"
+      ],
+      "evidence": [
+        {
+          "source_id": "intake",
+          "locator": "Position 1",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -3332,6 +3513,13 @@
       "status": "represented",
       "mesh_keys": [
         "intake_flap_housing"
+      ],
+      "evidence": [
+        {
+          "source_id": "intake",
+          "locator": "Position 5 (V157 assembly)",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -3343,6 +3531,13 @@
       "status": "represented",
       "mesh_keys": [
         "intake_flap_disc"
+      ],
+      "evidence": [
+        {
+          "source_id": "intake",
+          "locator": "Position 5 (shutdown flap function)",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -3352,7 +3547,14 @@
       "name": "Intake flap motor V157",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "intake",
+          "locator": "Position 5",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "air_exhaust.022",
@@ -3363,6 +3565,24 @@
       "status": "partial",
       "mesh_keys": [
         "egr_valve_and_pipe"
+      ],
+      "evidence": [
+        {
+          "source_id": "intake",
+          "locator": "Position 8",
+          "claim": "component_presence"
+        }
+      ],
+      "mapping_note": "Shared schematic EGR mesh; conical valve tappet, G212 and V338 not modeled.",
+      "oem_references": [
+        {
+          "number": "03G131501N",
+          "quantity": 1,
+          "source_id": "bmm_egr_valve",
+          "locator": "BMM-listed electrical EGR assembly",
+          "confidence": "engine_code_match",
+          "scope": "assembly_containing_component"
+        }
       ]
     },
     {
@@ -3374,17 +3594,31 @@
       "status": "partial",
       "mesh_keys": [
         "egr_valve_and_pipe"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_turbo_service",
+          "locator": "Position 14",
+          "claim": "component_presence"
+        }
       ]
     },
     {
       "id": "air_exhaust.024",
       "group": "air_exhaust",
       "scope": "core",
-      "name": "EGR position sensor G212 and motor V338",
-      "quantity": null,
-      "quantity_note": "1 set",
+      "name": "EGR valve position sensor G212",
+      "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "mapping_note": "Former combined sensor and motor row; motor now air_exhaust.034. Both integral to valve assembly.",
+      "evidence": [
+        {
+          "source_id": "intake",
+          "locator": "Position 8",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "air_exhaust.025",
@@ -3393,17 +3627,41 @@
       "name": "EGR cooler",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "intake",
+          "locator": "Position 10",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "03G131512AD",
+          "quantity": 1,
+          "source_id": "bmm_egr_cooler",
+          "locator": "BMM-listed EGR cooler assembly",
+          "confidence": "engine_code_match",
+          "scope": "assembly_containing_component"
+        }
+      ]
     },
     {
       "id": "air_exhaust.026",
       "group": "air_exhaust",
       "scope": "core",
-      "name": "EGR cooler bypass flap and actuator",
-      "quantity": null,
-      "quantity_note": "1 set",
+      "name": "EGR cooler bypass flap",
+      "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "mapping_note": "Former flap/actuator aggregate; actuator now air_exhaust.040.",
+      "evidence": [
+        {
+          "source_id": "bmm_vacuum_service",
+          "locator": "Position / diagram 14",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "air_exhaust.027",
@@ -3412,7 +3670,19 @@
       "name": "EGR pipe and cooler gaskets",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_turbo_service",
+          "locator": "Position 13",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "intake",
+          "locator": "Position 9",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "air_exhaust.028",
@@ -3427,10 +3697,18 @@
       "id": "air_exhaust.029",
       "group": "air_exhaust",
       "scope": "core",
-      "name": "Exhaust outlet gasket or clamp",
+      "name": "Turbo to DPF outlet gasket",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "mapping_note": "Former gasket/clamp aggregate; clamp now air_exhaust.039.",
+      "evidence": [
+        {
+          "source_id": "bmm_turbo_service",
+          "locator": "Position 7",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "air_exhaust.030",
@@ -3439,7 +3717,175 @@
       "name": "Intake and EGR fasteners",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "intake",
+          "locator": "Position 7, 13",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "air_exhaust.031",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Intake manifold support",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "intake",
+          "locator": "Position 4",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "air_exhaust.032",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Intake flap / manifold sealing ring",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "intake",
+          "locator": "Position 3",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "air_exhaust.033",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "EGR valve conical tappet",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_egr_service",
+          "locator": "Introductory note: conical valve tappet",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "air_exhaust.034",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "EGR valve actuator motor V338",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "intake",
+          "locator": "Position 8",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "air_exhaust.035",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Turbo oil return O-ring",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_turbo_service",
+          "locator": "Position 17",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "air_exhaust.036",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Turbo oil return hollow screw",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_turbo_service",
+          "locator": "Position 18",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "air_exhaust.037",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Turbo suction hose support",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_turbo_service",
+          "locator": "Position 22",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "air_exhaust.038",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Turbo heat shield support",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_turbo_service",
+          "locator": "Position 2",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "air_exhaust.039",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "Turbo to DPF clamp",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_turbo_service",
+          "locator": "Position 9",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "air_exhaust.040",
+      "group": "air_exhaust",
+      "scope": "core",
+      "name": "EGR cooler vacuum actuator",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_vacuum_service",
+          "locator": "Position / diagram 14",
+          "claim": "component_presence"
+        }
+      ],
+      "mapping_note": "Workshop specifies replacing with EGR cooler; not an additional separately orderable assembly."
     },
     {
       "id": "cooling.001",
@@ -3837,6 +4283,13 @@
       "status": "represented",
       "mesh_keys": [
         "air_filter_box"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_vacuum_service",
+          "locator": "Position / diagram 7",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -3870,6 +4323,13 @@
       "status": "represented",
       "mesh_keys": [
         "air_filter_to_turbo_duct"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_vacuum_service",
+          "locator": "Position / diagram 3",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -3881,6 +4341,13 @@
       "status": "partial",
       "mesh_keys": [
         "air_filter_to_turbo_duct"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_air_filter_service",
+          "locator": "Position 2 (G70)",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -3901,6 +4368,13 @@
       "status": "represented",
       "mesh_keys": [
         "intercooler_core"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_vacuum_service",
+          "locator": "Position / diagram 2",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -3945,6 +4419,13 @@
       "status": "represented",
       "mesh_keys": [
         "charge_pipe_cold"
+      ],
+      "evidence": [
+        {
+          "source_id": "intake",
+          "locator": "Position 6",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -4067,7 +4548,14 @@
       "name": "Vacuum reservoir",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_vacuum_service",
+          "locator": "Position / diagram 12",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.025",
@@ -4076,25 +4564,52 @@
       "name": "Turbo control solenoid N75",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_vacuum_service",
+          "locator": "Position / diagram 6",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.026",
       "group": "remote",
       "scope": "vehicle",
-      "name": "EGR cooler control solenoid",
-      "quantity": null,
+      "name": "EGR cooler changeover solenoid N345",
+      "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_vacuum_service",
+          "locator": "Position / diagram 8",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.027",
       "group": "remote",
       "scope": "vehicle",
-      "name": "Vacuum lines and check valves",
+      "name": "Vacuum lines and hoses",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "mapping_note": "Non-return valves split into remote.044.",
+      "evidence": [
+        {
+          "source_id": "bmm_turbo_service",
+          "locator": "Position 6",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_vacuum_service",
+          "locator": "Position / diagram Vacuum connection diagram",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.028",
@@ -4119,7 +4634,14 @@
       "name": "Diesel particulate filter",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_turbo_service",
+          "locator": "Position 8–9",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.030",
@@ -4128,7 +4650,14 @@
       "name": "Exhaust downpipe",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_vacuum_service",
+          "locator": "Position / diagram 13",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.031",
@@ -4137,7 +4666,14 @@
       "name": "Exhaust temperature sensors",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_turbo_service",
+          "locator": "Position 20 (G235/G507 upstream of turbo)",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.032",
@@ -4244,6 +4780,38 @@
       "quantity": null,
       "status": "unmapped",
       "mesh_keys": []
+    },
+    {
+      "id": "remote.043",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Brake servo unit",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_vacuum_service",
+          "locator": "Position / diagram 5",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "remote.044",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Vacuum non-return valves",
+      "quantity": 2,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_vacuum_service",
+          "locator": "Position / diagram 4, 16",
+          "claim": "component_presence"
+        }
+      ]
     }
   ]
 }
