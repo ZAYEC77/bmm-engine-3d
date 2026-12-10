@@ -174,3 +174,32 @@ def test_accessory_bracket_mounting_land(sx,sz):
     assert overlap(q,block())<=.001
     assert q.val().isValid()
     assert len(q.solids().vals())==1
+
+
+@pytest.mark.parametrize("sx", (-1,1))
+@pytest.mark.parametrize("sz", (-1,1))
+def test_oil_filter_mount_corner_and_land(sx,sz):
+    from models.build import oil_filter_adapter, LM
+    q=oil_filter_adapter()
+    x=LM['filter_xy'][0]
+    corner=box(.2,.5,.2,(x+sx*30.85,-95.5,40+sz*22.85))
+    land=box(1,.5,1,(x+sx*28,-95.5,40+sz*20))
+    assert overlap(q,corner)<=.001
+    assert overlap(q,land)==pytest.approx(volume(land),rel=1e-6)
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+    assert overlap(q,block())<=.001
+
+
+@pytest.mark.parametrize("offset_key", ("filter_feed_x_offset","filter_return_x_offset"))
+def test_oil_filter_mount_retains_port_and_surrounding_land(offset_key):
+    from models.build import oil_filter_adapter, LM, cyl
+    q=oil_filter_adapter()
+    x=LM['filter_xy'][0]+LM[offset_key]
+    z=LM['filter_bottom']
+    r=LM['filter_port_radius']
+    # Probe the adapter side of the mating plane and the local annulus.
+    lumen=cyl(r-.1,.5,(x,-95.5,z),'y')
+    annulus=cyl(r+1,.5,(x,-95.5,z),'y').cut(cyl(r+.1,1,(x,-95.5,z),'y'))
+    assert overlap(q,lumen)<=.001
+    assert overlap(q,annulus)==pytest.approx(volume(annulus),rel=1e-6)
