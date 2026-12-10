@@ -1638,8 +1638,10 @@ def ac_compressor_pulley():
 
 @cached_shape
 def accessory_mount_bracket():
-    # Flat side of block skirt at Y=95, two pads at unit ears.
-    return box(24,10,148,(-150,-100,0))
+    # Radiator-side skirt contact at Y=-95. Retain the original bracket
+    # envelope and continuous rear mounting face; soften only the four
+    # longitudinal edges parallel to Y, away from the planar contact core.
+    return box(24,10,148,(-150,-100,0)).edges('|Y').fillet(2)
 
 def accessory_belt_layout():
     v=AM
