@@ -202,3 +202,22 @@ def test_bmm_cooling_inventory_and_optional_vehicle_equipment():
         assert p["quantity_note"]
     assert parts["remote.051"]["quantity"] == 2
     assert parts["air_exhaust.028"]["quantity"] == 2
+
+
+def test_bmm_electrical_and_accessory_inventory():
+    catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
+    parts = {p["id"]: p for p in catalog["parts"]}
+    for part_id, code in (("remote.031", "G235"), ("remote.055", "G448"),
+                          ("remote.056", "G495"), ("remote.034", "G39"),
+                          ("remote.058", "G81"), ("remote.035", "J248"),
+                          ("remote.039", "J179")):
+        p = parts[part_id]
+        assert code in p["name"]
+        assert p["quantity"] == 1
+        assert any(e["source_id"] == "electrical" for e in p["evidence"])
+    assert parts["remote.064"]["quantity"] is None
+    assert parts["accessory.007"]["status"] == "partial"
+    assert parts["accessory.012"]["reference_dimensions"]["ribs"] == 6
+    assert parts["accessory.012"]["reference_dimensions"]["nominal_length_mm"] == 1050
+    assert all(r["scope"] == "assembly_containing_component"
+               for r in parts["accessory.010"]["oem_references"])
