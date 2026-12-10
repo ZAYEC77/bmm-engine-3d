@@ -179,3 +179,26 @@ def test_bmm_turbo_egr_and_vacuum_inventory():
         assert p["evidence"]
     assert parts["remote.044"]["quantity"] == 2
     assert parts["air_exhaust.016"]["quantity"] == 2
+
+
+def test_bmm_cooling_inventory_and_optional_vehicle_equipment():
+    catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
+    parts = {p["id"]: p for p in catalog["parts"]}
+    thermostat = parts["cooling.002"]
+    dims = thermostat["reference_dimensions"]
+    assert (dims["opening_temperature_c"], dims["fully_open_temperature_c"],
+            dims["min_stroke_mm"]) == (87, 102, 7)
+    assert any(r["number"] == "03G121113A" and
+               r["confidence"] == "engine_code_match"
+               for r in thermostat["oem_references"])
+    for part_id in ("cooling.005", "cooling.017", "remote.046",
+                    "remote.047", "remote.048"):
+        assert parts[part_id]["quantity"] == 1
+        assert parts[part_id]["evidence"]
+    for part_id in ("cooling.018", "remote.053", "remote.054"):
+        p = parts[part_id]
+        assert p["scope"] == "vehicle"
+        assert p["quantity"] is None
+        assert p["quantity_note"]
+    assert parts["remote.051"]["quantity"] == 2
+    assert parts["air_exhaust.028"]["quantity"] == 2
