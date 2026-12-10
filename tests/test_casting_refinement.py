@@ -203,3 +203,14 @@ def test_oil_filter_mount_retains_port_and_surrounding_land(offset_key):
     annulus=cyl(r+1,.5,(x,-95.5,z),'y').cut(cyl(r+.1,1,(x,-95.5,z),'y'))
     assert overlap(q,lumen)<=.001
     assert overlap(q,annulus)==pytest.approx(volume(annulus),rel=1e-6)
+
+
+def test_oil_filter_return_drills_clear_adapter():
+    from models.build import oil_filter_adapter, filter_return_drills
+    q=oil_filter_adapter()
+    horizontal,vertical=filter_return_drills()
+    assert overlap(horizontal,vertical)>1
+    for drill in (horizontal,vertical):
+        assert overlap(q,drill)<=.001
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
