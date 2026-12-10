@@ -1,8 +1,8 @@
 {
   "engine": "EA188 2.0 TDI PD BMM",
   "vehicle_reference": "Skoda Octavia II (1Z)",
-  "schema_version": 2,
-  "scope_note": "Engineering inventory, not exhaustive OEM EPC or VIN-specific order list. Quantities are nominal estimates unless separately verified; null means unresolved. Vehicle equipment and internal supplier assembly details require verification. Mesh keys are shape dictionary keys in models/build.py, not individual scene node IDs. represented means schematic geometry exists, not OEM accuracy. partial means combined, simplified or shared representation. unmapped means no explicit mesh association, not proof of absence. Repeated keys are intentional for shared or combined geometry. Integral holes, galleries and casting features are not standalone parts.",
+  "schema_version": 3,
+  "scope_note": "Engineering inventory, not exhaustive OEM EPC or VIN-specific order list. Quantities are nominal estimates unless separately verified; null means unresolved. Vehicle equipment and internal supplier assembly details require verification. Mesh keys are shape dictionary keys in models/build.py, not individual scene node IDs. represented means schematic geometry exists, not OEM accuracy. partial means combined, simplified or shared representation. unmapped means no explicit mesh association, not proof of absence. Repeated keys are intentional for shared or combined geometry. Integral holes, galleries and casting features are not standalone parts. Logical nodes are non-physical navigation groups. Part quantities are per reference engine, never per parent; do not sum across service assemblies, families, integrated components or alternatives. Applicability labels do not establish VIN fitment.",
   "sources": [
     {
       "id": "workshop",
@@ -259,7 +259,13 @@
           "locator": "Position 5",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.block",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.002",
@@ -270,7 +276,13 @@
       "status": "represented",
       "mesh_keys": [
         "crankshaft"
-      ]
+      ],
+      "parent_id": "assembly.crankshaft",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.003",
@@ -281,7 +293,13 @@
       "status": "represented",
       "mesh_keys": [
         "main_cap"
-      ]
+      ],
+      "parent_id": "assembly.crankshaft",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.004",
@@ -292,7 +310,13 @@
       "status": "represented",
       "mesh_keys": [
         "main_shell_upper"
-      ]
+      ],
+      "parent_id": "assembly.crankshaft",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.005",
@@ -303,7 +327,13 @@
       "status": "represented",
       "mesh_keys": [
         "main_shell_lower"
-      ]
+      ],
+      "parent_id": "assembly.crankshaft",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.006",
@@ -352,7 +382,13 @@
           "confidence": "candidate",
           "scope": "component"
         }
-      ]
+      ],
+      "parent_id": "assembly.piston",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.007",
@@ -363,7 +399,13 @@
       "status": "represented",
       "mesh_keys": [
         "rod"
-      ]
+      ],
+      "parent_id": "assembly.connecting_rod",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.008",
@@ -374,7 +416,13 @@
       "status": "represented",
       "mesh_keys": [
         "rod_cap"
-      ]
+      ],
+      "parent_id": "assembly.connecting_rod",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.009",
@@ -406,7 +454,13 @@
           "bmm_bearing_supplier"
         ],
         "note": "Supplier excerpt; not a measured crankshaft or verified upper/lower shell interchange."
-      }
+      },
+      "parent_id": "assembly.connecting_rod",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.010",
@@ -438,7 +492,13 @@
           "bmm_bearing_supplier"
         ],
         "note": "Supplier excerpt; not a measured crankshaft or verified upper/lower shell interchange."
-      }
+      },
+      "parent_id": "assembly.connecting_rod",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.011",
@@ -456,7 +516,13 @@
           "locator": "Description: pistons supplied with rings, pin and clips; exact individual ring profiles not specified",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.piston",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.012",
@@ -474,7 +540,13 @@
           "locator": "Description: pistons supplied with rings, pin and clips; exact individual ring profiles not specified",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.piston",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.013",
@@ -492,7 +564,13 @@
           "locator": "Description: pistons supplied with rings, pin and clips; exact individual ring profiles not specified",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.piston",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.014",
@@ -510,7 +588,13 @@
           "locator": "Description: pistons supplied with rings, pin and clips; exact individual ring profiles not specified",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.piston",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.015",
@@ -527,7 +611,13 @@
           "claim": "component_presence"
         }
       ],
-      "quantity_note": "Nominal two clips per pin; kit confirms clips but not count."
+      "quantity_note": "Nominal two clips per pin; kit confirms clips but not count.",
+      "parent_id": "assembly.piston",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.016",
@@ -536,7 +626,13 @@
       "name": "Small end bushes",
       "quantity": 4,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.connecting_rod",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.017",
@@ -562,7 +658,14 @@
           "locator": "BMM thrust washer search excerpt",
           "confidence": "candidate"
         }
-      ]
+      ],
+      "parent_id": "assembly.crankshaft",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "block.018",
@@ -571,7 +674,13 @@
       "name": "Main bearing cap bolts",
       "quantity": 10,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.crankshaft",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.019",
@@ -580,7 +689,13 @@
       "name": "Connecting rod bolts",
       "quantity": 8,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.connecting_rod",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.020",
@@ -596,7 +711,13 @@
           "locator": "Position 24: referenced crankshaft seal replacement procedure",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.crankshaft",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.021",
@@ -605,7 +726,13 @@
       "name": "Rear crankshaft seal",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.crankshaft",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.022",
@@ -621,7 +748,13 @@
           "locator": "Position 24: timing-side sealing flange",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.crankshaft",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.023",
@@ -630,7 +763,13 @@
       "name": "Rear sealing flange",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.crankshaft",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.024",
@@ -639,7 +778,13 @@
       "name": "Crankshaft trigger wheel",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.crankshaft",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.025",
@@ -648,7 +793,14 @@
       "name": "Flywheel or drive plate",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "group.block",
+      "part_kind": "component",
+      "applicability": {
+        "status": "conditional",
+        "condition": "transmission type determines flywheel or drive plate"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.026",
@@ -657,7 +809,15 @@
       "name": "Flywheel bolts",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "group.block",
+      "part_kind": "component",
+      "applicability": {
+        "status": "conditional",
+        "condition": "transmission and flywheel variant"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "block.027",
@@ -666,7 +826,14 @@
       "name": "Block core plugs",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "group.block",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "block.028",
@@ -675,7 +842,14 @@
       "name": "Oil gallery plugs",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "group.block",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "block.029",
@@ -684,7 +858,14 @@
       "name": "Head locating dowels",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "group.block",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "block.030",
@@ -693,7 +874,14 @@
       "name": "Gearbox locating dowels",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "group.block",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "block.031",
@@ -709,7 +897,13 @@
           "locator": "Position 8: piston cooling nozzle, right-angle bend",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.oil_jets",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "block.032",
@@ -736,7 +930,13 @@
           "pd20_lubrication_service"
         ],
         "note": "Piston jet pressure valve; shared 2.0 PD workshop chapter."
-      }
+      },
+      "parent_id": "assembly.oil_jets",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved"
     },
     {
       "id": "block.033",
@@ -745,7 +945,14 @@
       "name": "Block coolant drain or plugs",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "group.block",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "block.034",
@@ -784,7 +991,13 @@
           "bmm_piston_mahle_set"
         ],
         "note": "Replacement catalogue dimensions; 81.01 mm is listed as bore, not measured piston diameter. Internal cooling duct and oil jet cut-out listed; exact geometry unresolved."
-      }
+      },
+      "parent_id": "assembly.piston",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.001",
@@ -822,7 +1035,13 @@
           "confidence": "engine_code_match",
           "scope": "assembly_containing_component"
         }
-      ]
+      ],
+      "parent_id": "group.head",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.002",
@@ -840,7 +1059,13 @@
           "locator": "diagram position 13",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.head",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.003",
@@ -856,7 +1081,13 @@
           "locator": "diagram position 20",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.head",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.004",
@@ -889,7 +1120,13 @@
           "confidence": "engine_code_match",
           "scope": "component"
         }
-      ]
+      ],
+      "parent_id": "assembly.camshaft",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.005",
@@ -905,7 +1142,13 @@
           "locator": "diagram position 5",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.camshaft",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.006",
@@ -932,7 +1175,13 @@
           "confidence": "candidate",
           "scope": "component"
         }
-      ]
+      ],
+      "parent_id": "assembly.camshaft",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.007",
@@ -941,7 +1190,13 @@
       "name": "Camshaft seal",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.camshaft",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.008",
@@ -957,7 +1212,14 @@
           "locator": "diagram position 6",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.camshaft",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "head.009",
@@ -985,7 +1247,13 @@
           "confidence": "candidate",
           "scope": "component"
         }
-      ]
+      ],
+      "parent_id": "assembly.valves",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.010",
@@ -1013,7 +1281,13 @@
           "confidence": "candidate",
           "scope": "component"
         }
-      ]
+      ],
+      "parent_id": "assembly.valves",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.011",
@@ -1041,7 +1315,13 @@
           "confidence": "candidate",
           "scope": "component"
         }
-      ]
+      ],
+      "parent_id": "assembly.valves",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.012",
@@ -1070,7 +1350,13 @@
           "confidence": "candidate",
           "scope": "component"
         }
-      ]
+      ],
+      "parent_id": "assembly.valves",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.013",
@@ -1096,7 +1382,13 @@
           "confidence": "candidate",
           "scope": "component"
         }
-      ]
+      ],
+      "parent_id": "assembly.valves",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.014",
@@ -1122,7 +1414,13 @@
           "confidence": "candidate",
           "scope": "component"
         }
-      ]
+      ],
+      "parent_id": "assembly.valves",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.015",
@@ -1148,7 +1446,13 @@
           "confidence": "candidate",
           "scope": "component"
         }
-      ]
+      ],
+      "parent_id": "assembly.valves",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.016",
@@ -1164,7 +1468,13 @@
           "locator": "diagram position 16",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.valves",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.017",
@@ -1173,7 +1483,13 @@
       "name": "Valve seat inserts",
       "quantity": 8,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.valves",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.018",
@@ -1191,7 +1507,13 @@
           "locator": "diagram position 25",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.cover",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.019",
@@ -1207,7 +1529,13 @@
           "locator": "diagram position 21",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.cover",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.020",
@@ -1223,7 +1551,14 @@
           "locator": "diagram position 4",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.cover",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "head.021",
@@ -1241,7 +1576,13 @@
           "locator": "diagram position 2",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.cover",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.022",
@@ -1250,7 +1591,13 @@
       "name": "Filler cap seal",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.cover",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.023",
@@ -1259,7 +1606,13 @@
       "name": "Crankcase ventilation separator",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.cover",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.024",
@@ -1277,7 +1630,13 @@
           "locator": "diagram position 3",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.cover",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.025",
@@ -1286,7 +1645,13 @@
       "name": "Breather pressure regulator",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.cover",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.026",
@@ -1302,7 +1667,13 @@
           "locator": "BMM fitting locations 19, 22 (Q10–Q13)",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.head",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.027",
@@ -1328,7 +1699,13 @@
           "confidence": "candidate",
           "scope": "component"
         }
-      ]
+      ],
+      "parent_id": "assembly.valves",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.028",
@@ -1344,7 +1721,14 @@
           "locator": "diagram position 9",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.head",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "head.029",
@@ -1360,7 +1744,13 @@
           "locator": "diagram position 12",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.head",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "head.030",
@@ -1376,7 +1766,14 @@
           "locator": "diagram position 11",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.head",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "pd.001",
@@ -1422,7 +1819,13 @@
           "confidence": "candidate",
           "scope": "assembly_containing_component"
         }
-      ]
+      ],
+      "parent_id": "assembly.injector",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.002",
@@ -1433,7 +1836,13 @@
       "status": "represented",
       "mesh_keys": [
         "injector_plunger"
-      ]
+      ],
+      "parent_id": "assembly.injector",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.003",
@@ -1451,7 +1860,13 @@
           "locator": "diagram position 2 (shaft with levers)",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.rocker",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.004",
@@ -1462,7 +1877,13 @@
       "status": "represented",
       "mesh_keys": [
         "rocker_roller"
-      ]
+      ],
+      "parent_id": "assembly.rocker",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.005",
@@ -1485,7 +1906,13 @@
           "locator": "diagram position 2",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.rocker",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.006",
@@ -1494,7 +1921,13 @@
       "name": "Injector nozzles",
       "quantity": 4,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.injector",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.007",
@@ -1503,7 +1936,13 @@
       "name": "Injector needles",
       "quantity": 4,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.injector",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.008",
@@ -1519,7 +1958,13 @@
           "locator": "BMM fitting locations 9, N240–N243",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.injector",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.009",
@@ -1528,7 +1973,13 @@
       "name": "Injector plunger springs",
       "quantity": 4,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.injector",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.010",
@@ -1550,7 +2001,13 @@
           "locator": "Removing / installing the three seals, heat-protection seal and circlip",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.injector",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.011",
@@ -1566,7 +2023,13 @@
           "locator": "diagram position 13",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.pd",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.012",
@@ -1582,7 +2045,13 @@
           "locator": "diagram position 14",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.pd",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.013",
@@ -1608,7 +2077,13 @@
           "locator": "diagram position 4",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.rocker",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.014",
@@ -1634,7 +2109,13 @@
           "locator": "diagram position 3",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.rocker",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.015",
@@ -1650,7 +2131,14 @@
           "locator": "diagram position 1",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.rocker",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "pd.016",
@@ -1671,7 +2159,13 @@
           "locator": "BMM fitting locations 16",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.pd",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.017",
@@ -1680,7 +2174,14 @@
       "name": "Cylinder head fuel gallery plugs",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "group.pd",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "pd.018",
@@ -1724,7 +2225,14 @@
           "confidence": "candidate",
           "scope": "assembly_containing_component"
         }
-      ]
+      ],
+      "parent_id": "assembly.tandem",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Exact production date, equipment or supplier variant requires confirmation."
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.019",
@@ -1742,7 +2250,13 @@
           "locator": "Installation: drive engagement with camshaft",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.tandem",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.020",
@@ -1768,7 +2282,13 @@
           "confidence": "engine_code_match",
           "scope": "component"
         }
-      ]
+      ],
+      "parent_id": "assembly.tandem",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.021",
@@ -1779,7 +2299,13 @@
       "quantity_note": "1 set",
       "status": "unmapped",
       "mesh_keys": [],
-      "mapping_note": "Supplier-specific internals not established by workshop procedure; no inferred gear or vane layout."
+      "mapping_note": "Supplier-specific internals not established by workshop procedure; no inferred gear or vane layout.",
+      "parent_id": "assembly.tandem",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved"
     },
     {
       "id": "pd.022",
@@ -1790,7 +2316,13 @@
       "quantity_note": "1 set",
       "status": "unmapped",
       "mesh_keys": [],
-      "mapping_note": "Supplier-specific internals not established by workshop procedure; no inferred gear or vane layout."
+      "mapping_note": "Supplier-specific internals not established by workshop procedure; no inferred gear or vane layout.",
+      "parent_id": "assembly.tandem",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved"
     },
     {
       "id": "pd.023",
@@ -1799,7 +2331,14 @@
       "name": "Tandem pump check valve",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.tandem",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "pd.024",
@@ -1816,7 +2355,14 @@
           "locator": "Installation: upper and lower fixing screws",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.tandem",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "pd.025",
@@ -1839,7 +2385,13 @@
           "locator": "Removal: white-marked supply hose",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.pd",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.026",
@@ -1862,7 +2414,13 @@
           "locator": "Removal: blue-marked return hose",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.pd",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.027",
@@ -1883,7 +2441,13 @@
           "locator": "Removing / installing the three seals, heat-protection seal and circlip",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.injector",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.028",
@@ -1904,7 +2468,13 @@
           "locator": "Removing / installing the three seals, heat-protection seal and circlip",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.injector",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.029",
@@ -1925,7 +2495,13 @@
           "locator": "Removing / installing the three seals, heat-protection seal and circlip",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.injector",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.030",
@@ -1946,7 +2522,13 @@
           "locator": "Removing / installing the three seals, heat-protection seal and circlip",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.injector",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.031",
@@ -1962,7 +2544,13 @@
           "locator": "diagram position 5",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.injector",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.032",
@@ -1978,7 +2566,14 @@
           "locator": "Installation: upper M8 screws",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.tandem",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "pd.033",
@@ -1994,7 +2589,14 @@
           "locator": "Installation: lower M6 screws",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.tandem",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "timing.001",
@@ -2012,7 +2614,13 @@
           "locator": "position / section 22",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.timing",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "timing.002",
@@ -2030,7 +2638,13 @@
           "locator": "position / section 11",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.cam_hub",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "timing.003",
@@ -2049,7 +2663,13 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Smooth roller only; eccentric adjustment, pointer and mounting mechanism not represented."
+      "mapping_note": "Smooth roller only; eccentric adjustment, pointer and mounting mechanism not represented.",
+      "parent_id": "group.timing",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "timing.004",
@@ -2067,7 +2687,13 @@
           "locator": "position / section 21",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.timing",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "timing.005",
@@ -2079,7 +2705,13 @@
       "mesh_keys": [
         "timing_water_pump"
       ],
-      "mapping_note": "Schematic pulley and hub only, not complete coolant pump. Tooth count remains an estimate."
+      "mapping_note": "Schematic pulley and hub only, not complete coolant pump. Tooth count remains an estimate.",
+      "parent_id": "assembly.water_pump",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "timing.006",
@@ -2145,7 +2777,13 @@
           "confidence": "candidate",
           "scope": "component"
         }
-      ]
+      ],
+      "parent_id": "group.timing",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "timing.007",
@@ -2166,7 +2804,13 @@
           "locator": "position / section 13",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.cam_hub",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "timing.008",
@@ -2182,7 +2826,14 @@
           "locator": "position / section 10",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.cam_hub",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "timing.009",
@@ -2198,7 +2849,13 @@
           "locator": "position / section 23",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.timing",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "timing.010",
@@ -2208,7 +2865,13 @@
       "quantity": null,
       "quantity_note": "1 set",
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "group.timing",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved"
     },
     {
       "id": "timing.011",
@@ -2217,7 +2880,13 @@
       "name": "Timing idler fastener",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "group.timing",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "timing.012",
@@ -2233,7 +2902,13 @@
           "locator": "position / section 6",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.covers",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "timing.013",
@@ -2249,7 +2924,13 @@
           "locator": "position / section 5",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.covers",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "timing.014",
@@ -2265,7 +2946,13 @@
           "locator": "position / section 3",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.covers",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "timing.015",
@@ -2282,7 +2969,13 @@
           "claim": "component_presence"
         }
       ],
-      "quantity_note": "One rear guard shown in BMM workshop overview."
+      "quantity_note": "One rear guard shown in BMM workshop overview.",
+      "parent_id": "assembly.covers",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "timing.016",
@@ -2298,7 +2991,14 @@
           "locator": "position / section 4, 14, 25 (guard fasteners)",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.covers",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "timing.017",
@@ -2347,7 +3047,13 @@
           "confidence": "candidate",
           "scope": "assembly_containing_component"
         }
-      ]
+      ],
+      "parent_id": "assembly.water_pump",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "timing.018",
@@ -2356,7 +3062,13 @@
       "name": "Water pump impeller",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.water_pump",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "timing.019",
@@ -2366,7 +3078,13 @@
       "quantity": null,
       "quantity_note": "1 set",
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.water_pump",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved"
     },
     {
       "id": "timing.020",
@@ -2387,7 +3105,13 @@
           "locator": "position 3",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.water_pump",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "timing.021",
@@ -2403,7 +3127,14 @@
           "locator": "position 1",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.water_pump",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "timing.022",
@@ -2419,7 +3150,13 @@
           "locator": "position / section 12",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.cam_hub",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "timing.023",
@@ -2436,7 +3173,13 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Rotor is part of hub assembly; not an additional independent service part."
+      "mapping_note": "Rotor is part of hub assembly; not an additional independent service part.",
+      "parent_id": "assembly.cam_hub",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "timing.024",
@@ -2452,7 +3195,13 @@
           "locator": "position / section 16",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.covers",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "timing.025",
@@ -2469,7 +3218,14 @@
           "claim": "component_presence"
         }
       ],
-      "quantity_note": "Three illustrated for March 2007 onward variant; exact VIN applicability unresolved."
+      "quantity_note": "Three illustrated for March 2007 onward variant; exact VIN applicability unresolved.",
+      "parent_id": "group.timing",
+      "part_kind": "component",
+      "applicability": {
+        "status": "conditional",
+        "condition": "production date and mounting bracket variant"
+      },
+      "quantity_basis": "unresolved"
     },
     {
       "id": "oil.001",
@@ -2487,7 +3243,13 @@
           "locator": "Position 13",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.sump",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.002",
@@ -2506,7 +3268,13 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Workshop specifies applied sealant D 176 404 A2; existing solid gasket is a schematic interface, not a separate OEM gasket."
+      "mapping_note": "Workshop specifies applied sealant D 176 404 A2; existing solid gasket is a schematic interface, not a separate OEM gasket.",
+      "parent_id": "assembly.sump",
+      "part_kind": "material_interface",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.003",
@@ -2524,7 +3292,13 @@
           "locator": "Position 14",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.sump",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.004",
@@ -2540,7 +3314,13 @@
           "locator": "Position 14 (seal)",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.sump",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.005",
@@ -2568,7 +3348,13 @@
           "confidence": "candidate",
           "scope": "assembly_containing_component"
         }
-      ]
+      ],
+      "parent_id": "assembly.pickup",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.006",
@@ -2586,7 +3372,13 @@
           "locator": "Position 11 (strainer)",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.pickup",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.007",
@@ -2614,7 +3406,13 @@
           "confidence": "engine_code_match",
           "scope": "assembly_containing_component"
         }
-      ]
+      ],
+      "parent_id": "assembly.pump",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.008",
@@ -2632,7 +3430,13 @@
           "locator": "Position 18 (cover)",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.pump",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.009",
@@ -2650,7 +3454,13 @@
           "locator": "Position 18 (gears)",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.pump",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.010",
@@ -2668,7 +3478,13 @@
           "locator": "Position 18 (gears)",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.pump",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.011",
@@ -2686,7 +3502,13 @@
           "locator": "Position 4",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.drive",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.012",
@@ -2720,7 +3542,13 @@
           "confidence": "engine_code_match",
           "scope": "component"
         }
-      ]
+      ],
+      "parent_id": "assembly.drive",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.013",
@@ -2762,7 +3590,13 @@
           "confidence": "engine_code_match",
           "scope": "component"
         }
-      ]
+      ],
+      "parent_id": "assembly.drive",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.014",
@@ -2791,7 +3625,13 @@
           "confidence": "engine_code_match",
           "scope": "assembly_containing_component"
         }
-      ]
+      ],
+      "parent_id": "assembly.drive",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.015",
@@ -2810,7 +3650,13 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Schematic filter holder lacks integrated oil retaining valve and separate cooler."
+      "mapping_note": "Schematic filter holder lacks integrated oil retaining valve and separate cooler.",
+      "parent_id": "assembly.filter",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.016",
@@ -2851,7 +3697,13 @@
           "locator": "HU 719/7 x; BMM listed; punctuation normalized",
           "confidence": "engine_code_match"
         }
-      ]
+      ],
+      "parent_id": "assembly.filter",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.017",
@@ -2869,7 +3721,13 @@
           "locator": "Position 9",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.filter",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.018",
@@ -2892,7 +3750,13 @@
           "pd20_lubrication_service"
         ],
         "note": "Workshop nominal relief pressure; not operating oil pressure."
-      }
+      },
+      "parent_id": "assembly.pump",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.019",
@@ -2908,7 +3772,14 @@
           "locator": "Position 10",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.pump",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "oil.020",
@@ -2924,7 +3795,14 @@
           "locator": "Position 18 (cover fixing)",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.pump",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "oil.021",
@@ -2933,7 +3811,14 @@
       "name": "Sump fasteners",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.sump",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "oil.022",
@@ -2949,7 +3834,13 @@
           "locator": "Position 12",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.sump",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.023",
@@ -2975,7 +3866,13 @@
           "locator": "Position 7",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.filter",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.024",
@@ -2991,7 +3888,14 @@
           "locator": "Position 4",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.filter",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "oil.025",
@@ -3007,7 +3911,13 @@
           "locator": "Position 10",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.filter",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.026",
@@ -3023,7 +3933,13 @@
           "locator": "Position 2",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.filter",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.027",
@@ -3039,7 +3955,13 @@
           "locator": "Position 5",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.oil",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.028",
@@ -3055,7 +3977,13 @@
           "locator": "Position 7",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.oil",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.029",
@@ -3064,7 +3992,13 @@
       "name": "Dipstick tube seal",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "group.oil",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.030",
@@ -3096,7 +4030,13 @@
           "confidence": "engine_code_match",
           "scope": "component"
         }
-      ]
+      ],
+      "parent_id": "assembly.filter",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.031",
@@ -3112,7 +4052,13 @@
           "locator": "Position 16",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.sump",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.032",
@@ -3128,7 +4074,13 @@
           "locator": "Position 17",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.sump",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.033",
@@ -3144,7 +4096,13 @@
           "locator": "Position 18 (two locating sleeves)",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.pump",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.034",
@@ -3160,7 +4118,13 @@
           "locator": "Position 22",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.drive",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.035",
@@ -3177,7 +4141,13 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Internal part of non-disassembled service tensioner; no additional service assembly."
+      "mapping_note": "Internal part of non-disassembled service tensioner; no additional service assembly.",
+      "parent_id": "assembly.drive",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.036",
@@ -3193,7 +4163,13 @@
           "locator": "Position 6",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.oil",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.037",
@@ -3209,7 +4185,13 @@
           "locator": "Position 3",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.sump",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.038",
@@ -3225,7 +4207,13 @@
           "locator": "Position 20",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.sump",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.039",
@@ -3242,7 +4230,13 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Integrated non-individually replaceable valve; not a separate OEM orderable part."
+      "mapping_note": "Integrated non-individually replaceable valve; not a separate OEM orderable part.",
+      "parent_id": "assembly.filter",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.040",
@@ -3258,7 +4252,13 @@
           "locator": "Position 7",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.filter",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.041",
@@ -3274,7 +4274,13 @@
           "locator": "Position 1",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.filter",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "oil.042",
@@ -3290,7 +4296,14 @@
           "locator": "Position 5",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.filter",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "air_exhaust.001",
@@ -3309,7 +4322,13 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Combined turbo and exhaust manifold replaced as one service assembly; shared CAD casting key."
+      "mapping_note": "Combined turbo and exhaust manifold replaced as one service assembly; shared CAD casting key.",
+      "parent_id": "assembly.turbo",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.002",
@@ -3393,7 +4412,14 @@
           "locator": "Supplier model designation; BMM listed",
           "confidence": "engine_code_match"
         }
-      ]
+      ],
+      "parent_id": "assembly.turbo",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Exact production date, equipment or supplier variant requires confirmation."
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.003",
@@ -3404,7 +4430,13 @@
       "status": "represented",
       "mesh_keys": [
         "exhaust_manifold_gasket"
-      ]
+      ],
+      "parent_id": "assembly.turbo",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.004",
@@ -3415,7 +4447,13 @@
       "status": "represented",
       "mesh_keys": [
         "turbo_center_housing"
-      ]
+      ],
+      "parent_id": "assembly.turbo",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.005",
@@ -3426,7 +4464,13 @@
       "status": "represented",
       "mesh_keys": [
         "turbo_compressor_housing"
-      ]
+      ],
+      "parent_id": "assembly.turbo",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.006",
@@ -3438,7 +4482,13 @@
       "status": "partial",
       "mesh_keys": [
         "turbo_rotor"
-      ]
+      ],
+      "parent_id": "assembly.turbo",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved"
     },
     {
       "id": "air_exhaust.007",
@@ -3451,7 +4501,13 @@
       "mesh_keys": [
         "turbo_vnt_ring"
       ],
-      "mapping_note": "Schematic VNT ring only; Garrett reference does not establish actual vane count, dimensions or linkage geometry."
+      "mapping_note": "Schematic VNT ring only; Garrett reference does not establish actual vane count, dimensions or linkage geometry.",
+      "parent_id": "assembly.turbo",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved"
     },
     {
       "id": "air_exhaust.008",
@@ -3470,7 +4526,13 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Vacuum actuator is part of the turbo assembly according to BMM service overview; not separately replaceable in that procedure."
+      "mapping_note": "Vacuum actuator is part of the turbo assembly according to BMM service overview; not separately replaceable in that procedure.",
+      "parent_id": "assembly.turbo",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.009",
@@ -3493,7 +4555,13 @@
           "locator": "Position 4",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.turbo",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.010",
@@ -3511,7 +4579,13 @@
           "locator": "Position 19 (return line support), 17–18 (connection)",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.turbo",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.011",
@@ -3529,7 +4603,13 @@
           "locator": "Position 19",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.turbo",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.012",
@@ -3539,7 +4619,13 @@
       "quantity": null,
       "quantity_note": "1 set",
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.turbo",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved"
     },
     {
       "id": "air_exhaust.013",
@@ -3548,7 +4634,13 @@
       "name": "Turbo actuator linkage",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.turbo",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.014",
@@ -3569,7 +4661,14 @@
           "locator": "Position 17–18",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.turbo",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "air_exhaust.015",
@@ -3578,7 +4677,14 @@
       "name": "Manifold studs and nuts",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.turbo",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "air_exhaust.016",
@@ -3595,7 +4701,13 @@
           "locator": "Position 3, 21",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.turbo",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.017",
@@ -3613,7 +4725,13 @@
           "locator": "Position 2",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.intake",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.018",
@@ -3631,7 +4749,13 @@
           "locator": "Position 1",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.intake",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.019",
@@ -3649,7 +4773,13 @@
           "locator": "Position 5 (V157 assembly)",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.intake",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.020",
@@ -3667,7 +4797,13 @@
           "locator": "Position 5 (shutdown flap function)",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.intake",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.021",
@@ -3688,7 +4824,13 @@
           "locator": "BMM fitting locations 1",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.intake",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.022",
@@ -3722,7 +4864,13 @@
           "confidence": "engine_code_match",
           "scope": "assembly_containing_component"
         }
-      ]
+      ],
+      "parent_id": "assembly.egr_valve",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.023",
@@ -3740,7 +4888,14 @@
           "locator": "Position 14",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.egr_cooler",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "air_exhaust.024",
@@ -3762,7 +4917,13 @@
           "locator": "BMM fitting locations 4",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.egr_valve",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.025",
@@ -3798,7 +4959,13 @@
           "confidence": "engine_code_match",
           "scope": "assembly_containing_component"
         }
-      ]
+      ],
+      "parent_id": "assembly.egr_cooler",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.026",
@@ -3815,7 +4982,13 @@
           "locator": "Position / diagram 14",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.egr_cooler",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.027",
@@ -3836,7 +5009,14 @@
           "locator": "Position 9",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.egr_cooler",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "air_exhaust.028",
@@ -3858,7 +5038,13 @@
           "locator": "Positions 1, 10",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.egr_cooler",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.029",
@@ -3875,7 +5061,13 @@
           "locator": "Position 7",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.turbo",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.030",
@@ -3891,7 +5083,14 @@
           "locator": "Position 7, 13",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.air_exhaust",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "air_exhaust.031",
@@ -3907,7 +5106,14 @@
           "locator": "Position 4",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.intake",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "air_exhaust.032",
@@ -3923,7 +5129,13 @@
           "locator": "Position 3",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.intake",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.033",
@@ -3939,7 +5151,13 @@
           "locator": "Introductory note: conical valve tappet",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.egr_valve",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.034",
@@ -3960,7 +5178,13 @@
           "locator": "BMM fitting locations 4",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.egr_valve",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.035",
@@ -3976,7 +5200,13 @@
           "locator": "Position 17",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.turbo",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.036",
@@ -3992,7 +5222,13 @@
           "locator": "Position 18",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.turbo",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.037",
@@ -4008,7 +5244,14 @@
           "locator": "Position 22",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.turbo",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "air_exhaust.038",
@@ -4024,7 +5267,13 @@
           "locator": "Position 2",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.turbo",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.039",
@@ -4040,7 +5289,13 @@
           "locator": "Position 9",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.turbo",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "air_exhaust.040",
@@ -4062,7 +5317,13 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Workshop specifies replacing with EGR cooler; not an additional separately orderable assembly."
+      "mapping_note": "Workshop specifies replacing with EGR cooler; not an additional separately orderable assembly.",
+      "parent_id": "assembly.egr_cooler",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "cooling.001",
@@ -4093,7 +5354,13 @@
           "confidence": "engine_code_match",
           "scope": "component"
         }
-      ]
+      ],
+      "parent_id": "assembly.flange",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "cooling.002",
@@ -4148,7 +5415,13 @@
           "locator": "Explicit BMM application",
           "confidence": "engine_code_match"
         }
-      ]
+      ],
+      "parent_id": "assembly.thermostat",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "cooling.003",
@@ -4174,7 +5447,13 @@
           "confidence": "engine_code_match",
           "scope": "component"
         }
-      ]
+      ],
+      "parent_id": "assembly.thermostat",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "cooling.004",
@@ -4200,7 +5479,13 @@
           "confidence": "candidate",
           "scope": "component"
         }
-      ]
+      ],
+      "parent_id": "assembly.thermostat",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "cooling.005",
@@ -4226,7 +5511,13 @@
           "locator": "BMM fitting locations 11",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.flange",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "cooling.006",
@@ -4243,7 +5534,13 @@
           "locator": "Position 3",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.flange",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "cooling.007",
@@ -4278,7 +5575,14 @@
           "confidence": "candidate",
           "scope": "component"
         }
-      ]
+      ],
+      "parent_id": "group.cooling",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Exact production date, equipment or supplier variant requires confirmation."
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "cooling.008",
@@ -4299,7 +5603,14 @@
           "locator": "Position 1, 6, 9, 10, 13, 15, 20, 24, 25 (hose connections)",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.cooling",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "cooling.009",
@@ -4308,7 +5619,14 @@
       "name": "Oil cooler coolant hoses",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "group.cooling",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "cooling.010",
@@ -4317,7 +5635,14 @@
       "name": "Coolant hose clamps and quick connectors",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "group.cooling",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "cooling.011",
@@ -4333,7 +5658,14 @@
           "locator": "Position 8, 11, 14, 19 (fasteners)",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.cooling",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "cooling.012",
@@ -4349,7 +5681,13 @@
           "locator": "diagram position 9",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.flange",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "cooling.013",
@@ -4365,7 +5703,13 @@
           "locator": "Position 4",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.flange",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "cooling.014",
@@ -4381,7 +5725,13 @@
           "locator": "Position 2",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.cooling",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "cooling.015",
@@ -4397,7 +5747,13 @@
           "locator": "Position 12",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.cooling",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "cooling.016",
@@ -4413,7 +5769,13 @@
           "locator": "Position 17",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.cooling",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "cooling.017",
@@ -4444,7 +5806,13 @@
           "confidence": "candidate",
           "scope": "component"
         }
-      ]
+      ],
+      "parent_id": "group.cooling",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "cooling.018",
@@ -4461,7 +5829,14 @@
           "locator": "Position 23 (auxiliary heating only)",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.cooling",
+      "part_kind": "component",
+      "applicability": {
+        "status": "conditional",
+        "condition": "auxiliary heater fitted"
+      },
+      "quantity_basis": "unresolved"
     },
     {
       "id": "accessory.001",
@@ -4472,7 +5847,13 @@
       "status": "represented",
       "mesh_keys": [
         "accessory_crank_damper_hub"
-      ]
+      ],
+      "parent_id": "assembly.damper",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "accessory.002",
@@ -4483,7 +5864,13 @@
       "status": "represented",
       "mesh_keys": [
         "accessory_crank_damper_ring"
-      ]
+      ],
+      "parent_id": "assembly.damper",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "accessory.003",
@@ -4494,7 +5881,13 @@
       "status": "represented",
       "mesh_keys": [
         "accessory_crank_damper_elastomer"
-      ]
+      ],
+      "parent_id": "assembly.damper",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "accessory.004",
@@ -4505,7 +5898,13 @@
       "status": "represented",
       "mesh_keys": [
         "accessory_mount_bracket"
-      ]
+      ],
+      "parent_id": "group.accessory",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "accessory.005",
@@ -4516,7 +5915,14 @@
       "status": "represented",
       "mesh_keys": [
         "alternator_housing"
-      ]
+      ],
+      "parent_id": "assembly.alternator",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Exact production date, equipment or supplier variant requires confirmation."
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "accessory.006",
@@ -4527,7 +5933,13 @@
       "status": "represented",
       "mesh_keys": [
         "alternator_rotor"
-      ]
+      ],
+      "parent_id": "assembly.alternator",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "accessory.007",
@@ -4546,7 +5958,14 @@
           "locator": "Replacement kit specifies checking alternator freewheel clutch",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.alternator",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Exact production date, equipment or supplier variant requires confirmation."
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "accessory.008",
@@ -4557,7 +5976,14 @@
       "status": "represented",
       "mesh_keys": [
         "ac_compressor_housing"
-      ]
+      ],
+      "parent_id": "assembly.compressor",
+      "part_kind": "component",
+      "applicability": {
+        "status": "conditional",
+        "condition": "air conditioning fitted"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "accessory.009",
@@ -4568,7 +5994,14 @@
       "status": "represented",
       "mesh_keys": [
         "ac_compressor_pulley"
-      ]
+      ],
+      "parent_id": "assembly.compressor",
+      "part_kind": "component",
+      "applicability": {
+        "status": "conditional",
+        "condition": "air conditioning fitted"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "accessory.010",
@@ -4604,7 +6037,13 @@
           "confidence": "engine_code_match",
           "scope": "assembly_containing_component"
         }
-      ]
+      ],
+      "parent_id": "assembly.tensioner",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "accessory.011",
@@ -4622,7 +6061,13 @@
           "locator": "BMM-listed tensioning element assembly; internal construction not independently established",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.tensioner",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "accessory.012",
@@ -4668,7 +6113,14 @@
           "locator": "BMM with AC kit belt designation",
           "confidence": "engine_code_match"
         }
-      ]
+      ],
+      "parent_id": "group.accessory",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Exact production date, equipment or supplier variant requires confirmation."
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "accessory.013",
@@ -4677,7 +6129,13 @@
       "name": "Alternator stator",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.alternator",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "accessory.014",
@@ -4686,7 +6144,14 @@
       "name": "Alternator bearings",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.alternator",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "accessory.015",
@@ -4696,7 +6161,13 @@
       "quantity": null,
       "quantity_note": "1 set",
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.alternator",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved"
     },
     {
       "id": "accessory.016",
@@ -4706,7 +6177,14 @@
       "quantity": null,
       "quantity_note": "1 set",
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.compressor",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "conditional",
+        "condition": "air conditioning fitted"
+      },
+      "quantity_basis": "unresolved"
     },
     {
       "id": "accessory.017",
@@ -4715,7 +6193,14 @@
       "name": "AC compressor control valve",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.compressor",
+      "part_kind": "component",
+      "applicability": {
+        "status": "conditional",
+        "condition": "air conditioning fitted"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "accessory.018",
@@ -4732,7 +6217,13 @@
           "locator": "BMM-listed tensioning element assembly; internal construction not independently established",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.tensioner",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved"
     },
     {
       "id": "accessory.019",
@@ -4741,7 +6232,14 @@
       "name": "Accessory mounting fasteners",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "group.accessory",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "accessory.020",
@@ -4757,7 +6255,14 @@
           "locator": "position / section 1",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.damper",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "accessory.021",
@@ -4766,7 +6271,14 @@
       "name": "Engine lifting eyes",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "group.accessory",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "accessory.022",
@@ -4782,7 +6294,14 @@
           "locator": "position / section Engine support bracket; variants before/after March 2007",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.accessory",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Exact production date, equipment or supplier variant requires confirmation."
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "accessory.023",
@@ -4791,7 +6310,14 @@
       "name": "Engine mount bracket gearbox side",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "group.accessory",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Exact production date, equipment or supplier variant requires confirmation."
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "accessory.024",
@@ -4800,7 +6326,14 @@
       "name": "Starter motor",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "group.accessory",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Exact production date, equipment or supplier variant requires confirmation."
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.001",
@@ -4818,7 +6351,13 @@
           "locator": "Position / diagram 7",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.airbox",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.002",
@@ -4829,7 +6368,13 @@
       "status": "represented",
       "mesh_keys": [
         "air_filter_lid"
-      ]
+      ],
+      "parent_id": "assembly.airbox",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.003",
@@ -4840,7 +6385,13 @@
       "status": "represented",
       "mesh_keys": [
         "air_filter_element"
-      ]
+      ],
+      "parent_id": "assembly.airbox",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.004",
@@ -4858,7 +6409,13 @@
           "locator": "Position / diagram 3",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.airbox",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.005",
@@ -4881,7 +6438,13 @@
           "locator": "BMM fitting locations 14",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.airbox",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.006",
@@ -4890,7 +6453,13 @@
       "name": "Air cleaner inlet snorkel",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.airbox",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.007",
@@ -4908,7 +6477,13 @@
           "locator": "Position / diagram 2",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.charge_air",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.008",
@@ -4919,7 +6494,13 @@
       "status": "represented",
       "mesh_keys": [
         "intercooler_inlet_tank"
-      ]
+      ],
+      "parent_id": "assembly.charge_air",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.009",
@@ -4930,7 +6511,13 @@
       "status": "represented",
       "mesh_keys": [
         "intercooler_outlet_tank"
-      ]
+      ],
+      "parent_id": "assembly.charge_air",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.010",
@@ -4941,7 +6528,13 @@
       "status": "represented",
       "mesh_keys": [
         "charge_pipe_hot"
-      ]
+      ],
+      "parent_id": "assembly.charge_air",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.011",
@@ -4959,7 +6552,13 @@
           "locator": "Position 6",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.charge_air",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.012",
@@ -4968,7 +6567,14 @@
       "name": "Charge pipe seals and clips",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.charge_air",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "remote.013",
@@ -4984,7 +6590,13 @@
           "locator": "BMM fitting locations 23",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.charge_air",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.014",
@@ -4995,7 +6607,13 @@
       "status": "represented",
       "mesh_keys": [
         "fuel_filter_housing"
-      ]
+      ],
+      "parent_id": "assembly.fuel_supply",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.015",
@@ -5004,7 +6622,13 @@
       "name": "Fuel filter element",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.fuel_supply",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.016",
@@ -5014,7 +6638,13 @@
       "quantity": null,
       "quantity_note": "1 set",
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.fuel_supply",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved"
     },
     {
       "id": "remote.017",
@@ -5023,7 +6653,13 @@
       "name": "Fuel tank lift pump",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.fuel_supply",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.018",
@@ -5032,7 +6668,14 @@
       "name": "Fuel tank lines",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.fuel_supply",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "remote.019",
@@ -5041,7 +6684,15 @@
       "name": "Fuel cooler if equipped",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.fuel_supply",
+      "part_kind": "component",
+      "applicability": {
+        "status": "conditional",
+        "condition": "fuel cooler fitted"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "remote.020",
@@ -5062,7 +6713,13 @@
           "locator": "Position 8",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.radiator",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.021",
@@ -5089,7 +6746,13 @@
           "confidence": "candidate",
           "scope": "component"
         }
-      ]
+      ],
+      "parent_id": "assembly.expansion",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.022",
@@ -5106,7 +6769,13 @@
           "locator": "Position 3",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.radiator",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.023",
@@ -5122,7 +6791,14 @@
           "locator": "Position 10, 25",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.remote",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "remote.024",
@@ -5138,7 +6814,13 @@
           "locator": "Position / diagram 12",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.vacuum",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.025",
@@ -5159,7 +6841,13 @@
           "locator": "BMM fitting locations 12",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.vacuum",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.026",
@@ -5185,7 +6873,13 @@
           "locator": "BMM fitting locations 10",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.vacuum",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.027",
@@ -5207,7 +6901,14 @@
           "locator": "Position / diagram Vacuum connection diagram",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.vacuum",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "remote.028",
@@ -5223,7 +6924,13 @@
           "locator": "diagram position 1",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.vacuum",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.029",
@@ -5239,7 +6946,13 @@
           "locator": "Position 8–9",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.dpf",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.030",
@@ -5255,7 +6968,13 @@
           "locator": "Position / diagram 13",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.dpf",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.031",
@@ -5277,7 +6996,13 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Former aggregate; G448/G506 and G495/G527 now remote.055/056. Alternative designations do not imply extra sensors."
+      "mapping_note": "Former aggregate; G448/G506 and G495/G527 now remote.055/056. Alternative designations do not imply extra sensors.",
+      "parent_id": "assembly.dpf",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.032",
@@ -5293,7 +7018,13 @@
           "locator": "BMM fitting locations 7",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.dpf",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.033",
@@ -5302,7 +7033,13 @@
       "name": "DPF pressure tubes",
       "quantity": 2,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.dpf",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.034",
@@ -5319,7 +7056,14 @@
           "locator": "BMM fitting locations 3",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.dpf",
+      "part_kind": "component",
+      "applicability": {
+        "status": "conditional",
+        "condition": "emissions equipment variant"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.035",
@@ -5335,7 +7079,13 @@
           "locator": "BMM fitting locations 5",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.electronics",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.036",
@@ -5344,7 +7094,13 @@
       "name": "Engine wiring harness",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.electronics",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.037",
@@ -5360,7 +7116,13 @@
           "locator": "BMM fitting locations 17",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.electronics",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.038",
@@ -5381,7 +7143,13 @@
           "locator": "BMM fitting locations 20, 24",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.electronics",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.039",
@@ -5397,7 +7165,13 @@
           "locator": "BMM fitting locations F",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.electronics",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.040",
@@ -5406,7 +7180,13 @@
       "name": "Glow plug harness",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "assembly.electronics",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.041",
@@ -5415,7 +7195,15 @@
       "name": "Engine mounts",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "group.remote",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Exact production date, equipment or supplier variant requires confirmation."
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "remote.042",
@@ -5424,7 +7212,15 @@
       "name": "AC refrigerant lines",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "parent_id": "group.remote",
+      "part_kind": "component",
+      "applicability": {
+        "status": "conditional",
+        "condition": "air conditioning fitted"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "remote.043",
@@ -5440,7 +7236,13 @@
           "locator": "Position / diagram 5",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.vacuum",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.044",
@@ -5456,7 +7258,13 @@
           "locator": "Position / diagram 4, 16",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.vacuum",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.045",
@@ -5482,7 +7290,13 @@
           "confidence": "candidate",
           "scope": "component"
         }
-      ]
+      ],
+      "parent_id": "assembly.expansion",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.046",
@@ -5498,7 +7312,13 @@
           "locator": "Position 1",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.radiator",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.047",
@@ -5514,7 +7334,13 @@
           "locator": "Position 12",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.radiator",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.048",
@@ -5531,7 +7357,13 @@
           "locator": "Position 1 (integrated with V7)",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.radiator",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.049",
@@ -5552,7 +7384,13 @@
           "locator": "Position 6",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.radiator",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.050",
@@ -5573,7 +7411,13 @@
           "locator": "Position 9",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.radiator",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.051",
@@ -5589,7 +7433,13 @@
           "locator": "Position 5, 8",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.radiator",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.052",
@@ -5605,7 +7455,13 @@
           "locator": "Position 3",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.remote",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.053",
@@ -5622,7 +7478,14 @@
           "locator": "Position 4 (automatic only)",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.remote",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "conditional",
+        "condition": "automatic transmission with applicable cooler"
+      },
+      "quantity_basis": "unresolved"
     },
     {
       "id": "remote.054",
@@ -5639,7 +7502,14 @@
           "locator": "Position 11",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "group.remote",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "conditional",
+        "condition": "auxiliary heater fitted"
+      },
+      "quantity_basis": "unresolved"
     },
     {
       "id": "remote.055",
@@ -5655,7 +7525,13 @@
           "locator": "BMM fitting locations 6",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.dpf",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.056",
@@ -5671,7 +7547,13 @@
           "locator": "BMM fitting locations 2",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.dpf",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.057",
@@ -5688,7 +7570,14 @@
           "locator": "BMM fitting locations 3",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.dpf",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "conditional",
+        "condition": "lambda probe fitted"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.058",
@@ -5704,7 +7593,13 @@
           "locator": "BMM fitting locations 18",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.fuel_supply",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.059",
@@ -5720,7 +7615,13 @@
           "locator": "BMM fitting locations D",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.fuel_supply",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.060",
@@ -5736,7 +7637,13 @@
           "locator": "BMM fitting locations G",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.electronics",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.061",
@@ -5752,7 +7659,13 @@
           "locator": "BMM fitting locations G",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.electronics",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.062",
@@ -5769,7 +7682,13 @@
           "locator": "BMM fitting locations B",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.electronics",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.063",
@@ -5785,7 +7704,14 @@
           "locator": "BMM fitting locations C",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.electronics",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "unresolved",
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
     },
     {
       "id": "remote.064",
@@ -5802,7 +7728,14 @@
           "locator": "BMM fitting locations E",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.electronics",
+      "part_kind": "component",
+      "applicability": {
+        "status": "conditional",
+        "condition": "manual transmission"
+      },
+      "quantity_basis": "unresolved"
     },
     {
       "id": "remote.065",
@@ -5818,7 +7751,13 @@
           "locator": "BMM fitting locations A",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.electronics",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.066",
@@ -5834,7 +7773,13 @@
           "locator": "BMM fitting locations G",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.electronics",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "remote.067",
@@ -5850,7 +7795,330 @@
           "locator": "BMM fitting locations 13",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "parent_id": "assembly.electronics",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "group.block",
+      "name": "Block and cranktrain",
+      "parent_id": null,
+      "kind": "group",
+      "group": "block"
+    },
+    {
+      "id": "group.head",
+      "name": "Cylinder head and valve gear",
+      "parent_id": null,
+      "kind": "group",
+      "group": "head"
+    },
+    {
+      "id": "group.pd",
+      "name": "PD injection and tandem pump",
+      "parent_id": null,
+      "kind": "group",
+      "group": "pd"
+    },
+    {
+      "id": "group.timing",
+      "name": "Timing drive",
+      "parent_id": null,
+      "kind": "group",
+      "group": "timing"
+    },
+    {
+      "id": "group.oil",
+      "name": "Lubrication",
+      "parent_id": null,
+      "kind": "group",
+      "group": "oil"
+    },
+    {
+      "id": "group.air_exhaust",
+      "name": "Air and exhaust",
+      "parent_id": null,
+      "kind": "group",
+      "group": "air_exhaust"
+    },
+    {
+      "id": "group.cooling",
+      "name": "Cooling",
+      "parent_id": null,
+      "kind": "group",
+      "group": "cooling"
+    },
+    {
+      "id": "group.accessory",
+      "name": "Accessories",
+      "parent_id": null,
+      "kind": "group",
+      "group": "accessory"
+    },
+    {
+      "id": "group.remote",
+      "name": "Vehicle systems",
+      "parent_id": null,
+      "kind": "group",
+      "group": "remote"
+    },
+    {
+      "id": "assembly.crankshaft",
+      "name": "Crankshaft and main bearings",
+      "parent_id": "group.block",
+      "kind": "assembly",
+      "group": "block"
+    },
+    {
+      "id": "assembly.piston",
+      "name": "Piston assemblies (four cylinders)",
+      "parent_id": "group.block",
+      "kind": "assembly",
+      "group": "block"
+    },
+    {
+      "id": "assembly.connecting_rod",
+      "name": "Connecting rod assemblies",
+      "parent_id": "group.block",
+      "kind": "assembly",
+      "group": "block"
+    },
+    {
+      "id": "assembly.oil_jets",
+      "name": "Piston cooling jets",
+      "parent_id": "group.block",
+      "kind": "assembly",
+      "group": "block"
+    },
+    {
+      "id": "assembly.camshaft",
+      "name": "Camshaft and bearings",
+      "parent_id": "group.head",
+      "kind": "assembly",
+      "group": "head"
+    },
+    {
+      "id": "assembly.valves",
+      "name": "Valve gear",
+      "parent_id": "group.head",
+      "kind": "assembly",
+      "group": "head"
+    },
+    {
+      "id": "assembly.cover",
+      "name": "Cylinder head cover and ventilation",
+      "parent_id": "group.head",
+      "kind": "assembly",
+      "group": "head"
+    },
+    {
+      "id": "assembly.injector",
+      "name": "Unit injector assemblies",
+      "parent_id": "group.pd",
+      "kind": "assembly",
+      "group": "pd"
+    },
+    {
+      "id": "assembly.rocker",
+      "name": "Injector rocker drive",
+      "parent_id": "group.pd",
+      "kind": "assembly",
+      "group": "pd"
+    },
+    {
+      "id": "assembly.tandem",
+      "name": "Tandem pump assembly and mount",
+      "parent_id": "group.pd",
+      "kind": "assembly",
+      "group": "pd"
+    },
+    {
+      "id": "assembly.water_pump",
+      "name": "Coolant pump assembly",
+      "parent_id": "group.timing",
+      "kind": "assembly",
+      "group": "timing"
+    },
+    {
+      "id": "assembly.cam_hub",
+      "name": "Cam sprocket and hub",
+      "parent_id": "group.timing",
+      "kind": "assembly",
+      "group": "timing"
+    },
+    {
+      "id": "assembly.covers",
+      "name": "Timing covers",
+      "parent_id": "group.timing",
+      "kind": "assembly",
+      "group": "timing"
+    },
+    {
+      "id": "assembly.pump",
+      "name": "Oil pump assembly",
+      "parent_id": "group.oil",
+      "kind": "assembly",
+      "group": "oil"
+    },
+    {
+      "id": "assembly.drive",
+      "name": "Oil pump drive",
+      "parent_id": "group.oil",
+      "kind": "assembly",
+      "group": "oil"
+    },
+    {
+      "id": "assembly.pickup",
+      "name": "Oil pickup assembly",
+      "parent_id": "group.oil",
+      "kind": "assembly",
+      "group": "oil"
+    },
+    {
+      "id": "assembly.filter",
+      "name": "Oil filter and cooler assembly",
+      "parent_id": "group.oil",
+      "kind": "assembly",
+      "group": "oil"
+    },
+    {
+      "id": "assembly.sump",
+      "name": "Oil sump and level sensor",
+      "parent_id": "group.oil",
+      "kind": "assembly",
+      "group": "oil"
+    },
+    {
+      "id": "assembly.turbo",
+      "name": "Turbocharger / exhaust manifold assembly",
+      "parent_id": "group.air_exhaust",
+      "kind": "assembly",
+      "group": "air_exhaust"
+    },
+    {
+      "id": "assembly.intake",
+      "name": "Intake manifold and shutoff flap",
+      "parent_id": "group.air_exhaust",
+      "kind": "assembly",
+      "group": "air_exhaust"
+    },
+    {
+      "id": "assembly.egr_valve",
+      "name": "Electric EGR valve",
+      "parent_id": "group.air_exhaust",
+      "kind": "assembly",
+      "group": "air_exhaust"
+    },
+    {
+      "id": "assembly.egr_cooler",
+      "name": "EGR cooler and plumbing",
+      "parent_id": "group.air_exhaust",
+      "kind": "assembly",
+      "group": "air_exhaust"
+    },
+    {
+      "id": "assembly.thermostat",
+      "name": "Thermostat assembly",
+      "parent_id": "group.cooling",
+      "kind": "assembly",
+      "group": "cooling"
+    },
+    {
+      "id": "assembly.flange",
+      "name": "Coolant flange and sender",
+      "parent_id": "group.cooling",
+      "kind": "assembly",
+      "group": "cooling"
+    },
+    {
+      "id": "assembly.damper",
+      "name": "Crank vibration damper",
+      "parent_id": "group.accessory",
+      "kind": "assembly",
+      "group": "accessory"
+    },
+    {
+      "id": "assembly.alternator",
+      "name": "Alternator assembly",
+      "parent_id": "group.accessory",
+      "kind": "assembly",
+      "group": "accessory"
+    },
+    {
+      "id": "assembly.compressor",
+      "name": "AC compressor assembly",
+      "parent_id": "group.accessory",
+      "kind": "assembly",
+      "group": "accessory"
+    },
+    {
+      "id": "assembly.tensioner",
+      "name": "Accessory belt tensioner",
+      "parent_id": "group.accessory",
+      "kind": "assembly",
+      "group": "accessory"
+    },
+    {
+      "id": "assembly.airbox",
+      "name": "Air filter assembly",
+      "parent_id": "group.remote",
+      "kind": "assembly",
+      "group": "remote"
+    },
+    {
+      "id": "assembly.charge_air",
+      "name": "Charge air system",
+      "parent_id": "group.remote",
+      "kind": "assembly",
+      "group": "remote"
+    },
+    {
+      "id": "assembly.fuel_supply",
+      "name": "Vehicle fuel supply",
+      "parent_id": "group.remote",
+      "kind": "assembly",
+      "group": "remote"
+    },
+    {
+      "id": "assembly.radiator",
+      "name": "Radiator and fan assembly",
+      "parent_id": "group.remote",
+      "kind": "assembly",
+      "group": "remote"
+    },
+    {
+      "id": "assembly.expansion",
+      "name": "Expansion tank assembly",
+      "parent_id": "group.remote",
+      "kind": "assembly",
+      "group": "remote"
+    },
+    {
+      "id": "assembly.dpf",
+      "name": "Exhaust aftertreatment",
+      "parent_id": "group.remote",
+      "kind": "assembly",
+      "group": "remote"
+    },
+    {
+      "id": "assembly.vacuum",
+      "name": "Vacuum distribution",
+      "parent_id": "group.remote",
+      "kind": "assembly",
+      "group": "remote"
+    },
+    {
+      "id": "assembly.electronics",
+      "name": "Engine control and electrical equipment",
+      "parent_id": "group.remote",
+      "kind": "assembly",
+      "group": "remote"
     }
   ]
 }
