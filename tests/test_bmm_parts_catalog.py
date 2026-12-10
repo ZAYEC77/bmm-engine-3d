@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_catalog_integrity():
     catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
-    assert catalog["schema_version"] == 2
+    assert catalog["schema_version"] == 3
     parts = catalog["parts"]
     ids = [p["id"] for p in parts]
     assert len(ids) == len(set(ids))
@@ -221,3 +221,46 @@ def test_bmm_electrical_and_accessory_inventory():
     assert parts["accessory.012"]["reference_dimensions"]["nominal_length_mm"] == 1050
     assert all(r["scope"] == "assembly_containing_component"
                for r in parts["accessory.010"]["oem_references"])
+
+
+def test_catalog_navigation_hierarchy_and_quantity_semantics():
+    catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
+    nodes = {n["id"]: n for n in catalog["nodes"]}
+    parts = {p["id"]: p for p in catalog["parts"]}
+    assert len(nodes) == len(catalog["nodes"])
+    assert not nodes.keys() & parts.keys()
+    for n in nodes.values():
+        assert n["kind"] in {"group", "assembly"}
+        assert "quantity" not in n and "mesh_keys" not in n
+        if n["kind"] == "group":
+            assert n["parent_id"] is None
+            assert n["id"] == "group." + n["group"]
+        else:
+            assert n["parent_id"] in nodes
+        seen = set()
+        cursor = n
+        while cursor is not None:
+            assert cursor["id"] not in seen
+            seen.add(cursor["id"])
+            assert cursor["group"] == n["group"]
+            cursor = nodes[cursor["parent_id"]] if cursor["parent_id"] else None
+    for p in parts.values():
+        assert nodes[p["parent_id"]]["group"] == p["group"]
+        assert p["part_kind"] in {"component", "component_family",
+                                  "integrated_component", "service_assembly",
+                                  "material_interface"}
+        assert p["quantity_basis"] == (
+            "unresolved" if p["quantity"] is None else "nominal_per_engine")
+        if p["quantity"] is None:
+            assert p["quantity_note"].strip()
+        applicability = p["applicability"]
+        assert applicability["status"] in {"reference_configuration",
+                                           "conditional", "variant_unresolved"}
+        if applicability["status"] != "reference_configuration":
+            assert applicability["condition"].strip()
+    assert parts["air_exhaust.001"]["parent_id"] == "assembly.turbo"
+    assert parts["air_exhaust.002"]["parent_id"] == "assembly.turbo"
+    assert parts["oil.002"]["part_kind"] == "material_interface"
+    assert parts["pd.024"]["part_kind"] == "component_family"
+    assert parts["remote.048"]["part_kind"] == "integrated_component"
+    assert parts["remote.053"]["applicability"]["status"] == "conditional"
