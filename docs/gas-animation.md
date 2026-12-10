@@ -1,0 +1,3 @@
+# Schematic gas animation
+
+The overlay splits each cylinder branch at its chamber node. Intake is cold and exhaust is red; both are gated by the same valve lift function as the moving valves, including modelled valve overlap. The head floor routes sample the existing swept passage centerlines; valve-seat and chamber connections remain schematic. Shared manifold, compressor, cooler and EGR tracks remain continuous illustrative flows. A yellow marker follows each piston bowl for the first 60 crank degrees after its firing reference, only with both valves closed. This is an estimated educational marker, not ignition timing, pressure, temperature, CFD, or a flame-front calculation. No CAD solids or mechanical motion are intentionally changed.

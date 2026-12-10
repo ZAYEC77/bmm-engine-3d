@@ -1499,12 +1499,12 @@ def turbo_service_shapes():
 def gas_flow_graph():
     """Illustrative directed network; physical flags apply only to local voids."""
     nodes={};edges=[]
-    def edge(a,b,points,kind,physical=False):
+    def edge(a,b,points,kind,physical=False,**phase):
         points=[list(p) for p in points]
         for name,point in ((a,points[0]),(b,points[-1])):
             if name in nodes: assert nodes[name]==point
             nodes[name]=point
-        edges.append(dict(source=a,target=b,points=points,kind=kind,physical=physical))
+        edges.append(dict(source=a,target=b,points=points,kind=kind,physical=physical,**phase))
     def samples(w):
         return [w.positionAt(i/128).toTuple() for i in range(129)]
     _,ty,tz=turbine_center();cx=TM['turbo_compressor_x']
@@ -1532,18 +1532,34 @@ def gas_flow_graph():
     y,z=intake_flap_axis(); y=-y
     edge('flap','plenum',[cold[-1],(155,y,z),(0,y,z)],'cold')
     for i,(x,ix,ex) in enumerate(zip(XS,intake_port_xs(),exhaust_port_xs())):
-        edge('plenum',f'intake_{i}',[(0,y,z),(ix,y,z),(ix,67,intake_port_z())],'cold',True)
-        edge(f'intake_{i}',f'exhaust_{i}',[(ix,67,intake_port_z()),(x,0,HEAD_Z),(ex,67,exhaust_port_z())],'exhaust')
+        # Sample the same swept passage centerlines as the head geometry.
+        # The connections around valve disks and into chambers are schematic.
+        iz=HEAD_Z+TM['intake_floor_z_offset']
+        ez=exhaust_port_z()
+        intake_floor=samples(head_port_floor_wire(x,-1,iz,60,-TM['intake_seat_end_y']))
+        exhaust_floor=samples(head_port_floor_wire(x,1,ez,67,0))
+        chamber=(x,0,HEAD_Z-5)
+        iv=(x-HM['valve_x_offset'],0,HEAD_Z-2)
+        ev=(x+HM['valve_x_offset'],0,HEAD_Z-2)
+        ip=(ix,67,intake_port_z())
+        ep=(ex,67,ez)
+        gate=dict(cylinder=i,valve='intake')
+        edge('plenum',f'intake_{i}',[(0,y,z),(ix,y,z),(ix,125,HEAD_Z+65),ip],'cold',False,**gate)
+        edge(f'intake_{i}',f'iv_{i}',[ip,(ix,60,intake_port_z()),(ix,60,iz),*intake_floor[1:],iv],'cold',False,**gate)
+        edge(f'iv_{i}',f'chamber_{i}',[iv,chamber],'cold',False,**gate)
+        gate=dict(cylinder=i,valve='exhaust')
+        edge(f'chamber_{i}',f'ev_{i}',[chamber,ev],'exhaust',False,**gate)
+        edge(f'ev_{i}',f'exhaust_{i}',[ev,*reversed(exhaust_floor[1:]),ep],'exhaust',False,**gate)
         pts=[(px,-py,pz) for px,py,pz in samples(exhaust_runner_wire(ex))]
-        pts[0]=(ex,67,exhaust_port_z())
-        edge(f'exhaust_{i}','collector',[*pts,(0,120,exhaust_port_z())],'exhaust',True)
+        pts[0]=ep
+        edge(f'exhaust_{i}','collector',[*pts,(0,120,ez)],'exhaust',True,**gate)
     edge('collector','turbine',[(0,120,exhaust_port_z()),(0,ty-41.5,tz+24),(0,ty,tz)],'exhaust')
     edge('turbine','dpf_interface',[(0,ty,tz),(-20,ty,tz),(-65,ty,tz)],'exhaust')
     egr=[(px,-py,pz) for px,py,pz in samples(egr_centerline())]
     edge('collector','egr_in',[(0,120,exhaust_port_z()),(TM['egr_x'],120,exhaust_port_z()),egr[0]],'egr')
     edge('egr_in','egr_out',egr,'egr',True)
     edge('egr_out','plenum',[egr[-1],(TM['egr_x'],y,z),(0,y,z)],'egr')
-    return dict(nodes=nodes,edges=edges,status='illustrative gas paths; no CFD or flow rates')
+    return dict(nodes=nodes,edges=edges,status='illustrative valve-gated gas paths; no CFD or flow rates')
 
 AM=S['accessory_model']
 
@@ -1901,7 +1917,7 @@ def head_injector_void(x, wall=0):
     return cyl(HM['injector_bore']/2+wall,24+2*wall,
                (x,VM['injector_y'],HEAD_Z+10))
 
-def head_port_floor(x, sign, radius, z, start_y, end_y):
+def head_port_floor_wire(x, sign, z, start_y, end_y):
     """Estimated continuous swept passage with a lateral PD bore bypass."""
     px=x+(TM['exhaust_port_x_offset'] if sign>0 else TM['intake_port_x_offset'])
     bx=x+sign*20
@@ -1914,8 +1930,12 @@ def head_port_floor(x, sign, radius, z, start_y, end_y):
     points.append((bx,end_y,z))
     # Keep a positive inner bend radius even for the 6 mm exhaust lumen.
     # The estimated 6.25 mm centerline radius fits the 13 mm lateral leg.
-    wire=rounded_oil_route(points,6.25)
-    plane=cq.Plane(origin=points[0],normal=(0,-1,0),xDir=(1,0,0))
+    return rounded_oil_route(points,6.25)
+
+def head_port_floor(x, sign, radius, z, start_y, end_y):
+    wire=head_port_floor_wire(x,sign,z,start_y,end_y)
+    px=x+(TM['exhaust_port_x_offset'] if sign>0 else TM['intake_port_x_offset'])
+    plane=cq.Plane(origin=(px,start_y,z),normal=(0,-1,0),xDir=(1,0,0))
     # Exhaust keeps its circular flange interface. Intake floor receives an
     # estimated vertically elongated elliptical profile (equal area to the
     # original circle); its narrower plan width increases PD isolation.

@@ -65,3 +65,15 @@ def test_turbo_service_step_roundtrip(tmp_path,name):
         precise=lambda part:sum(s.Volume(tol=1e-7) for s in part.solids().vals())
         a,b=precise(q),precise(v)
     assert b==pytest.approx(a,rel=1e-6)
+
+
+def test_gas_graph_separates_intake_and_exhaust_at_chamber():
+    g=gas_flow_graph()
+    for i in range(4):
+        local=[e for e in g['edges'] if e.get('cylinder')==i]
+        assert len(local)==6
+        assert all(e['kind']==('cold' if e['valve']=='intake' else 'exhaust') for e in local)
+        chamber=f'chamber_{i}'
+        assert [(e['kind'],e['valve']) for e in local if e['target']==chamber]==[('cold','intake')]
+        assert [(e['kind'],e['valve']) for e in local if e['source']==chamber]==[('exhaust','exhaust')]
+        assert not any(e['source']==f'intake_{i}' and e['target']==f'exhaust_{i}' for e in g['edges'])
