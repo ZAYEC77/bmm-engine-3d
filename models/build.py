@@ -977,7 +977,10 @@ def oil_filter_adapter():
     w=LM['filter_wall']
     # Keep the clean return below the element in a thick base.
     q=cyl(r,h,(x,y,z+h/2))
-    q=q.union(box(62,35,46,(x,-112.5,40)))
+    # Estimated rounded mounting-foot corners; retain the block-side
+    # planar contact core and cut both oil passages after the union.
+    foot=box(62,35,46,(x,-112.5,40)).edges('|Y').fillet(2)
+    q=q.union(foot)
     q=q.cut(cyl(r-w,h-6+1,(x,y,z+6+(h-6+1)/2)))
     return q.cut(filter_feed_void()).cut(filter_return_void())
 
