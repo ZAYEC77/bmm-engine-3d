@@ -957,14 +957,22 @@ def filter_feed_void():
     # Dirty feed below the cartridge; preserve the narrow annular gap.
     return cyl(LM['filter_port_radius'],abs(y+95)+1,(x+LM['filter_feed_x_offset'],(y-95)/2,z),'y')
 
-def filter_return_void():
+def filter_return_drills():
     x,y=LM['filter_xy']
-    bottom=LM['filter_bottom']
-    # Clean-side passage runs below the cartridge, then rises into the core.
-    level=bottom
-    a=cyl(LM['filter_port_radius'],abs(y+95)+1,(x,(y-95)/2,level),'y')
-    b=cyl(LM['filter_port_radius'],LM['filter_element_bottom']-level+6,
-          (x,y,(level+LM['filter_element_bottom']+6)/2))
+    x+=LM['filter_return_x_offset']
+    level=LM['filter_bottom']
+    r=LM['filter_port_radius']
+    # Independent intersecting drill tools avoid a fragile equal-radius
+    # perpendicular-cylinder fuse before subtracting from the casting.
+    a=cyl(r,abs(y+95)+1,(x,(y-95)/2,level),'y')
+    top=LM['filter_element_bottom']+6
+    low=level-r
+    b=cyl(r,top-low,(x,y,(low+top)/2))
+    return a,b
+
+
+def filter_return_void():
+    a,b=filter_return_drills()
     return a.union(b)
 
 @cached_shape
@@ -982,7 +990,10 @@ def oil_filter_adapter():
     foot=box(62,35,46,(x,-112.5,40)).edges('|Y').fillet(2)
     q=q.union(foot)
     q=q.cut(cyl(r-w,h-6+1,(x,y,z+6+(h-6+1)/2)))
-    return q.cut(filter_feed_void()).cut(filter_return_void())
+    q=q.cut(filter_feed_void())
+    for drill in filter_return_drills():
+        q=q.cut(drill)
+    return q
 
 @cached_shape
 def oil_filter():
