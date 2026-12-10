@@ -240,6 +240,17 @@
       "id": "bmm_accessory_kit",
       "url": "https://carpartregister.com/part/VKMA31022/",
       "kind": "supplier_cross_reference"
+    },
+    {
+      "id": "bmm_valve_dimensions",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/engine_cylinder_head_valve_gear/repairing_valve_gear/valve_dimensions_for_engine_with_engine_identification_characters_bmm/",
+      "kind": "workshop_manual"
+    },
+    {
+      "id": "bmm_chain_tecdoc",
+      "url": "https://lakinet.ee/tecdoc/articles/en/p/5/4955/19967/100885/",
+      "kind": "supplier_cross_reference",
+      "note": "Audi A3 quattro BMM vehicle application; multiple 46-link aftermarket products. Not Octavia VIN confirmation."
     }
   ],
   "parts": [
@@ -1236,6 +1247,11 @@
           "source_id": "valves",
           "locator": "diagram position 19",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_valve_dimensions",
+          "locator": "Valve dimensions table, inlet/exhaust columns",
+          "claim": "component_presence"
         }
       ],
       "oem_references": [
@@ -1253,7 +1269,17 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "reference_dimensions": {
+        "head_diameter_mm": 35.95,
+        "stem_diameter_mm": 6.98,
+        "length_mm": 89.45,
+        "seat_angle_deg": 45,
+        "source_ids": [
+          "bmm_valve_dimensions"
+        ],
+        "note": "Factory workshop reference table, nominal dimensions; not a full manufacturing drawing."
+      }
     },
     {
       "id": "head.010",
@@ -1269,6 +1295,11 @@
         {
           "source_id": "valves",
           "locator": "diagram position 19",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_valve_dimensions",
+          "locator": "Valve dimensions table, inlet/exhaust columns",
           "claim": "component_presence"
         }
       ],
@@ -1287,7 +1318,17 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "reference_dimensions": {
+        "head_diameter_mm": 31.45,
+        "stem_diameter_mm": 6.965,
+        "length_mm": 89.05,
+        "seat_angle_deg": 45,
+        "source_ids": [
+          "bmm_valve_dimensions"
+        ],
+        "note": "Factory workshop reference table, nominal dimensions; not a full manufacturing drawing."
+      }
     },
     {
       "id": "head.011",
@@ -2750,7 +2791,7 @@
           "bmm_belt_crossref",
           "bmm_belt_skf"
         ],
-        "note": "Pitch derived from nominal 120 HTDP 30 profile; pitch length calculated. Aftermarket catalogue evidence, not measured OEM geometry or VIN verification."
+        "note": "120 teeth, 30 mm width and 9.525 mm pitch corroborated by Contitech CT1028 and other entries on cross-reference page; nominal pitch length calculated, not measured OEM geometry."
       },
       "oem_references": [
         {
@@ -3570,6 +3611,11 @@
           "source_id": "oil_chain_iwis",
           "locator": "iwis chain kit, OE 038115230D, 46 links",
           "claim": "oem_cross_reference"
+        },
+        {
+          "source_id": "bmm_chain_tecdoc",
+          "locator": "FAI OPCK4 BMM and OE 038115230D; INA 553025710 and other 46-link listings on same application page",
+          "claim": "oem_cross_reference"
         }
       ],
       "mapping_note": "Model uses 66 links; iwis replacement kit cross-referenced to 038115230D lists 46 links. Exact VIN applicability and link convention unresolved; retain solver.",
@@ -3577,9 +3623,10 @@
         "links": 46,
         "source_ids": [
           "oil_chain_iwis",
-          "bmm_oil_parts"
+          "bmm_oil_parts",
+          "bmm_chain_tecdoc"
         ],
-        "note": "Aftermarket iwis cross-reference to BMM-listed OE chain; candidate, not measured or VIN-verified."
+        "note": "46 links corroborated by multiple aftermarket products on Audi A3 quattro BMM application page; Octavia VIN and link convention unresolved."
       },
       "oem_references": [
         {
@@ -8120,5 +8167,20 @@
       "kind": "assembly",
       "group": "remote"
     }
-  ]
+  ],
+  "source_review": {
+    "date": "2026-12-10",
+    "scope": "Targeted recheck, not comprehensive external audit",
+    "checked_source_ids": [
+      "valves",
+      "bmm_valve_dimensions",
+      "bmm_belt_crossref",
+      "bmm_belt_skf",
+      "bmm_piston_mahle_set",
+      "oil_chain_iwis",
+      "bmm_chain_tecdoc",
+      "bmm_cooling_engine"
+    ],
+    "remaining": "Other source URLs, individual locators and OEM fitment require independent verification."
+  }
 }
