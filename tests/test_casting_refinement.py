@@ -50,3 +50,110 @@ def test_upper_head_casting_corner_relief(sx,sy):
     assert overlap(head,backing)==pytest.approx(volume(backing),rel=1e-6)
     assert head.val().isValid()
     assert len(head.solids().vals())==1
+
+
+from models.build import MAIN_XS
+
+@pytest.mark.parametrize("x", MAIN_XS[1:-1])
+def test_head_web_aligned_casting_ribs(x):
+    head=cylinder_head()
+    y=-HM['head_width']/2
+    z=HEAD_Z+44
+    for dx in (-8,8):
+        pocket=box(2,.5,2,(x+dx,y+.75,z))
+        backing=box(2,.5,2,(x+dx,y+2.5,z))
+        assert overlap(head,pocket)<=.001
+        assert overlap(head,backing)==pytest.approx(volume(backing),rel=1e-6)
+    rib=box(4,.5,2,(x,y+.75,z))
+    assert overlap(head,rib)==pytest.approx(volume(rib),rel=1e-6)
+    assert head.val().isValid()
+    assert len(head.solids().vals())==1
+
+
+@pytest.mark.parametrize("x", XS)
+def test_block_radiator_side_deck_relief(x):
+    q=block()
+    y=-S['cast_block_model']['deck_width']/2
+    z=D-8
+    pocket=box(4,.5,1,(x,y+.75,z))
+    backing=box(4,.5,1,(x,y+2.5,z))
+    assert overlap(q,pocket)<=.001
+    assert overlap(q,backing)==pytest.approx(volume(backing),rel=1e-6)
+    for dz in (-4.5,4.5):
+        land=box(4,.5,1,(x,y+.75,z+dz))
+        assert overlap(q,land)==pytest.approx(volume(land),rel=1e-6)
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+
+
+@pytest.mark.parametrize("sx", (-1,1))
+@pytest.mark.parametrize("sy", (-1,1))
+def test_block_deck_corner_relief(sx,sy):
+    c=S['cast_block_model']
+    q=block()
+    x=sx*(c['deck_length']/2-.25)
+    y=sy*(c['deck_width']/2-.25)
+    z=D-c['deck_thickness']/2
+    removed=box(.2,.2,1,(x,y,z))
+    assert overlap(q,removed)<=.001
+    for land_z in (D-1,D-c['deck_thickness']+1):
+        land=box(.2,.2,1,(x,y,land_z))
+        assert overlap(q,land)==pytest.approx(volume(land),rel=1e-6)
+    backing=box(.4,.4,1,(sx*(c['deck_length']/2-4),y,z))
+    assert overlap(q,backing)==pytest.approx(volume(backing),rel=1e-6)
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+
+
+@pytest.mark.parametrize("x", XS)
+@pytest.mark.parametrize("side", (-1,1))
+def test_block_horizontal_rib_rounded_lip(x,side):
+    c=S['cast_block_model']
+    q=block()
+    r=c['barrel_radius']+5
+    for z in c['rib_levels']:
+        # At the middle of the rib its original radial extent remains.
+        mid=box(.2,.2,.2,(x,side*(r-.15),z))
+        assert overlap(q,mid)==pytest.approx(volume(mid),rel=1e-6)
+        # Near the top edge the R1 lip removes the sharp outer corner.
+        corner=box(.2,.2,.2,(x,side*(r-.15),z+c['rib_thickness']/2-.15))
+        assert overlap(q,corner)<=.001
+        core=box(.2,.2,.2,(x,side*(r-1.5),z+c['rib_thickness']/2-.15))
+        assert overlap(q,core)==pytest.approx(volume(core),rel=1e-6)
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+
+
+@pytest.mark.parametrize("x", MAIN_XS)
+@pytest.mark.parametrize("side", (-1,1))
+def test_block_vertical_rib_rounded_section(x,side):
+    c=S['cast_block_model']
+    q=block()
+    # Between the horizontal ribs, above the lower bridge and below deck.
+    z=(c['rib_levels'][0]+c['rib_levels'][1])/2
+    mid=box(.2,.2,1,(x,side*57.85,z))
+    corner=box(.2,.2,1,(x+4.35,side*57.85,z))
+    core=box(.2,.2,1,(x+3,side*57.85,z))
+    assert overlap(q,mid)==pytest.approx(volume(mid),rel=1e-6)
+    assert overlap(q,corner)<=.001
+    assert overlap(q,core)==pytest.approx(volume(core),rel=1e-6)
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+
+
+@pytest.mark.parametrize("x", MAIN_XS[1:-1])
+@pytest.mark.parametrize("side", (-1,1))
+def test_block_rib_junction_neck(x,side):
+    c=S['cast_block_model']
+    q=block()
+    for z in c['rib_levels']:
+        # Outside both adjacent circular rib envelopes and below the
+        # vertical reinforcement's inner edge (|Y|=40).
+        neck=box(2,1,1,(x,side*37,z))
+        assert overlap(q,neck)==pytest.approx(volume(neck),rel=1e-6)
+        gap=box(2,1,1,(x,side*37,z+5))
+        assert overlap(q,gap)<=.001
+        web=box(2,1,1,(x,side*44,z))
+        assert overlap(q,web)==pytest.approx(volume(web),rel=1e-6)
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1

@@ -1,0 +1,46 @@
+"""Catalog integrity checks without loading CadQuery or generating geometry."""
+import ast
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_catalog_integrity():
+    catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
+    assert catalog["schema_version"] == 1
+    parts = catalog["parts"]
+    ids = [p["id"] for p in parts]
+    assert len(ids) == len(set(ids))
+    for p in parts:
+        assert p["id"].startswith(p["group"] + ".")
+        assert p["scope"] in {"core", "attached", "vehicle"}
+        assert p["name"].strip()
+        assert p["quantity"] is None or (
+            type(p["quantity"]) is int and p["quantity"] > 0
+        )
+        assert p["status"] in {"represented", "partial", "unmapped"}
+        assert bool(p["mesh_keys"]) == (p["status"] != "unmapped")
+        assert len(p["mesh_keys"]) == len(set(p["mesh_keys"]))
+
+
+def test_catalog_covers_export_color_registry():
+    # build() indexes colors[k] for every physical assembly shape.
+    # Parse its static registry rather than importing the CAD stack.
+    tree = ast.parse((ROOT / "models/build.py").read_text())
+    build = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "build")
+    keys = set()
+    for node in ast.walk(build):
+        if isinstance(node, ast.Assign) and any(
+            isinstance(t, ast.Name) and t.id == "colors" for t in node.targets
+        ) and isinstance(node.value, ast.Dict):
+            keys.update(ast.literal_eval(k) for k in node.value.keys)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+            if isinstance(node.func.value, ast.Name) and node.func.value.id == "colors" and node.func.attr == "update":
+                assert all(k.arg is not None for k in node.keywords)
+                keys.update(k.arg for k in node.keywords)
+    # The three ring keys are generated in build() rather than literal entries.
+    keys.update(f"piston_ring_{i}" for i in range(1, 4))
+    catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
+    mapped = {k for p in catalog["parts"] for k in p["mesh_keys"]}
+    assert mapped == keys, {"unknown": sorted(mapped - keys), "unmapped": sorted(keys - mapped)}

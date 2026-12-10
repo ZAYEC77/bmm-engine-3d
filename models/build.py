@@ -152,14 +152,46 @@ def block(galleries=True):
         b=b.union(main_saddle().translate((x,0,0)))
         b=b.union(box(M['saddle_width'],174,12,(x,0,bottom+4)))
         for side in [-1,1]:
-            b=b.union(box(9,18,D-bottom,(x,side*49,(D+bottom)/2)))
+            # Estimated R1 vertical rib section, retaining the original
+            # width, depth and full height of the web reinforcement.
+            rib=box(9,18,D-bottom,(x,side*49,(D+bottom)/2))
+            b=b.union(rib.edges('|Z').fillet(1))
     # Horizontal cast ribs following the barrel envelopes.
     for z in c['rib_levels']:
         for x in XS:
-            b=b.union(cyl(c['barrel_radius']+5,c['rib_thickness'],(x,0,z)))
+            # Rounded outer lip reduces the sharp edge of each cast rib.
+            # Radius is illustrative; preserve the full nominal rib extent
+            # at mid-height and the underlying cylinder barrel envelope.
+            rib=cyl(c['barrel_radius']+5,c['rib_thickness'],(x,0,z))
+            rib=rib.edges('%CIRCLE').fillet(1)
+            b=b.union(rib)
+    # The barrel ribs terminate before the web reinforcement at Y=49.
+    # Add estimated local transverse gussets at the three intermediate
+    # webs, linking adjacent barrel ribs without extending beyond Y=54.
+    # The rounded rectangular profile is a schematic junction, not an
+    # OEM-measured casting or a structural fillet of the fused solid.
+    for z in c['rib_levels']:
+        for x in MAIN_XS[1:-1]:
+            for side in (-1,1):
+                bridge=box(44,12,c['rib_thickness'],(x,side*30,z))
+                b=b.union(bridge.edges('|Z').fillet(2))
+                # Link the transverse bridge to the existing vertical web.
+                neck=box(9,14,c['rib_thickness'],(x,side*39,z))
+                b=b.union(neck.edges('|Z').fillet(1))
     # Estimated shallow exterior casting reliefs; preserve deck sealing face.
     for x in XS:
         b=b.cut(casting_relief(x,width/2,D-10,44,4,2))
+    # Shallow radiator-side deck casting reliefs below the sealing plane.
+    # Retain the 14 mm deck envelope and all head bolt lands.
+    for x in XS:
+        tool=casting_relief(x,width/2,D-8,40,6,1.5)
+        b=b.cut(cq.Workplane('XY').newObject([v.mirror('XZ',(0,0,0))
+                                             for v in tool.vals()]))
+    # Estimated R3 corner reliefs in the middle of the upper deck wall.
+    # Keep the top and bottom 3 mm lands and the full head gasket plane.
+    corner_height=deck-6
+    envelope=box(length,width,corner_height,(0,0,D-deck/2))
+    b=b.cut(envelope.cut(envelope.edges('|Z').fillet(3)))
     # Finish bores after adding every reinforcement.
     for x in XS:
         b=b.cut(cyl(S['bore']/2,D-bottom+20,(x,0,(D+bottom)/2)))
@@ -345,6 +377,16 @@ def cylinder_head(galleries=True,exhaust=True,intake=True):
         tool=casting_relief(x,w/2,HEAD_Z+72,44,16,2)
         q=q.cut(cq.Workplane('XY').newObject([v.mirror('XZ',(0,0,0))
                                              for v in tool.vals()]))
+    # Estimated shallow reliefs leave integral vertical ribs aligned with
+    # the three intermediate bearing webs. Stay within the existing outer
+    # envelope instead of adding unverified protrusions into accessory space.
+    for x in MAIN_XS[1:-1]:
+        for dx in (-8,8):
+            center=(x+dx,w/2,HEAD_Z+44)
+            tool=casting_relief(*center,26,10,1.5).rotate(
+                center,(center[0],center[1]+1,center[2]),90)
+            q=q.cut(cq.Workplane('XY').newObject([v.mirror('XZ',(0,0,0))
+                                                 for v in tool.vals()]))
     # Cam tunnel: schematic clearance, not OEM bearing geometry.
     q=q.cut(cyl(17,length+2,(0,HM['cam_axis_y'],HEAD_Z+HM['cam_axis_height']),'x'))
     if galleries:
