@@ -108,3 +108,16 @@ Catalog v2 research release uses data schema v3. All 313 stable part IDs and 91 
 part_kind is an engineering classification: component (258), component_family (17), integrated_component (20), service_assembly (17), material_interface (1). It does not certify individual service availability. applicability.status is reference_configuration (288), conditional (15), or variant_unresolved (10); the last two require a condition string. Reference configuration means a nominal inventory assumption, not universal BMM fitment. All quantities are nominal per reference engine or unresolved, never per parent. All 65 null quantities now have an explanation; generic unresolved notes do not constitute new evidence. Never sum quantities across overlapping assemblies, integrated parts, families or alternatives.
 
 Static structural review found no duplicate names, 47 source records, and 3 sources without per-row references (workshop, repository, bmm_belt_kit). Retain them as background resources. The 228 evidence-linked rows and 49 OEM references are unchanged; external source availability and every locator have not been independently reverified. Tests cover valid parent references, group consistency, cycles, nonphysical nodes, classifications and conditional quantities. CI #155 on the preceding HEAD was still in progress; full validation of schema v3 is required before merge. No geometry or viewer changes.
+
+## Targeted external source review — 2026-12-10
+
+Reopened BMM valve gear, factory valve dimensions, cooling engine-side overview, aftermarket timing belt, piston and oil chain references. Confirmed dual valve springs, thermostat parameters, 120-tooth 30 mm belt and two piston replacement variants. The belt page explicitly lists BMM and CT1028 pitch 9.525 mm; nominal pitch length 1143 mm. Other listings on the same aggregator may disagree on length, so use pitch-derived nominal length, not a measured outer circumference. Multiple aftermarket chain entries on an Audi A3 quattro BMM application page corroborate 46 links; this is not Octavia VIN confirmation.
+
+| Factory valve table | Inlet | Exhaust |
+| --- | ---: | ---: |
+| Head diameter (mm) | 35.95 | 31.45 |
+| Stem diameter (mm) | 6.980 | 6.965 |
+| Length (mm) | 89.45 | 89.05 |
+| Seat angle (deg) | 45 | 45 |
+
+Source: [BMM factory valve dimensions](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/engine_cylinder_head_valve_gear/repairing_valve_gear/valve_dimensions_for_engine_with_engine_identification_characters_bmm/). Added reference dimensions to head.009/010, independent of current CAD. Source register now contains 49 entries; 313 rows and 228 evidence-linked rows unchanged. This targeted review does not independently establish all source URLs, locators or OEM cross-references. CI #160 was running on previous schema-v3 HEAD; latest CI is required. No geometry changes.
