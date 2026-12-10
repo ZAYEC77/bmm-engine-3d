@@ -214,3 +214,23 @@ def test_oil_filter_return_drills_clear_adapter():
         assert overlap(q,drill)<=.001
     assert q.val().isValid()
     assert len(q.solids().vals())==1
+
+
+@pytest.mark.parametrize("sx", (-1,1))
+@pytest.mark.parametrize("sy", (-1,1))
+def test_sump_lower_corner_and_flange_land(sx,sy):
+    from models.build import oil_sump, oil_sump_gasket, sump_top, LM
+    c=S['cast_block_model']
+    q=oil_sump()
+    x=sx*(c['rail_length']/2-.15)
+    y=sy*(c['rail_width']/2-.15)
+    z=LM['sump_bottom']+10
+    corner=box(.2,.2,1,(x,y,z))
+    backing=box(.4,.4,1,(sx*(c['rail_length']/2-2.5),y,z))
+    flange=box(.2,.2,1,(x,y,sump_top()-1))
+    assert overlap(q,corner)<=.001
+    assert overlap(q,backing)==pytest.approx(volume(backing),rel=1e-6)
+    assert overlap(q,flange)==pytest.approx(volume(flange),rel=1e-6)
+    assert overlap(q,oil_sump_gasket())<=.001
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
