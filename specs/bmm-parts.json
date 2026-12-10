@@ -190,6 +190,41 @@
       "id": "bmm_air_filter_service",
       "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/fuel_preparation_system_diesel_injection/repairing_diesel_direct_injection_system/removing_and_installing_air_filter_for_engine_with_engine_identification_characters_bmm/",
       "kind": "workshop_manual"
+    },
+    {
+      "id": "bmm_cooling_engine",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/engine_cooling/removing_and_installing_parts_of_the_cooling_system/parts_of_the_cooling_system_fitted_to_engine_for_engine_with_engine_identification_characters_bmm/",
+      "kind": "workshop_manual"
+    },
+    {
+      "id": "bmm_cooling_body",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/engine_cooling/removing_and_installing_parts_of_the_cooling_system/parts_of_the_cooling_system_fitted_to_body_for_engine_with_engine_identification_characters_bmm/",
+      "kind": "workshop_manual"
+    },
+    {
+      "id": "bmm_cooling_circuit",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/engine_cooling/removing_and_installing_parts_of_the_cooling_system/connection_diagram_for_coolant_hoses_for_engine_with_engine_identification_characters_bmm/",
+      "kind": "workshop_manual"
+    },
+    {
+      "id": "bmm_egr_cooling",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/exhaust_system/exhaust_gas_recirculation_system/summary_of_components_of_cooling_for_exhaust_gas_recirculation_system_for_engine_with_engine_identification_characters_bmm/",
+      "kind": "workshop_manual"
+    },
+    {
+      "id": "epc_2006_cooling",
+      "url": "https://oemwolf.com/skoda/czech_republic/octavia/2006_for_vins_from_1z_6_000_001/engine/cooling_system_page_4.html",
+      "kind": "secondary_epc"
+    },
+    {
+      "id": "bmm_cooling_avs",
+      "url": "https://www.vwspares.co.uk/Skoda_Octavia_1Z_Cooling.php?model=2.0+TDi",
+      "kind": "supplier_cross_reference"
+    },
+    {
+      "id": "bmm_cooling_pipes",
+      "url": "https://www.skoda-parts.com/catalog/octavia-2/spare-parts/engine/cooling/cooling-hoses-and-tubes-expansion-container-44.html?sort=partnr",
+      "kind": "supplier_cross_reference"
     }
   ],
   "parts": [
@@ -202,6 +237,13 @@
       "status": "represented",
       "mesh_keys": [
         "block"
+      ],
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_circuit",
+          "locator": "Position 5",
+          "claim": "component_presence"
+        }
       ]
     },
     {
@@ -748,6 +790,11 @@
         {
           "source_id": "bmm_head_service",
           "locator": "diagram position 19",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_cooling_circuit",
+          "locator": "Position 5",
           "claim": "component_presence"
         }
       ],
@@ -2227,6 +2274,34 @@
           "source_id": "bmm_water_pump_service",
           "locator": "position 2",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_cooling_engine",
+          "locator": "Position 26",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_cooling_circuit",
+          "locator": "Position 10",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "038121011J",
+          "quantity": 1,
+          "source_id": "epc_2006_cooling",
+          "locator": "Pump with seal, PR D7N; not explicit engine code in pump row",
+          "confidence": "candidate",
+          "scope": "assembly_containing_component"
+        },
+        {
+          "number": "038121011JX",
+          "quantity": 1,
+          "source_id": "epc_2006_cooling",
+          "locator": "Exchange pump with seal, PR D7N; not explicit engine code in pump row",
+          "confidence": "candidate",
+          "scope": "assembly_containing_component"
         }
       ]
     },
@@ -2844,6 +2919,16 @@
         {
           "source_id": "pd20_oil_filter_service",
           "locator": "Position 3",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_cooling_engine",
+          "locator": "Position 27",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_cooling_circuit",
+          "locator": "Position 7",
           "claim": "component_presence"
         }
       ]
@@ -3633,6 +3718,16 @@
           "source_id": "intake",
           "locator": "Position 10",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_cooling_circuit",
+          "locator": "Position 2",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_egr_cooling",
+          "locator": "Position 8",
+          "claim": "component_presence"
         }
       ],
       "oem_references": [
@@ -3688,10 +3783,23 @@
       "id": "air_exhaust.028",
       "group": "air_exhaust",
       "scope": "core",
-      "name": "EGR cooler coolant pipes",
-      "quantity": null,
+      "name": "EGR cooler coolant hoses",
+      "quantity": 2,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "quantity_note": "Two coolant hoses shown at positions 1 and 10 of EGR cooling overview.",
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_engine",
+          "locator": "Position 6, 24",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_egr_cooling",
+          "locator": "Positions 1, 10",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "air_exhaust.029",
@@ -3883,6 +3991,11 @@
           "source_id": "bmm_vacuum_service",
           "locator": "Position / diagram 14",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_egr_cooling",
+          "locator": "Position 14",
+          "claim": "component_presence"
         }
       ],
       "mapping_note": "Workshop specifies replacing with EGR cooler; not an additional separately orderable assembly."
@@ -3900,6 +4013,21 @@
           "source_id": "bmm_head_service",
           "locator": "diagram position 8",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_cooling_engine",
+          "locator": "Position 7",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "03G121132B",
+          "quantity": 1,
+          "source_id": "bmm_cooling_avs",
+          "locator": "Cylinder-head coolant flange, explicitly BMM/BMN",
+          "confidence": "engine_code_match",
+          "scope": "component"
         }
       ]
     },
@@ -3910,7 +4038,53 @@
       "name": "Thermostat",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_engine",
+          "locator": "Position 22",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_cooling_circuit",
+          "locator": "Position 10",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_cooling_avs",
+          "locator": "MAHLE TX10987D BMM-only cross-reference 03G121113A",
+          "claim": "oem_cross_reference"
+        }
+      ],
+      "reference_dimensions": {
+        "opening_temperature_c": 87,
+        "fully_open_temperature_c": 102,
+        "min_stroke_mm": 7,
+        "source_ids": [
+          "bmm_cooling_engine"
+        ],
+        "note": "Workshop water-bath test nominal temperatures."
+      },
+      "oem_references": [
+        {
+          "number": "03G121113A",
+          "quantity": 1,
+          "source_id": "epc_2006_cooling",
+          "locator": "Coolant regulator explicitly BMM / D7N, 87–102 C",
+          "confidence": "engine_code_match",
+          "scope": "component"
+        }
+      ],
+      "supplier_references": [
+        {
+          "manufacturer": "MAHLE",
+          "number": "TX10987D",
+          "quantity": 1,
+          "source_id": "bmm_cooling_avs",
+          "locator": "Explicit BMM application",
+          "confidence": "engine_code_match"
+        }
+      ]
     },
     {
       "id": "cooling.003",
@@ -3919,7 +4093,24 @@
       "name": "Thermostat housing",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_engine",
+          "locator": "Position 21",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "03L121121A",
+          "quantity": 1,
+          "source_id": "bmm_cooling_avs",
+          "locator": "Thermostat cover, BMM among explicit codes",
+          "confidence": "engine_code_match",
+          "scope": "component"
+        }
+      ]
     },
     {
       "id": "cooling.004",
@@ -3928,7 +4119,24 @@
       "name": "Thermostat seal",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "epc_2006_cooling",
+          "locator": "Thermostat-adjacent 50 × 4 O-ring listing; mixed engine rows",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "038121119B",
+          "quantity": 1,
+          "source_id": "epc_2006_cooling",
+          "locator": "50 × 4 O-ring adjacent to regulator; mixed application",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
     },
     {
       "id": "cooling.005",
@@ -3937,26 +4145,71 @@
       "name": "Coolant temperature sender G62",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_engine",
+          "locator": "Position 5",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "electrical",
+          "locator": "G62 fitting location, position 11",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "cooling.006",
       "group": "cooling",
       "scope": "core",
-      "name": "Coolant sender seal and retaining clip",
-      "quantity": null,
-      "quantity_note": "1 set",
+      "name": "Coolant temperature sender G62 O-ring",
+      "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "mapping_note": "Former seal/clip aggregate; retaining clip now cooling.013.",
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_engine",
+          "locator": "Position 3",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "cooling.007",
       "group": "cooling",
       "scope": "core",
-      "name": "Coolant distribution pipes",
-      "quantity": null,
+      "name": "Main engine coolant pipe",
+      "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "mapping_note": "Former pipe family; upper pipe and distributor now cooling.014 and cooling.015. Exact cross-reference to illustrated position still to be verified.",
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_engine",
+          "locator": "Position 16",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "03G121065AA",
+          "quantity": 1,
+          "source_id": "bmm_cooling_pipes",
+          "locator": "BMM-listed coolant pipe; exact illustrated position and variant relation unresolved",
+          "confidence": "candidate",
+          "scope": "component"
+        },
+        {
+          "number": "03G121065AC",
+          "quantity": 1,
+          "source_id": "bmm_cooling_pipes",
+          "locator": "BMM-listed coolant pipe; exact illustrated position and variant relation unresolved",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
     },
     {
       "id": "cooling.008",
@@ -3970,6 +4223,11 @@
         {
           "source_id": "bmm_head_service",
           "locator": "diagram position 24",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_cooling_engine",
+          "locator": "Position 1, 6, 9, 10, 13, 15, 20, 24, 25 (hose connections)",
           "claim": "component_presence"
         }
       ]
@@ -3999,7 +4257,14 @@
       "name": "Coolant pipe retaining bolts",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_engine",
+          "locator": "Position 8, 11, 14, 19 (fasteners)",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "cooling.012",
@@ -4013,6 +4278,113 @@
         {
           "source_id": "bmm_head_service",
           "locator": "diagram position 9",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "cooling.013",
+      "group": "cooling",
+      "scope": "core",
+      "name": "Coolant temperature sender G62 retaining clip",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_engine",
+          "locator": "Position 4",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "cooling.014",
+      "group": "cooling",
+      "scope": "core",
+      "name": "Upper coolant pipe",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_engine",
+          "locator": "Position 2",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "cooling.015",
+      "group": "cooling",
+      "scope": "core",
+      "name": "Coolant distributor fitting",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_engine",
+          "locator": "Position 12",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "cooling.016",
+      "group": "cooling",
+      "scope": "core",
+      "name": "Coolant pipe sealing ring",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_engine",
+          "locator": "Position 17",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "cooling.017",
+      "group": "cooling",
+      "scope": "core",
+      "name": "Radiator outlet temperature sender G83",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_engine",
+          "locator": "Position 18",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "06A919501A",
+          "quantity": 1,
+          "source_id": "epc_2006_cooling",
+          "locator": "G83, black 2-pin 20 mm; BMM engine stated, inconsistent MS9 PR-code label; needs VIN confirmation",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "cooling.018",
+      "group": "cooling",
+      "scope": "vehicle",
+      "name": "Auxiliary heater rear coolant pipes",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "quantity_note": "Only for vehicles equipped with auxiliary heating; quantity unresolved.",
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_engine",
+          "locator": "Position 23 (auxiliary heating only)",
           "claim": "component_presence"
         }
       ]
@@ -4510,27 +4882,63 @@
       "name": "Radiator",
       "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_body",
+          "locator": "Position 6",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_cooling_circuit",
+          "locator": "Position 8",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.021",
       "group": "remote",
       "scope": "vehicle",
-      "name": "Expansion tank and cap",
-      "quantity": null,
-      "quantity_note": "1 set",
+      "name": "Coolant expansion tank",
+      "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "mapping_note": "Former tank/cap aggregate; cap now remote.045.",
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_circuit",
+          "locator": "Position 1",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0121407A",
+          "quantity": 1,
+          "source_id": "bmm_cooling_avs",
+          "locator": "Octavia 1Z 2.0 TDI expansion tank; engine variant not isolated",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
     },
     {
       "id": "remote.022",
       "group": "remote",
       "scope": "vehicle",
-      "name": "Radiator fans and shroud",
-      "quantity": null,
-      "quantity_note": "1 set",
+      "name": "Radiator fan shroud",
+      "quantity": 1,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "mapping_note": "Former fans/shroud aggregate; fans and controller now remote.046–048.",
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_body",
+          "locator": "Position 3",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.023",
@@ -4539,7 +4947,14 @@
       "name": "Heater hoses",
       "quantity": null,
       "status": "unmapped",
-      "mesh_keys": []
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_engine",
+          "locator": "Position 10, 25",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.024",
@@ -4585,6 +5000,11 @@
         {
           "source_id": "bmm_vacuum_service",
           "locator": "Position / diagram 8",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_egr_cooling",
+          "locator": "Position 12",
           "claim": "component_presence"
         }
       ]
@@ -4809,6 +5229,189 @@
         {
           "source_id": "bmm_vacuum_service",
           "locator": "Position / diagram 4, 16",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "remote.045",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Expansion tank pressure relief cap",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_circuit",
+          "locator": "Position 1 (with pressure relief cap)",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "3B0121321",
+          "quantity": 1,
+          "source_id": "bmm_cooling_avs",
+          "locator": "Octavia 1Z 2.0 TDI cap; engine variant not isolated",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "remote.046",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Main radiator fan V7",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_body",
+          "locator": "Position 1",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "remote.047",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Right radiator fan V35",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_body",
+          "locator": "Position 12",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "remote.048",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Radiator fan control unit J293",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "mapping_note": "J293 integrated with main fan V7, not an additional service assembly.",
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_body",
+          "locator": "Position 1 (integrated with V7)",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "remote.049",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Upper radiator coolant hose",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_body",
+          "locator": "Position 4",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_cooling_circuit",
+          "locator": "Position 6",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "remote.050",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Lower radiator coolant hose",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_body",
+          "locator": "Position 9",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_cooling_circuit",
+          "locator": "Position 9",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "remote.051",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Radiator hose connection O-rings",
+      "quantity": 2,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_body",
+          "locator": "Position 5, 8",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "remote.052",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Cabin heater heat exchanger",
+      "quantity": 1,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_circuit",
+          "locator": "Position 3",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "remote.053",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Automatic transmission ATF cooler",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "quantity_note": "Only automatic transmission configuration; not a mandatory engine component.",
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_circuit",
+          "locator": "Position 4 (automatic only)",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "remote.054",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Auxiliary heater",
+      "quantity": null,
+      "status": "unmapped",
+      "mesh_keys": [],
+      "quantity_note": "Only for vehicles equipped with auxiliary heating; quantity unresolved.",
+      "evidence": [
+        {
+          "source_id": "bmm_cooling_circuit",
+          "locator": "Position 11",
           "claim": "component_presence"
         }
       ]
