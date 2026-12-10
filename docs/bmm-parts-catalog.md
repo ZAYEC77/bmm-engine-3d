@@ -1,6 +1,6 @@
 # BMM engineering parts catalog
 
-The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering inventory for the EA188 2.0 TDI PD BMM in the Octavia II reference installation. It is separate from the generated physical assembly BOM: 284 inventory rows are not 284 individual solids or OEM orderable parts.
+The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering inventory for the EA188 2.0 TDI PD BMM in the Octavia II reference installation. It is separate from the generated physical assembly BOM: 300 inventory rows are not 300 individual solids or OEM orderable parts.
 
 | Group | Rows |
 | --- | ---: |
@@ -10,12 +10,12 @@ The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering
 | Timing | 25 |
 | Lubrication | 42 |
 | Air and exhaust | 40 |
-| Cooling | 12 |
+| Cooling | 18 |
 | Accessories | 24 |
-| Vehicle systems | 44 |
-| Total | 284 |
+| Vehicle systems | 54 |
+| Total | 300 |
 
-Current: 76 represented, 20 partial, 188 unmapped; 91 distinct mesh keys. A shared mesh key can map to multiple inventory rows (e.g. intake/exhaust valves or the combined exhaust manifold/turbine casting). Do not sum these mappings to obtain physical instance counts. The existing 163-body assembly is unchanged.
+Current: 76 represented, 20 partial, 204 unmapped; 91 distinct mesh keys. A shared mesh key can map to multiple inventory rows (e.g. intake/exhaust valves or the combined exhaust manifold/turbine casting). Do not sum these mappings to obtain physical instance counts. The existing 163-body assembly is unchanged.
 
 ## Data contract
 
@@ -79,8 +79,14 @@ BMM-listed supplier references: pump assembly 038115105C, pump sprocket 03811512
 
 ## Catalog v2.6 — turbocharger, EGR and intake
 
-284 rows, 173 evidence-linked, 27 with 35 OEM cross-references; all 91 mesh keys retained. BMM-specific workshop turbo overview establishes the exhaust manifold/turbo as one service assembly (position 10), vacuum boost actuator (5), separate shields (3, 21), oil feed/return connections, support, EGR connecting tube, upstream EGT sensor and turbo/DPF gasket plus clamp. The current combined casting mapping is consistent with service assembly grouping; this does not establish measured casting geometry. Garrett GTB1646MV is a BMM-listed supplier model reference. OE 03G253010, 03G253014N, 03G253016H, 03G253019L, 03G253016M and 03G253010X are supplier cross-references for complete turbo assemblies, not individual turbine housings or simultaneous parts; exact variant and supersession chronology unresolved.
+At v2.6: 284 rows, 173 evidence-linked, 27 with 35 OEM cross-references; all 91 mesh keys retained. BMM-specific workshop turbo overview establishes the exhaust manifold/turbo as one service assembly (position 10), vacuum boost actuator (5), separate shields (3, 21), oil feed/return connections, support, EGR connecting tube, upstream EGT sensor and turbo/DPF gasket plus clamp. The current combined casting mapping is consistent with service assembly grouping; this does not establish measured casting geometry. Garrett GTB1646MV is a BMM-listed supplier model reference. OE 03G253010, 03G253014N, 03G253016H, 03G253019L, 03G253016M and 03G253010X are supplier cross-references for complete turbo assemblies, not individual turbine housings or simultaneous parts; exact variant and supersession chronology unresolved.
 
 BMM intake and EGR diagrams identify V157 shutdown flap, electric N18 valve with conical tappet, G212 position sensor and V338 motor, separate EGR cooler and its vacuum-actuated bypass controlled by N345. Split G212 from V338 and bypass flap from vacuum actuator while retaining existing IDs. Supplier lists 03G131501N and 03G131512AD for BMM EGR valve and cooler assemblies respectively. The cooler actuator is replaced with the cooler in the workshop procedure. Vacuum diagram confirms N75, reservoir and two non-return valves; separate brake servo is a vehicle-scope item. Twelve added rows cover supports, sealing ring, tappet, motor, oil connection hardware, DPF clamp, cooler actuator, brake servo and check valves. Shared assembly records are not additive OEM quantities. Exact VNT vane count, wheel dimensions, individual part numbers for V157 and sensors, and VIN fitment remain unresolved.
 
 CI #142 on v2.5: tests, build, all four collision jobs, incremental-equivalence and assemble succeeded; equivalence cancelled. New CI required. No CAD, viewer or kinematics changes.
+
+## Catalog v2.7 — cooling
+
+300 rows, 202 with explicit evidence, 36 with 46 OEM cross-references; all 91 mesh keys retained. BMM engine-side, body-side and coolant circuit workshop diagrams establish the thermostat (87 C initial opening, 102 C fully open, at least 7 mm stroke), G62 and G83 sensors, separate coolant pipes and distributor, V7 and V35 fans, integrated J293 controller, radiator hoses and sealing rings. Split former seal/clip, tank/cap and fan/shroud aggregates while retaining IDs. Added 16 rows; automatic transmission ATF cooler, auxiliary heater and its rear pipes have vehicle scope and unresolved conditional quantities. EGR cooler hoses are two in the dedicated diagram. Cabin heater and oil cooler are distinct heat exchangers. No claim of a complete modeled coolant circuit.
+
+EPC explicitly identifies BMM thermostat 03G121113A; independent supplier lists MAHLE TX10987D. BMM-listed supplier references include cylinder-head flange 03G121132B and thermostat cover 03L121121A. Candidate numbers: thermostat O-ring 038121119B, G83 06A919501A (EPC engine and PR-code labels conflict), pump assemblies 038121011J/JX (D7N row), coolant pipes 03G121065AA/AC (exact position and variant unresolved), expansion tank 1K0121407A and cap 3B0121321. Do not treat alternative references as simultaneous parts. Pump remains cataloged under timing to avoid duplicate count. No VIN verification or measured CAD geometry. CI #148 on previous HEAD was in progress when checked; latest CI required.
