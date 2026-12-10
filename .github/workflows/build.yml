@@ -103,15 +103,6 @@ jobs:
           key: ${{ runner.os }}-${{ runner.arch }}-cad-v3-${{ steps.fingerprint.outputs.digest }}-geometry
       - if: steps.result-cache.outputs.cache-hit != 'true'
         run: python models/build.py
-      - name: Render current viewer from verified geometry payload
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          viewer = Path('viewer')
-          template = (viewer / 'template.html').read_text()
-          assert template.count('__GEOMETRY__') == 1
-          (viewer / 'index.html').write_text(template.replace('__GEOMETRY__', (viewer / 'geometry.json').read_text()))
-          PY
       - run: python scripts/verify_exports.py
       - name: Save CAD bodies on trusted main
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cad-body-cache.outputs.cache-hit != 'true'
@@ -132,7 +123,7 @@ jobs:
           name: cad-geometry
           path: |
             exports/
-            viewer/index.html
+            viewer/geometry.json
           if-no-files-found: error
   collision:
     env:
@@ -285,8 +276,28 @@ jobs:
           path: .venv
           key: ${{ steps.venv.outputs.cache-primary-key }}
       - run: python -m scripts.verify_incremental_audit
+  frontend:
+    needs: [build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cad-geometry
+          path: .
+      - run: python -m unittest discover -s tests -p test_render_viewer.py
+      - run: python scripts/render_viewer.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bmm-viewer
+          path: viewer/index.html
+          if-no-files-found: error
   assemble:
-    needs: [tests, build, collision]
+    needs: [tests, build, collision, frontend]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -303,6 +314,10 @@ jobs:
         with:
           pattern: collision-*
           path: shards
+      - uses: actions/download-artifact@v4
+        with:
+          name: bmm-viewer
+          path: viewer
       - run: python -m scripts.merge_collision_reports shards --output exports/collisions.json
       - uses: actions/upload-artifact@v4
         with:
