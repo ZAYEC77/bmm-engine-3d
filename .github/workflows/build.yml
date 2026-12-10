@@ -99,11 +99,19 @@ jobs:
         with:
           path: |
             exports/
-            viewer/index.html
             viewer/geometry.json
-          key: ${{ runner.os }}-${{ runner.arch }}-cad-v2-${{ steps.fingerprint.outputs.digest }}-geometry
+          key: ${{ runner.os }}-${{ runner.arch }}-cad-v3-${{ steps.fingerprint.outputs.digest }}-geometry
       - if: steps.result-cache.outputs.cache-hit != 'true'
         run: python models/build.py
+      - name: Render current viewer from verified geometry payload
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          viewer = Path('viewer')
+          template = (viewer / 'template.html').read_text()
+          assert template.count('__GEOMETRY__') == 1
+          (viewer / 'index.html').write_text(template.replace('__GEOMETRY__', (viewer / 'geometry.json').read_text()))
+          PY
       - run: python scripts/verify_exports.py
       - name: Save CAD bodies on trusted main
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cad-body-cache.outputs.cache-hit != 'true'
@@ -117,7 +125,6 @@ jobs:
         with:
           path: |
             exports/
-            viewer/index.html
             viewer/geometry.json
           key: ${{ steps.result-cache.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@v4
