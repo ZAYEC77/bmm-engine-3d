@@ -697,6 +697,11 @@ def oil_sump():
     flange,border=LM['sump_flange_thickness'],LM['sump_flange_border']
     # Open-top box casting, with a thicker continuous perimeter flange.
     q=box(length,width,top-bottom,(0,0,(top+bottom)/2))
+    # Round the lower pan's vertical corners without altering the upper
+    # flange or gasket footprint. The radius stays below the wall thickness.
+    lower_height=top-bottom-flange
+    lower=box(length,width,lower_height,(0,0,bottom+lower_height/2))
+    q=q.cut(lower.cut(lower.edges('|Z').fillet(2)))
     inner_z=bottom+floor
     q=q.cut(box(length-2*wall,width-2*wall,top-flange-inner_z,
                 (0,0,(top-flange+inner_z)/2)))
