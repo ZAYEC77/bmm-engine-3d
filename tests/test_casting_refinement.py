@@ -226,7 +226,8 @@ def test_sump_lower_corner_and_flange_land(sx,sy):
     y=sy*(c['rail_width']/2-.15)
     z=LM['sump_bottom']+10
     corner=box(.2,.2,1,(x,y,z))
-    backing=box(.4,.4,1,(sx*(c['rail_length']/2-2.5),y,z))
+    # Keep the complete probe inside the nominal outer wall.
+    backing=box(.4,.4,1,(sx*(c['rail_length']/2-2.5),sy*(c['rail_width']/2-.25),z))
     flange=box(.2,.2,1,(x,y,sump_top()-1))
     assert overlap(q,corner)<=.001
     assert overlap(q,backing)==pytest.approx(volume(backing),rel=1e-6)

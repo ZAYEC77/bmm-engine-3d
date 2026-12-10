@@ -129,3 +129,6 @@ dev.6c.2 PR CI #145 (a1058796) found a blocked return-port probe: 404 passed, 1 
 
 
 dev.6c.2a validated at 5a00d738 (PR CI #161: 406 tests, 49 angles, zero colliding pairs, build, both equivalence jobs and assemble success). dev.6d.1 rounds the four lower oil sump vertical corners with estimated R2 mm reliefs, below the existing 6 mm flange. Retains the full gasket footprint, 3 mm nominal straight wall, 4 mm floor, drain and pump shaft apertures and turbo return generators. The radius is smaller than the nominal wall thickness; the existing inner rectangular cavity is unchanged. Four regressions verify corner relief, retained backing and flange, no gasket overlap and single valid solid. Expected 410 tests on this PR head, excluding concurrent main catalog additions. Dimensions schematic, no OEM measurements or stress/pressure validation. PR CI pending.
+
+
+dev.6d.1 CI #167: 421 passed, four sump backing probes failed (0.14 vs 0.16 mm^3). The 0.4 mm probe centered 0.15 mm from the outer face extended 0.05 mm outside the nominal wall. dev.6d.1a moves only the backing probe center to 0.25 mm inside the face, retaining its volume and full-material assertion; no CAD geometry or threshold changes. Merge main c358b5c2 (CI #168 success) into PR #18, preserving both histories and all catalog, CI and viewer changes. Combined CI pending.
