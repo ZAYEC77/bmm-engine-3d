@@ -157,3 +157,20 @@ def test_block_rib_junction_neck(x,side):
         assert overlap(q,web)==pytest.approx(volume(web),rel=1e-6)
     assert q.val().isValid()
     assert len(q.solids().vals())==1
+
+
+@pytest.mark.parametrize("sx", (-1,1))
+@pytest.mark.parametrize("sz", (-1,1))
+def test_accessory_bracket_mounting_land(sx,sz):
+    from models.build import accessory_mount_bracket
+    q=accessory_mount_bracket()
+    corner=box(.2,1,.2,(-150+sx*11.85,-100,sz*73.85))
+    core=box(2,1,2,(-150+sx*8,-95.5,sz*70))
+    assert overlap(q,corner)<=.001
+    assert overlap(q,core)==pytest.approx(volume(core),rel=1e-6)
+    bb=q.val().BoundingBox()
+    assert (bb.xlen,bb.ylen,bb.zlen)==pytest.approx((24,10,148))
+    assert bb.ymax==pytest.approx(-95)
+    assert overlap(q,block())<=.001
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
