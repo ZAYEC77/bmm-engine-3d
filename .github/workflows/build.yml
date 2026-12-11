@@ -210,6 +210,46 @@ jobs:
           name: collision-${{ matrix.shard }}
           path: shard-${{ matrix.shard }}.json
           if-no-files-found: error
+  equivalence-reference:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        id: python
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Identify runner image and Python location
+        id: runtime
+        run: echo "digest=$(printf '%s\\n' "$ImageOS" "$ImageVersion" "$PWD" "$(command -v python)" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: venv
+        with:
+          path: .venv
+          key: cad-venv-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ steps.runtime.outputs.digest }}-${{ hashFiles('requirements.txt', 'requirements-test.txt') }}
+      - name: Prepare isolated CAD environment
+        run: |
+          if ! .venv/bin/python -m pip check || ! .venv/bin/python -c 'import cadquery, trimesh, numpy, pytest, xdist'; then
+            rm -rf .venv
+            python -m venv .venv
+            .venv/bin/python -m pip install -r requirements.txt -r requirements-test.txt
+          fi
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache/save@v4
+        if: steps.venv.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: .venv
+          key: ${{ steps.venv.outputs.cache-primary-key }}
+      - name: Compute independent uncached serial reference
+        run: python -m models.collision_audit --step 180 --workers 1 --reference --no-reuse --output reference.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: equivalence-reference
+          path: reference.json
+          if-no-files-found: error
+          retention-days: 3
   equivalence:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
@@ -242,7 +282,13 @@ jobs:
         with:
           path: .venv
           key: ${{ steps.venv.outputs.cache-primary-key }}
-      - run: python -m scripts.verify_sharded_audit
+      - run: python -m scripts.verify_sharded_audit --candidate-output sharded.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: equivalence-sharded
+          path: sharded.json
+          if-no-files-found: error
+          retention-days: 3
   incremental-equivalence:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
@@ -275,7 +321,59 @@ jobs:
         with:
           path: .venv
           key: ${{ steps.venv.outputs.cache-primary-key }}
-      - run: python -m scripts.verify_incremental_audit
+      - run: python -m scripts.verify_incremental_audit --candidate-output incremental
+      - uses: actions/upload-artifact@v4
+        with:
+          name: equivalence-incremental
+          path: incremental/*.json
+          if-no-files-found: error
+          retention-days: 3
+  equivalence-compare:
+    needs: [equivalence-reference, equivalence, incremental-equivalence]
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        id: python
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Identify runner image and Python location
+        id: runtime
+        run: echo "digest=$(printf '%s\\n' "$ImageOS" "$ImageVersion" "$PWD" "$(command -v python)" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: venv
+        with:
+          path: .venv
+          key: cad-venv-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ steps.runtime.outputs.digest }}-${{ hashFiles('requirements.txt', 'requirements-test.txt') }}
+      - name: Prepare isolated CAD environment
+        run: |
+          if ! .venv/bin/python -m pip check || ! .venv/bin/python -c 'import cadquery, trimesh, numpy, pytest, xdist'; then
+            rm -rf .venv
+            python -m venv .venv
+            .venv/bin/python -m pip install -r requirements.txt -r requirements-test.txt
+          fi
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache/save@v4
+        if: steps.venv.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: .venv
+          key: ${{ steps.venv.outputs.cache-primary-key }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: equivalence-reference
+          path: reports
+      - uses: actions/download-artifact@v4
+        with:
+          name: equivalence-sharded
+          path: reports
+      - uses: actions/download-artifact@v4
+        with:
+          name: equivalence-incremental
+          path: reports
+      - run: python -m scripts.verify_audit_reports reports
   frontend:
     needs: [build]
     runs-on: ubuntu-24.04
@@ -299,7 +397,8 @@ jobs:
           path: viewer/index.html
           if-no-files-found: error
   assemble:
-    needs: [tests, build, collision, frontend]
+    needs: [tests, build, collision, frontend, equivalence-compare]
+    if: ${{ !cancelled() && needs.tests.result == 'success' && needs.build.result == 'success' && needs.collision.result == 'success' && needs.frontend.result == 'success' && (github.event_name != 'pull_request' || needs.equivalence-compare.result == 'success') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
