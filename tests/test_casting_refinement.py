@@ -235,3 +235,20 @@ def test_sump_lower_corner_and_flange_land(sx,sy):
     assert overlap(q,oil_sump_gasket())<=.001
     assert q.val().isValid()
     assert len(q.solids().vals())==1
+
+
+@pytest.mark.parametrize("side", (-1,1))
+def test_sump_floor_wall_reinforcement(side):
+    from models.build import oil_sump, LM
+    c=S['cast_block_model']
+    q=oil_sump()
+    y=side*(c['rail_width']/2-LM['sump_wall']-2)
+    z=LM['sump_bottom']+LM['sump_floor']
+    rib=box(2,1,1,(0,y,z+2))
+    above=box(2,1,1,(0,y,z+5))
+    outside_end=box(2,1,1,(140,y,z+2))
+    assert overlap(q,rib)==pytest.approx(volume(rib),rel=1e-6)
+    assert overlap(q,above)<=.001
+    assert overlap(q,outside_end)<=.001
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1

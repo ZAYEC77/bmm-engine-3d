@@ -707,6 +707,12 @@ def oil_sump():
                 (0,0,(top-flange+inner_z)/2)))
     q=q.cut(box(length-2*border,width-2*border,flange+2,
                 (0,0,top-flange/2+1)))
+    # Low internal longitudinal ribs reinforce the floor-to-wall junction.
+    # Stay clear of the central pickup, drain boss and pump envelope.
+    # Estimated geometry; outer sump and gasket footprint stay unchanged.
+    for side in (-1,1):
+        rib=box(260,5,4,(0,side*(width/2-wall-1.5),inner_z+1))
+        q=q.union(rib.edges('|Z').fillet(1))
     # Local integral drain boss: the plug stem stays in this boss, not
     # projecting into the reservoir. The bore opens into the pan cavity.
     x,y=LM['drain_xy']
