@@ -284,5 +284,60 @@ function renderCatalog(){
  if(!matches.length)appendText(tree,'p','Нічого не знайдено');
 }
 $('catalogSearch').addEventListener('input',renderCatalog);$('catalogFilter').addEventListener('change',renderCatalog);renderCatalog();
+// Reverse lookup: only registered, visible physical meshes, never flow overlays.
+const partsByMeshKey=new Map();
+for(const part of catalog.parts)for(const key of part.mesh_keys){
+ if(!partsByMeshKey.has(key))partsByMeshKey.set(key,[]);
+ partsByMeshKey.get(key).push(part);
+}
+const catalogRaycaster=new THREE.Raycaster(),catalogPointer=new THREE.Vector2();
+const pickableMeshes=[...catalogMeshes.values()].flat();
+let pickStart=null;
+const activePointers=new Set();
+const canvas=renderer.domElement;
+function revealCatalogPart(part){
+ $('catalogSearch').value='';$('catalogFilter').value='all';
+ let parent=part.parent_id;
+ while(parent){catalogOpenNodes.add(parent);parent=catalog.nodes.find(n=>n.id===parent)?.parent_id}
+ selectCatalogPart(part);renderCatalog();
+ const row=[...$('catalogTree').querySelectorAll('button[data-part]')].find(b=>b.dataset.part===part.id);
+ row?.scrollIntoView({block:'nearest'});
+}
+function pickCatalogAt(x,y){
+ const rect=canvas.getBoundingClientRect();
+ if(!rect.width||!rect.height)return;
+ catalogPointer.set((x-rect.left)/rect.width*2-1,-(y-rect.top)/rect.height*2+1);
+ scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+ catalogRaycaster.setFromCamera(catalogPointer,camera);
+ const hits=catalogRaycaster.intersectObjects(pickableMeshes.filter(m=>m.visible&&m.material.opacity>0),false);
+ // Prefer solid objects over transparent cutaway shells. Fall back to a shell if alone.
+ const hit=hits.find(h=>!h.object.material.transparent||h.object.material.opacity>=.95)||hits[0];
+ if(!hit)return;
+ const parts=partsByMeshKey.get(hit.object.userData.catalogKey)||[];
+ if(!parts.length)return;
+ setCatalogDrawer(true);
+ if(parts.length===1){revealCatalogPart(parts[0]);return}
+ selectCatalogPart(null);
+ const detail=$('catalogDetail');detail.hidden=false;
+ appendText(detail,'strong','Спільна геометрія');
+ appendText(detail,'p','Виберіть позицію каталогу для цієї геометрії:');
+ for(const p of parts){const b=appendText(detail,'button',p.name+' · '+p.id);b.type='button';b.className='catalog-part';b.onclick=()=>revealCatalogPart(p)}
+}
+canvas.addEventListener('pointerdown',e=>{
+ activePointers.add(e.pointerId);
+ if(activePointers.size!==1){pickStart=null;return}
+ pickStart=e.isPrimary&&e.button===0?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;
+});
+canvas.addEventListener('pointermove',e=>{
+ if(pickStart?.id===e.pointerId&&Math.hypot(e.clientX-pickStart.x,e.clientY-pickStart.y)>5)pickStart=null;
+});
+function cancelCatalogPointer(e){activePointers.delete(e.pointerId);pickStart=null}
+canvas.addEventListener('pointercancel',cancelCatalogPointer);
+canvas.addEventListener('lostpointercapture',cancelCatalogPointer);
+canvas.addEventListener('pointerup',e=>{
+ const start=pickStart;activePointers.delete(e.pointerId);pickStart=null;
+ if(start?.id===e.pointerId&&!activePointers.size&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<=5)pickCatalogAt(e.clientX,e.clientY);
+});
+window.addEventListener('blur',()=>{activePointers.clear();pickStart=null});
 function resize(){const v=$('view');renderer.setSize(v.clientWidth,v.clientHeight);camera.aspect=v.clientWidth/v.clientHeight;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe($('view'));resize();$('status').textContent='163 компоненти · миша: обертання / масштаб';function frame(now){const dt=Math.min(now-last,100);if(playing)a=(a+dt*Number($('speed').value)*.006)%720;last=now;pose();updateOil(dt);updateTurbo(dt);updateGas(dt);if(controls.enabled)controls.update();renderer.render(scene,camera);requestAnimationFrame(frame)}requestAnimationFrame(frame);
 </script></html>
