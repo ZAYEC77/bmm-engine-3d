@@ -80,3 +80,21 @@ def test_turbine_neck_connectivity():
     assert overlap(neck,collector)>0
     assert overlap(neck,chamber)>0
     assert overlap(neck,exhaust_manifold_turbine_housing())<=.001
+
+
+@pytest.mark.parametrize("side", (-1,1))
+def test_turbine_outer_axial_rim(side):
+    from models.build import turbine_center, box, exhaust_gas_voids, _rear_side
+    x,y,z=turbine_center()
+    r=TM['turbine_outer_radius']
+    h=TM['turbine_axial_length']/2
+    q=exhaust_manifold_turbine_housing()
+    # Probe the side opposite the collector neck, outside the outlet bore.
+    corner=box(.2,.2,.2,(x+side*(h-.15),y+r-.15,z))
+    land=box(.2,.2,.2,(x+side*(h-.15),y+r-1.5,z))
+    assert overlap(q,corner)<=.001
+    assert overlap(q,land)==pytest.approx(volume(land),rel=1e-6)
+    for void in exhaust_gas_voids():
+        assert overlap(q,_rear_side(void))<=.001
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1

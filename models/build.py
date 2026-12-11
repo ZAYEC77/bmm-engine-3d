@@ -1157,6 +1157,9 @@ def _legacy_exhaust_manifold_turbine_housing():
     # Estimated stepped outlet flange: retain the original outlet face and
     # CHRA interface, relieve the exterior of the outlet-side housing only.
     housing=cyl(TM['turbine_outer_radius'],TM['turbine_axial_length'],_legacy_turbine_center(),'x')
+    # Estimated R1 external axial rim fillets before the outlet relief
+    # and gas cavity cuts. Preserve the outlet and CHRA seating cores.
+    housing=housing.edges('%CIRCLE').fillet(1)
     x,y,tz=_legacy_turbine_center()
     relief_x=x-TM['turbine_axial_length']/2+TM['turbine_outlet_flange_width']+TM['turbine_outlet_relief_width']/2
     relief=cyl(TM['turbine_outer_radius']+1,TM['turbine_outlet_relief_width'],(relief_x,y,tz),'x').cut(
