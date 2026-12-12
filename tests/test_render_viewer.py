@@ -167,3 +167,29 @@ assert.deepEqual(state(),[false,false,true,true]);
             exports.update(name.strip().split(" as ")[-1] for name in names.split(","))
         used = set(re.findall(r"\bTHREE\.([A-Za-z_]\w*)", source))
         self.assertFalse(used - exports, sorted(used - exports))
+
+    def test_drive_clock_continues_across_engine_cycles(self):
+        import shutil
+        import subprocess
+        from pathlib import Path
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node.js required")
+        source = (Path(__file__).resolve().parents[1] / "viewer/template.html").read_text()
+        helper = source.split("// BEGIN drive clock", 1)[1].split("// END drive clock", 1)[0]
+        checks = """
+const assert=require('node:assert/strict');
+for(const ratio of [1, .5, 2.35, -1.73]){
+ const before=719.9,after=advanceDriveAngle(before, 10, 30);
+ assert.ok(cycleAngle(after)<2);
+ const angle=d=>ratio*d*Math.PI/180;
+ assert.ok(Math.abs(angle(after)-angle(before)-ratio*1.8*Math.PI/180)<1e-10);
+}
+let drive=1439.9;
+drive=advanceDriveAngle(drive,10,30);
+assert.ok(drive>1440 && cycleAngle(drive)<2);
+"""
+        subprocess.run([node, "-e", helper + checks], check=True)
+        self.assertIn("ratio*driveAngle", source)
+        self.assertIn("updateBelt(driveAngle)", source)
+        self.assertIn("a=cycleAngle(driveAngle)", source)
