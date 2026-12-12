@@ -156,15 +156,21 @@ jobs:
     if: github.event_name == 'pull_request' && needs.detect-changes.outputs.mode == 'full'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: [static, '0', '180', '360', '540', '720']
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-cad
-      - name: Compute independent uncached serial reference
-        run: python -m models.collision_audit --step 180 --workers 1 --reference --no-reuse --output reference.json
+      - name: Compute independent uncached reference sample
+        env:
+          SAMPLE: ${{ matrix.sample }}
+        run: python -m scripts.reference_samples sample "$SAMPLE" --output "reference-$SAMPLE.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: equivalence-reference
-          path: reference.json
+          name: equivalence-reference-${{ matrix.sample }}
+          path: reference-${{ matrix.sample }}.json
           if-no-files-found: error
           retention-days: 3
   equivalence:
@@ -207,8 +213,10 @@ jobs:
       - uses: ./.github/actions/setup-cad
       - uses: actions/download-artifact@v4
         with:
-          name: equivalence-reference
-          path: reports
+          pattern: equivalence-reference-*
+          path: reference-samples
+          merge-multiple: true
+      - run: python -m scripts.reference_samples merge reference-samples --output reports/reference.json
       - uses: actions/download-artifact@v4
         with:
           name: equivalence-sharded
