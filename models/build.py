@@ -2117,6 +2117,38 @@ def mesh(q):
     v,f=q.val().tessellate(.35,.15)
     return {'vertices':[[round(c,5) for c in a.toTuple()] for a in v], 'faces':[list(t) for t in f]}
 
+def camshaft_mesh(q):
+    """Tessellate the tangent lobe/shaft junctions without visible cracks.
+
+    Keep the original per-face vertices for sharp-edge shading. Weld a
+    temporary copy only to locate residual microscopic boundary holes.
+    """
+    from OCP.BRepTools import BRepTools
+    shape=q.val().copy()
+    BRepTools.Clean_s(shape.wrapped)
+    v,f=shape.tessellate(.01,.03)
+    vertices=[[round(c,5) for c in a.toTuple()] for a in v]
+    faces=[list(triangle) for triangle in f]
+    welded=trimesh.Trimesh(vertices=vertices,faces=faces,process=False)
+    welded.merge_vertices(digits_vertex=5)
+    count=len(welded.faces)
+    if not welded.is_watertight:
+        welded.fill_holes()
+    if not welded.is_watertight or not welded.is_winding_consistent:
+        raise ValueError('camshaft tessellation is not a closed oriented mesh')
+    # Never conceal a substantial CAD/export defect with a large patch.
+    patches=welded.vertices[welded.faces[count:]]
+    if len(patches):
+        if np.max(welded.area_faces[count:]) > .01 or np.max(
+            np.linalg.norm(patches-np.roll(patches,1,axis=1),axis=2)
+        ) > 1.0:
+            raise ValueError('camshaft tessellation repair exceeds micro-gap limit')
+        for triangle in patches:
+            start=len(vertices)
+            vertices.extend(triangle.tolist())
+            faces.append([start,start+1,start+2])
+    return {'vertices':vertices,'faces':faces}
+
 def build():
     (ROOT/'exports').mkdir(exist_ok=True)
     shapes={'block':block(),'crankshaft':crank(),'piston':piston(),'rod':rod(),'pin':piston_pin(),'main_cap':main_cap(),'main_shell_upper':main_shell(True),'main_shell_lower':main_shell(False),'rod_cap':rod_cap(),'rod_shell_upper':rod_shell(True),'rod_shell_lower':rod_shell(False)}
@@ -2167,7 +2199,7 @@ def build():
         assert q.val().isValid(),k
         cq.exporters.export(q,str(ROOT/'exports'/f'{k}.step'))
     ass=cq.Assembly(name='BMM_MVP'); scene=trimesh.Scene(); data={}
-    for k,q in shapes.items(): data[k]=mesh(q)
+    for k,q in shapes.items(): data[k]=camshaft_mesh(q) if k=='camshaft' else mesh(q)
     def add(k,name,loc=(0,0,0),angle=0,shape=None):
         color=colors[k]; rgb=[int(color[j:j+2],16) for j in (1,3,5)]
         ass.add(shapes[k] if shape is None else shape,name=name,loc=cq.Location(cq.Vector(*loc),cq.Vector(1,0,0),angle),color=cq.Color(*(c/255 for c in rgb)))

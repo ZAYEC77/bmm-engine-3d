@@ -11,3 +11,15 @@ class TestValvetrain(unittest.TestCase):
             self.assertAlmostEqual(event_lift(deg,i,'pd'),3)
             self.assertAlmostEqual(event_lift(deg+720,i,'pd'),3)
         self.assertEqual(list(top_poses(720))[0][3],-360)
+
+    def test_camshaft_export_is_closed(self):
+        import trimesh
+        from models.build import camshaft, camshaft_mesh
+        shape=camshaft()
+        payload=camshaft_mesh(shape)
+        mesh=trimesh.Trimesh(vertices=payload['vertices'],faces=payload['faces'],process=False)
+        mesh.merge_vertices(digits_vertex=5)
+        self.assertTrue(mesh.is_watertight)
+        self.assertTrue(mesh.is_winding_consistent)
+        volume=shape.val().Volume()
+        self.assertLess(abs(mesh.volume-volume)/volume, .001)
