@@ -233,3 +233,27 @@ for(const inner of [false,true]){
 }
 """
         subprocess.run([node, "-"], input=vendor+"\nconst vm="+json.dumps(spec)+";\n"+helper+checks, text=True, check=True)
+
+    def test_animated_timing_belt_keeps_roller_sleeves_static(self):
+        import re
+        import shutil
+        import subprocess
+        from pathlib import Path
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node.js required")
+        source = (Path(__file__).resolve().parents[1] / "viewer/template.html").read_text()
+        selection = re.search(r"const bp=data\.timing_path,beltMesh=[^;]+;", source)
+        self.assertIsNotNone(selection)
+        checks = """
+const assert=require('node:assert/strict');
+const data={timing_path:{}};
+const belt={userData:{catalogKey:'timing_belt'},geometry:{}};
+const sleeves=['timing_tensioner_inner_sleeve','timing_idler_inner_sleeve']
+ .map(catalogKey=>({userData:{catalogKey},geometry:{}}));
+const timingParts=[belt,...sleeves];
+""" + selection.group(0) + """
+assert.equal(beltMesh,belt);
+timingParts.reverse();
+""" + "{ " + selection.group(0) + " assert.equal(beltMesh,belt); }"
+        subprocess.run([node, "-e", checks], check=True)
