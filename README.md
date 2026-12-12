@@ -17,7 +17,7 @@ python -m pytest tests
 python -m models.collision_audit --step 15 --workers 2 --strict
 ```
 
-Open `viewer/index.html` in a WebGL browser after building. Three.js is loaded from jsDelivr. STEP is in mm, Z-up; GLB in metres, Y-up. Assembly exchange files capture crank angle zero; viewer animates the 720-degree cycle.
+Open `viewer/index.html` in a WebGL browser after building. The HTML embeds Three.js r169 and OrbitControls and needs WebGL 2. No CDN is required. To refresh the checked-in runtime, copy `viewer/vendor/entry.js` into a clean temporary directory, install `three@0.169.0` and `esbuild@0.28.2` there, then run `npx esbuild entry.js --bundle --format=iife --global-name=THREE --minify --legal-comments=none --outfile=three.min.js`. Preserve the Three.js MIT license header when replacing `viewer/vendor/three.min.js`. STEP is in mm, Z-up; GLB in metres, Y-up. Assembly exchange files capture crank angle zero; viewer animates the 720-degree cycle.
 
 ## Scope
 

@@ -23,6 +23,12 @@ def render(template: str, geometry: str, catalog: str | None = None) -> str:
                 or not isinstance(parts.get("nodes"), list)):
             raise ValueError("Invalid parts catalog schema")
         html = html.replace("__PARTS_CATALOG__", catalog.replace("<", "\\u003c"), 1)
+    runtime_tag = '<script src="vendor/three.min.js"></script>'
+    if runtime_tag in template:
+        runtime = (ROOT / "viewer/vendor/three.min.js").read_text(encoding="utf-8")
+        if "</script" in runtime.lower():
+            raise ValueError("Unsafe script terminator in Three.js bundle")
+        html = html.replace(runtime_tag, f"<script>{runtime}</script>", 1)
     return html
 
 def render_viewer(root=ROOT):

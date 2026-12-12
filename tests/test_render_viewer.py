@@ -3,6 +3,17 @@ import unittest
 from scripts.render_viewer import render
 
 class TestRenderViewer(unittest.TestCase):
+    def test_viewer_embeds_three_without_network(self):
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        template = (root / 'viewer/template.html').read_text(encoding='utf-8')
+        catalog = (root / 'specs/bmm-parts.json').read_text(encoding='utf-8')
+        html = render(template, '{"meshes":{"test":{}}}', catalog)
+        self.assertNotIn("cdn.jsdelivr.net", html)
+        self.assertNotIn('<script src=', html)
+        self.assertLess(html.index('var THREE='), html.index('const {OrbitControls}=THREE'))
+        self.assertIn('Не вдалося запустити WebGL 2', html)
+
     def test_embed(self):
         payload = {"meshes": {"test": {"label": "</script>"}}}
         result = render('<script type="application/json">__GEOMETRY__</script>', json.dumps(payload))

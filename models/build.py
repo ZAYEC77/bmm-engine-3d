@@ -2211,7 +2211,8 @@ def build():
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))
     ass.export(str(ROOT/'exports/bmm.step'))
     (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)},'oil_flow':oil_flow_graph(),'turbo_origin':turbine_center(),'gas_flow':gas_flow_graph()},separators=(',',':')))
-    template=(ROOT/'viewer/template.html').read_text()
-    (ROOT/'viewer/index.html').write_text(template.replace('__GEOMETRY__',(ROOT/'viewer/geometry.json').read_text()))
+    # Use the same standalone page builder as Pages, including catalog and runtime.
+    import runpy
+    runpy.run_path(str(ROOT/'scripts/render_viewer.py'),run_name='__main__')
     print('Exported',len(scene.geometry),'components')
 if __name__=='__main__': build()
