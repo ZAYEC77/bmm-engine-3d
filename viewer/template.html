@@ -124,7 +124,7 @@ const td=s.timing_drive_model,tc=add('timing_crank_sprocket'),tm=add('timing_cam
 // Material-space belt mesh. Allocate topology once, update positions only.
 // The CAD profile is a raised cosine with chordal flanks; rendering samples
 // the continuous profile more densely, so this is a visualization approximation.
-const bp=data.timing_path,beltMesh=timingParts[timingParts.length-1];
+const bp=data.timing_path,beltMesh=timingParts.find(m=>m.userData.catalogKey==='timing_belt');
 const beltSamplesPerPitch=64,beltN=bp.teeth*beltSamplesPerPitch;
 const beltGeometry=new THREE.BufferGeometry();
 const beltPosition=new THREE.BufferAttribute(new Float32Array(beltN*8*3),3);
