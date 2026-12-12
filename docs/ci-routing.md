@@ -13,3 +13,11 @@ environment selector do not invalidate computational results. Unknown inputs
 are still included. Cache misses still execute the normal build and collision
 audit. This version change intentionally causes a one-time exact cache miss.
 No collision thresholds, angular coverage or CAD geometry are changed.
+
+## Assembly overhead
+
+CI #220 restored a 471,045,584-byte pip cache in the assembly job despite
+using only standard-library Python for acceptance and merging shards.
+Assembly now uses runner python3 for both operations; CAD dependencies and
+artifact validation are unchanged. This assembly-only workflow change also
+serves as a controlled exact-result cache reuse check after successful #220.
