@@ -1130,8 +1130,11 @@ def turbine_center():
 def turbine_neck(inner=False):
     center=_legacy_turbine_center()
     offset=TM['turbine_neck_offset']
-    return box(*TM['turbine_neck_inner' if inner else 'turbine_neck_outer'],
-               tuple(a+b for a,b in zip(center,offset)))
+    q=box(*TM['turbine_neck_inner' if inner else 'turbine_neck_outer'],
+          tuple(a+b for a,b in zip(center,offset)))
+    # Estimated R2 corner radii along the outer neck's gas-flow axis.
+    # Leave the internal passage unchanged; the nominal wall is 4/5 mm.
+    return q if inner else q.edges('|Y').fillet(2)
 
 def exhaust_gas_voids():
     z=exhaust_port_z()
