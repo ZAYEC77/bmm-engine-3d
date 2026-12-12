@@ -34,6 +34,11 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - name: Prepare optional RAM scratch
+        if: runner.environment == 'self-hosted'
+        env:
+          BMM_RAM_ROOT: ${{ vars.BMM_RAM_ROOT || '/mnt/bmm-ci-ram' }}
+        run: bash scripts/ci_ram_scratch.sh setup
       - uses: ./.github/actions/setup-cad
         with:
           local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
@@ -51,6 +56,9 @@ jobs:
           path: pytest-results.xml
           if-no-files-found: warn
           retention-days: 7
+      - name: Clean RAM scratch
+        if: always() && runner.environment == 'self-hosted'
+        run: bash scripts/ci_ram_scratch.sh cleanup
   build:
     needs: [detect-changes]
     if: needs.detect-changes.outputs.mode != 'docs'
@@ -60,6 +68,11 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - name: Prepare optional RAM scratch
+        if: runner.environment == 'self-hosted'
+        env:
+          BMM_RAM_ROOT: ${{ vars.BMM_RAM_ROOT || '/mnt/bmm-ci-ram' }}
+        run: bash scripts/ci_ram_scratch.sh setup
       - uses: ./.github/actions/setup-cad
         with:
           local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
@@ -110,6 +123,9 @@ jobs:
           elif [ "$CACHE_HIT" = true ]; then status=hit
           else status=miss; fi
           printf '## Exact result cache\n\nStatus: %s\n' "$status" >> "$GITHUB_STEP_SUMMARY"
+      - name: Clean RAM scratch
+        if: always() && runner.environment == 'self-hosted'
+        run: bash scripts/ci_ram_scratch.sh cleanup
   collision:
     needs: [detect-changes]
     if: needs.detect-changes.outputs.mode != 'docs'
@@ -124,6 +140,11 @@ jobs:
         shard: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
+      - name: Prepare optional RAM scratch
+        if: runner.environment == 'self-hosted'
+        env:
+          BMM_RAM_ROOT: ${{ vars.BMM_RAM_ROOT || '/mnt/bmm-ci-ram' }}
+        run: bash scripts/ci_ram_scratch.sh setup
       - uses: ./.github/actions/setup-cad
         with:
           local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
@@ -179,6 +200,9 @@ jobs:
           elif [ "$CACHE_HIT" = true ]; then status=hit
           else status=miss; fi
           printf '## Exact result cache\n\nStatus: %s\n' "$status" >> "$GITHUB_STEP_SUMMARY"
+      - name: Clean RAM scratch
+        if: always() && runner.environment == 'self-hosted'
+        run: bash scripts/ci_ram_scratch.sh cleanup
   equivalence-reference:
     needs: [detect-changes]
     if: github.event_name == 'pull_request' && needs.detect-changes.outputs.mode == 'full'
@@ -190,6 +214,11 @@ jobs:
         sample: [static, '0', '180', '360', '540', '720']
     steps:
       - uses: actions/checkout@v4
+      - name: Prepare optional RAM scratch
+        if: runner.environment == 'self-hosted'
+        env:
+          BMM_RAM_ROOT: ${{ vars.BMM_RAM_ROOT || '/mnt/bmm-ci-ram' }}
+        run: bash scripts/ci_ram_scratch.sh setup
       - uses: ./.github/actions/setup-cad
         with:
           local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
@@ -203,6 +232,9 @@ jobs:
           path: reference-${{ matrix.sample }}.json
           if-no-files-found: error
           retention-days: 3
+      - name: Clean RAM scratch
+        if: always() && runner.environment == 'self-hosted'
+        run: bash scripts/ci_ram_scratch.sh cleanup
   equivalence:
     needs: [detect-changes]
     if: github.event_name == 'pull_request' && needs.detect-changes.outputs.mode == 'full'
@@ -210,6 +242,11 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - name: Prepare optional RAM scratch
+        if: runner.environment == 'self-hosted'
+        env:
+          BMM_RAM_ROOT: ${{ vars.BMM_RAM_ROOT || '/mnt/bmm-ci-ram' }}
+        run: bash scripts/ci_ram_scratch.sh setup
       - uses: ./.github/actions/setup-cad
         with:
           local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
@@ -220,6 +257,9 @@ jobs:
           path: sharded.json
           if-no-files-found: error
           retention-days: 3
+      - name: Clean RAM scratch
+        if: always() && runner.environment == 'self-hosted'
+        run: bash scripts/ci_ram_scratch.sh cleanup
   incremental-equivalence:
     needs: [detect-changes]
     if: github.event_name == 'pull_request' && needs.detect-changes.outputs.mode == 'full'
@@ -227,6 +267,11 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - name: Prepare optional RAM scratch
+        if: runner.environment == 'self-hosted'
+        env:
+          BMM_RAM_ROOT: ${{ vars.BMM_RAM_ROOT || '/mnt/bmm-ci-ram' }}
+        run: bash scripts/ci_ram_scratch.sh setup
       - uses: ./.github/actions/setup-cad
         with:
           local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
@@ -237,6 +282,9 @@ jobs:
           path: incremental/*.json
           if-no-files-found: error
           retention-days: 3
+      - name: Clean RAM scratch
+        if: always() && runner.environment == 'self-hosted'
+        run: bash scripts/ci_ram_scratch.sh cleanup
   equivalence-compare:
     needs: [equivalence-reference, equivalence, incremental-equivalence]
     if: github.event_name == 'pull_request'
@@ -244,6 +292,11 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - name: Prepare optional RAM scratch
+        if: runner.environment == 'self-hosted'
+        env:
+          BMM_RAM_ROOT: ${{ vars.BMM_RAM_ROOT || '/mnt/bmm-ci-ram' }}
+        run: bash scripts/ci_ram_scratch.sh setup
       - uses: ./.github/actions/setup-cad
         with:
           local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
@@ -262,6 +315,9 @@ jobs:
           name: equivalence-incremental
           path: reports
       - run: python -m scripts.verify_audit_reports reports
+      - name: Clean RAM scratch
+        if: always() && runner.environment == 'self-hosted'
+        run: bash scripts/ci_ram_scratch.sh cleanup
   frontend:
     needs: [detect-changes, build]
     if: needs.detect-changes.outputs.mode != 'docs'
