@@ -218,6 +218,38 @@ def piston_ring(i):
     return ring.cut(box(outer+2,PM['ring_gap'],h+2,((outer+2)/2,0,z)))
 
 @cached_shape
+def piston_pin():
+    """Hollow pin, retaining the original outer diameter and length."""
+    length=S['pin_length']
+    return cyl(S['pin_diameter']/2,length,axis='x').cut(
+        cyl(PM['pin_joint']['bore_radius'],length+2,axis='x'))
+
+def bush_radii():
+    j=PM['pin_joint']
+    inner=S['pin_diameter']/2+j['bush_radial_clearance']
+    return inner,inner+j['bush_wall']
+
+@cached_shape
+def rod_bush():
+    inner,outer=bush_radii()
+    width=RM['small_end_width']
+    return cyl(outer,width,(0,0,L),'x').cut(cyl(inner,width+2,(0,0,L),'x'))
+
+@cached_shape
+def pin_clip(side, groove=False):
+    """Split round wire or matching full circular groove cutter, piston frame."""
+    if side not in (-1,1):
+        raise ValueError('clip side must be -1 or 1')
+    j=PM['pin_joint']
+    wire=j['clip_wire_radius']
+    x=side*(S['pin_length']/2+wire+j['clip_end_clearance'])
+    gap=0 if groove else j['clip_gap_deg']
+    return (cq.Workplane('XY').center(x,j['clip_center_radius'])
+            .circle(wire+(j['groove_clearance'] if groove else 0))
+            .revolve(360-gap,(0,-j['clip_center_radius']),(1,-j['clip_center_radius']))
+            .rotate((0,0,0),(1,0,0),gap/2))
+
+@cached_shape
 def piston():
     r=PISTON_R; top=S['compression_height']; bottom=top-S['piston_height']
     # Crown relief and skirt envelope as a surface of revolution.
@@ -243,6 +275,8 @@ def piston():
         p=p.union(boss.intersect(cyl(r,S['piston_height'],(0,0,top-S['piston_height']/2))))
     p=p.cut(box(2*PM['boss_inner_x'],42,43,(0,0,-1.5)))
     p=p.cut(cyl(S['pin_diameter']/2,100,axis='x'))
+    for side in (-1,1):
+        p=p.cut(pin_clip(side,groove=True))
     # Pin-axis skirt relief: leave the central thrust skirts at full height.
     # The counterweight swept radius reaches the lower skirt at BDC.
     relief=PM['counterweight_relief']
@@ -274,7 +308,7 @@ def rod_big_end(upper):
 def rod():
     q=rod_big_end(True).union(box(13,24,L-12,(0,0,(L+12)/2)))
     q=q.union(cyl(RM['small_end_radius'],RM['small_end_width'],(0,0,L),'x'))
-    return q.cut(cyl(ROD_HOUSING/2,40,axis='x')).cut(cyl(S['pin_diameter']/2,40,(0,0,L),'x'))
+    return q.cut(cyl(ROD_HOUSING/2,40,axis='x')).cut(cyl(bush_radii()[1],40,(0,0,L),'x'))
 
 @cached_shape
 def rod_cap():
@@ -2065,8 +2099,10 @@ def mesh(q):
 
 def build():
     (ROOT/'exports').mkdir(exist_ok=True)
-    shapes={'block':block(),'crankshaft':crank(),'piston':piston(),'rod':rod(),'pin':cyl(S['pin_diameter']/2,S['pin_length'],axis='x'),'main_cap':main_cap(),'main_shell_upper':main_shell(True),'main_shell_lower':main_shell(False),'rod_cap':rod_cap(),'rod_shell_upper':rod_shell(True),'rod_shell_lower':rod_shell(False)}
+    shapes={'block':block(),'crankshaft':crank(),'piston':piston(),'rod':rod(),'pin':piston_pin(),'main_cap':main_cap(),'main_shell_upper':main_shell(True),'main_shell_lower':main_shell(False),'rod_cap':rod_cap(),'rod_shell_upper':rod_shell(True),'rod_shell_lower':rod_shell(False)}
     colors={'block':'#59616b','crankshaft':'#748da5','piston':'#d5d9de','rod':'#a28b68','pin':'#75818d','main_cap':'#59616b','main_shell_upper':'#c2a773','main_shell_lower':'#c2a773','rod_cap':'#a28b68','rod_shell_upper':'#c2a773','rod_shell_lower':'#c2a773'}
+    shapes.update(pin_clip_neg=pin_clip(-1),pin_clip_pos=pin_clip(1),rod_bush=rod_bush())
+    colors.update(pin_clip_neg='#536578',pin_clip_pos='#536578',rod_bush='#be9053')
     shapes.update(head_gasket=head_gasket(),cylinder_head=cylinder_head())
     colors.update(head_gasket='#262c33',cylinder_head='#939ba3')
     shapes.update(top_shapes())
@@ -2122,9 +2158,11 @@ def build():
             add(k,f'{k}_{i+1}',(x,0,0))
     for i,x in enumerate(XS):
         y,z,pin,angle=pose(0,i)
-        for k in ('rod_cap','rod_shell_upper','rod_shell_lower'):
+        for k in ('rod_cap','rod_shell_upper','rod_shell_lower','rod_bush'):
             add(k,f'{k}_{i+1}',(x,y,z),angle)
         add('rod',f'rod_{i+1}',(x,y,z),angle); add('piston',f'piston_{i+1}',(x,0,pin)); add('pin',f'pin_{i+1}',(x,0,pin))
+        for k in ('pin_clip_neg','pin_clip_pos'):
+            add(k,f'{k}_{i+1}',(x,0,pin))
         for j in range(3):
             k=f'piston_ring_{j+1}'
             add(k,f'{k}_cyl_{i+1}',(x,0,pin))

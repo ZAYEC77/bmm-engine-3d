@@ -9,7 +9,7 @@ from pathlib import Path
 from models.audit_schedule import shard_angles
 from models.intersection_cache import open_cache, shape_digest
 from models.build import (
-    ROOT, S, XS, MAIN_XS, pose, block, crank, piston, piston_ring,
+    ROOT, S, XS, MAIN_XS, pose, block, crank, piston, piston_ring, piston_pin, pin_clip, rod_bush,
     rod, rod_cap, rod_shell, main_cap, main_shell, cyl, head_gasket, cylinder_head, top_shapes, top_poses, spring, spring_height_for_name, timing_shapes, timing_poses, timing_belt, lubrication_shapes, pump_shapes, pump_poses, exhaust_shapes, turbo_fixed_shapes, turbo_rotor, turbo_pose, intake_shapes, charge_shapes, turbo_service_shapes, accessory_shapes, accessory_poses, accessory_fixed_shapes, accessory_unit_moving_shapes,
 )
 
@@ -46,7 +46,8 @@ def prepare():
             fixed[f'{k}_{i}']=placed(q,(x,0,0))
     templates={'rod':rod(),'rod_cap':rod_cap(),'rod_upper':rod_shell(True),
                'rod_lower':rod_shell(False),'piston':piston(),
-               'pin':cyl(S['pin_diameter']/2,S['pin_length'],axis='x')}
+               'pin':piston_pin(),'rod_bush':rod_bush(),
+               'pin_clip_neg':pin_clip(-1),'pin_clip_pos':pin_clip(1)}
     for j in range(3):
         templates[f'ring{j+1}']=piston_ring(j)
     templates.update({'top:'+k:q for k,q in top_shapes().items()})

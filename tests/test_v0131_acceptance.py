@@ -67,7 +67,7 @@ def test_refined_assembly_inventory_and_layout(angle):
     fixed, templates, shaft = prepare()
     movers = moving(templates, shaft, angle)
     assert not set(fixed) & set(movers)
-    assert len(fixed) + len(movers) == 163
+    assert len(fixed) + len(movers) == 175
     assert set(REFINED) <= set(fixed)
     assert turbine_center()[1] == 195
     assert fixed["oil_filter_adapter"].val().BoundingBox().ymax < 0

@@ -614,8 +614,12 @@
       "scope": "core",
       "name": "Piston pin circlips",
       "quantity": 8,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "pin_clip_neg",
+        "pin_clip_pos"
+      ],
+      "mapping_note": "Estimated split round wire and matching grooves, one clip per pin end. No measured clip profile.",
       "evidence": [
         {
           "source_id": "bmm_piston_mahle_set",
@@ -637,8 +641,11 @@
       "scope": "core",
       "name": "Small end bushes",
       "quantity": 4,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "rod_bush"
+      ],
+      "mapping_note": "Estimated cylindrical small-end bush. Wall and running clearance are illustrative, BMM fitment and dimensions unverified.",
       "parent_id": "assembly.connecting_rod",
       "part_kind": "component",
       "applicability": {

@@ -10,7 +10,7 @@ def test_exhaust_solid_validity():
         assert q.val().isValid()
         assert len(q.solids().vals())==1
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0))==163
+    assert len(fixed)+len(moving(templates,shaft,0))==175
 
 def test_exhaust_runner_connectivity():
     casting=exhaust_manifold_turbine_housing()
