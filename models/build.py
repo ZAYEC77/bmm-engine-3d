@@ -813,8 +813,13 @@ def timing_pump():
     h=TD['pump_hub_length']
     bore=TD['pump_bore_radius']
     q=timing_sprocket(TD['pump_teeth'],bore)
-    hub=cyl(TD['pump_hub_radius'],h+1,(w/2+h/2-.5,0,0),'x').cut(
-        cyl(bore,h+3,(w/2+h/2-.5,0,0),'x'))
+    radius=TD['pump_hub_radius']
+    # Estimated turned rear hub with a 0.8 mm outer lead-in chamfer.
+    # Preserve the bore and the full axial mating plane inside the chamfer.
+    x=w/2+h
+    profile=[(w/2-1,bore),(w/2-1,radius),(x-.8,radius),
+             (x,radius-.8),(x,bore)]
+    hub=cq.Workplane('XY').polyline(profile).close().revolve(360,(0,0),(1,0))
     return q.union(hub)
 
 def belt_wire(path,offset,x):

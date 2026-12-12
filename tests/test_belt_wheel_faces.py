@@ -84,3 +84,20 @@ def test_cam_sprocket_fastener_seating_relief(i):
     assert overlap(q,probe(1.8,0))>.024
     assert overlap(q,probe(.4,5))>.024
     assert overlap(q,probe(w-.4,0))>.024
+
+
+def test_pump_hub_rear_chamfer_preserves_bore_and_seating_land():
+    w=TD['sprocket_face_width']
+    h=TD['pump_hub_length']
+    r=TD['pump_hub_radius']
+    bore=TD['pump_bore_radius']
+    q=timing_pump()
+    x=w/2+h
+    def probe(axial,radial):
+        return cyl(.1,.2,(axial,radial,0),'x')
+    assert overlap(q,probe(x-.2,r-.2))<.001
+    assert overlap(q,probe(x-1.2,r-.2))>.006
+    assert overlap(q,probe(x-.2,r-1.2))>.006
+    assert overlap(q,cyl(bore,w+2*h+2,axis='x'))<.001
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
