@@ -1,8 +1,8 @@
-# BMM engine 3D — MVP 0.13
+# BMM engine 3D — v0.13.1
 
 Parametric educational reconstruction of the VW EA188 2.0 TDI PD BMM engine (Škoda Octavia II). Not OEM CAD or a manufacturing drawing.
 
-[Interactive viewer](https://zayec77.github.io/bmm-engine-3d/) · [v0.13 validation report](docs/validation-v0.13.md) · [v0.12 validation report](docs/validation-v0.12.md) · [v0.11 validation report](docs/validation-v0.11.md) · [v0.10 validation report](docs/validation-v0.10.md) · [v0.9 validation report](docs/validation-v0.9.md) · [Collision report](https://zayec77.github.io/bmm-engine-3d/downloads/collisions.json)
+[Interactive viewer](https://zayec77.github.io/bmm-engine-3d/) · [v0.13.1 validation report](docs/validation-v0.13.1.md) · [v0.13 validation report](docs/validation-v0.13.md) · [v0.12 validation report](docs/validation-v0.12.md) · [v0.11 validation report](docs/validation-v0.11.md) · [v0.10 validation report](docs/validation-v0.10.md) · [v0.9 validation report](docs/validation-v0.9.md) · [Collision report](https://zayec77.github.io/bmm-engine-3d/downloads/collisions.json)
 
 ## Build
 
@@ -25,6 +25,6 @@ Open `viewer/index.html` in a WebGL browser after building. Three.js is loaded f
 
 ## Roadmap
 
-Next after v0.13 release CI and deployed report verification: v0.14 exploded view, then v1.0 assembly validation. See [AGENTS.md](AGENTS.md) for current priorities.
+v0.13.1 refines the BMM layout, mounting interfaces, sump and turbo assembly. The Viewer includes a searchable parts catalog with geometry highlighting. The proposed v0.14 exploded view awaits separate approval. See [AGENTS.md](AGENTS.md) for current priorities.
 
 Parameter provenance is in `specs/bmm.json`.

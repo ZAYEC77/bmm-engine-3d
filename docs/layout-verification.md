@@ -161,3 +161,7 @@ dev.8c synchronizes the existing catalog mapping notes with the eight refined CA
 
 
 dev.8d records implementation completion and final acceptance checklist in docs/validation-v0.13.1.md. No final CI result claimed, no release tag or version promotion. Owner-authorized intermediate CI deferral ends here; next action is final combined validation, repair as needed, then owner review. v0.14 remains on hold.
+
+## v0.13.1 release decision
+
+The owner approved promotion after combined validation of dev.6c through dev.8d. See the [acceptance report](validation-v0.13.1.md) for the final evidence superseding the deferred checks above. v0.14 remains on hold.
