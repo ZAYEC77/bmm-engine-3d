@@ -2168,8 +2168,23 @@ def fuel_line_sweep(feed,radius):
 
 @cached_shape
 def fuel_line(feed):
-    return fuel_line_sweep(feed,AM['fuel_line_od']/2).cut(
-        fuel_line_sweep(feed,AM['fuel_line_id']/2))
+    outer=AM['fuel_line_od']/2
+    inner=AM['fuel_line_id']/2
+    q=fuel_line_sweep(feed,outer).cut(fuel_line_sweep(feed,inner))
+    # Estimated integral crimp-sleeve envelopes on the two straight ends.
+    # Set back from the mating planes; retain the original terminal OD and lumen.
+    length=AM['fuel_line_collar_length']
+    setback=AM['fuel_line_collar_setback']
+    radius=outer+AM['fuel_line_collar_radial_height']
+    pts=fuel_line_points(feed)
+    for end,neighbor in ((pts[0],pts[1]),(pts[-1],pts[-2])):
+        direction=(cq.Vector(*neighbor)-cq.Vector(*end)).normalized()
+        center=cq.Vector(*end)+direction*(setback+length/2)
+        axis='x' if abs(direction.x)>.99 else 'z'
+        collar=cyl(radius,length,center.toTuple(),axis).cut(
+            cyl(inner,length+2,center.toTuple(),axis))
+        q=q.union(collar)
+    return q
 
 def tandem_fuel_shapes():
     return {'tandem_pump_housing':tandem_pump_housing(),

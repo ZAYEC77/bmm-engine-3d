@@ -141,3 +141,28 @@ def test_fuel_filter_separate_components():
     for dx in (0,22):
         for side in (-1,1):
             assert overlap(p['fuel_filter_lid'],cyl(2.9,8,(x+dx,y+side*AM['tandem_fuel_port_y'],AM['fuel_filter_top'])))<=.001
+
+
+@pytest.mark.parametrize("feed",[True,False])
+def test_fuel_line_integral_end_collars(feed):
+    from models.build import fuel_line
+    q=fuel_line(feed)
+    outer=AM['fuel_line_od']/2
+    inner=AM['fuel_line_id']/2
+    length=AM['fuel_line_collar_length']
+    setback=AM['fuel_line_collar_setback']
+    radius=outer+AM['fuel_line_collar_radial_height']/2
+    pts=fuel_line_points(feed)
+    for end,neighbor in ((pts[0],pts[1]),(pts[-1],pts[-2])):
+        direction=(cq.Vector(*neighbor)-cq.Vector(*end)).normalized()
+        axis='x' if abs(direction.x)>.99 else 'z'
+        def probe(depth,r):
+            center=cq.Vector(*end)+direction*depth+cq.Vector(0,r,0)
+            return cyl(.15,.2,center.toTuple(),axis)
+        assert overlap(q,probe(setback/2,radius))<.001
+        assert overlap(q,probe(setback+length/2,radius))>.013
+        assert overlap(q,probe(setback+length+1,radius))<.001
+        assert overlap(q,probe(setback+length/2,inner-.5))<.001
+    assert overlap(q,fuel_line_sweep(feed,inner))<=.001
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
