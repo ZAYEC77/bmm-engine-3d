@@ -16,5 +16,4 @@ results, artifact availability and full main/manual validation. Compare cold
 and warm runs using Actions job timestamps; record individual job durations,
 end-to-end elapsed time and cache status, rather than summing parallel jobs.
 Use the existing fingerprint invalidation tests and full equivalence audit.
-No measured speedup is claimed until actual runs complete. Automatic critical
-path calculation is deferred; GitHub Actions job timestamps remain the source.
+No measured speedup is claimed until actual runs complete. The read-only CAD timing report workflow calculates job span, summed runner time and the longest dependency path (matrix jobs use their maximum duration). It runs after completed CAD builds once merged to main; manual dispatch compares explicit run IDs and attempts. Cache status remains in each CAD job summary; label cold/warm runs explicitly. The dependency path excludes queue delays and is not wall-clock latency. Reports do not gate CAD acceptance.
