@@ -86,7 +86,7 @@ jobs:
         run: echo "digest=$(python -m scripts.ci_fingerprint --domain export)" >> "$GITHUB_OUTPUT"
       - name: Restore CAD exports
         id: result-cache
-        uses: actions/cache/restore@v4
+        uses: ./.github/actions/restore-ci-cache
         with:
           path: |
             exports/
@@ -97,13 +97,17 @@ jobs:
       - run: python scripts/verify_exports.py
       - name: Save CAD bodies on trusted main
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cad-body-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: ./.github/actions/save-ci-cache
         with:
           path: .cad-cache
           key: ${{ steps.cad-body-cache.outputs.cache-primary-key }}
       - name: Save verified result
         if: steps.result-cache.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/cache/save@v4
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: ./.github/actions/save-ci-cache
         with:
           path: |
             exports/
@@ -146,7 +150,7 @@ jobs:
       - name: Fingerprint inputs and installed environment
         id: fingerprint
         run: echo "digest=$(python -m scripts.ci_fingerprint --domain collision)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@v4
+      - uses: ./.github/actions/restore-ci-cache
         id: intersection-cache
         with:
           path: .intersection-cache
@@ -155,7 +159,7 @@ jobs:
             cad-intersections-v1-${{ runner.os }}-${{ runner.arch }}-shard${{ matrix.shard }}-
       - name: Restore collision shard
         id: result-cache
-        uses: actions/cache/restore@v4
+        uses: ./.github/actions/restore-ci-cache
         with:
           path: shard-${{ matrix.shard }}.json
           key: ${{ runner.os }}-${{ runner.arch }}-cad-v2-${{ steps.fingerprint.outputs.digest }}-step15-shards4-shard${{ matrix.shard }}-workers2
@@ -165,13 +169,17 @@ jobs:
           python -m models.collision_audit --step 15 --workers 2 --shards 4 --shard ${{ matrix.shard }} --output shard-${{ matrix.shard }}.json
       - name: Save verified result
         if: steps.result-cache.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/cache/save@v4
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: ./.github/actions/save-ci-cache
         with:
           path: shard-${{ matrix.shard }}.json
           key: ${{ steps.result-cache.outputs.cache-primary-key }}
       - name: Save intersection cache on trusted main
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.result-cache.outputs.cache-hit != 'true' && steps.intersection-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: ./.github/actions/save-ci-cache
         with:
           path: .intersection-cache
           key: ${{ steps.intersection-cache.outputs.cache-primary-key }}

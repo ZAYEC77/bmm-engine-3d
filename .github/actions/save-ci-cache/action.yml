@@ -1,0 +1,24 @@
+name: Save optional CI cache
+description: Save trusted snapshots locally on self-hosted main
+inputs:
+  path:
+    required: true
+    description: Workspace-relative paths
+  key:
+    required: true
+    description: Primary cache key
+runs:
+  using: composite
+  steps:
+    - if: runner.environment == 'self-hosted' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      shell: bash
+      env:
+        CACHE_MODE: save
+        CACHE_KEY: ${{ inputs.key }}
+        CACHE_PATHS: ${{ inputs.path }}
+      run: python3 scripts/ci_runner_cache.py
+    - if: runner.environment != 'self-hosted' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ inputs.path }}
+        key: ${{ inputs.key }}

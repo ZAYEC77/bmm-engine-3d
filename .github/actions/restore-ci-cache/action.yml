@@ -1,0 +1,39 @@
+name: Restore optional CI cache
+description: Use local snapshots on trusted self-hosted main, GitHub cache elsewhere
+inputs:
+  path:
+    required: true
+    description: Workspace-relative paths
+  key:
+    required: true
+    description: Primary cache key
+  restore-keys:
+    required: false
+    description: Optional fallback prefixes
+    default: ''
+outputs:
+  cache-hit:
+    description: Exact hit
+    value: ${{ steps.local.outputs.cache-hit || steps.remote.outputs.cache-hit }}
+  cache-primary-key:
+    description: Primary key
+    value: ${{ inputs.key }}
+runs:
+  using: composite
+  steps:
+    - id: local
+      if: runner.environment == 'self-hosted' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      shell: bash
+      env:
+        CACHE_MODE: restore
+        CACHE_KEY: ${{ inputs.key }}
+        CACHE_PATHS: ${{ inputs.path }}
+        CACHE_PREFIXES: ${{ inputs.restore-keys }}
+      run: python3 scripts/ci_runner_cache.py
+    - id: remote
+      if: runner.environment != 'self-hosted' || github.event_name != 'push' || github.ref != 'refs/heads/main'
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ inputs.path }}
+        key: ${{ inputs.key }}
+        restore-keys: ${{ inputs.restore-keys }}
