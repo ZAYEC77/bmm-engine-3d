@@ -77,3 +77,19 @@ def test_gas_graph_separates_intake_and_exhaust_at_chamber():
         assert [(e['kind'],e['valve']) for e in local if e['target']==chamber]==[('cold','intake')]
         assert [(e['kind'],e['valve']) for e in local if e['source']==chamber]==[('exhaust','exhaust')]
         assert not any(e['source']==f'intake_{i}' and e['target']==f'exhaust_{i}' for e in g['edges'])
+
+
+@pytest.mark.parametrize("side", (-1,1))
+def test_egr_collar_profile_and_lumen(side):
+    from models.build import (egr_valve_and_pipe, egr_lumen, egr_centerline,
+                              _rear_side, box)
+    p=egr_centerline().positionAt(.5)
+    x,y,z=p.x,-p.y,p.z
+    q=egr_valve_and_pipe()
+    corner=box(.2,.2,.2,(x+15.85,y,z+side*3.85))
+    land=box(.2,.2,.2,(x+14.5,y,z+side*3.85))
+    assert overlap(q,corner)<=.001
+    assert overlap(q,land)==pytest.approx(volume(land),rel=1e-6)
+    assert overlap(q,_rear_side(egr_lumen(TM['egr_inner'])))<=.001
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1

@@ -146,3 +146,6 @@ dev.7a.1 validated at 7c189f54 (PR CI #175: 431 tests, 49 angles, zero colliding
 Owner authorized batching dev.7b through dev.8 without waiting for intermediate CI. CI workflows, acceptance thresholds and final merge gate remain intact. Last confirmed validation is dev.7a.1 / CI #175; all subsequent CAD revisions require combined final validation.
 
 dev.7b rounds the two axial compressor housing cylinder rims with estimated R1 fillets before union with the unchanged square outlet and before passage cuts. Retains CHRA and inlet planar contact cores, outlet transition footprint, cavity and rotor geometry. Two regression cases verify removed outer corners, preserved lands, open voids and valid single solid. No measured OEM compressor volute. Validation deferred.
+
+
+dev.7c refines the existing provisional EGR link collar (32 mm diameter, 8 mm axial width) with estimated R1 external rim fillets. Unchanged straight tube, bore, end planes and gas graph. Two regressions verify rim removal, retained collar material, open lumen and valid solid. This is deliberately limited to the existing schematic combined mesh; the BMM N18 conical tappet, G212 feedback, V338 actuator, cooler and bypass architecture remain unresolved/unmodeled as cataloged. Do not interpret the collar as a verified valve body. Validation deferred.

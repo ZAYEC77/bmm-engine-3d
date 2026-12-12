@@ -1389,7 +1389,10 @@ def _legacy_egr_valve_and_pipe():
     q=egr_lumen(TM['egr_outer'])
     a=exhaust_port_z()+TM['collector_outer'][2]/2
     b=intake_plenum_center()[2]-TM['intake_plenum_outer'][2]/2
-    q=q.union(cyl(16,8,(TM['egr_x'],TM['egr_route_y'],(a+b)/2)))
+    # Rounded existing mid-body collar, not a modeled N18 actuator.
+    # The local axial passage and both end interfaces remain unchanged.
+    collar=cyl(16,8,(TM['egr_x'],TM['egr_route_y'],(a+b)/2))
+    q=q.union(collar.edges('%CIRCLE').fillet(1))
     return q.cut(egr_lumen(TM['egr_inner']))
 
 def intake_shapes():
