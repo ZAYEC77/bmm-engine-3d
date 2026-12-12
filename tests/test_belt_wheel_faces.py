@@ -129,3 +129,45 @@ def test_accessory_tensioner_arm_rounded_edges():
     assert overlap(q,box(.2,.2,.2,(-150,y,74.2)))>.007
     assert q.val().isValid()
     assert len(q.solids().vals())==1
+
+
+def test_alternator_cast_rims_and_vent_slots():
+    from models.build import alternator_housing, box
+    x,y,z=AM['alternator_center']
+    l,r=AM['alternator_length'],AM['alternator_radius']
+    q=alternator_housing()
+    # Sample the negative-Y side, away from the mounting ear.
+    assert overlap(q,cyl(.1,.2,(x-l/2+.2,y-r+.2,z),'x'))<.001
+    assert overlap(q,cyl(.1,.2,(x-l/2+2,y-r+.2,z),'x'))>.006
+    # Rear slot center remains open; rounded corners retain casting.
+    assert overlap(q,box(.2,.2,.2,(x+l/2-2,y,z+43)))<.001
+    assert overlap(q,box(.2,.2,.2,(x+l/2-2,y+3.8,z+51.8)))>.007
+    assert overlap(q,cyl(AM['alternator_bore_radius'],l+2,(x,y,z),'x'))<.001
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+
+@pytest.mark.parametrize("offset_sign",[-1,1])
+def test_ac_housing_casing_seams(offset_sign):
+    from models.build import ac_compressor_housing
+    x,y,z=AM['ac_center']
+    l,r=AM['ac_length'],AM['ac_radius']
+    q=ac_compressor_housing()
+    station=x+offset_sign*l/4
+    assert overlap(q,cyl(.1,.2,(station,y-r+.3,z),'x'))<.001
+    assert overlap(q,cyl(.1,.2,(station+2,y-r+.3,z),'x'))>.006
+    assert overlap(q,cyl(.1,.2,(station,y-r+1.3,z),'x'))>.006
+    assert overlap(q,cyl(.1,.2,(x-l/2+.2,y-r+.2,z),'x'))<.001
+    assert overlap(q,cyl(AM['ac_bore_radius'],l+2,(x,y,z),'x'))<.001
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+
+@pytest.mark.parametrize("name,center",[
+    ("alternator_housing",(-150,-105,65)),
+    ("ac_compressor_housing",(-150,-105,-65)),
+])
+def test_accessory_housing_mounting_land(name,center):
+    from models import build
+    x,y,z=center
+    q=getattr(build,name)()
+    assert overlap(q,build.box(.2,.2,.2,(x,y-.2,z)))>.007
+    assert overlap(q,build.box(.2,.2,.2,(x+11.8,y-.2,z+8.8)))<.001

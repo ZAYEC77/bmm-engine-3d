@@ -1877,15 +1877,16 @@ def grooved_unit_pulley(r,w):
 def alternator_housing():
     x,y,z=AM['alternator_center']
     l=AM['alternator_length'];r=AM['alternator_radius']
-    q=cyl(r,l,(x,y,z),'x')
+    # Estimated rounded cast end rims; preserve the cylindrical envelope.
+    q=cyl(r,l,(x,y,z),'x').edges('%Circle').fillet(1.5)
     q=q.cut(cyl(AM['alternator_chamber_radius'],AM['alternator_chamber_length'],(x,y,z),'x'))
     q=q.cut(cyl(AM['alternator_bore_radius'],l+2,(x,y,z),'x'))
     # Axial ventilation slots in rear cover, avoiding the bearing boss.
     for i in range(12):
         a=2*math.pi*i/12
-        q=q.cut(box(20,8,18,(x+l/2-5,0,43)).rotate((0,0,0),(1,0,0),math.degrees(a)).translate((0,y,z)))
-    # Integral mounting ear reaches flat bracket interface Y=105.
-    q=q.union(box(24,20,18,(-150,-115,65)))
+        q=q.cut(box(20,8,18,(x+l/2-5,0,43)).edges('|X').fillet(2).rotate((0,0,0),(1,0,0),math.degrees(a)).translate((0,y,z)))
+    # Integral mounting ear reaches the flat bracket interface Y=-105.
+    q=q.union(box(24,20,18,(-150,-115,65)).edges('|Y').fillet(1.5))
     return q
 
 @cached_shape
@@ -1907,9 +1908,16 @@ def alternator_pulley():
 @cached_shape
 def ac_compressor_housing():
     x,y,z=AM['ac_center']
-    q=cyl(AM['ac_radius'],AM['ac_length'],(x,y,z),'x')
+    r,l=AM['ac_radius'],AM['ac_length']
+    q=cyl(r,l,(x,y,z),'x').edges('%Circle').fillet(2)
+    # Two estimated shallow circumferential casing seams, not separate parts.
+    for offset in (-l/4,l/4):
+        profile=[(offset-1,r+1),(offset-1,r-.8),
+                 (offset+1,r-.8),(offset+1,r+1)]
+        groove=cq.Workplane('XY').polyline(profile).close().revolve(360,(0,0),(1,0))
+        q=q.cut(groove.translate((x,y,z)))
     q=q.cut(cyl(AM['ac_bore_radius'],AM['ac_length']+2,(x,y,z),'x'))
-    q=q.union(box(24,30,18,(-150,-120,-65)))
+    q=q.union(box(24,30,18,(-150,-120,-65)).edges('|Y').fillet(1.5))
     return q
 
 @cached_shape
