@@ -1,0 +1,19 @@
+name: Restore CAD body cache
+description: Restore optional content-addressed BREP bodies
+outputs:
+  cache-hit:
+    description: Exact cache hit
+    value: ${{ steps.restore.outputs.cache-hit }}
+  cache-primary-key:
+    description: Key for trusted main-only save after successful build
+    value: ${{ steps.restore.outputs.cache-primary-key }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache/restore@v4
+      id: restore
+      with:
+        path: .cad-cache
+        key: cad-brep-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
+        restore-keys: |
+          cad-brep-v1-${{ runner.os }}-${{ runner.arch }}-
