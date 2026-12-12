@@ -24,27 +24,45 @@ def test_turbo_rotor_mount():
         assert overlap(q,v)<=.001,(a,b)
     assert turbine.val().distance(compressor.val())>.15
 
-def test_turbo_rotor_swept_clearance():
-    envelope=turbo_swept_envelope()
+@pytest.fixture(scope='module')
+def assembly():
+    return prepare()
+
+@pytest.fixture(scope='module')
+def rotor_envelope():
     rotor=turbo_rotor()
+    envelope=turbo_swept_envelope()
+    return rotor,envelope,turbo_world(envelope)
+
+def test_turbo_rotor_envelope_contains_rotor(rotor_envelope):
+    rotor,envelope,_=rotor_envelope
     assert volume(rotor)-overlap(rotor,envelope)<.001
-    swept=turbo_world(envelope)
-    fixed,templates,shaft=prepare()
+
+def test_turbo_rotor_static_clearance(assembly,rotor_envelope):
+    fixed,_,_=assembly
+    _,_,swept=rotor_envelope
     for name,q in fixed.items():
         assert overlap(swept,q)<=.001,name
-    for deg in range(0,721,15):
-        for name,q in moving(templates,shaft,deg).items():
-            if name!='turbo_rotor':
-                assert overlap(swept,q)<=.001,(deg,name)
-    for phase in range(0,360,5):
-        q=placed(rotor,*turbo_pose(phase))
-        assert volume(q)-overlap(q,swept)<.001
 
-def test_turbo_rotor_independent_kinematics():
+@pytest.mark.parametrize('deg',range(0,721,15))
+def test_turbo_rotor_moving_clearance(deg,assembly,rotor_envelope):
+    _,templates,shaft=assembly
+    _,_,swept=rotor_envelope
+    for name,q in moving(templates,shaft,deg).items():
+        if name!='turbo_rotor':
+            assert overlap(swept,q)<=.001,(deg,name)
+
+@pytest.mark.parametrize('phase',range(0,360,5))
+def test_turbo_rotor_phase_containment(phase,rotor_envelope):
+    rotor,_,swept=rotor_envelope
+    q=placed(rotor,*turbo_pose(phase))
+    assert volume(q)-overlap(q,swept)<.001
+
+def test_turbo_rotor_independent_kinematics(assembly):
     assert turbo_advance(0,.25,120)==pytest.approx(180)
     assert turbo_advance(35,1,0)==35
     assert turbo_advance(0,.5,120)==pytest.approx(0)
-    fixed,templates,shaft=prepare()
+    fixed,templates,shaft=assembly
     for deg in (0,15,720):
         transforms={}
         parts=moving(templates,shaft,deg,transforms)
@@ -80,7 +98,6 @@ def test_turbine_neck_connectivity():
     assert overlap(neck,collector)>0
     assert overlap(neck,chamber)>0
     assert overlap(neck,exhaust_manifold_turbine_housing())<=.001
-
 
 @pytest.mark.parametrize("side", (-1,1))
 def test_turbine_outer_axial_rim(side):

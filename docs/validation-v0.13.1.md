@@ -18,7 +18,7 @@ Owner authorized the remaining dev.7b–dev.8 implementation without waiting for
 | dev.8c | Catalog mapping notes for ten existing rows / eight CAD keys |
 | dev.8d | Acceptance checklist and handoff |
 
-Expected final pytest collection: 456 tests (431 last confirmed + 4 neck + 2 compressor + 2 EGR + 2 support + 14 acceptance + 1 catalog). This is an estimate, not an executed test count.
+Historical pre-CI-refactor estimate of final pytest collection: 456 tests (431 last confirmed + 4 neck + 2 compressor + 2 EGR + 2 support + 14 acceptance + 1 catalog). This is an estimate, not an executed test count. The current main CI changes split several loop-based tests into individually parameterized cases and add infrastructure tests; the final count must be measured again. The integrated branch retains the main rotor fixture and parameterized sweep tests plus all new turbine/compressor rim and neck tests.
 
 ## Required before merge/release
 

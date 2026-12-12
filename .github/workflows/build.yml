@@ -8,91 +8,71 @@ permissions:
   contents: read
 concurrency:
   group: cad-build-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 jobs:
+  detect-changes:
+    runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: python3 -m scripts.ci_changes
   tests:
+    needs: [detect-changes]
+    if: needs.detect-changes.outputs.mode == 'full' || needs.detect-changes.outputs.mode == 'ci-only'
     env:
       BMM_CAD_CACHE: .cad-cache
-    runs-on: ubuntu-24.04
+      PYTEST_WORKERS: ${{ vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '6' || '2' }}
+    runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        id: python
+      - uses: ./.github/actions/setup-cad
         with:
-          python-version: '3.11'
-          cache: pip
-      - name: Identify runner image and Python location
-        id: runtime
-        run: echo "digest=$(printf '%s\\n' "$ImageOS" "$ImageVersion" "$PWD" "$(command -v python)" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@v4
-        id: venv
-        with:
-          path: .venv
-          key: cad-venv-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ steps.runtime.outputs.digest }}-${{ hashFiles('requirements.txt', 'requirements-test.txt') }}
-      - name: Prepare isolated CAD environment
+          local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
+      - uses: ./.github/actions/restore-cad-bodies
+        if: needs.detect-changes.outputs.mode == 'full'
+      - name: Run CI infrastructure regression tests
+        if: needs.detect-changes.outputs.mode == 'ci-only'
+        run: python -m pytest tests/test_ci_*.py -q --junitxml=pytest-results.xml
+      - name: Run complete pytest suite with resource telemetry
+        if: needs.detect-changes.outputs.mode == 'full'
         run: |
-          if ! .venv/bin/python -m pip check || ! .venv/bin/python -c 'import cadquery, trimesh, numpy, pytest, xdist'; then
-            rm -rf .venv
-            python -m venv .venv
-            .venv/bin/python -m pip install -r requirements.txt -r requirements-test.txt
-          fi
-          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
-      - uses: actions/cache/save@v4
-        if: steps.venv.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+          nproc
+          free -h
+          echo "pytest workers: $PYTEST_WORKERS"
+          /usr/bin/time -v python -m pytest tests -n "$PYTEST_WORKERS" --dist load -vv --durations=30 -o faulthandler_timeout=60 --junitxml=pytest-results.xml
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with:
-          path: .venv
-          key: ${{ steps.venv.outputs.cache-primary-key }}
-      - uses: actions/cache/restore@v4
-        with:
-          path: .cad-cache
-          key: cad-brep-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
-          restore-keys: |
-            cad-brep-v1-${{ runner.os }}-${{ runner.arch }}-
-      - run: python -m pytest tests -n 2 --dist load -vv --durations=30 -o faulthandler_timeout=60
+          name: pytest-results
+          path: pytest-results.xml
+          if-no-files-found: warn
+          retention-days: 7
   build:
+    needs: [detect-changes]
+    if: needs.detect-changes.outputs.mode != 'docs'
     env:
       BMM_CAD_CACHE: .cad-cache
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        id: python
+      - uses: ./.github/actions/setup-cad
         with:
-          python-version: '3.11'
-          cache: pip
-      - name: Identify runner image and Python location
-        id: runtime
-        run: echo "digest=$(printf '%s\\n' "$ImageOS" "$ImageVersion" "$PWD" "$(command -v python)" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@v4
-        id: venv
-        with:
-          path: .venv
-          key: cad-venv-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ steps.runtime.outputs.digest }}-${{ hashFiles('requirements.txt', 'requirements-test.txt') }}
-      - name: Prepare isolated CAD environment
-        run: |
-          if ! .venv/bin/python -m pip check || ! .venv/bin/python -c 'import cadquery, trimesh, numpy, pytest, xdist'; then
-            rm -rf .venv
-            python -m venv .venv
-            .venv/bin/python -m pip install -r requirements.txt -r requirements-test.txt
-          fi
-          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
-      - uses: actions/cache/save@v4
-        if: steps.venv.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        with:
-          path: .venv
-          key: ${{ steps.venv.outputs.cache-primary-key }}
-      - uses: actions/cache/restore@v4
+          local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
+      - uses: ./.github/actions/restore-cad-bodies
         id: cad-body-cache
-        with:
-          path: .cad-cache
-          key: cad-brep-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
-          restore-keys: |
-            cad-brep-v1-${{ runner.os }}-${{ runner.arch }}-
       - name: Fingerprint inputs and installed environment
         id: fingerprint
-        run: echo "digest=$(python -m scripts.ci_fingerprint)" >> "$GITHUB_OUTPUT"
+        run: echo "digest=$(python -m scripts.ci_fingerprint --domain export)" >> "$GITHUB_OUTPUT"
       - name: Restore CAD exports
         id: result-cache
         uses: actions/cache/restore@v4
@@ -100,7 +80,7 @@ jobs:
           path: |
             exports/
             viewer/geometry.json
-          key: ${{ runner.os }}-${{ runner.arch }}-cad-v3-${{ steps.fingerprint.outputs.digest }}-geometry
+          key: ${{ runner.os }}-${{ runner.arch }}-cad-v4-${{ steps.fingerprint.outputs.digest }}-geometry
       - if: steps.result-cache.outputs.cache-hit != 'true'
         run: python models/build.py
       - run: python scripts/verify_exports.py
@@ -125,11 +105,23 @@ jobs:
             exports/
             viewer/geometry.json
           if-no-files-found: error
+      - name: Report exact result cache status
+        if: always()
+        env:
+          CACHE_HIT: ${{ steps.result-cache.outputs.cache-hit }}
+          RESTORE_OUTCOME: ${{ steps.result-cache.outcome }}
+        run: |
+          if [ "$RESTORE_OUTCOME" != success ]; then status=unavailable
+          elif [ "$CACHE_HIT" = true ]; then status=hit
+          else status=miss; fi
+          printf '## Exact result cache\n\nStatus: %s\n' "$status" >> "$GITHUB_STEP_SUMMARY"
   collision:
+    needs: [detect-changes]
+    if: needs.detect-changes.outputs.mode != 'docs'
     env:
       BMM_CAD_CACHE: .cad-cache
       BMM_COLLISION_CACHE: .intersection-cache/volumes.sqlite
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 25
     strategy:
       fail-fast: false
@@ -137,42 +129,14 @@ jobs:
         shard: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        id: python
+      - uses: ./.github/actions/setup-cad
         with:
-          python-version: '3.11'
-          cache: pip
-      - name: Identify runner image and Python location
-        id: runtime
-        run: echo "digest=$(printf '%s\\n' "$ImageOS" "$ImageVersion" "$PWD" "$(command -v python)" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@v4
-        id: venv
-        with:
-          path: .venv
-          key: cad-venv-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ steps.runtime.outputs.digest }}-${{ hashFiles('requirements.txt', 'requirements-test.txt') }}
-      - name: Prepare isolated CAD environment
-        run: |
-          if ! .venv/bin/python -m pip check || ! .venv/bin/python -c 'import cadquery, trimesh, numpy, pytest, xdist'; then
-            rm -rf .venv
-            python -m venv .venv
-            .venv/bin/python -m pip install -r requirements.txt -r requirements-test.txt
-          fi
-          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
-      - uses: actions/cache/save@v4
-        if: steps.venv.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        with:
-          path: .venv
-          key: ${{ steps.venv.outputs.cache-primary-key }}
-      - uses: actions/cache/restore@v4
+          local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
+      - uses: ./.github/actions/restore-cad-bodies
         id: cad-body-cache
-        with:
-          path: .cad-cache
-          key: cad-brep-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
-          restore-keys: |
-            cad-brep-v1-${{ runner.os }}-${{ runner.arch }}-
       - name: Fingerprint inputs and installed environment
         id: fingerprint
-        run: echo "digest=$(python -m scripts.ci_fingerprint)" >> "$GITHUB_OUTPUT"
+        run: echo "digest=$(python -m scripts.ci_fingerprint --domain collision)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v4
         id: intersection-cache
         with:
@@ -185,7 +149,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: shard-${{ matrix.shard }}.json
-          key: ${{ runner.os }}-${{ runner.arch }}-cad-v1-${{ steps.fingerprint.outputs.digest }}-step15-shards4-shard${{ matrix.shard }}-workers2
+          key: ${{ runner.os }}-${{ runner.arch }}-cad-v2-${{ steps.fingerprint.outputs.digest }}-step15-shards4-shard${{ matrix.shard }}-workers2
       - name: Exact collision shard with resource telemetry
         if: steps.result-cache.outputs.cache-hit != 'true'
         run: |
@@ -210,75 +174,103 @@ jobs:
           name: collision-${{ matrix.shard }}
           path: shard-${{ matrix.shard }}.json
           if-no-files-found: error
+      - name: Report exact result cache status
+        if: always()
+        env:
+          CACHE_HIT: ${{ steps.result-cache.outputs.cache-hit }}
+          RESTORE_OUTCOME: ${{ steps.result-cache.outcome }}
+        run: |
+          if [ "$RESTORE_OUTCOME" != success ]; then status=unavailable
+          elif [ "$CACHE_HIT" = true ]; then status=hit
+          else status=miss; fi
+          printf '## Exact result cache\n\nStatus: %s\n' "$status" >> "$GITHUB_STEP_SUMMARY"
+  equivalence-reference:
+    needs: [detect-changes]
+    if: github.event_name == 'pull_request' && needs.detect-changes.outputs.mode == 'full'
+    runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: [static, '0', '180', '360', '540', '720']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-cad
+        with:
+          local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
+      - name: Compute independent uncached reference sample
+        env:
+          SAMPLE: ${{ matrix.sample }}
+        run: python -m scripts.reference_samples sample "$SAMPLE" --output "reference-$SAMPLE.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: equivalence-reference-${{ matrix.sample }}
+          path: reference-${{ matrix.sample }}.json
+          if-no-files-found: error
+          retention-days: 3
   equivalence:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04
+    needs: [detect-changes]
+    if: github.event_name == 'pull_request' && needs.detect-changes.outputs.mode == 'full'
+    runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        id: python
+      - uses: ./.github/actions/setup-cad
         with:
-          python-version: '3.11'
-          cache: pip
-      - name: Identify runner image and Python location
-        id: runtime
-        run: echo "digest=$(printf '%s\\n' "$ImageOS" "$ImageVersion" "$PWD" "$(command -v python)" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@v4
-        id: venv
+          local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
+      - run: python -m scripts.verify_sharded_audit --candidate-output sharded.json
+      - uses: actions/upload-artifact@v4
         with:
-          path: .venv
-          key: cad-venv-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ steps.runtime.outputs.digest }}-${{ hashFiles('requirements.txt', 'requirements-test.txt') }}
-      - name: Prepare isolated CAD environment
-        run: |
-          if ! .venv/bin/python -m pip check || ! .venv/bin/python -c 'import cadquery, trimesh, numpy, pytest, xdist'; then
-            rm -rf .venv
-            python -m venv .venv
-            .venv/bin/python -m pip install -r requirements.txt -r requirements-test.txt
-          fi
-          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
-      - uses: actions/cache/save@v4
-        if: steps.venv.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        with:
-          path: .venv
-          key: ${{ steps.venv.outputs.cache-primary-key }}
-      - run: python -m scripts.verify_sharded_audit
+          name: equivalence-sharded
+          path: sharded.json
+          if-no-files-found: error
+          retention-days: 3
   incremental-equivalence:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04
+    needs: [detect-changes]
+    if: github.event_name == 'pull_request' && needs.detect-changes.outputs.mode == 'full'
+    runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        id: python
+      - uses: ./.github/actions/setup-cad
         with:
-          python-version: '3.11'
-          cache: pip
-      - name: Identify runner image and Python location
-        id: runtime
-        run: echo "digest=$(printf '%s\\n' "$ImageOS" "$ImageVersion" "$PWD" "$(command -v python)" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@v4
-        id: venv
+          local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
+      - run: python -m scripts.verify_incremental_audit --candidate-output incremental
+      - uses: actions/upload-artifact@v4
         with:
-          path: .venv
-          key: cad-venv-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ steps.runtime.outputs.digest }}-${{ hashFiles('requirements.txt', 'requirements-test.txt') }}
-      - name: Prepare isolated CAD environment
-        run: |
-          if ! .venv/bin/python -m pip check || ! .venv/bin/python -c 'import cadquery, trimesh, numpy, pytest, xdist'; then
-            rm -rf .venv
-            python -m venv .venv
-            .venv/bin/python -m pip install -r requirements.txt -r requirements-test.txt
-          fi
-          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
-      - uses: actions/cache/save@v4
-        if: steps.venv.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+          name: equivalence-incremental
+          path: incremental/*.json
+          if-no-files-found: error
+          retention-days: 3
+  equivalence-compare:
+    needs: [equivalence-reference, equivalence, incremental-equivalence]
+    if: github.event_name == 'pull_request'
+    runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-cad
         with:
-          path: .venv
-          key: ${{ steps.venv.outputs.cache-primary-key }}
-      - run: python -m scripts.verify_incremental_audit
+          local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: equivalence-reference-*
+          path: reference-samples
+          merge-multiple: true
+      - run: python -m scripts.reference_samples merge reference-samples --output reports/reference.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: equivalence-sharded
+          path: reports
+      - uses: actions/download-artifact@v4
+        with:
+          name: equivalence-incremental
+          path: reports
+      - run: python -m scripts.verify_audit_reports reports
   frontend:
-    needs: [build]
-    runs-on: ubuntu-24.04
+    needs: [detect-changes, build]
+    if: needs.detect-changes.outputs.mode != 'docs'
+    runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -290,6 +282,9 @@ jobs:
           name: cad-geometry
           path: .
       - run: python -m unittest discover -s tests -p test_render_viewer.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - run: node --version
       - run: python -m unittest discover -s tests -p test_chamber_overlay.py
       - run: python scripts/render_viewer.py
@@ -298,37 +293,63 @@ jobs:
           name: bmm-viewer
           path: viewer/index.html
           if-no-files-found: error
-  assemble:
-    needs: [tests, build, collision, frontend]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
+  documentation:
+    needs: [detect-changes]
+    if: needs.detect-changes.outputs.mode == 'docs'
+    runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - run: python -m pip install pytest PyYAML==6.0.3
+      - run: python -m pytest tests/test_bmm_parts_catalog.py tests/test_ci_changes.py tests/test_ci_fingerprint.py tests/test_ci_acceptance.py tests/test_ci_timing.py -q
+  assemble:
+    needs: [detect-changes, tests, build, collision, frontend, equivalence-compare, documentation]
+    if: ${{ !cancelled() }}
+
+    runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate required job results
+        env:
+          PLAN: ${{ needs.detect-changes.outputs.mode }}
+          RESULTS: ${{ toJSON(needs) }}
+          EVENT: ${{ github.event_name }}
+        run: python3 -m scripts.ci_acceptance
+      - uses: actions/setup-python@v5
+        if: needs.detect-changes.outputs.mode != 'docs'
+        with:
+          python-version: '3.11'
           cache: pip
       - uses: actions/download-artifact@v4
+        if: needs.detect-changes.outputs.mode != 'docs'
         with:
           name: cad-geometry
           path: .
       - uses: actions/download-artifact@v4
+        if: needs.detect-changes.outputs.mode != 'docs'
         with:
           pattern: collision-*
           path: shards
       - uses: actions/download-artifact@v4
+        if: needs.detect-changes.outputs.mode != 'docs'
         with:
           name: bmm-viewer
           path: viewer
       - run: python -m scripts.merge_collision_reports shards --output exports/collisions.json
+        if: needs.detect-changes.outputs.mode != 'docs'
       - uses: actions/upload-artifact@v4
+        if: needs.detect-changes.outputs.mode != 'docs'
         with:
           name: bmm-cad
           path: |
             exports/
             viewer/index.html
           if-no-files-found: error
-      - run: |
+      - if: needs.detect-changes.outputs.mode != 'docs'
+        run: |
           mkdir -p site/downloads
           cp viewer/index.html site/index.html
           cp exports/bmm.step exports/bmm.glb exports/collisions.json site/downloads/
