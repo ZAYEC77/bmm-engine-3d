@@ -6,7 +6,7 @@
 import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const $=id=>document.getElementById(id);
 function setDrawer(open){if(open)setCatalogDrawer(false);$('settingsDrawer').hidden=!open;$('settingsToggle').setAttribute('aria-expanded',String(open))}
-function setCatalogDrawer(open){if(!open&&typeof restoreCatalogIsolation==='function'&&document.getElementById('catalogIsolate'))restoreCatalogIsolation();if(open){$('settingsDrawer').hidden=true;$('settingsToggle').setAttribute('aria-expanded','false')}$('catalogDrawer').hidden=!open;$('catalogToggle').setAttribute('aria-expanded',String(open))}
+function setCatalogDrawer(open){if(!open&&document.getElementById('catalogIsolate'))restoreCatalogIsolation();if(open){$('settingsDrawer').hidden=true;$('settingsToggle').setAttribute('aria-expanded','false')}$('catalogDrawer').hidden=!open;$('catalogToggle').setAttribute('aria-expanded',String(open))}
 $('catalogToggle').onclick=()=>{setCatalogDrawer($('catalogDrawer').hidden);if(!$('catalogDrawer').hidden)$('catalogSearch').focus()};
 $('catalogClose').onclick=()=>{setCatalogDrawer(false);$('catalogToggle').focus()};
 $('settingsToggle').onclick=()=>setDrawer($('settingsDrawer').hidden);
@@ -32,7 +32,7 @@ controls.target.copy(target);camera.position.set(...positions[mode]);camera.look
 scene.add(new THREE.HemisphereLight(0xffffff,0x5b6470,2.5));for(const [x,y,z,p] of [[300,-400,600,3],[-400,350,200,2]]){const light=new THREE.DirectionalLight(0xffffff,p);light.position.set(x,y,z);scene.add(light)}
 const geometries={};for(const [k,m] of Object.entries(data.meshes)){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(m.vertices.flat(),3));g.setIndex(m.faces.flat());g.computeVertexNormals();geometries[k]=g}
 const catalogMeshes=new Map();
-function add(k){const m=new THREE.Mesh(geometries[k],new THREE.MeshStandardMaterial({color:data.colors[k],metalness:.35,roughness:.43}));m.userData.catalogKey=k;if(!catalogMeshes.has(k))catalogMeshes.set(k,[]);catalogMeshes.get(k).push(m);scene.add(m);return m}const block=add('block'),crank=add('crankshaft');const pistons=[],rods=[],pins=[],rodParts=[],rings=[];for(let i=0;i<4;i++){pistons.push(add('piston'));rods.push(add('rod'));pins.push(add('pin'));rings.push([1,2,3].map(j=>add('piston_ring_'+j)));rodParts.push(['rod_cap','rod_shell_upper','rod_shell_lower'].map(add))} $('rodparts').onchange=()=>{for(const parts of rodParts)for(const m of parts)m.visible=$('rodparts').checked};
+function add(k){const m=new THREE.Mesh(geometries[k],new THREE.MeshStandardMaterial({color:data.colors[k],metalness:.35,roughness:.43}));m.userData.catalogKey=k;if(!catalogMeshes.has(k))catalogMeshes.set(k,[]);catalogMeshes.get(k).push(m);scene.add(m);return m}const block=add('block'),crank=add('crankshaft');const pistons=[],rods=[],pins=[],rodParts=[],rings=[];for(let i=0;i<4;i++){const piston=add('piston');piston.userData.cylinder=i+1;pistons.push(piston);rods.push(add('rod'));pins.push(add('pin'));rings.push([1,2,3].map(j=>add('piston_ring_'+j)));rodParts.push(['rod_cap','rod_shell_upper','rod_shell_lower'].map(add))} $('rodparts').onchange=()=>{for(const parts of rodParts)for(const m of parts)m.visible=$('rodparts').checked};
 $('rings').onchange=()=>{for(const parts of rings)for(const m of parts)m.visible=$('rings').checked};
 const headParts=['head_gasket','cylinder_head'].map(add);function headMode(){const mode=$('head').value;for(const m of headParts){m.visible=mode!=='hide';m.material.transparent=mode==='ghost';m.material.opacity=mode==='ghost'?.22:1;m.material.depthWrite=mode!=='ghost';m.renderOrder=mode==='ghost'?2:0;m.material.needsUpdate=true}}$('head').onchange=headMode;headMode();
 const vm=s.valvetrain_model,hz=s.stroke/2+s.rod_length+s.compression_height+s.deck_clearance+s.head_model.gasket_thickness;
@@ -133,7 +133,7 @@ function updateSpring(m,height){
  pos.needsUpdate=true;m.geometry.computeVertexNormals();m.geometry.computeBoundingSphere();
 }
 function lift(i,k){const phase=(a-vm.firing_offsets[i]+720)%720,c={intake:450,exhaust:270,pd:0}[k],d=Math.abs((phase-c+1080)%720-360),h=k==='pd'?45:vm.valve_event_half_width;return d<h?(k==='pd'?vm.injector_lift:vm.valve_lift)*(1+Math.cos(Math.PI*d/h))/2:0}
-for(let i=0;i<4;i++){const x=(i-1.5)*s.pitch;for(const [k,dx] of [['intake',-s.head_model.valve_x_offset],['exhaust',s.head_model.valve_x_offset]]){for(const [name,z] of [['valve',vm.valve_closed_z],['tappet',vm.tappet_closed_z],['valve_spring',vm.spring_seat_z]]){const m=add(name);m.position.set(x+dx,0,hz+z);train.push(m);if(name!=='valve_spring')top.push([m,i,k,hz+z]);else{m.geometry=springGeometry();springs.push([m,i,k])}}}const inj=add('injector');inj.position.set(x,vm.injector_y,hz);const pl=add('injector_plunger'),rock=add('rocker'),roller=add('rocker_roller');train.push(inj,pl,rock,roller);pd.push({x,i,pl,rock,roller})}
+for(let i=0;i<4;i++){const x=(i-1.5)*s.pitch;for(const [k,dx] of [['intake',-s.head_model.valve_x_offset],['exhaust',s.head_model.valve_x_offset]]){for(const [name,z] of [['valve',vm.valve_closed_z],['tappet',vm.tappet_closed_z],['valve_spring',vm.spring_seat_z]]){const m=add(name);m.userData.cylinder=i+1;m.userData.valveType=k;m.position.set(x+dx,0,hz+z);train.push(m);if(name!=='valve_spring')top.push([m,i,k,hz+z]);else{m.geometry=springGeometry();springs.push([m,i,k])}}}const inj=add('injector');inj.position.set(x,vm.injector_y,hz);const pl=add('injector_plunger'),rock=add('rocker'),roller=add('rocker_roller');train.push(inj,pl,rock,roller);pd.push({x,i,pl,rock,roller})}
 $('train').onchange=()=>{for(const m of train)m.visible=$('train').checked};
 const supports=[];for(let i=-2;i<=2;i++){for(const k of ['main_cap','main_shell_upper','main_shell_lower']){const m=add(k);m.position.x=i*s.pitch;supports.push(m)}}$('bearings').onchange=()=>{for(const m of supports)m.visible=$('bearings').checked};
 function blockMode(){const mode=$('block').value;block.visible=mode!=='hide';block.material.transparent=mode==='ghost';block.material.opacity=mode==='ghost'?.18:1;block.material.depthWrite=mode!=='ghost';block.material.needsUpdate=true;block.renderOrder=mode==='ghost'?2:0} $('block').onchange=blockMode;blockMode();
@@ -355,7 +355,25 @@ function focusCatalogMeshes(matches){
 }
 function clearCatalogHighlight(){for(const [m,color,intensity] of highlighted){m.material.emissive.copy(color);m.material.emissiveIntensity=intensity}highlighted=[]}
 function appendText(parent,tag,text){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
-function selectCatalogPart(part){
+// BEGIN catalog instance helpers (pure; also exercised by frontend tests).
+function catalogPartMatchesMesh(part,mesh){
+ const {catalogKey,cylinder,valveType}=mesh.userData;
+ if(!part.mesh_keys.includes(catalogKey))return false;
+ if(catalogKey==='piston'){
+  if(part.id==='block.006')return cylinder===1||cylinder===2;
+  if(part.id==='block.034')return cylinder===3||cylinder===4;
+ }
+ if(catalogKey==='valve'){
+  if(part.id==='head.009')return valveType==='intake';
+  if(part.id==='head.010')return valveType==='exhaust';
+ }
+ return true;
+}
+function catalogInstancesForPart(part,meshMap){
+ return new Set(part.mesh_keys.flatMap(k=>meshMap.get(k)||[]).filter(m=>catalogPartMatchesMesh(part,m)));
+}
+// END catalog instance helpers
+function selectCatalogPart(part,instance=null){
  restoreCatalogIsolation();clearCatalogHighlight();selectedCatalogPart=part;
  const detail=$('catalogDetail');detail.replaceChildren();detail.hidden=!part;
  if(!part){renderCatalog();return}
@@ -366,9 +384,12 @@ function selectCatalogPart(part){
  if(part.applicability?.condition)appendText(detail,'p',part.applicability.condition);
  if(part.mapping_note)appendText(detail,'p',part.mapping_note);
  for(const ref of part.oem_references||[])appendText(detail,'p','OEM '+ref.number+' · '+ref.confidence+' · '+ref.scope);
- const matches=new Set(part.mesh_keys.flatMap(k=>catalogMeshes.get(k)||[]));
+ const matches=instance&&catalogPartMatchesMesh(part,instance)?new Set([instance]):catalogInstancesForPart(part,catalogMeshes);
  for(const m of matches){highlighted.push([m,m.material.emissive.clone(),m.material.emissiveIntensity]);m.material.emissive.setHex(0x358cff);m.material.emissiveIntensity=.8}
  appendText(detail,'p',matches.size?'3D: '+matches.size+' екземплярів; видимість визначають налаштування. Спільні ключі можуть виділяти кілька деталей.':'3D: геометрії немає');
+ if(instance?.userData.cylinder)appendText(detail,'p','Циліндр: '+instance.userData.cylinder);
+ if(instance?.userData.valveType)appendText(detail,'p',instance.userData.valveType==='intake'?'Впускний клапан':'Випускний клапан');
+ if(instance&&catalogInstancesForPart(part,catalogMeshes).size>1){const all=appendText(detail,'button','Усі екземпляри позиції');all.type='button';all.onclick=()=>selectCatalogPart(part)}
  const actions=document.createElement('div');actions.className='catalog-actions';detail.append(actions);
  const isolate=appendText(actions,'button','Ізолювати');isolate.id='catalogIsolate';isolate.type='button';isolate.disabled=!matches.size;isolate.setAttribute('aria-pressed','false');isolate.onclick=()=>toggleCatalogIsolation(matches);
  const focus=appendText(actions,'button','Фокус');focus.type='button';focus.disabled=!matches.size;focus.onclick=()=>focusCatalogMeshes(matches);
@@ -409,11 +430,11 @@ const pickableMeshes=[...catalogMeshes.values()].flat();
 let pickStart=null;
 const activePointers=new Set();
 const canvas=renderer.domElement;
-function revealCatalogPart(part){
+function revealCatalogPart(part,instance=null){
  $('catalogSearch').value='';$('catalogFilter').value='all';
  let parent=part.parent_id;
  while(parent){catalogOpenNodes.add(parent);parent=catalog.nodes.find(n=>n.id===parent)?.parent_id}
- selectCatalogPart(part);renderCatalog();
+ selectCatalogPart(part,instance);renderCatalog();
  const row=[...$('catalogTree').querySelectorAll('button[data-part]')].find(b=>b.dataset.part===part.id);
  row?.scrollIntoView({block:'nearest'});
 }
@@ -427,15 +448,15 @@ function pickCatalogAt(x,y){
  // Prefer solid objects over transparent cutaway shells. Fall back to a shell if alone.
  const hit=hits.find(h=>!h.object.material.transparent||h.object.material.opacity>=.95)||hits[0];
  if(!hit)return;
- const parts=partsByMeshKey.get(hit.object.userData.catalogKey)||[];
+ const parts=(partsByMeshKey.get(hit.object.userData.catalogKey)||[]).filter(p=>catalogPartMatchesMesh(p,hit.object));
  if(!parts.length)return;
  setCatalogDrawer(true);
- if(parts.length===1){revealCatalogPart(parts[0]);return}
+ if(parts.length===1){revealCatalogPart(parts[0],hit.object);return}
  selectCatalogPart(null);
  const detail=$('catalogDetail');detail.hidden=false;
  appendText(detail,'strong','Спільна геометрія');
  appendText(detail,'p','Виберіть позицію каталогу для цієї геометрії:');
- for(const p of parts){const b=appendText(detail,'button',p.name+' · '+p.id);b.type='button';b.className='catalog-part';b.onclick=()=>revealCatalogPart(p)}
+ for(const p of parts){const b=appendText(detail,'button',p.name+' · '+p.id);b.type='button';b.className='catalog-part';b.onclick=()=>revealCatalogPart(p,hit.object)}
 }
 canvas.addEventListener('pointerdown',e=>{
  activePointers.add(e.pointerId);
