@@ -548,19 +548,46 @@ def camshaft():
 @cached_shape
 def valve():
     q=cyl(VM['valve_diameter']/2,3,(0,0,1.5))
-    return q.union(cyl(VM['stem_radius'],VM['stem_length'],(0,0,3+VM['stem_length']/2)))
+    v=VM
+    q=q.union(cyl(v['stem_radius'],v['stem_length'],(0,0,3+v['stem_length']/2)))
+    z=3+v['stem_length']-v['spring_retainer_thickness']+v['keeper_groove_center']
+    w=v['keeper_groove_width']
+    groove=cyl(v['stem_radius']+1,w,(0,0,z)).cut(
+        cyl(v['keeper_groove_radius'],w+2,(0,0,z)))
+    return q.cut(groove)
 
 @cached_shape
 def tappet():
     return cyl(VM['tappet_radius'],VM['tappet_height'],(0,0,VM['tappet_height']/2))
 
+def keeper_cone(clearance=0):
+    v=VM
+    return cq.Workplane('XY').newObject([cq.Solid.makeCone(
+        v['keeper_lower_radius']+clearance,v['keeper_upper_radius']+clearance,
+        v['spring_retainer_thickness'])])
+
 @cached_shape
 def valve_spring_retainer():
-    """Estimated upper spring disc; keeper engagement is not yet modeled."""
+    """Estimated upper disc with a tapered split-keeper socket."""
     v=VM
     h=v['spring_retainer_thickness']
-    return (cyl(v['spring_retainer_radius'],h,(0,0,h/2))
-            .cut(cyl(v['spring_retainer_bore_radius'],h+2,(0,0,h/2))))
+    return cyl(v['spring_retainer_radius'],h,(0,0,h/2)).cut(
+        keeper_cone(v['keeper_radial_clearance']))
+
+@cached_shape
+def valve_keeper(sign):
+    """One half of the tapered collet, with an internal locating rib."""
+    v=VM
+    h=v['spring_retainer_thickness']
+    z=v['keeper_groove_center']
+    w=v['keeper_rib_width']
+    bore=v['stem_radius']+v['keeper_radial_clearance']
+    q=keeper_cone().cut(cyl(v['keeper_groove_radius']+v['keeper_radial_clearance'],h+2,(0,0,h/2)))
+    lo=z-w/2; hi=z+w/2
+    q=q.cut(cyl(bore,lo+1,(0,0,(lo-1)/2)))
+    q=q.cut(cyl(bore,h-hi+1,(0,0,(hi+h+1)/2)))
+    half=box(12,24,h+2,(sign*(6+v['keeper_split_gap']/2),0,h/2))
+    return q.intersect(half)
 
 @cached_shape
 def spring(height=None):
@@ -650,6 +677,7 @@ def rocker_axis():
 
 def top_shapes():
     return {'camshaft':camshaft(),'valve':valve(),'tappet':tappet(),'valve_spring':spring(),'valve_spring_retainer':valve_spring_retainer(),
+            'valve_keeper_pos':valve_keeper(1),'valve_keeper_neg':valve_keeper(-1),
             'injector':injector(),'injector_plunger':injector_plunger(),'rocker':rocker(),
             'rocker_roller':rocker_roller(),'rocker_axis':rocker_axis()}
 
@@ -663,7 +691,10 @@ def top_poses(deg):
             yield 'valve',f'valve_{kind}_{i+1}',loc,0
             yield 'tappet',f'tappet_{kind}_{i+1}',(x+dx,0,HEAD_Z+VM['tappet_closed_z']-lift),0
             yield 'valve_spring',f'spring_{kind}_{i+1}',(x+dx,0,HEAD_Z+VM['spring_seat_z']),0
-            yield 'valve_spring_retainer',f'retainer_{kind}_{i+1}',(x+dx,0,HEAD_Z+VM['tappet_closed_z']-VM['spring_retainer_thickness']-lift),0
+            seat=(x+dx,0,HEAD_Z+VM['tappet_closed_z']-VM['spring_retainer_thickness']-lift)
+            yield 'valve_spring_retainer',f'retainer_{kind}_{i+1}',seat,0
+            for side in ('pos','neg'):
+                yield f'valve_keeper_{side}',f'keeper_{side}_{kind}_{i+1}',seat,0
         y=VM['injector_y']
         yield 'injector',f'injector_{i+1}',(x,y,HEAD_Z),0
         angle,roller,shoe=pd_linkage(deg,i)
@@ -2250,7 +2281,7 @@ def build():
     colors.update(timing_crank_sprocket='#a2a9ae',timing_cam_sprocket='#a2a9ae',
                   timing_tensioner='#929da8',timing_idler='#929da8',
                   timing_water_pump='#8298aa',timing_belt='#30363b')
-    colors.update(camshaft='#778797',valve='#c8cdd2',tappet='#909ba6',valve_spring='#59636d',valve_spring_retainer='#9ca7b2',injector='#343b43',injector_plunger='#aab2ba',rocker='#a28b68',rocker_axis='#778797',rocker_roller='#b6bec7')
+    colors.update(camshaft='#778797',valve='#c8cdd2',tappet='#909ba6',valve_spring='#59636d',valve_spring_retainer='#9ca7b2',valve_keeper_pos='#b9a78e',valve_keeper_neg='#b9a78e',injector='#343b43',injector_plunger='#aab2ba',rocker='#a28b68',rocker_axis='#778797',rocker_roller='#b6bec7')
     for i in range(3):
         shapes[f'piston_ring_{i+1}']=piston_ring(i)
         colors[f'piston_ring_{i+1}']='#343b43'

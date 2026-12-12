@@ -22,3 +22,6 @@ Eight round-wire springs replace annular envelopes. Estimated dimensions: 6 turn
 
 ## Valve spring support refinement (P1a)
 Eight estimated upper spring discs are separate CAD solids, exported and animated with valve lift and included in the full collision audit. Disc thickness 1 mm, outer radius 10.5 mm, bore radius 3.45 mm; closed spring height is reduced from 32 to 31 mm to preserve the original valve/tappet stack. Spring travel, wire diameter, turn count and nominal end clearance remain unchanged. The disc is a provisional annulus, not a verified OEM keeper interface; split keepers, lower seats, inner springs and ground ends remain pending. No audit exclusions or tolerance changes.
+
+## P1b — split valve keepers
+Add two separate tapered collet halves per valve, a single annular stem groove and a matching tapered socket in the existing upper disc. All dimensions are estimated: the 1 mm axial disc envelope is preserved, with a 0.5 mm wide groove and 0.4 mm locating rib. This simplified thin keeper interface is not an OEM mechanical-strength model. Valve lift and spring stack remain unchanged. All 16 keepers are included in STEP, GLB, viewer and collision audit; assembly count 217. No pair exclusions or threshold changes.

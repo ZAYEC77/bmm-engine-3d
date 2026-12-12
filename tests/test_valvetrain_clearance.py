@@ -24,7 +24,10 @@ def test_local_clearance(deg,clearance_shapes):
             t=parts[f'tappet_{kind}_{i}']
             spring=parts[f'spring_{kind}_{i}']
             retainer=parts[f'retainer_{kind}_{i}']
-            for a,b in ((head,v),(v,t),(spring,t),(head,retainer),(v,retainer),(spring,retainer),(t,retainer)):
+            keepers=[parts[f'keeper_{side}_{kind}_{i}'] for side in ('pos','neg')]
+            pairs=[(head,v),(v,t),(spring,t),(head,retainer),(v,retainer),(spring,retainer),(t,retainer),tuple(keepers)]
+            pairs.extend((keeper,other) for keeper in keepers for other in (head,v,t,spring,retainer))
+            for a,b in pairs:
                 assert overlap(a,b)<=.001,(deg,i,kind)
         for a,b in ((parts['camshaft'],parts[f'rocker_{i}']),
                     (parts[f'injector_{i}'],parts[f'plunger_{i}'])):

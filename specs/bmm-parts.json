@@ -1423,7 +1423,7 @@
       "quantity": 8,
       "status": "partial",
       "mesh_keys": ["valve_spring_retainer"],
-      "mapping_note": "Estimated annular upper disc; keeper taper and engagement not yet modeled.",
+      "mapping_note": "Estimated upper disc with tapered keeper socket; OEM dimensions unverified.",
       "evidence": [
         {
           "source_id": "valves",
@@ -1454,8 +1454,9 @@
       "scope": "core",
       "name": "Valve keepers",
       "quantity": 16,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": ["valve_keeper_pos", "valve_keeper_neg"],
+      "mapping_note": "Two estimated tapered collet halves with locating rib; OEM groove dimensions unverified.",
       "evidence": [
         {
           "source_id": "valves",
