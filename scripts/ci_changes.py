@@ -5,14 +5,13 @@ from pathlib import PurePosixPath
 
 INFRASTRUCTURE = frozenset({
     '.github/workflows/build.yml',
-    '.github/workflows/ci-timing.yml',
     '.github/workflows/pages-preview.yml',
     '.github/actions/setup-cad/action.yml',
     '.github/actions/restore-cad-bodies/action.yml',
     'scripts/ci_changes.py', 'scripts/ci_acceptance.py',
-    'scripts/ci_fingerprint.py', 'scripts/ci_local_env.py', 'scripts/ci_timing.py',
+    'scripts/ci_fingerprint.py', 'scripts/ci_local_env.py',
     'tests/test_ci_changes.py', 'tests/test_ci_acceptance.py',
-    'tests/test_ci_fingerprint.py', 'tests/test_ci_local_env.py', 'tests/test_ci_timing.py',
+    'tests/test_ci_fingerprint.py', 'tests/test_ci_local_env.py',
 })
 
 

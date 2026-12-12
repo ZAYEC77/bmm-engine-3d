@@ -2,8 +2,9 @@
 
 The CAD workflow uses job-private temporary directories on an existing writable
 tmpfs mount (default /mnt/bmm-ci-ram, override repository variable BMM_RAM_ROOT).
-GitHub-hosted runners and self-hosted runners without that mount keep the default
-temporary directory. No mounting or sudo is performed by CI.
+GitHub-hosted runners keep the default temporary directory. CAD jobs on
+self-hosted runners fail early if the required mount is absent, not writable,
+or not tmpfs. Setup also verifies a real write. No mounting or sudo is performed by CI.
 
 Provision a dedicated mount owned by the runner user, with a bounded size
 (e.g. 16 GiB), nosuid,nodev and optionally noswap on supported Linux kernels.
@@ -24,8 +25,6 @@ record job step durations, sar disk latency/write volume and memory availability
 A public repository requires genuinely isolated runners; a label or separate
 directory does not provide isolation.
 
-Each scratch-enabled job now reports sampled peak allocated scratch bytes, bytes
-before cleanup, shared mount peak and sample count in its GitHub Actions summary.
-The observer samples approximately once per second; short-lived allocations may
-be missed. The shared peak includes other concurrent jobs and is not attributable
-to a single job. These measurements do not quantify physical SSD writes saved.
+No background scratch sampling or automated timing report is run. Use sar or df
+on the host for optional manual measurements. Scratch only affects consumers of
+TMPDIR/TMP/TEMP; persistent caches and workspace writes are not redirected.
