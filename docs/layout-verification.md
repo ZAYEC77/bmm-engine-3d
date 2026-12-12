@@ -149,3 +149,6 @@ dev.7b rounds the two axial compressor housing cylinder rims with estimated R1 f
 
 
 dev.7c refines the existing provisional EGR link collar (32 mm diameter, 8 mm axial width) with estimated R1 external rim fillets. Unchanged straight tube, bore, end planes and gas graph. Two regressions verify rim removal, retained collar material, open lumen and valid solid. This is deliberately limited to the existing schematic combined mesh; the BMM N18 conical tappet, G212 feedback, V338 actuator, cooler and bypass architecture remain unresolved/unmodeled as cataloged. Do not interpret the collar as a verified valve body. Validation deferred.
+
+
+dev.7d rounds the existing turbo support bracket lower and upper mounting pad corners with estimated R1 fillets, keeping the central web, interface planes and contact cores. The lower pad remains 12 x 14 x 10 mm; the upper remains 12 x 17 x 5 mm. Two regression cases verify both pad corner reliefs and retained seating material; the existing block/collector contact, clearance, oil-line and full collision tests are retained. Existing charge-air and oil pipe routes and connector footprints are unchanged: there is no BMM vehicle measurement to justify moving them. Validation deferred.

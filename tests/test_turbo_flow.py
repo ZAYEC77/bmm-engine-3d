@@ -93,3 +93,21 @@ def test_egr_collar_profile_and_lumen(side):
     assert overlap(q,_rear_side(egr_lumen(TM['egr_inner'])))<=.001
     assert q.val().isValid()
     assert len(q.solids().vals())==1
+
+
+@pytest.mark.parametrize("side", (-1,1))
+def test_turbo_support_rounded_mounting_pads(side):
+    from models.build import box, exhaust_port_z
+    q=turbo_service_shapes()['turbo_support']
+    z=exhaust_port_z()-TM['collector_outer'][2]/2
+    # Both probes lie wholly within the original pad bounds.
+    lower_corner=box(.2,.5,.2,(-110+side*5.85,95.5,60.15))
+    lower_land=box(1,.5,1,(-110+side*3,95.5,65))
+    upper_corner=box(.2,.2,.5,(-110+side*5.85,121.85,z-.5))
+    upper_land=box(1,1,.5,(-110+side*3,113.5,z-.5))
+    for corner in (lower_corner,upper_corner):
+        assert overlap(q,corner)<=.001
+    for land in (lower_land,upper_land):
+        assert overlap(q,land)==pytest.approx(volume(land),rel=1e-6)
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1

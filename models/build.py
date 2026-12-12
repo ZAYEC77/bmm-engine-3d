@@ -1520,9 +1520,12 @@ def turbo_support():
     # X=-110, Y=95 mounting face on skirt, Z=60..70;
     # outer leg at Y=105 reaches collector lower face.
     z=exhaust_port_z()-TM['collector_outer'][2]/2
-    q=box(12,14,10,(-110,102,65))
-    q=q.union(box(12,5,z-64,(-110,107.5,(z+64)/2)))
-    q=q.union(box(12,17,5,(-110,113.5,z-2.5)))
+    # Estimated rounded pad corners in the seating planes. Keep the
+    # block-side and collector-side central lands and the web overlaps.
+    lower=box(12,14,10,(-110,102,65)).edges('|Y').fillet(1)
+    upper=box(12,17,5,(-110,113.5,z-2.5)).edges('|Z').fillet(1)
+    q=lower.union(box(12,5,z-64,(-110,107.5,(z+64)/2)))
+    q=q.union(upper)
     return q
 
 def turbo_service_shapes():
