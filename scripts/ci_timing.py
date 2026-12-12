@@ -25,7 +25,7 @@ def timestamp(value):
 
 
 def duration(job):
-    if job["conclusion"] == "skipped":
+    if job["conclusion"] == "skipped" or not job.get("started_at"):
         return 0
     return (timestamp(job["completed_at"]) -
             timestamp(job["started_at"])).total_seconds()
@@ -43,7 +43,7 @@ def summarize(jobs):
         if seconds < 0:
             raise ValueError(f"Negative duration: {name}")
         rows.append((name, job["conclusion"], seconds))
-        if job["conclusion"] != "skipped":
+        if job["conclusion"] != "skipped" and job.get("started_at"):
             groups[group] = max(groups.get(group, 0), seconds)
     if not rows or not groups:
         raise ValueError("No executed jobs")
@@ -55,7 +55,8 @@ def summarize(jobs):
             paths[group] = (previous[0] + groups[group], previous[1] + (group,))
         return paths[group]
     critical = max(visit(group) for group in groups)
-    executed = [j for j in jobs if j["conclusion"] != "skipped"]
+    executed = [j for j in jobs if j["conclusion"] != "skipped"
+                and j.get("started_at")]
     span = (max(timestamp(j["completed_at"]) for j in executed) -
             min(timestamp(j["started_at"]) for j in executed)).total_seconds()
     return {"jobs": rows, "job_span_seconds": span,

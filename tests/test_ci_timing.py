@@ -32,3 +32,10 @@ class TestTiming(unittest.TestCase):
                     dict(job("build", 0, 1), status="in_progress")):
             with self.assertRaises(ValueError):
                 summarize([bad])
+
+    def test_cancelled_before_start(self):
+        cancelled = dict(job("build", 0, 1, "cancelled"),
+                         started_at=None, completed_at=None)
+        result = summarize([job("detect-changes", 0, 2), cancelled])
+        self.assertEqual(result["runner_seconds"], 2)
+        self.assertEqual(result["job_span_seconds"], 2)
