@@ -682,11 +682,37 @@ def sprocket_profile(teeth):
         points.append((rr*math.cos(a),rr*math.sin(a)))
     return points
 
+def pulley_face_recess(q, width, inner, outer, depth):
+    """Estimated turned front-face relief, inside the original wheel envelope.
+    Retain bore, rear mounting face and belt-contact rim. Sloping walls
+    approximate a machined transition without fragile edge selection.
+    """
+    if outer-inner <= 2:
+        return q
+    x=-width/2
+    bevel=min(.7,(outer-inner)/4,depth/2)
+    profile=[(x-1,inner),(x,inner),(x+depth,inner+bevel),
+             (x+depth,outer-bevel),(x,outer),(x-1,outer)]
+    cutter=cq.Workplane('XY').polyline(profile).close().revolve(360,(0,0),(1,0))
+    return q.cut(cutter)
+
 @cached_shape
 def timing_sprocket(teeth,bore):
     width=TD['sprocket_face_width']
     q=cq.Workplane('YZ').polyline(sprocket_profile(teeth)).close().extrude(width).translate((-width/2,0,0))
-    return q.cut(cyl(bore,width+2,axis='x'))
+    q=q.cut(cyl(bore,width+2,axis='x'))
+    root=teeth*TD['pitch']/(2*math.pi)-TD['profile_root_depth']
+    if teeth==TD['cam_teeth']:
+        # Three shallow mounting-sector pockets: retain a continuous web.
+        # Separate OEM hub/fasteners are not yet represented.
+        hub=bore+5
+        q=pulley_face_recess(q,width,hub+7,root*.79,2.2)
+        for i in range(3):
+            a=2*math.pi*i/3
+            r=hub+2
+            q=q.cut(cyl(3.2,2.5,(-width/2+.25,r*math.cos(a),r*math.sin(a)),'x'))
+        return q
+    return pulley_face_recess(q,width,bore+2,root*.82,1.5)
 
 def timing_layout():
     return layout(TD,CAM_Z)
@@ -694,8 +720,10 @@ def timing_layout():
 @cached_shape
 def timing_roller(radius):
     width=TD['sprocket_face_width']
-    return cyl(radius-TD['roller_radial_clearance'],width,axis='x').cut(
-        cyl(TD['roller_bore_radius'],width+2,axis='x'))
+    r=radius-TD['roller_radial_clearance']
+    bore=TD['roller_bore_radius']
+    q=cyl(r,width,axis='x').cut(cyl(bore,width+2,axis='x'))
+    return pulley_face_recess(q,width,bore+2,r*.79,2.0)
 
 @cached_shape
 def timing_pump():
@@ -1708,7 +1736,12 @@ def accessory_crank_damper_hub():
     w=AM['damper_width']
     q=cyl(AM['damper_hub_radius'],w,axis='x')
     # Blind bore opens toward engine; flat bottom seats against crank extension.
-    return q.cut(cyl(AM['damper_bore_radius'],w/2+1,(w/4+.5,0,0),'x'))
+    q=q.cut(cyl(AM['damper_bore_radius'],w/2+1,(w/4+.5,0,0),'x'))
+    # Four blind fastener-seat impressions, not through-holes or loose bolts.
+    for i in range(4):
+        a=math.pi/4+i*math.pi/2
+        q=q.cut(cyl(4.2,3,(-w/2+.5,25*math.cos(a),25*math.sin(a)),'x'))
+    return q
 
 @cached_shape
 def accessory_crank_damper_elastomer():
@@ -1727,7 +1760,7 @@ def accessory_crank_damper_ring():
         profile=[(x-root,r-d),(x+root,r-d),(x+top,r),(x+top,r+1),(x-top,r+1),(x-top,r)]
         cutter=cq.Workplane('XY').polyline(profile).close().revolve(360,(0,0),(1,0))
         q=q.cut(cutter)
-    return q
+    return pulley_face_recess(q,w,AM['damper_elastomer_outer_radius']+2,r*.79,1.5)
 
 def accessory_shapes():
     return {'accessory_crank_damper_hub':accessory_crank_damper_hub(),
@@ -1771,7 +1804,9 @@ def alternator_rotor():
 
 @cached_shape
 def alternator_pulley():
-    return grooved_unit_pulley(AM['alternator_pulley_radius'],AM['unit_pulley_width'])
+    r=AM['alternator_pulley_radius'];w=AM['unit_pulley_width']
+    q=grooved_unit_pulley(r,w)
+    return pulley_face_recess(q,w,r*.45,r*.79,1.8)
 
 @cached_shape
 def ac_compressor_housing():
@@ -1786,6 +1821,7 @@ def ac_compressor_pulley():
     q=grooved_unit_pulley(AM['ac_pulley_radius'],AM['unit_pulley_width'])
     # Shaft integral with pulley, extending to compressor bore.
     w=AM['unit_pulley_width']
+    q=pulley_face_recess(q,w,AM['ac_shaft_radius']+5,AM['ac_pulley_radius']*.79,2.5)
     return q.union(cyl(AM['ac_shaft_radius'],115,(w/2+56.5,0,0),'x'))
 
 @cached_shape
@@ -1833,8 +1869,9 @@ def accessory_tensioner_arm():
 
 @cached_shape
 def accessory_tensioner_roller():
-    return cyl(AM['tensioner_radius'],AM['tensioner_width'],axis='x').cut(
-        cyl(AM['tensioner_bore_radius'],AM['tensioner_width']+2,axis='x'))
+    r=AM['tensioner_radius'];w=AM['tensioner_width'];bore=AM['tensioner_bore_radius']
+    q=cyl(r,w,axis='x').cut(cyl(bore,w+2,axis='x'))
+    return pulley_face_recess(q,w,bore+3,r*.79,2.0)
 
 def airbox_layout():
     x=AM['airbox_x'];_,_,z=turbine_center();y=AM['airbox_y']

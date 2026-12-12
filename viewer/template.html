@@ -230,7 +230,7 @@ const rotationIndexMaterial=new THREE.MeshBasicMaterial({color:0xf04432});
 function addRotationIndex(wheel){
  const g=wheel.geometry;g.computeBoundingBox();
  const b=g.boundingBox,r=Math.min(b.max.y-b.min.y,b.max.z-b.min.z)/2;
- const length=r*.36,width=Math.max(.8,r*.065);
+ const length=r*.10,width=Math.max(.8,r*.065);
  const geometry=new THREE.BufferGeometry();
  geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array([
   -width/2,-length/2,0, width/2,-length/2,0,
@@ -240,7 +240,7 @@ function addRotationIndex(wheel){
  const mark=new THREE.Mesh(geometry,rotationIndexMaterial);
  // Plane local Y is radial +Y; its normal points toward timing-side -X.
  mark.rotation.y=-Math.PI/2;
- mark.position.set(b.min.x-.12,r*.70,0);
+ mark.position.set(b.min.x-.12,r*.87,0);
  wheel.add(mark);
 }
 for(const wheel of Object.values(timingWheels))addRotationIndex(wheel);
