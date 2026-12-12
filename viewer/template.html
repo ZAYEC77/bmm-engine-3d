@@ -171,20 +171,40 @@ function lubricationMode(){
 $('lubrication').onchange=lubricationMode;$('sump').onchange=lubricationMode;lubricationMode();
 const axis=add('rocker_axis');axis.position.set(0,vm.rocker_axis_y,hz+vm.rocker_axis_z);const train=[cam,axis],top=[],pd=[],springs=[];
 // Match the CAD helix's radial/vertical cross section; update pitch in place.
+// BEGIN spring geometry
 const springSegments=240,springSides=12;
 function springGeometry(){
  const g=new THREE.BufferGeometry(),n=(springSegments+1)*springSides,idx=[];
- g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));
- for(let j=0;j<springSegments;j++)for(let k=0;k<springSides;k++){const a=j*springSides+k,b=j*springSides+(k+1)%springSides,c=a+springSides,d=b+springSides;idx.push(a,b,c,b,d,c)}
- for(let k=1;k<springSides-1;k++){idx.push(0,k+1,k);const e=springSegments*springSides;idx.push(e,e+k,e+k+1)}
+ // Duplicate end rings so the planar caps do not affect side normals.
+ g.setAttribute('position',new THREE.BufferAttribute(new Float32Array((n+2*springSides)*3),3));
+ for(let j=0;j<springSegments;j++)for(let k=0;k<springSides;k++){
+  const a=j*springSides+k,b=j*springSides+(k+1)%springSides,c=a+springSides,d=b+springSides;
+  idx.push(a,c,b,b,c,d);
+ }
+ for(let k=1;k<springSides-1;k++){
+  idx.push(n,n+k,n+k+1);
+  const e=n+springSides;idx.push(e,e+k+1,e+k);
+ }
  g.setIndex(idx);return g
 }
 function updateSpring(m,height){
  if(m.userData.height===height)return;m.userData.height=height;
  const pos=m.geometry.attributes.position,wire=(vm.spring_outer_radius-vm.spring_inner_radius)/2,r=(vm.spring_outer_radius+vm.spring_inner_radius)/2,gap=vm.spring_end_clearance,rise=height-2*(wire+gap);
- for(let j=0;j<=springSegments;j++){const t=j/springSegments,phi=2*Math.PI*vm.spring_turns*t;for(let k=0;k<springSides;k++){const u=2*Math.PI*k/springSides,rr=r+wire*Math.cos(u);pos.setXYZ(j*springSides+k,rr*Math.cos(phi),rr*Math.sin(phi),wire+gap+rise*t+wire*Math.sin(u))}}
+ const omega=2*Math.PI*vm.spring_turns,den=Math.hypot(r*omega,rise);
+ const axial=r*omega/den,tangential=rise/den,n=(springSegments+1)*springSides;
+ for(let j=0;j<=springSegments;j++){
+  const t=j/springSegments,phi=omega*t,cp=Math.cos(phi),sp=Math.sin(phi);
+  for(let k=0;k<springSides;k++){
+   const u=2*Math.PI*k/springSides,rr=r+wire*Math.cos(u),v=wire*Math.sin(u);
+   const x=rr*cp+v*tangential*sp,y=rr*sp-v*tangential*cp,z=wire+gap+rise*t+v*axial;
+   pos.setXYZ(j*springSides+k,x,y,z);
+   if(j===0)pos.setXYZ(n+k,x,y,z);
+   if(j===springSegments)pos.setXYZ(n+springSides+k,x,y,z);
+  }
+ }
  pos.needsUpdate=true;m.geometry.boundingBox=null;m.geometry.computeVertexNormals();m.geometry.computeBoundingSphere();
 }
+// END spring geometry
 function lift(i,k){const phase=(a-vm.firing_offsets[i]+720)%720,c={intake:450,exhaust:270,pd:0}[k],d=Math.abs((phase-c+1080)%720-360),h=k==='pd'?45:vm.valve_event_half_width;return d<h?(k==='pd'?vm.injector_lift:vm.valve_lift)*(1+Math.cos(Math.PI*d/h))/2:0}
 for(let i=0;i<4;i++){const x=(i-1.5)*s.pitch;for(const [k,dx] of [['intake',-s.head_model.valve_x_offset],['exhaust',s.head_model.valve_x_offset]]){for(const [name,z] of [['valve',vm.valve_closed_z],['tappet',vm.tappet_closed_z],['valve_spring',vm.spring_seat_z]]){const m=add(name);m.userData.cylinder=i+1;m.userData.valveType=k;m.position.set(x+dx,0,hz+z);train.push(m);if(name!=='valve_spring')top.push([m,i,k,hz+z]);else{m.geometry=springGeometry();springs.push([m,i,k])}}}const inj=add('injector');inj.position.set(x,vm.injector_y,hz);const pl=add('injector_plunger'),rock=add('rocker'),roller=add('rocker_roller');train.push(inj,pl,rock,roller);pd.push({x,i,pl,rock,roller})}
 $('train').onchange=()=>{for(const m of train)m.visible=$('train').checked};

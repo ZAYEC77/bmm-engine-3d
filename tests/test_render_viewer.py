@@ -193,3 +193,45 @@ assert.ok(drive>1440 && cycleAngle(drive)<2);
         self.assertIn("ratio*driveAngle", source)
         self.assertIn("updateBelt(driveAngle)", source)
         self.assertIn("a=cycleAngle(driveAngle)", source)
+
+    def test_dynamic_spring_outward_normals(self):
+        import shutil
+        import subprocess
+        from pathlib import Path
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node.js required")
+        root = Path(__file__).resolve().parents[1]
+        source = (root / "viewer/template.html").read_text()
+        helper = source.split("// BEGIN spring geometry", 1)[1].split("// END spring geometry", 1)[0]
+        vendor = (root / "viewer/vendor/three.min.js").read_text()
+        spec = json.loads((root / "specs/bmm.json").read_text())["valvetrain_model"]
+        checks = """
+const assert=require('node:assert/strict');
+const m={geometry:springGeometry(),userData:{}};
+const r=(vm.spring_outer_radius+vm.spring_inner_radius)/2;
+const wire=(vm.spring_outer_radius-vm.spring_inner_radius)/2;
+const n=(springSegments+1)*springSides;
+for(const h of [vm.spring_height,vm.spring_height-vm.valve_lift,vm.spring_height]){
+ updateSpring(m,h);
+ const p=m.geometry.attributes.position,normal=m.geometry.attributes.normal;
+ const rise=h-2*(wire+vm.spring_end_clearance);
+ assert.equal(p.count,n+2*springSides);
+ for(let j=0;j<=springSegments;j++){
+  const t=j/springSegments,phi=2*Math.PI*vm.spring_turns*t;
+  const center=[r*Math.cos(phi),r*Math.sin(phi),wire+vm.spring_end_clearance+rise*t];
+  for(let k=0;k<springSides;k++){
+   const i=j*springSides+k;
+   const d=[p.getX(i)-center[0],p.getY(i)-center[1],p.getZ(i)-center[2]];
+   assert.ok(Math.abs(Math.hypot(...d)-wire)<1e-5);
+   assert.ok(d[0]*normal.getX(i)+d[1]*normal.getY(i)+d[2]*normal.getZ(i)>wire*.8);
+   assert.ok(Math.abs(d[0]*(-r*Math.sin(phi)*2*Math.PI*vm.spring_turns)+d[1]*r*Math.cos(phi)*2*Math.PI*vm.spring_turns+d[2]*rise)<.001);
+  }
+ }
+ for(let k=0;k<springSides;k++){
+  assert.ok(normal.getY(n+k)<-.9);
+  assert.ok(normal.getY(n+springSides+k)>.9);
+ }
+}
+"""
+        subprocess.run([node, "-"], input=vendor+"\nconst vm="+json.dumps(spec)+";\n"+helper+checks, text=True, check=True)
