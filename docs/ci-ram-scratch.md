@@ -23,3 +23,9 @@ Compare identical workflow revisions and cache states with and without scratch,
 record job step durations, sar disk latency/write volume and memory availability.
 A public repository requires genuinely isolated runners; a label or separate
 directory does not provide isolation.
+
+Each scratch-enabled job now reports sampled peak allocated scratch bytes, bytes
+before cleanup, shared mount peak and sample count in its GitHub Actions summary.
+The observer samples approximately once per second; short-lived allocations may
+be missed. The shared peak includes other concurrent jobs and is not attributable
+to a single job. These measurements do not quantify physical SSD writes saved.
