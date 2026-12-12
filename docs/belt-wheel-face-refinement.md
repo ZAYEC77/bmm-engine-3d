@@ -6,3 +6,6 @@ This increment uses subtractive, estimated turned face reliefs with sloping wall
 
 ## Stationary inner sleeves
 Three independent stationary annular sleeves occupy the previously solid roller core. Timing sleeve wall 1.5 mm; accessory sleeve wall 2.5 mm; radial clearance to rotating outer envelope 0.05 mm. Estimated, not OEM. Existing bore, belt contact and overall envelope are unchanged. Rolling elements, seals and timing roller mounting hardware remain schematic. Assembly adds three components (233 to 236). All are included in the normal collision audit; no exclusions.
+
+## Inner sleeve machining detail
+Front inner and outer lead-in chamfers (estimated 0.35 mm) added by revolving a closed annular section. The stationary sleeve stays within its previous envelope; no new components or change to belt alignment. Separate seals and rolling elements remain pending.

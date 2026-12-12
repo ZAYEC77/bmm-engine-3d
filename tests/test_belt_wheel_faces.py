@@ -38,3 +38,13 @@ def test_roller_inner_sleeves_have_clearance_and_fixed_phase():
     assert overlap(shapes['accessory_tensioner_roller'],shapes['accessory_tensioner_inner_sleeve'])<.001
     motion=accessory_motion()
     assert motion['accessory_tensioner_inner_sleeve']==(motion['accessory_tensioner_roller'][0],0)
+
+
+def test_inner_sleeve_chamfer_preserves_bore_and_rear_face():
+    from models.build import roller_inner_sleeve
+    q=roller_inner_sleeve(8.05,27,1.5)
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+    assert overlap(q,cyl(8.05,29,axis='x'))<.001
+    assert overlap(q,cyl(.1,.1,(-13.45,9.45,0),'x'))<.001
+    assert overlap(q,cyl(.1,.1,(13.35,9.0,0),'x'))>.001

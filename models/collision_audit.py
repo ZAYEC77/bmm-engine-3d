@@ -1,4 +1,6 @@
 """Sampled exact-solid interference audit, not a continuous clearance proof."""
+import faulthandler
+faulthandler.enable()
 import argparse
 import itertools
 import json

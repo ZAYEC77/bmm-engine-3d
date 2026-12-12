@@ -605,49 +605,28 @@ def spring_parameters(inner=False):
             v['spring_end_clearance'], -1 if inner else 1)
 
 def spring_pitch_law(t,rise,turns,wire):
-    """Return centerline rise and derivative vs turn count.
-    Symmetric half-turn progressive ends, with no coil bind at full lift.
-    """
-    end=.5
-    low=2*wire+.15
-    high=(rise-end*low)/(turns-end)
-    if high<low:
+    """Constant pitch per installed height; return rise and derivative."""
+    pitch=rise/turns
+    if pitch<=2*wire:
         raise ValueError('spring coil bind')
-    if t<end:
-        return low*t+(high-low)*t*t/(2*end),low+(high-low)*t/end
-    if t>turns-end:
-        z,pitch=spring_pitch_law(turns-t,rise,turns,wire)
-        return rise-z,pitch
-    return (low+high)*end/2+high*(t-end),high
+    return t*pitch,pitch
 
 @cached_shape
 def spring(height=None,inner=False):
-    """Variable-pitch round-wire helix, clipped at the two seat planes."""
+    """Analytic round-wire helix; pitch varies with installed height."""
     v=VM
     height=v['spring_height'] if height is None else height
     radius,wire,turns,gap,hand=spring_parameters(inner)
-    # Keep the end centers slightly inside the support planes; clip the
-    # wire to create small flat end bearing surfaces without intersections.
-    center=.75*wire
-    rise=height-2*(center+gap)
-    def point(t):
-        z,_=spring_pitch_law(t,rise,turns,wire)
-        phi=hand*2*math.pi*t
-        return cq.Vector(radius*math.cos(phi),radius*math.sin(phi),center+gap+z)
-    def tangent(t):
-        phi=hand*2*math.pi*t
-        _,pitch=spring_pitch_law(t,rise,turns,wire)
-        return cq.Vector(-hand*2*math.pi*radius*math.sin(phi),
-                         hand*2*math.pi*radius*math.cos(phi),pitch)
-    count=round(turns*64)
-    points=[point(turns*i/count) for i in range(count+1)]
-    edge=cq.Edge.makeSpline(points,tangents=(tangent(0),tangent(turns)))
-    path=cq.Wire.assembleEdges([edge])
-    plane=cq.Plane(origin=point(0),xDir=(1,0,0),normal=tangent(0))
-    q=cq.Workplane(plane).circle(wire).sweep(path,isFrenet=True)
-    # Keep the actual support gap; the cut only removes protruding wire.
-    span=2*(radius+wire+1)
-    return q.intersect(box(span,span,height-2*gap,(0,0,height/2)))
+    # Use OCC's analytic cylindrical helix rather than a dense interpolating
+    # spline followed by a boolean trim. Both hands preserve installed height.
+    rise=height-2*(wire+gap)
+    pitch=rise/turns
+    if pitch<=2*wire:
+        raise ValueError('spring coil bind')
+    path=cq.Wire.makeHelix(pitch,rise,radius,center=cq.Vector(0,0,wire+gap),lefthand=hand<0)
+    tangent=cq.Vector(0,hand*2*math.pi*radius,pitch)
+    plane=cq.Plane(origin=(radius,0,wire+gap),xDir=(1,0,0),normal=tangent)
+    return cq.Workplane(plane).circle(wire).sweep(path,isFrenet=True)
 
 def spring_height_at(deg,i,kind):
     return VM['spring_height']-event_lift(deg,i,kind)
@@ -808,7 +787,12 @@ def timing_layout():
 @cached_shape
 def roller_inner_sleeve(bore, width, wall):
     """Estimated stationary bearing inner sleeve, not rolling elements."""
-    return cyl(bore+wall,width,axis='x').cut(cyl(bore,width+2,axis='x'))
+    x=width/2
+    bevel=min(.35,wall/4)
+    # Turned sleeve with front inner and outer lead-in chamfers.
+    profile=[(-x,bore+bevel),(-x+bevel,bore),(x,bore),
+             (x,bore+wall),(-x+bevel,bore+wall),(-x,bore+wall-bevel)]
+    return cq.Workplane('XY').polyline(profile).close().revolve(360,(0,0),(1,0))
 
 @cached_shape
 def timing_roller(radius):

@@ -16,7 +16,7 @@ class TestSpringCompression(unittest.TestCase):
                 self.assertAlmostEqual(heights[0],heights[-1])
                 for inner in (False,True):
                     _,rw,turns,gap,_=spring_parameters(inner)
-                    rise=min(heights)-2*(.75*rw+gap)
+                    rise=min(heights)-2*(rw+gap)
                     self.assertAlmostEqual(spring_pitch_law(turns,rise,turns,rw)[0],rise)
                     self.assertTrue(all(spring_pitch_law(turns*j/100,rise,turns,rw)[1]>2*rw for j in range(101)))
                 for deg,h in enumerate(heights):

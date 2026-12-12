@@ -194,23 +194,21 @@ function springGeometry(){
  g.setIndex(idx);return g
 }
 function springPitchLaw(t,rise,turns,wire){
- const end=.5,low=2*wire+.15,high=(rise-end*low)/(turns-end);
- if(high<low)throw new Error('spring coil bind');
- if(t<end)return [low*t+(high-low)*t*t/(2*end),low+(high-low)*t/end];
- if(t>turns-end){const [z,p]=springPitchLaw(turns-t,rise,turns,wire);return [rise-z,p]}
- return [(low+high)*end/2+high*(t-end),high]
+ const pitch=rise/turns;
+ if(pitch<=2*wire)throw new Error('spring coil bind');
+ return [t*pitch,pitch]
 }
 function updateSpring(m,height,inner=false){
  if(m.userData.height===height)return;m.userData.height=height;
  const prefix=inner?'inner_spring_':'spring_',outer=vm[prefix+'outer_radius'],bore=vm[prefix+'inner_radius'];
- const pos=m.geometry.attributes.position,wire=(outer-bore)/2,r=(outer+bore)/2,gap=vm.spring_end_clearance,center=.75*wire,rise=height-2*(center+gap);
+ const pos=m.geometry.attributes.position,wire=(outer-bore)/2,r=(outer+bore)/2,gap=vm.spring_end_clearance,center=wire,rise=height-2*(center+gap);
  const turns=vm[prefix+'turns'],hand=inner?-1:1,n=(springSegments+1)*springSides;
  for(let j=0;j<=springSegments;j++){
   const t=turns*j/springSegments,phi=hand*2*Math.PI*t,cp=Math.cos(phi),sp=Math.sin(phi);
   const [z0,pitch]=springPitchLaw(t,rise,turns,wire),den=Math.hypot(r*2*Math.PI,pitch),axial=r*2*Math.PI/den,tangential=pitch/den;
   for(let k=0;k<springSides;k++){
    const u=hand*2*Math.PI*k/springSides,rr=r+wire*Math.cos(u),vv=wire*Math.sin(u);
-   const x=rr*cp+vv*hand*tangential*sp,y=rr*sp-vv*hand*tangential*cp,z=Math.max(gap,Math.min(height-gap,center+gap+z0+vv*axial));
+   const x=rr*cp+vv*hand*tangential*sp,y=rr*sp-vv*hand*tangential*cp,z=center+gap+z0+vv*axial;
    pos.setXYZ(j*springSides+k,x,y,z);
    if(j===0)pos.setXYZ(n+k,x,y,z);
    if(j===springSegments)pos.setXYZ(n+springSides+k,x,y,z);
