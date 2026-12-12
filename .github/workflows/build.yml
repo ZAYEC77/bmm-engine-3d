@@ -8,10 +8,10 @@ permissions:
   contents: read
 concurrency:
   group: cad-build-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 jobs:
   detect-changes:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
     outputs:
       mode: ${{ steps.plan.outputs.mode }}
     steps:
@@ -23,14 +23,14 @@ jobs:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD_REF: ${{ github.head_ref }}
-        run: python -m scripts.ci_changes
+        run: python3 -m scripts.ci_changes
   tests:
     needs: [detect-changes]
     if: needs.detect-changes.outputs.mode == 'full'
     env:
       BMM_CAD_CACHE: .cad-cache
-      PYTEST_WORKERS: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.BMM_SELF_HOSTED == 'true' && '6' || '2' }}
-    runs-on: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.BMM_SELF_HOSTED == 'true' && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
+      PYTEST_WORKERS: ${{ vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '6' || '2' }}
+    runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -54,7 +54,7 @@ jobs:
     if: needs.detect-changes.outputs.mode != 'docs'
     env:
       BMM_CAD_CACHE: .cad-cache
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -102,7 +102,7 @@ jobs:
     env:
       BMM_CAD_CACHE: .cad-cache
       BMM_COLLISION_CACHE: .intersection-cache/volumes.sqlite
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 25
     strategy:
       fail-fast: false
@@ -156,7 +156,7 @@ jobs:
   equivalence-reference:
     needs: [detect-changes]
     if: github.event_name == 'pull_request' && needs.detect-changes.outputs.mode == 'full'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -178,7 +178,7 @@ jobs:
   equivalence:
     needs: [detect-changes]
     if: github.event_name == 'pull_request' && needs.detect-changes.outputs.mode == 'full'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -193,7 +193,7 @@ jobs:
   incremental-equivalence:
     needs: [detect-changes]
     if: github.event_name == 'pull_request' && needs.detect-changes.outputs.mode == 'full'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -208,7 +208,7 @@ jobs:
   equivalence-compare:
     needs: [equivalence-reference, equivalence, incremental-equivalence]
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -231,7 +231,7 @@ jobs:
   frontend:
     needs: [detect-changes, build]
     if: needs.detect-changes.outputs.mode != 'docs'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -243,6 +243,9 @@ jobs:
           name: cad-geometry
           path: .
       - run: python -m unittest discover -s tests -p test_render_viewer.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - run: node --version
       - run: python -m unittest discover -s tests -p test_chamber_overlay.py
       - run: python scripts/render_viewer.py
@@ -254,7 +257,7 @@ jobs:
   documentation:
     needs: [detect-changes]
     if: needs.detect-changes.outputs.mode == 'docs'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -266,7 +269,7 @@ jobs:
     needs: [detect-changes, tests, build, collision, frontend, equivalence-compare, documentation]
     if: ${{ !cancelled() }}
 
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 25
     steps:
       - name: Validate required job results
@@ -275,7 +278,7 @@ jobs:
           RESULTS: ${{ toJSON(needs) }}
           EVENT: ${{ github.event_name }}
         run: |
-          python - <<'PY'
+          python3 - <<'PY'
           import json, os
           needs=json.loads(os.environ['RESULTS'])
           mode=os.environ['PLAN']

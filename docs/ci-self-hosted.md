@@ -1,40 +1,46 @@
-# Optional self-hosted CI
+# Optional self-hosted CAD CI
 
-Normal CI continues on GitHub-hosted runners by default. Only the tests job
-on a push to main can select the dedicated self-hosted runner, and only when
-the repository variable BMM_SELF_HOSTED is exactly true. The job then uses
-six pytest workers rather than two. Pull requests, manual runs, reference
-matrix, collision shards, exports and publication remain hosted.
+Set repository variable BMM_SELF_HOSTED=true to route every job in CAD build
+to Linux x64 runners labelled bmm-cad-isolated, for main pushes, manual
+runs and same-repository PRs. Fork PRs use GitHub-hosted runners. With the
+variable unset or false, all jobs use ubuntu-24.04. The privileged Pages
+publisher and optional benchmark workflow remain GitHub-hosted.
 
-## Activation
+The self-hosted pytest job uses six workers, hosted pytest uses two.
+Collision still uses four shards with two workers each. The six independent
+uncached reference samples remain separate jobs. All existing coverage,
+comparison gates, output verification and artifact publication are retained.
+New pushes cancel obsolete runs on the same workflow/ref.
+
+## Runner pool
+
+Start with four independent runner registrations on isolated Ubuntu 24.04
+x64 VMs, with separate runner directories, workspaces and tool caches.
+Each runner handles one job at a time. Six registrations may reduce matrix
+queueing further, subject to memory and CPU contention. For a shared
+24-thread/64 GiB host, budget CPU/RAM across all VMs and other services;
+do not assign six pytest processes to every runner simultaneously.
+Install git, curl, ca-certificates, python3 and time. Verify actions/setup-python
+can provision Python 3.11 and actions/setup-node can provision Node 22.
+Ensure each service user can write its own workspace and tool cache.
+
+## Security and activation
 
 This repository is public. Workflow conditions and runner labels are routing
 mechanisms, not security boundaries: untrusted PR workflow code may request
-a registered runner. Do not use the existing runner installed on the primary
-LLM server directly. Stop and unregister it from this public repository.
-Use a dedicated disposable or resettable Ubuntu 24.04 x64 VM with no host
-mounts, secrets, Docker socket, privileged credentials, or access to private
-networks and services. Restrict outbound network access where practical.
-Use an unprivileged service user and a dedicated workspace. Treat the VM as
-potentially compromised and rebuild it before trusted use; if that isolation
-cannot be maintained, leave this feature disabled and use hosted runners.
-A private repository is preferred for sensitive infrastructure.
+a registered runner. Do not register a runner directly on the primary LLM
+server. Stop and unregister any such runner. Use disposable/resettable VMs
+with no host mounts, secrets, Docker socket, privileged credentials or
+private network access. Treat them as potentially compromised and rebuild
+before trusted use. If this isolation cannot be maintained, use hosted
+runners and a private repository for sensitive infrastructure.
 
-Register the isolated runner with the custom label bmm-cad-isolated, confirm
-the runner is online, and check Python 3.11 setup compatibility. Configure
-at least 8 vCPUs and 16 GiB RAM initially. In repository Settings > Secrets
-and variables > Actions > Variables set BMM_SELF_HOSTED=true only after
-these checks. Do not add this label to the existing bare-metal runner.
+Register each isolated runner with bmm-cad-isolated, verify online status,
+then set BMM_SELF_HOSTED=true in Settings > Secrets and variables > Actions
+> Variables. Disable the variable and launch a fresh run to return to
+hosted runners; unavailable self-hosted runners do not automatically fall
+back. Publication requires a successful main push build for the exact HEAD.
 
-To return to hosted runners, remove the variable or set it to false.
-An enabled but unavailable runner queues the tests job; GitHub Actions
-does not automatically fall back to hosted runners. Cancel that run, disable
-the variable, and start a new run (a new main push or manual full validation).
-Main publication continues to require a successful CAD build for the exact
-main commit; a manual run alone does not replace that push for publication.
-
-No persistent local cache outside the checkout is introduced. Existing
-trusted-main Actions cache semantics and collision coverage are unchanged.
-The six-worker setting is an initial resource budget, not a measured optimum.
-No benchmark is required for activation, but full CI validation is required
-before merge and speedup must be measured from real runs.
+No persistent cache outside checkout is introduced. Existing trusted-main
+Actions cache semantics remain unchanged. Benchmark and measured resource
+tuning are deferred.
