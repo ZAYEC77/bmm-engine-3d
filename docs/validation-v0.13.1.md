@@ -1,8 +1,13 @@
 # v0.13.1 final acceptance — PR #18
 
-Status: **implementation complete; final validation deferred, not a release**.
+**Combined CAD checks passed. Owner release decision pending.**
 
-Owner authorized the remaining dev.7b–dev.8 implementation without waiting for intermediate CI. No CI workflow or tolerance has been disabled. Last confirmed validation: dev.7a.1, 7c189f54, CI #175 (431 passed, 49 sampled crank positions, zero colliding pairs, both equivalence jobs, build/frontend/assemble succeeded). That result does not validate later commits.
+## Evidence from 12 December 2026
+
+- [PR #18](https://github.com/ZAYEC77/bmm-engine-3d/pull/18) head `3e31798a9558ee59261aca873da618dee2c16690` was merged as `5ad0c03a`. [CI #215](https://github.com/ZAYEC77/bmm-engine-3d/actions/runs/48919759523) passed 686 tests, build, frontend, reference comparison, incremental equivalence and assembly. The export contained 163 components. STEP, GLB and geometry payload checks passed. The consolidated audit found zero colliding pairs at 49 angles.
+- [Main CI #221](https://github.com/ZAYEC77/bmm-engine-3d/actions/runs/48922143635) at `097b67ba28da3d544ce3f776e72ac1f954fac130` passed 30 CI-specific tests, export smoke checks, frontend and assembly. It reused collision results and validated 49 angles with zero colliding pairs. Equivalence jobs were skipped. The [comparison](https://github.com/ZAYEC77/bmm-engine-3d/compare/3e31798a...097b67ba) shows no intervening CAD changes.
+- [Pages #104](https://github.com/ZAYEC77/bmm-engine-3d/actions/runs/48922466785) deployed that main SHA. The [live report](https://zayec77.github.io/bmm-engine-3d/downloads/collisions.json) listed 163 components, 0–720° in 15° steps, a 0.001 mm³ threshold and an empty collision list. Sampling cannot establish continuous clearance.
+- Reviewed the [production Viewer](https://zayec77.github.io/bmm-engine-3d/) after merge in place of a PR preview. The radiator-side accessories and opposite intake, exhaust and turbo group matched the intended layout. Inspected visible charge connections, camshaft and belt surfaces. The oil circuit remains incomplete. The static dev.4d / #106 caption was stale.
 
 ## Implemented scope
 
@@ -18,17 +23,10 @@ Owner authorized the remaining dev.7b–dev.8 implementation without waiting for
 | dev.8c | Catalog mapping notes for ten existing rows / eight CAD keys |
 | dev.8d | Acceptance checklist and handoff |
 
-Historical pre-CI-refactor estimate of final pytest collection: 456 tests (431 last confirmed + 4 neck + 2 compressor + 2 EGR + 2 support + 14 acceptance + 1 catalog). This is an estimate, not an executed test count. The current main CI changes split several loop-based tests into individually parameterized cases and add infrastructure tests; the final count must be measured again. The integrated branch retains the main rotor fixture and parameterized sweep tests plus all new turbine/compressor rim and neck tests.
+## Release decision
 
-## Required before merge/release
-
-- [ ] Confirm final PR HEAD includes current main, or integrate and rerun final validation.
-- [ ] All required CAD build, tests, frontend, equivalence and incremental-equivalence jobs succeed.
-- [ ] Consolidated strict collision report covers 0..720 degrees inclusive at 15-degree increments (49 positions), threshold 0.001 mm^3, all pairs, zero colliding pairs, 163 components.
-- [ ] STEP import/export and GLB/Viewer payload verification succeed, including refined-solid round-trip tests and full rotor swept clearance.
-- [ ] Review deployed PR Viewer preview against accepted +Y exhaust/intake orientation, -Y radiator side and accessory packaging; inspect port/pipe junctions and material surfaces.
-- [ ] Record actual final SHA, CI run IDs, test count, collision report and preview URL in this document; resolve failures without weakening thresholds.
-- [ ] Owner accepts and authorizes merge/release. Production deployment must be verified separately.
+- [x] Integrated CAD and checked export, equivalence, sampled collisions and production rendering.
+- [ ] Obtain owner acceptance before promoting or tagging v0.13.1.
 
 ## Known limitations
 
