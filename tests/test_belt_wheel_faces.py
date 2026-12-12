@@ -22,7 +22,7 @@ def test_roller_front_relief_preserves_rear_and_rim():
     w=TD['sprocket_face_width']
     q=timing_roller(TD['idler_radius'])
     assert overlap(q,cyl(.3,.5,(-w/2+.6,14,0),'x'))<.001
-    assert overlap(q,cyl(.3,.5,(w/2-.6,14,0),'x'))>.1
+    assert overlap(q,cyl(.3,.5,(w/2-1.6,14,0),'x'))>.1
     assert overlap(q,cyl(.3,.5,(-w/2+.6,r-1,0),'x'))>.1
 
 
@@ -99,5 +99,33 @@ def test_pump_hub_rear_chamfer_preserves_bore_and_seating_land():
     assert overlap(q,probe(x-1.2,r-.2))>.006
     assert overlap(q,probe(x-.2,r-1.2))>.006
     assert overlap(q,cyl(bore,w+2*h+2,axis='x'))<.001
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+
+
+@pytest.mark.parametrize("make,w,r,bore", [
+    (lambda: timing_roller(TD['idler_radius']), TD['sprocket_face_width'],
+     TD['idler_radius']-TD['roller_radial_clearance'], TD['roller_bore_radius']+1.5+.05),
+    (lambda: timing_roller(TD['tensioner_radius']), TD['sprocket_face_width'],
+     TD['tensioner_radius']-TD['roller_radial_clearance'], TD['roller_bore_radius']+1.5+.05),
+    (accessory_tensioner_roller, AM['tensioner_width'],
+     AM['tensioner_radius'], AM['tensioner_bore_radius']+2.5+.05),
+])
+def test_roller_rear_relief_retains_running_surface(make,w,r,bore):
+    q=make()
+    radius=(bore+1+r*.70)/2
+    assert overlap(q,cyl(.2,.2,(w/2-.3,radius,0),'x'))<.001
+    assert overlap(q,cyl(.2,.2,(w/2-1.3,radius,0),'x'))>.024
+    assert overlap(q,cyl(.2,.2,(w/2-.3,r-1,0),'x'))>.024
+    assert overlap(q,cyl(bore,w+2,axis='x'))<.001
+
+def test_accessory_tensioner_arm_rounded_edges():
+    from models.build import accessory_tensioner_arm, box
+    y,z=AM['tensioner_yz']
+    q=accessory_tensioner_arm()
+    mid=(z+74)/2
+    assert overlap(q,box(.2,.2,.2,(-155.8,y+4.8,mid)))<.001
+    assert overlap(q,box(.2,.2,.2,(-155,y,mid)))>.007
+    assert overlap(q,box(.2,.2,.2,(-150,y,74.2)))>.007
     assert q.val().isValid()
     assert len(q.solids().vals())==1

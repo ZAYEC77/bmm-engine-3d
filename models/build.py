@@ -804,7 +804,9 @@ def timing_roller(radius):
     r=radius-TD['roller_radial_clearance']
     bore=TD['roller_bore_radius']
     q=cyl(r,width,axis='x').cut(cyl(bore+1.5+.05,width+2,axis='x'))
-    return pulley_face_recess(q,width,bore+2,r*.79,2.0)
+    q=pulley_face_recess(q,width,bore+2,r*.79,2.0)
+    # Shallow rear bearing-seat relief, away from the belt-running rim.
+    return pulley_face_recess(q.rotate((0,0,0),(0,1,0),180),width,bore+2,r*.70,1.0).rotate((0,0,0),(0,1,0),180)
 
 @cached_shape
 def timing_pump():
@@ -1959,13 +1961,17 @@ def accessory_tensioner_arm():
     lo=AM['damper_x']-AM['tensioner_width']/2
     hi=-145
     q=cyl(AM['tensioner_axle_radius'],hi-lo,((lo+hi)/2,y,z),'x')
-    return q.union(box(12,10,z-74,(-150,y,(z+74)/2)))
+    # Estimated rounded longitudinal edges of the support arm; retain
+    # the original flat bracket seating core and axle support envelope.
+    arm=box(12,10,z-74,(-150,y,(z+74)/2)).edges('|Z').fillet(1.5)
+    return q.union(arm)
 
 @cached_shape
 def accessory_tensioner_roller():
     r=AM['tensioner_radius'];w=AM['tensioner_width'];bore=AM['tensioner_bore_radius']
     q=cyl(r,w,axis='x').cut(cyl(bore+2.5+.05,w+2,axis='x'))
-    return pulley_face_recess(q,w,bore+3,r*.79,2.0)
+    q=pulley_face_recess(q,w,bore+3,r*.79,2.0)
+    return pulley_face_recess(q.rotate((0,0,0),(0,1,0),180),w,bore+3,r*.70,1.0).rotate((0,0,0),(0,1,0),180)
 
 def airbox_layout():
     x=AM['airbox_x'];_,_,z=turbine_center();y=AM['airbox_y']
