@@ -5,7 +5,7 @@ from models.collision_audit import placed, overlap, volume
 def test_backing_volume_and_validity():
     path,_=timing_layout()
     shapes=timing_shapes()
-    assert len(shapes)==6
+    assert len(shapes)==8
     for k,q in shapes.items():
         assert q.val().isValid(),k
         assert len(q.solids().vals())==1,k

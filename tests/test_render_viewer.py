@@ -214,11 +214,11 @@ for(const inner of [false,true]){
  const r=(vm[prefix+'outer_radius']+vm[prefix+'inner_radius'])/2,wire=(vm[prefix+'outer_radius']-vm[prefix+'inner_radius'])/2,turns=vm[prefix+'turns'],gap=vm.spring_end_clearance;
  for(const h of [vm.spring_height,vm.spring_height-vm.valve_lift,vm.spring_height]){
   updateSpring(m,h,inner);
-  const p=m.geometry.attributes.position,normal=m.geometry.attributes.normal,rise=h-2*(.75*wire+gap);
+  const p=m.geometry.attributes.position,normal=m.geometry.attributes.normal,rise=h-2*(wire+gap);
   assert.equal(p.count,n+2*springSides);
   for(let j=1;j<springSegments;j++){
    const t=turns*j/springSegments,phi=hand*2*Math.PI*t,[z,pitch]=springPitchLaw(t,rise,turns,wire);
-   const center=[r*Math.cos(phi),r*Math.sin(phi),.75*wire+gap+z];
+   const center=[r*Math.cos(phi),r*Math.sin(phi),wire+gap+z];
    for(let k=0;k<springSides;k++){
     const i=j*springSides+k;
     assert.ok(p.getZ(i)>=gap-1e-5 && p.getZ(i)<=h-gap+1e-5);
