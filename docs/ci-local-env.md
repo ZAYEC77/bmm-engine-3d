@@ -26,3 +26,6 @@ private network access. Hosted runners remain the safer public PR default.
 Measure cold/warm setup duration and verify imports, full CAD tests, collision
 and equivalence reports before merging. BREP/intersection cache changes are
 outside this PR.
+
+The caller passes BMM_LOCAL_ENV explicitly as the local-env composite input.
+Cache hit/miss is printed in both the job log and summary.

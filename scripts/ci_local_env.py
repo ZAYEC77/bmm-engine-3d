@@ -64,6 +64,7 @@ def main():
     env, status = prepare(root, cache)
     with open(os.environ["GITHUB_PATH"], "a") as output:
         print(env / "bin", file=output)
+    print(f"Local CAD environment: {status}")
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
         print(f"Local CAD environment: {status}", file=summary)
 
