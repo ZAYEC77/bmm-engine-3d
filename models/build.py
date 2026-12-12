@@ -697,11 +697,22 @@ def oil_sump():
     flange,border=LM['sump_flange_thickness'],LM['sump_flange_border']
     # Open-top box casting, with a thicker continuous perimeter flange.
     q=box(length,width,top-bottom,(0,0,(top+bottom)/2))
+    # Round the lower pan's vertical corners without altering the upper
+    # flange or gasket footprint. The radius stays below the wall thickness.
+    lower_height=top-bottom-flange
+    lower=box(length,width,lower_height,(0,0,bottom+lower_height/2))
+    q=q.cut(lower.cut(lower.edges('|Z').fillet(2)))
     inner_z=bottom+floor
     q=q.cut(box(length-2*wall,width-2*wall,top-flange-inner_z,
                 (0,0,(top-flange+inner_z)/2)))
     q=q.cut(box(length-2*border,width-2*border,flange+2,
                 (0,0,top-flange/2+1)))
+    # Low internal longitudinal ribs reinforce the floor-to-wall junction.
+    # Stay clear of the central pickup, drain boss and pump envelope.
+    # Estimated geometry; outer sump and gasket footprint stay unchanged.
+    for side in (-1,1):
+        rib=box(260,5,4,(0,side*(width/2-wall-1.5),inner_z+1))
+        q=q.union(rib.edges('|Z').fillet(1))
     # Local integral drain boss: the plug stem stays in this boss, not
     # projecting into the reservoir. The bore opens into the pan cavity.
     x,y=LM['drain_xy']
@@ -957,14 +968,22 @@ def filter_feed_void():
     # Dirty feed below the cartridge; preserve the narrow annular gap.
     return cyl(LM['filter_port_radius'],abs(y+95)+1,(x+LM['filter_feed_x_offset'],(y-95)/2,z),'y')
 
-def filter_return_void():
+def filter_return_drills():
     x,y=LM['filter_xy']
-    bottom=LM['filter_bottom']
-    # Clean-side passage runs below the cartridge, then rises into the core.
-    level=bottom
-    a=cyl(LM['filter_port_radius'],abs(y+95)+1,(x,(y-95)/2,level),'y')
-    b=cyl(LM['filter_port_radius'],LM['filter_element_bottom']-level+6,
-          (x,y,(level+LM['filter_element_bottom']+6)/2))
+    x+=LM['filter_return_x_offset']
+    level=LM['filter_bottom']
+    r=LM['filter_port_radius']
+    # Independent intersecting drill tools avoid a fragile equal-radius
+    # perpendicular-cylinder fuse before subtracting from the casting.
+    a=cyl(r,abs(y+95)+1,(x,(y-95)/2,level),'y')
+    top=LM['filter_element_bottom']+6
+    low=level-r
+    b=cyl(r,top-low,(x,y,(low+top)/2))
+    return a,b
+
+
+def filter_return_void():
+    a,b=filter_return_drills()
     return a.union(b)
 
 @cached_shape
@@ -977,9 +996,15 @@ def oil_filter_adapter():
     w=LM['filter_wall']
     # Keep the clean return below the element in a thick base.
     q=cyl(r,h,(x,y,z+h/2))
-    q=q.union(box(62,35,46,(x,-112.5,40)))
+    # Estimated rounded mounting-foot corners; retain the block-side
+    # planar contact core and cut both oil passages after the union.
+    foot=box(62,35,46,(x,-112.5,40)).edges('|Y').fillet(2)
+    q=q.union(foot)
     q=q.cut(cyl(r-w,h-6+1,(x,y,z+6+(h-6+1)/2)))
-    return q.cut(filter_feed_void()).cut(filter_return_void())
+    q=q.cut(filter_feed_void())
+    for drill in filter_return_drills():
+        q=q.cut(drill)
+    return q
 
 @cached_shape
 def oil_filter():
@@ -1105,8 +1130,11 @@ def turbine_center():
 def turbine_neck(inner=False):
     center=_legacy_turbine_center()
     offset=TM['turbine_neck_offset']
-    return box(*TM['turbine_neck_inner' if inner else 'turbine_neck_outer'],
-               tuple(a+b for a,b in zip(center,offset)))
+    q=box(*TM['turbine_neck_inner' if inner else 'turbine_neck_outer'],
+          tuple(a+b for a,b in zip(center,offset)))
+    # Estimated R2 corner radii along the outer neck's gas-flow axis.
+    # Leave the internal passage unchanged; the nominal wall is 4/5 mm.
+    return q if inner else q.edges('|Y').fillet(2)
 
 def exhaust_gas_voids():
     z=exhaust_port_z()
@@ -1132,6 +1160,9 @@ def _legacy_exhaust_manifold_turbine_housing():
     # Estimated stepped outlet flange: retain the original outlet face and
     # CHRA interface, relieve the exterior of the outlet-side housing only.
     housing=cyl(TM['turbine_outer_radius'],TM['turbine_axial_length'],_legacy_turbine_center(),'x')
+    # Estimated R1 external axial rim fillets before the outlet relief
+    # and gas cavity cuts. Preserve the outlet and CHRA seating cores.
+    housing=housing.edges('%CIRCLE').fillet(1)
     x,y,tz=_legacy_turbine_center()
     relief_x=x-TM['turbine_axial_length']/2+TM['turbine_outlet_flange_width']+TM['turbine_outlet_relief_width']/2
     relief=cyl(TM['turbine_outer_radius']+1,TM['turbine_outlet_relief_width'],(relief_x,y,tz),'x').cut(
@@ -1180,7 +1211,7 @@ def compressor_voids():
 @cached_shape
 def turbo_compressor_housing():
     x=TM['turbo_compressor_x']
-    q=cyl(TM['turbo_compressor_radius'],TM['turbo_compressor_length'],(x,0,0),'x')
+    q=cyl(TM['turbo_compressor_radius'],TM['turbo_compressor_length'],(x,0,0),'x').edges('%CIRCLE').fillet(1)
     # Planar outlet transition avoids perpendicular cylinder intersection curves.
     q=q.union(box(*TM['turbo_compressor_outlet_outer'],(x,-46,0)))
     for void in compressor_voids(): q=q.cut(void)
@@ -1358,7 +1389,10 @@ def _legacy_egr_valve_and_pipe():
     q=egr_lumen(TM['egr_outer'])
     a=exhaust_port_z()+TM['collector_outer'][2]/2
     b=intake_plenum_center()[2]-TM['intake_plenum_outer'][2]/2
-    q=q.union(cyl(16,8,(TM['egr_x'],TM['egr_route_y'],(a+b)/2)))
+    # Rounded existing mid-body collar, not a modeled N18 actuator.
+    # The local axial passage and both end interfaces remain unchanged.
+    collar=cyl(16,8,(TM['egr_x'],TM['egr_route_y'],(a+b)/2))
+    q=q.union(collar.edges('%CIRCLE').fillet(1))
     return q.cut(egr_lumen(TM['egr_inner']))
 
 def intake_shapes():
@@ -1486,9 +1520,12 @@ def turbo_support():
     # X=-110, Y=95 mounting face on skirt, Z=60..70;
     # outer leg at Y=105 reaches collector lower face.
     z=exhaust_port_z()-TM['collector_outer'][2]/2
-    q=box(12,14,10,(-110,102,65))
-    q=q.union(box(12,5,z-64,(-110,107.5,(z+64)/2)))
-    q=q.union(box(12,17,5,(-110,113.5,z-2.5)))
+    # Estimated rounded pad corners in the seating planes. Keep the
+    # block-side and collector-side central lands and the web overlaps.
+    lower=box(12,14,10,(-110,102,65)).edges('|Y').fillet(1)
+    upper=box(12,17,5,(-110,113.5,z-2.5)).edges('|Z').fillet(1)
+    q=lower.union(box(12,5,z-64,(-110,107.5,(z+64)/2)))
+    q=q.union(upper)
     return q
 
 def turbo_service_shapes():

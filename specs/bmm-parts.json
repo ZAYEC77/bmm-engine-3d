@@ -276,7 +276,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Schematic casting with estimated deck reliefs, rounded barrel/web ribs and connecting gussets; no measured casting profile."
     },
     {
       "id": "block.002",
@@ -3290,7 +3291,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Schematic wet sump with estimated lower corner reliefs and internal floor-wall ribs; OEM sump profile unverified."
     },
     {
       "id": "oil.002",
@@ -3697,7 +3699,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Schematic filter holder lacks integrated oil retaining valve and separate cooler.",
+      "mapping_note": "Schematic filter holder lacks integrated oil retaining valve and separate cooler. Estimated mounting-foot corner radii and independent return drill cuts; circuit not hydraulically validated.",
       "parent_id": "assembly.filter",
       "part_kind": "component",
       "applicability": {
@@ -4369,7 +4371,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Combined turbo and exhaust manifold replaced as one service assembly; shared CAD casting key.",
+      "mapping_note": "Combined turbo and exhaust manifold replaced as one service assembly; shared CAD casting key. Estimated collector-to-turbine outer neck transition; passage remains schematic.",
       "parent_id": "assembly.turbo",
       "part_kind": "component",
       "applicability": {
@@ -4399,7 +4401,7 @@
           "claim": "oem_cross_reference"
         }
       ],
-      "mapping_note": "Combined turbo and exhaust manifold replaced as one service assembly; shared CAD casting key.",
+      "mapping_note": "Combined turbo and exhaust manifold replaced as one service assembly; shared CAD casting key. Estimated external axial rim and neck corner radii; OEM volute and supplier variant not established.",
       "oem_references": [
         {
           "number": "03G253010",
@@ -4517,7 +4519,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated axial rim radii; simplified cylindrical body and square outlet, not a measured volute."
     },
     {
       "id": "air_exhaust.006",
@@ -4656,7 +4659,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated rounded mounting pads; bolt pattern and structural capacity unverified."
     },
     {
       "id": "air_exhaust.012",
@@ -4901,7 +4905,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Shared schematic EGR mesh; conical valve tappet, G212 and V338 not modeled.",
+      "mapping_note": "Shared schematic EGR mesh; conical valve tappet, G212 and V338 not modeled. Mid-body collar refined only; not a functional N18 valve or actuator.",
       "oem_references": [
         {
           "number": "03G131501N",
@@ -4942,7 +4946,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Provisional short straight link, not a verified cooler/bypass pipe route."
     },
     {
       "id": "air_exhaust.024",
@@ -5951,7 +5956,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated rounded mounting pad corners; OEM bracket dimensions and bolt pattern unverified."
     },
     {
       "id": "accessory.005",

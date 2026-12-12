@@ -174,3 +174,81 @@ def test_accessory_bracket_mounting_land(sx,sz):
     assert overlap(q,block())<=.001
     assert q.val().isValid()
     assert len(q.solids().vals())==1
+
+
+@pytest.mark.parametrize("sx", (-1,1))
+@pytest.mark.parametrize("sz", (-1,1))
+def test_oil_filter_mount_corner_and_land(sx,sz):
+    from models.build import oil_filter_adapter, LM
+    q=oil_filter_adapter()
+    x=LM['filter_xy'][0]
+    corner=box(.2,.5,.2,(x+sx*30.85,-95.5,40+sz*22.85))
+    land=box(1,.5,1,(x+sx*28,-95.5,40+sz*20))
+    assert overlap(q,corner)<=.001
+    assert overlap(q,land)==pytest.approx(volume(land),rel=1e-6)
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+    assert overlap(q,block())<=.001
+
+
+@pytest.mark.parametrize("offset_key", ("filter_feed_x_offset","filter_return_x_offset"))
+def test_oil_filter_mount_retains_port_and_surrounding_land(offset_key):
+    from models.build import oil_filter_adapter, LM, cyl
+    q=oil_filter_adapter()
+    x=LM['filter_xy'][0]+LM[offset_key]
+    z=LM['filter_bottom']
+    r=LM['filter_port_radius']
+    # Probe the adapter side of the mating plane and the local annulus.
+    lumen=cyl(r-.1,.5,(x,-95.5,z),'y')
+    annulus=cyl(r+1,.5,(x,-95.5,z),'y').cut(cyl(r+.1,1,(x,-95.5,z),'y'))
+    assert overlap(q,lumen)<=.001
+    assert overlap(q,annulus)==pytest.approx(volume(annulus),rel=1e-6)
+
+
+def test_oil_filter_return_drills_clear_adapter():
+    from models.build import oil_filter_adapter, filter_return_drills
+    q=oil_filter_adapter()
+    horizontal,vertical=filter_return_drills()
+    assert overlap(horizontal,vertical)>1
+    for drill in (horizontal,vertical):
+        assert overlap(q,drill)<=.001
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+
+
+@pytest.mark.parametrize("sx", (-1,1))
+@pytest.mark.parametrize("sy", (-1,1))
+def test_sump_lower_corner_and_flange_land(sx,sy):
+    from models.build import oil_sump, oil_sump_gasket, sump_top, LM
+    c=S['cast_block_model']
+    q=oil_sump()
+    x=sx*(c['rail_length']/2-.15)
+    y=sy*(c['rail_width']/2-.15)
+    z=LM['sump_bottom']+10
+    corner=box(.2,.2,1,(x,y,z))
+    # Keep the complete probe inside the nominal outer wall.
+    backing=box(.4,.4,1,(sx*(c['rail_length']/2-2.5),sy*(c['rail_width']/2-.25),z))
+    flange=box(.2,.2,1,(x,y,sump_top()-1))
+    assert overlap(q,corner)<=.001
+    assert overlap(q,backing)==pytest.approx(volume(backing),rel=1e-6)
+    assert overlap(q,flange)==pytest.approx(volume(flange),rel=1e-6)
+    assert overlap(q,oil_sump_gasket())<=.001
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+
+
+@pytest.mark.parametrize("side", (-1,1))
+def test_sump_floor_wall_reinforcement(side):
+    from models.build import oil_sump, LM
+    c=S['cast_block_model']
+    q=oil_sump()
+    y=side*(c['rail_width']/2-LM['sump_wall']-2)
+    z=LM['sump_bottom']+LM['sump_floor']
+    rib=box(2,1,1,(0,y,z+2))
+    above=box(2,1,1,(0,y,z+5))
+    outside_end=box(2,1,1,(140,y,z+2))
+    assert overlap(q,rib)==pytest.approx(volume(rib),rel=1e-6)
+    assert overlap(q,above)<=.001
+    assert overlap(q,outside_end)<=.001
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1

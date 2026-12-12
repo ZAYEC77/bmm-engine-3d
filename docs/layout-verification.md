@@ -120,3 +120,44 @@ Integration base b4d860b8 (PR #16 Pages preview infrastructure, CI #135 success:
 
 
 dev.6b.3 validated at d94fbe1d (CI #136: 395 tests, 49 angles, zero colliding pairs, build and assemble success). dev.6c.1 refines the existing accessory mounting bracket at the radiator-side block skirt: R2 mm fillets on the four Y-parallel corner edges of its 24 x 10 x 148 mm envelope. Retains nominal dimensions, planar mounting core at Y=-95, accessory positions and all block and oil gallery geometry. Four tests check corner relief, retained contact material, bounds and absence of block overlap. This is a subtractive bracket interface refinement, not a measured OEM bracket or a new bolt pattern. CI pending; deployment separately verified when available.
+
+
+dev.6c.1 validated at ed68f743 (CI #144: 399 tests, 49 angles, zero colliding pairs, build and assemble success). Owner requested a single separate PR for the remaining dev.6c through dev.8 increments; main remains unchanged until review. dev.6c.2 applies estimated R2 fillets to the four Y-parallel corners of the existing 62 x 35 x 46 mm oil filter adapter mounting foot before union and oil passage cuts. The block-side mating plane Y=-95, feed/return geometry and adapter position are unchanged. Six new cases verify relieved corners, retained mounting lands, no block overlap, solid validity and both open port mouths with surrounding material. Expected total 405 tests. This is an estimated interface refinement, not an OEM measurement or a pressure/seal certification. PR CI pending.
+
+
+dev.6c.2 PR CI #145 (a1058796) found a blocked return-port probe: 404 passed, 1 failed; measured intersection 37.7148198063455 mm^3 (limit 0.001). CAD build and four collision jobs succeeded, but assemble was skipped. dev.6c.2a addresses the suspected perpendicular-cylinder Boolean issue by cutting the horizontal and vertical return drills separately, with a vertical tool extending down to the horizontal drill bottom. The extension is below the canister base, at the existing core axis, and does not change external mounting dimensions. Existing port-mouth assertions are retained unchanged; one additional regression verifies drill overlap and complete voids in the actual adapter. Expected 406 tests. Root cause and corrected geometry require CI confirmation; no claim of a sealed or hydraulically validated circuit.
+
+
+dev.6c.2a validated at 5a00d738 (PR CI #161: 406 tests, 49 angles, zero colliding pairs, build, both equivalence jobs and assemble success). dev.6d.1 rounds the four lower oil sump vertical corners with estimated R2 mm reliefs, below the existing 6 mm flange. Retains the full gasket footprint, 3 mm nominal straight wall, 4 mm floor, drain and pump shaft apertures and turbo return generators. The radius is smaller than the nominal wall thickness; the existing inner rectangular cavity is unchanged. Four regressions verify corner relief, retained backing and flange, no gasket overlap and single valid solid. Expected 410 tests on this PR head, excluding concurrent main catalog additions. Dimensions schematic, no OEM measurements or stress/pressure validation. PR CI pending.
+
+
+dev.6d.1 CI #167: 421 passed, four sump backing probes failed (0.14 vs 0.16 mm^3). The 0.4 mm probe centered 0.15 mm from the outer face extended 0.05 mm outside the nominal wall. dev.6d.1a moves only the backing probe center to 0.25 mm inside the face, retaining its volume and full-material assertion; no CAD geometry or threshold changes. Merge main c358b5c2 (CI #168 success) into PR #18, preserving both histories and all catalog, CI and viewer changes. Combined CI pending.
+
+
+dev.6d.1a validated at 4f0414b0 (PR CI #171: 426 tests, 49 angles, zero colliding pairs, build, frontend, both equivalence jobs and assemble success). Merge main a658c780 (CI #170 success) retaining valve-gated gas flow overlay, head port wire refactor and tests. The main edits are disjoint from the PR geometry changes. dev.6d.2 adds two estimated internal longitudinal floor-wall reinforcement ribs, 260 x 5 x 4 mm, R1 vertical corners, partially embedded in the existing wall and floor. Maximum protrusion into reservoir is 4 mm from the inner side wall and 3 mm above the inner floor. Outer dimensions, flange, drain and shaft aperture generators retained. Two regressions check rib material, open space above and beyond the ends, and solid validity. No measured OEM rib profile or structural analysis. Combined PR CI pending.
+
+
+dev.6d.2 validated at 6ebe19c9 (PR CI #173: 429 tests, 49 angles, zero colliding pairs, both equivalence jobs, frontend and assemble success). Merged main 5eabec79 chamber overlay changes, with no overlap in PR files. dev.7a.1 applies estimated R1 mm fillets to both axial outer rims of the turbine housing cylinder before the existing outlet relief and internal gas void cuts. Retains nominal 45 mm radius, 40 mm axial envelope, outlet and CHRA planar contact cores and all original gas cavity generators. Two regressions sample relieved corners and retained seating material opposite the collector, verify gas voids and single valid solid. No measured OEM volute or thermal/structural verification. PR CI pending.
+
+
+dev.7a.1 validated at 7c189f54 (PR CI #175: 431 tests, 49 angles, zero colliding pairs, build, frontend, both equivalence jobs and assemble success). dev.7a.2 rounds the four longitudinal outer corners of the existing 28 x 55 x 20 mm collector-to-turbine neck with estimated R2 mm fillets parallel to Y. The inner 20 x 47 x 10 mm passage, offset and all interface dimensions are unchanged. Four regressions probe the rounded outer primitive and retained lands, verify the full inner tool stays within the outer primitive and the assembled passage is empty; check single solid validity. Existing full gas void and rotor clearance checks retained. This is a subtractive external transition refinement, not a measured OEM volute or a CFD/thermal validation. Expected 435 tests; PR CI pending.
+
+
+Owner authorized batching dev.7b through dev.8 without waiting for intermediate CI. CI workflows, acceptance thresholds and final merge gate remain intact. Last confirmed validation is dev.7a.1 / CI #175; all subsequent CAD revisions require combined final validation.
+
+dev.7b rounds the two axial compressor housing cylinder rims with estimated R1 fillets before union with the unchanged square outlet and before passage cuts. Retains CHRA and inlet planar contact cores, outlet transition footprint, cavity and rotor geometry. Two regression cases verify removed outer corners, preserved lands, open voids and valid single solid. No measured OEM compressor volute. Validation deferred.
+
+
+dev.7c refines the existing provisional EGR link collar (32 mm diameter, 8 mm axial width) with estimated R1 external rim fillets. Unchanged straight tube, bore, end planes and gas graph. Two regressions verify rim removal, retained collar material, open lumen and valid solid. This is deliberately limited to the existing schematic combined mesh; the BMM N18 conical tappet, G212 feedback, V338 actuator, cooler and bypass architecture remain unresolved/unmodeled as cataloged. Do not interpret the collar as a verified valve body. Validation deferred.
+
+
+dev.7d rounds the existing turbo support bracket lower and upper mounting pad corners with estimated R1 fillets, keeping the central web, interface planes and contact cores. The lower pad remains 12 x 14 x 10 mm; the upper remains 12 x 17 x 5 mm. Two regression cases verify both pad corner reliefs and retained seating material; the existing block/collector contact, clearance, oil-line and full collision tests are retained. Existing charge-air and oil pipe routes and connector footprints are unchanged: there is no BMM vehicle measurement to justify moving them. Validation deferred.
+
+
+dev.8a–b adds final acceptance regressions for all eight refined solids (STEP validity, one solid, volume and bounds round-trip), mating interfaces, conservative turbo swept clearance and assembly inventory/orientation at five cycle positions. These are supplemental checks; the existing full 49-angle strict collision audit, equivalence jobs, export and frontend checks remain mandatory, unchanged. Tests authored, not executed in this run; validation deferred by owner.
+
+
+dev.8c synchronizes the existing catalog mapping notes with the eight refined CAD keys (ten inventory rows, unchanged quantities, evidence, hierarchy and mesh coverage). No new OEM claims. Added one catalog regression for refined mapping notes and explicit EGR limitations. Validation deferred.
+
+
+dev.8d records implementation completion and final acceptance checklist in docs/validation-v0.13.1.md. No final CI result claimed, no release tag or version promotion. Owner-authorized intermediate CI deferral ends here; next action is final combined validation, repair as needed, then owner review. v0.14 remains on hold.
