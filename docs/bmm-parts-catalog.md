@@ -121,3 +121,8 @@ Reopened BMM valve gear, factory valve dimensions, cooling engine-side overview,
 | Seat angle (deg) | 45 | 45 |
 
 Source: [BMM factory valve dimensions](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/engine_cylinder_head_valve_gear/repairing_valve_gear/valve_dimensions_for_engine_with_engine_identification_characters_bmm/). Added reference dimensions to head.009/010, independent of current CAD. Source register now contains 49 entries; 313 rows and 228 evidence-linked rows unchanged. This targeted review does not independently establish all source URLs, locators or OEM cross-references. CI #160 was running on previous schema-v3 HEAD; latest CI is required. No geometry changes.
+
+
+## v0.13.1 refinement mapping (PR #18)
+
+Ten existing inventory rows now document the scope of the revised eight CAD keys. No new part, mesh, source, OEM reference, quantity, applicability or representation-status claim is introduced. Shared exhaust and EGR keys remain non-additive. In particular, the EGR collar is not a modeled N18 mechanism, and the cooler/bypass remains unresolved. The sump and filter changes are schematic, not factory measurements. Combined final CAD validation is outstanding.

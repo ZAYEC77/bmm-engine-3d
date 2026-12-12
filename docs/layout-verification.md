@@ -155,3 +155,6 @@ dev.7d rounds the existing turbo support bracket lower and upper mounting pad co
 
 
 dev.8a–b adds final acceptance regressions for all eight refined solids (STEP validity, one solid, volume and bounds round-trip), mating interfaces, conservative turbo swept clearance and assembly inventory/orientation at five cycle positions. These are supplemental checks; the existing full 49-angle strict collision audit, equivalence jobs, export and frontend checks remain mandatory, unchanged. Tests authored, not executed in this run; validation deferred by owner.
+
+
+dev.8c synchronizes the existing catalog mapping notes with the eight refined CAD keys (ten inventory rows, unchanged quantities, evidence, hierarchy and mesh coverage). No new OEM claims. Added one catalog regression for refined mapping notes and explicit EGR limitations. Validation deferred.

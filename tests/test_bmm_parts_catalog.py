@@ -281,3 +281,26 @@ def test_factory_valve_dimensions_and_review_provenance():
                     diameter, stem, length, 45)
         assert "bmm_valve_dimensions" in dims["source_ids"]
     assert "bmm_chain_tecdoc" in parts["oil.013"]["reference_dimensions"]["source_ids"]
+
+
+def test_refinement_catalog_mapping_scope():
+    parts = {p["id"]: p for p in json.loads(
+        (ROOT / "specs/bmm-parts.json").read_text())["parts"]}
+    mapping = {
+        "block.001": "block",
+        "oil.001": "oil_sump",
+        "oil.015": "oil_filter_adapter",
+        "air_exhaust.001": "exhaust_manifold_turbine_housing",
+        "air_exhaust.002": "exhaust_manifold_turbine_housing",
+        "air_exhaust.005": "turbo_compressor_housing",
+        "air_exhaust.011": "turbo_support",
+        "air_exhaust.022": "egr_valve_and_pipe",
+        "air_exhaust.023": "egr_valve_and_pipe",
+        "accessory.004": "accessory_mount_bracket"
+    }
+    for part_id, key in mapping.items():
+        assert key in parts[part_id]["mesh_keys"]
+        assert parts[part_id]["mapping_note"].strip()
+    assert parts["air_exhaust.022"]["status"] == "partial"
+    assert "not a functional N18" in parts["air_exhaust.022"]["mapping_note"]
+    assert parts["air_exhaust.023"]["status"] == "partial"
