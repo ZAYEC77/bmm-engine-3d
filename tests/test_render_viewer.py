@@ -208,29 +208,27 @@ assert.ok(drive>1440 && cycleAngle(drive)<2);
         spec = json.loads((root / "specs/bmm.json").read_text())["valvetrain_model"]
         checks = """
 const assert=require('node:assert/strict');
-const m={geometry:springGeometry(),userData:{}};
-const r=(vm.spring_outer_radius+vm.spring_inner_radius)/2;
-const wire=(vm.spring_outer_radius-vm.spring_inner_radius)/2;
 const n=(springSegments+1)*springSides;
-for(const h of [vm.spring_height,vm.spring_height-vm.valve_lift,vm.spring_height]){
- updateSpring(m,h);
- const p=m.geometry.attributes.position,normal=m.geometry.attributes.normal;
- const rise=h-2*(wire+vm.spring_end_clearance);
- assert.equal(p.count,n+2*springSides);
- for(let j=0;j<=springSegments;j++){
-  const t=j/springSegments,phi=2*Math.PI*vm.spring_turns*t;
-  const center=[r*Math.cos(phi),r*Math.sin(phi),wire+vm.spring_end_clearance+rise*t];
-  for(let k=0;k<springSides;k++){
-   const i=j*springSides+k;
-   const d=[p.getX(i)-center[0],p.getY(i)-center[1],p.getZ(i)-center[2]];
-   assert.ok(Math.abs(Math.hypot(...d)-wire)<1e-5);
-   assert.ok(d[0]*normal.getX(i)+d[1]*normal.getY(i)+d[2]*normal.getZ(i)>wire*.8);
-   assert.ok(Math.abs(d[0]*(-r*Math.sin(phi)*2*Math.PI*vm.spring_turns)+d[1]*r*Math.cos(phi)*2*Math.PI*vm.spring_turns+d[2]*rise)<.001);
+for(const inner of [false,true]){
+ const m={geometry:springGeometry(),userData:{}},prefix=inner?'inner_spring_':'spring_',hand=inner?-1:1;
+ const r=(vm[prefix+'outer_radius']+vm[prefix+'inner_radius'])/2,wire=(vm[prefix+'outer_radius']-vm[prefix+'inner_radius'])/2,turns=vm[prefix+'turns'],gap=vm.spring_end_clearance;
+ for(const h of [vm.spring_height,vm.spring_height-vm.valve_lift,vm.spring_height]){
+  updateSpring(m,h,inner);
+  const p=m.geometry.attributes.position,normal=m.geometry.attributes.normal,rise=h-2*(.75*wire+gap);
+  assert.equal(p.count,n+2*springSides);
+  for(let j=1;j<springSegments;j++){
+   const t=turns*j/springSegments,phi=hand*2*Math.PI*t,[z,pitch]=springPitchLaw(t,rise,turns,wire);
+   const center=[r*Math.cos(phi),r*Math.sin(phi),.75*wire+gap+z];
+   for(let k=0;k<springSides;k++){
+    const i=j*springSides+k;
+    assert.ok(p.getZ(i)>=gap-1e-5 && p.getZ(i)<=h-gap+1e-5);
+    if(p.getZ(i)<=gap+1e-5||p.getZ(i)>=h-gap-1e-5)continue;
+    const d=[p.getX(i)-center[0],p.getY(i)-center[1],p.getZ(i)-center[2]];
+    assert.ok(Math.abs(Math.hypot(...d)-wire)<1e-5);
+    assert.ok(d[0]*normal.getX(i)+d[1]*normal.getY(i)+d[2]*normal.getZ(i)>wire*.65);
+    assert.ok(Math.abs(d[0]*(-hand*r*Math.sin(phi)*2*Math.PI)+d[1]*hand*r*Math.cos(phi)*2*Math.PI+d[2]*pitch)<.001);
+   }
   }
- }
- for(let k=0;k<springSides;k++){
-  assert.ok(normal.getY(n+k)<-.9);
-  assert.ok(normal.getY(n+springSides+k)>.9);
  }
 }
 """

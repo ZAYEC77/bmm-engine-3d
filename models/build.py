@@ -590,30 +590,75 @@ def valve_keeper(sign):
     return q.intersect(half)
 
 @cached_shape
-def spring(height=None):
-    """Round-wire helical spring with variable pitch and fixed wire diameter."""
+def valve_spring_seat():
+    """Estimated lower seat washer on the existing head deck."""
+    v=VM
+    h=v['spring_seat_thickness']
+    return cyl(v['spring_seat_radius'],h,(0,0,h/2)).cut(
+        cyl(v['spring_seat_bore_radius'],h+2,(0,0,h/2)))
+
+def spring_parameters(inner=False):
+    v=VM
+    prefix='inner_spring_' if inner else 'spring_'
+    outer=v[prefix+'outer_radius']; bore=v[prefix+'inner_radius']
+    return ((outer+bore)/2,(outer-bore)/2,v[prefix+'turns'],
+            v['spring_end_clearance'], -1 if inner else 1)
+
+def spring_pitch_law(t,rise,turns,wire):
+    """Return centerline rise and derivative vs turn count.
+    Symmetric half-turn progressive ends, with no coil bind at full lift.
+    """
+    end=.5
+    low=2*wire+.15
+    high=(rise-end*low)/(turns-end)
+    if high<low:
+        raise ValueError('spring coil bind')
+    if t<end:
+        return low*t+(high-low)*t*t/(2*end),low+(high-low)*t/end
+    if t>turns-end:
+        z,pitch=spring_pitch_law(turns-t,rise,turns,wire)
+        return rise-z,pitch
+    return (low+high)*end/2+high*(t-end),high
+
+@cached_shape
+def spring(height=None,inner=False):
+    """Variable-pitch round-wire helix, clipped at the two seat planes."""
     v=VM
     height=v['spring_height'] if height is None else height
-    radius=(v['spring_outer_radius']+v['spring_inner_radius'])/2
-    wire=(v['spring_outer_radius']-v['spring_inner_radius'])/2
-    gap=v['spring_end_clearance']
-    rise=height-2*(wire+gap)
-    pitch=rise/v['spring_turns']
-    if pitch<=2*wire:
-        raise ValueError('spring coil bind')
-    path=cq.Wire.makeHelix(pitch,rise,radius,center=cq.Vector(0,0,wire+gap))
-    return cq.Workplane('XZ').center(radius,wire+gap).circle(wire).sweep(path,isFrenet=True)
+    radius,wire,turns,gap,hand=spring_parameters(inner)
+    # Keep the end centers slightly inside the support planes; clip the
+    # wire to create small flat end bearing surfaces without intersections.
+    center=.75*wire
+    rise=height-2*(center+gap)
+    def point(t):
+        z,_=spring_pitch_law(t,rise,turns,wire)
+        phi=hand*2*math.pi*t
+        return cq.Vector(radius*math.cos(phi),radius*math.sin(phi),center+gap+z)
+    def tangent(t):
+        phi=hand*2*math.pi*t
+        _,pitch=spring_pitch_law(t,rise,turns,wire)
+        return cq.Vector(-hand*2*math.pi*radius*math.sin(phi),
+                         hand*2*math.pi*radius*math.cos(phi),pitch)
+    count=round(turns*64)
+    points=[point(turns*i/count) for i in range(count+1)]
+    edge=cq.Edge.makeSpline(points,tangents=(tangent(0),tangent(turns)))
+    path=cq.Wire.assembleEdges([edge])
+    plane=cq.Plane(origin=point(0),xDir=(1,0,0),normal=tangent(0))
+    q=cq.Workplane(plane).circle(wire).sweep(path,isFrenet=True)
+    # Keep the actual support gap; the cut only removes protruding wire.
+    span=2*(radius+wire+1)
+    return q.intersect(box(span,span,height-2*gap,(0,0,height/2)))
 
 def spring_height_at(deg,i,kind):
     return VM['spring_height']-event_lift(deg,i,kind)
 
 def spring_height_for_name(name,deg):
-    _,kind,index=name.split('_')
+    _,kind,index=name.rsplit('_',2)
     return spring_height_at(deg,int(index)-1,kind)
 
 def top_shape_at(shapes,k,name,deg):
-    if k=='valve_spring':
-        return spring(spring_height_for_name(name,deg))
+    if k in ('valve_spring','valve_spring_inner'):
+        return spring(spring_height_for_name(name,deg),inner=k=='valve_spring_inner')
     return shapes[k]
 
 @cached_shape
@@ -676,7 +721,7 @@ def rocker_axis():
     return cyl(VM['rocker_pivot_radius'],HM['head_length'],axis='x')
 
 def top_shapes():
-    return {'camshaft':camshaft(),'valve':valve(),'tappet':tappet(),'valve_spring':spring(),'valve_spring_retainer':valve_spring_retainer(),
+    return {'camshaft':camshaft(),'valve':valve(),'tappet':tappet(),'valve_spring':spring(),'valve_spring_inner':spring(inner=True),'valve_spring_seat':valve_spring_seat(),'valve_spring_retainer':valve_spring_retainer(),
             'valve_keeper_pos':valve_keeper(1),'valve_keeper_neg':valve_keeper(-1),
             'injector':injector(),'injector_plunger':injector_plunger(),'rocker':rocker(),
             'rocker_roller':rocker_roller(),'rocker_axis':rocker_axis()}
@@ -690,7 +735,10 @@ def top_poses(deg):
             loc=(x+dx,0,HEAD_Z+VM['valve_closed_z']-lift)
             yield 'valve',f'valve_{kind}_{i+1}',loc,0
             yield 'tappet',f'tappet_{kind}_{i+1}',(x+dx,0,HEAD_Z+VM['tappet_closed_z']-lift),0
-            yield 'valve_spring',f'spring_{kind}_{i+1}',(x+dx,0,HEAD_Z+VM['spring_seat_z']),0
+            yield 'valve_spring_seat',f'spring_seat_{kind}_{i+1}',(x+dx,0,HEAD_Z+VM['spring_seat_z']),0
+            base=(x+dx,0,HEAD_Z+VM['spring_seat_z']+VM['spring_seat_thickness'])
+            yield 'valve_spring',f'spring_{kind}_{i+1}',base,0
+            yield 'valve_spring_inner',f'spring_inner_{kind}_{i+1}',base,0
             seat=(x+dx,0,HEAD_Z+VM['tappet_closed_z']-VM['spring_retainer_thickness']-lift)
             yield 'valve_spring_retainer',f'retainer_{kind}_{i+1}',seat,0
             for side in ('pos','neg'):
@@ -2281,7 +2329,7 @@ def build():
     colors.update(timing_crank_sprocket='#a2a9ae',timing_cam_sprocket='#a2a9ae',
                   timing_tensioner='#929da8',timing_idler='#929da8',
                   timing_water_pump='#8298aa',timing_belt='#30363b')
-    colors.update(camshaft='#778797',valve='#c8cdd2',tappet='#909ba6',valve_spring='#59636d',valve_spring_retainer='#9ca7b2',valve_keeper_pos='#b9a78e',valve_keeper_neg='#b9a78e',injector='#343b43',injector_plunger='#aab2ba',rocker='#a28b68',rocker_axis='#778797',rocker_roller='#b6bec7')
+    colors.update(camshaft='#778797',valve='#c8cdd2',tappet='#909ba6',valve_spring='#59636d',valve_spring_inner='#788491',valve_spring_seat='#a1acb7',valve_spring_retainer='#9ca7b2',valve_keeper_pos='#b9a78e',valve_keeper_neg='#b9a78e',injector='#343b43',injector_plunger='#aab2ba',rocker='#a28b68',rocker_axis='#778797',rocker_roller='#b6bec7')
     for i in range(3):
         shapes[f'piston_ring_{i+1}']=piston_ring(i)
         colors[f'piston_ring_{i+1}']='#343b43'
@@ -2313,7 +2361,7 @@ def build():
             k=f'piston_ring_{j+1}'
             add(k,f'{k}_cyl_{i+1}',(x,0,pin))
     for k,name,loc,angle in top_poses(0):
-        add(k,name,loc,angle,top_shape_at(shapes,k,name,0) if k=='valve_spring' else None)
+        add(k,name,loc,angle,top_shape_at(shapes,k,name,0) if k in ('valve_spring','valve_spring_inner') else None)
     for k,name,loc,angle in timing_poses(0):
         add(k,name,loc,angle)
     for k in lubrication_shapes():

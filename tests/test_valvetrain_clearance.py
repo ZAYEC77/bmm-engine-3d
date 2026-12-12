@@ -8,7 +8,7 @@ class TestValvetrainClearance(unittest.TestCase):
         self.assertGreaterEqual(VM['valve_closed_z'], 0)
         self.assertLessEqual(VM['valve_closed_z']+3, 5)
         self.assertAlmostEqual(VM['tappet_closed_z'],VM['valve_closed_z']+3+VM['stem_length'])
-        self.assertAlmostEqual(VM['spring_seat_z']+VM['spring_height']+VM['spring_retainer_thickness'],VM['tappet_closed_z'])
+        self.assertAlmostEqual(VM['spring_seat_z']+VM['spring_seat_thickness']+VM['spring_height']+VM['spring_retainer_thickness'],VM['tappet_closed_z'])
 
 @pytest.fixture(scope='module')
 def clearance_shapes():
@@ -27,6 +27,10 @@ def test_local_clearance(deg,clearance_shapes):
             keepers=[parts[f'keeper_{side}_{kind}_{i}'] for side in ('pos','neg')]
             pairs=[(head,v),(v,t),(spring,t),(head,retainer),(v,retainer),(spring,retainer),(t,retainer),tuple(keepers)]
             pairs.extend((keeper,other) for keeper in keepers for other in (head,v,t,spring,retainer))
+            inner=parts[f'spring_inner_{kind}_{i}']
+            seat=parts[f'spring_seat_{kind}_{i}']
+            pairs.extend((inner,other) for other in (spring,v,t,head,retainer,seat,*keepers))
+            pairs.extend((seat,other) for other in (spring,v,t,head,retainer,*keepers))
             for a,b in pairs:
                 assert overlap(a,b)<=.001,(deg,i,kind)
         for a,b in ((parts['camshaft'],parts[f'rocker_{i}']),

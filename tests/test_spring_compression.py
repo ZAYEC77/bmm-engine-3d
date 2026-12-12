@@ -1,6 +1,6 @@
 import math
 import unittest
-from models.build import VM, spring, spring_height_at, top_poses, top_shape_at
+from models.build import VM, spring, spring_height_at, top_poses, top_shape_at, spring_parameters, spring_pitch_law
 from models.collision_audit import overlap, placed, scan
 from models.build import box
 
@@ -14,7 +14,11 @@ class TestSpringCompression(unittest.TestCase):
                 self.assertAlmostEqual(min(heights),v['spring_height']-v['valve_lift'],delta=.01)
                 self.assertAlmostEqual(max(heights),v['spring_height'])
                 self.assertAlmostEqual(heights[0],heights[-1])
-                self.assertGreater((min(heights)-2*(wire+v['spring_end_clearance']))/v['spring_turns'],2*wire)
+                for inner in (False,True):
+                    _,rw,turns,gap,_=spring_parameters(inner)
+                    rise=min(heights)-2*(.75*rw+gap)
+                    self.assertAlmostEqual(spring_pitch_law(turns,rise,turns,rw)[0],rise)
+                    self.assertTrue(all(spring_pitch_law(turns*j/100,rise,turns,rw)[1]>2*rw for j in range(101)))
                 for deg,h in enumerate(heights):
                     poses={name:loc for _,name,loc,_ in top_poses(deg)}
                     self.assertAlmostEqual(poses[f'spring_{kind}_{i+1}'][2]+h,
@@ -24,14 +28,16 @@ class TestSpringCompression(unittest.TestCase):
 
     def test_closed_and_compressed_solids(self):
         for h in (VM['spring_height'],VM['spring_height']-VM['valve_lift']):
-            q=spring(h)
-            self.assertTrue(q.val().isValid())
-            self.assertEqual(len(q.solids().vals()),1)
-            b=q.val().BoundingBox()
-            self.assertGreaterEqual(b.zmin,-.001)
-            self.assertLessEqual(b.zmax,h+.001)
-            self.assertAlmostEqual(b.zlen,h-2*VM['spring_end_clearance'],delta=.15)
-            self.assertLessEqual(overlap(q,box(8,8,h,(0,0,h/2))),.001)
+            outer=spring(h); inner=spring(h,inner=True)
+            self.assertLessEqual(overlap(outer,inner),.001)
+            for q in (outer,inner):
+                self.assertTrue(q.val().isValid())
+                self.assertEqual(len(q.solids().vals()),1)
+                b=q.val().BoundingBox()
+                self.assertGreaterEqual(b.zmin,-.001)
+                self.assertLessEqual(b.zmax,h+.001)
+                self.assertAlmostEqual(b.zlen,h-2*VM['spring_end_clearance'],delta=.15)
+                self.assertLessEqual(overlap(q,box(6,6,h,(0,0,h/2))),.001)
 
     def test_deforming_pair_does_not_reuse_rigid_result(self):
         fixed={'obstacle':box(2,2,2)}

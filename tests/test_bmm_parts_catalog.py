@@ -72,8 +72,8 @@ def test_bmm_dual_valve_springs():
     assert outer["quantity"] == inner["quantity"] == 8
     assert outer["status"] == "partial"
     assert outer["mesh_keys"] == ["valve_spring"]
-    assert inner["status"] == "unmapped"
-    assert not inner["mesh_keys"]
+    assert inner["status"] == "partial"
+    assert inner["mesh_keys"] == ["valve_spring_inner"]
 
 
 def test_bmm_pd_seals_and_ball_pin():

@@ -84,8 +84,8 @@ def moving_poses(templates,deg):
 def moving(templates,shaft,deg,transforms=None):
     result={}
     for k,name,loc,angle in moving_poses(templates,deg):
-        q=(shaft if k=='crankshaft' else spring(spring_height_for_name(name,deg))
-           if k=='top:valve_spring' else timing_belt(deg)
+        q=(shaft if k=='crankshaft' else spring(spring_height_for_name(name,deg),inner=k=='top:valve_spring_inner')
+           if k in ('top:valve_spring','top:valve_spring_inner') else timing_belt(deg)
            if k=='timing:timing_belt' else templates[k])
         result[name]=placed(q,loc,angle)
         if transforms is not None:

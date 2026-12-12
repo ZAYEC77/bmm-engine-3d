@@ -1397,7 +1397,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Single schematic spring per valve; inner spring absent. Existing shape not dimensionally verified as outer spring.",
+      "mapping_note": "Estimated outer spring with progressive ends; inner spring modeled separately. OEM dimensions unverified.",
       "oem_references": [
         {
           "number": "038109623F",
@@ -1740,8 +1740,9 @@
       "scope": "core",
       "name": "Inner valve springs",
       "quantity": 8,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": ["valve_spring_inner"],
+      "mapping_note": "Estimated concentric opposite-hand spring with progressive ends; OEM dimensions unverified.",
       "evidence": [
         {
           "source_id": "valves",
@@ -1833,6 +1834,24 @@
       },
       "quantity_basis": "unresolved",
       "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+    },
+    {
+      "id": "head.031",
+      "group": "head",
+      "scope": "core",
+      "name": "Lower valve spring support washers",
+      "quantity": 8,
+      "status": "partial",
+      "mesh_keys": [
+        "valve_spring_seat"
+      ],
+      "mapping_note": "Estimated separate support washers; separate OEM part presence and dimensions not established.",
+      "parent_id": "assembly.valves",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine"
     },
     {
       "id": "pd.001",
