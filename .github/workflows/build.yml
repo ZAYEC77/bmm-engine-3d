@@ -65,7 +65,18 @@ jobs:
           key: cad-brep-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
           restore-keys: |
             cad-brep-v1-${{ runner.os }}-${{ runner.arch }}-
-      - run: python -m pytest tests -n 2 --dist load -vv --durations=30 -o faulthandler_timeout=60
+      - name: Run complete pytest suite with resource telemetry
+        run: |
+          nproc
+          free -h
+          /usr/bin/time -v python -m pytest tests -n 2 --dist load -vv --durations=30 -o faulthandler_timeout=60 --junitxml=pytest-results.xml
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: pytest-results
+          path: pytest-results.xml
+          if-no-files-found: warn
+          retention-days: 7
   build:
     needs: [detect-changes]
     if: needs.detect-changes.outputs.mode != 'docs'

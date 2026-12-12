@@ -29,9 +29,13 @@ def test_cover_egr_clearance():
     assert q.val().distance(egr.val())>0
     assert overlap(egr,egr_lumen(TM['egr_inner']))<=.001
 
+@pytest.fixture(scope='module')
+def assembly():
+    return prepare()
+
 @pytest.mark.parametrize('deg',[0,90,180,270,360,450,540,630,720])
-def test_cover_moving_clearance(deg):
-    fixed,templates,shaft=prepare()
+def test_cover_moving_clearance(deg,assembly):
+    fixed,templates,shaft=assembly
     parts=moving(templates,shaft,deg)
     assert len(fixed)+len(parts)==163
     q=fixed['valve_cover']
