@@ -1,0 +1,33 @@
+name: Prepare CAD environment
+description: Restore or create the verified CAD Python virtual environment
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      id: python
+      with:
+        python-version: '3.11'
+        cache: pip
+    - name: Identify runner image and Python location
+      id: runtime
+      shell: bash
+      run: echo "digest=$(printf '%s\\n' "$ImageOS" "$ImageVersion" "$PWD" "$(command -v python)" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache/restore@v4
+      id: venv
+      with:
+        path: .venv
+        key: cad-venv-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ steps.runtime.outputs.digest }}-${{ hashFiles('requirements.txt', 'requirements-test.txt') }}
+    - name: Prepare isolated CAD environment
+      shell: bash
+      run: |
+        if ! .venv/bin/python -m pip check || ! .venv/bin/python -c 'import cadquery, trimesh, numpy, pytest, xdist'; then
+          rm -rf .venv
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt -r requirements-test.txt
+        fi
+        echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+    - uses: actions/cache/save@v4
+      if: steps.venv.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      with:
+        path: .venv
+        key: ${{ steps.venv.outputs.cache-primary-key }}

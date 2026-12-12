@@ -33,38 +33,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        id: python
-        with:
-          python-version: '3.11'
-          cache: pip
-      - name: Identify runner image and Python location
-        id: runtime
-        run: echo "digest=$(printf '%s\\n' "$ImageOS" "$ImageVersion" "$PWD" "$(command -v python)" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@v4
-        id: venv
-        with:
-          path: .venv
-          key: cad-venv-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ steps.runtime.outputs.digest }}-${{ hashFiles('requirements.txt', 'requirements-test.txt') }}
-      - name: Prepare isolated CAD environment
-        run: |
-          if ! .venv/bin/python -m pip check || ! .venv/bin/python -c 'import cadquery, trimesh, numpy, pytest, xdist'; then
-            rm -rf .venv
-            python -m venv .venv
-            .venv/bin/python -m pip install -r requirements.txt -r requirements-test.txt
-          fi
-          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
-      - uses: actions/cache/save@v4
-        if: steps.venv.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        with:
-          path: .venv
-          key: ${{ steps.venv.outputs.cache-primary-key }}
-      - uses: actions/cache/restore@v4
-        with:
-          path: .cad-cache
-          key: cad-brep-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
-          restore-keys: |
-            cad-brep-v1-${{ runner.os }}-${{ runner.arch }}-
+      - uses: ./.github/actions/setup-cad
+      - uses: ./.github/actions/restore-cad-bodies
       - name: Run complete pytest suite with resource telemetry
         run: |
           nproc
@@ -86,39 +56,9 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        id: python
-        with:
-          python-version: '3.11'
-          cache: pip
-      - name: Identify runner image and Python location
-        id: runtime
-        run: echo "digest=$(printf '%s\\n' "$ImageOS" "$ImageVersion" "$PWD" "$(command -v python)" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@v4
-        id: venv
-        with:
-          path: .venv
-          key: cad-venv-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ steps.runtime.outputs.digest }}-${{ hashFiles('requirements.txt', 'requirements-test.txt') }}
-      - name: Prepare isolated CAD environment
-        run: |
-          if ! .venv/bin/python -m pip check || ! .venv/bin/python -c 'import cadquery, trimesh, numpy, pytest, xdist'; then
-            rm -rf .venv
-            python -m venv .venv
-            .venv/bin/python -m pip install -r requirements.txt -r requirements-test.txt
-          fi
-          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
-      - uses: actions/cache/save@v4
-        if: steps.venv.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        with:
-          path: .venv
-          key: ${{ steps.venv.outputs.cache-primary-key }}
-      - uses: actions/cache/restore@v4
+      - uses: ./.github/actions/setup-cad
+      - uses: ./.github/actions/restore-cad-bodies
         id: cad-body-cache
-        with:
-          path: .cad-cache
-          key: cad-brep-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
-          restore-keys: |
-            cad-brep-v1-${{ runner.os }}-${{ runner.arch }}-
       - name: Fingerprint inputs and installed environment
         id: fingerprint
         run: echo "digest=$(python -m scripts.ci_fingerprint --domain export)" >> "$GITHUB_OUTPUT"
@@ -168,39 +108,9 @@ jobs:
         shard: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        id: python
-        with:
-          python-version: '3.11'
-          cache: pip
-      - name: Identify runner image and Python location
-        id: runtime
-        run: echo "digest=$(printf '%s\\n' "$ImageOS" "$ImageVersion" "$PWD" "$(command -v python)" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@v4
-        id: venv
-        with:
-          path: .venv
-          key: cad-venv-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ steps.runtime.outputs.digest }}-${{ hashFiles('requirements.txt', 'requirements-test.txt') }}
-      - name: Prepare isolated CAD environment
-        run: |
-          if ! .venv/bin/python -m pip check || ! .venv/bin/python -c 'import cadquery, trimesh, numpy, pytest, xdist'; then
-            rm -rf .venv
-            python -m venv .venv
-            .venv/bin/python -m pip install -r requirements.txt -r requirements-test.txt
-          fi
-          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
-      - uses: actions/cache/save@v4
-        if: steps.venv.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        with:
-          path: .venv
-          key: ${{ steps.venv.outputs.cache-primary-key }}
-      - uses: actions/cache/restore@v4
+      - uses: ./.github/actions/setup-cad
+      - uses: ./.github/actions/restore-cad-bodies
         id: cad-body-cache
-        with:
-          path: .cad-cache
-          key: cad-brep-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
-          restore-keys: |
-            cad-brep-v1-${{ runner.os }}-${{ runner.arch }}-
       - name: Fingerprint inputs and installed environment
         id: fingerprint
         run: echo "digest=$(python -m scripts.ci_fingerprint --domain collision)" >> "$GITHUB_OUTPUT"
@@ -248,32 +158,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        id: python
-        with:
-          python-version: '3.11'
-          cache: pip
-      - name: Identify runner image and Python location
-        id: runtime
-        run: echo "digest=$(printf '%s\\n' "$ImageOS" "$ImageVersion" "$PWD" "$(command -v python)" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@v4
-        id: venv
-        with:
-          path: .venv
-          key: cad-venv-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ steps.runtime.outputs.digest }}-${{ hashFiles('requirements.txt', 'requirements-test.txt') }}
-      - name: Prepare isolated CAD environment
-        run: |
-          if ! .venv/bin/python -m pip check || ! .venv/bin/python -c 'import cadquery, trimesh, numpy, pytest, xdist'; then
-            rm -rf .venv
-            python -m venv .venv
-            .venv/bin/python -m pip install -r requirements.txt -r requirements-test.txt
-          fi
-          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
-      - uses: actions/cache/save@v4
-        if: steps.venv.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        with:
-          path: .venv
-          key: ${{ steps.venv.outputs.cache-primary-key }}
+      - uses: ./.github/actions/setup-cad
       - name: Compute independent uncached serial reference
         run: python -m models.collision_audit --step 180 --workers 1 --reference --no-reuse --output reference.json
       - uses: actions/upload-artifact@v4
@@ -289,32 +174,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        id: python
-        with:
-          python-version: '3.11'
-          cache: pip
-      - name: Identify runner image and Python location
-        id: runtime
-        run: echo "digest=$(printf '%s\\n' "$ImageOS" "$ImageVersion" "$PWD" "$(command -v python)" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@v4
-        id: venv
-        with:
-          path: .venv
-          key: cad-venv-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ steps.runtime.outputs.digest }}-${{ hashFiles('requirements.txt', 'requirements-test.txt') }}
-      - name: Prepare isolated CAD environment
-        run: |
-          if ! .venv/bin/python -m pip check || ! .venv/bin/python -c 'import cadquery, trimesh, numpy, pytest, xdist'; then
-            rm -rf .venv
-            python -m venv .venv
-            .venv/bin/python -m pip install -r requirements.txt -r requirements-test.txt
-          fi
-          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
-      - uses: actions/cache/save@v4
-        if: steps.venv.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        with:
-          path: .venv
-          key: ${{ steps.venv.outputs.cache-primary-key }}
+      - uses: ./.github/actions/setup-cad
       - run: python -m scripts.verify_sharded_audit --candidate-output sharded.json
       - uses: actions/upload-artifact@v4
         with:
@@ -329,32 +189,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        id: python
-        with:
-          python-version: '3.11'
-          cache: pip
-      - name: Identify runner image and Python location
-        id: runtime
-        run: echo "digest=$(printf '%s\\n' "$ImageOS" "$ImageVersion" "$PWD" "$(command -v python)" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@v4
-        id: venv
-        with:
-          path: .venv
-          key: cad-venv-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ steps.runtime.outputs.digest }}-${{ hashFiles('requirements.txt', 'requirements-test.txt') }}
-      - name: Prepare isolated CAD environment
-        run: |
-          if ! .venv/bin/python -m pip check || ! .venv/bin/python -c 'import cadquery, trimesh, numpy, pytest, xdist'; then
-            rm -rf .venv
-            python -m venv .venv
-            .venv/bin/python -m pip install -r requirements.txt -r requirements-test.txt
-          fi
-          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
-      - uses: actions/cache/save@v4
-        if: steps.venv.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        with:
-          path: .venv
-          key: ${{ steps.venv.outputs.cache-primary-key }}
+      - uses: ./.github/actions/setup-cad
       - run: python -m scripts.verify_incremental_audit --candidate-output incremental
       - uses: actions/upload-artifact@v4
         with:
@@ -369,32 +204,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        id: python
-        with:
-          python-version: '3.11'
-          cache: pip
-      - name: Identify runner image and Python location
-        id: runtime
-        run: echo "digest=$(printf '%s\\n' "$ImageOS" "$ImageVersion" "$PWD" "$(command -v python)" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@v4
-        id: venv
-        with:
-          path: .venv
-          key: cad-venv-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ steps.runtime.outputs.digest }}-${{ hashFiles('requirements.txt', 'requirements-test.txt') }}
-      - name: Prepare isolated CAD environment
-        run: |
-          if ! .venv/bin/python -m pip check || ! .venv/bin/python -c 'import cadquery, trimesh, numpy, pytest, xdist'; then
-            rm -rf .venv
-            python -m venv .venv
-            .venv/bin/python -m pip install -r requirements.txt -r requirements-test.txt
-          fi
-          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
-      - uses: actions/cache/save@v4
-        if: steps.venv.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        with:
-          path: .venv
-          key: ${{ steps.venv.outputs.cache-primary-key }}
+      - uses: ./.github/actions/setup-cad
       - uses: actions/download-artifact@v4
         with:
           name: equivalence-reference
