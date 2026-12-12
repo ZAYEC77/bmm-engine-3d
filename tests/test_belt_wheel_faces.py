@@ -63,3 +63,24 @@ def test_damper_fastener_counterbore_preserves_blind_seat(i):
     assert overlap(q,cyl(.25,.4,(-w/2+1.5,y,z),'x'))<.001
     assert overlap(q,cyl(.25,.4,(-w/2+2.5,y,z),'x'))>.07
     assert overlap(q,cyl(.25,.4,(-w/2+.5,y+7,z),'x'))>.07
+
+
+@pytest.mark.parametrize("i", range(3))
+def test_cam_sprocket_fastener_seating_relief(i):
+    import math
+    w=TD['sprocket_face_width']
+    bore=TD['cam_bore_radius']
+    r=bore+7
+    a=2*math.pi*i/3
+    y,z=r*math.cos(a),r*math.sin(a)
+    # Tangential probes avoid the adjacent annular face recess.
+    dy,dz=-math.sin(a),math.cos(a)
+    q=timing_sprocket(TD['cam_teeth'],bore)
+    def probe(depth,offset):
+        return cyl(.2,.2,(-w/2+depth,y+offset*dy,z+offset*dz),'x')
+    assert overlap(q,probe(.4,4))<.001
+    assert overlap(q,probe(1.1,4))>.024
+    assert overlap(q,probe(1.1,0))<.001
+    assert overlap(q,probe(1.8,0))>.024
+    assert overlap(q,probe(.4,5))>.024
+    assert overlap(q,probe(w-.4,0))>.024

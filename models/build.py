@@ -777,7 +777,11 @@ def timing_sprocket(teeth,bore):
         for i in range(3):
             a=2*math.pi*i/3
             r=hub+2
-            q=q.cut(cyl(3.2,2.5,(-width/2+.25,r*math.cos(a),r*math.sin(a)),'x'))
+            y,z=r*math.cos(a),r*math.sin(a)
+            q=q.cut(cyl(3.2,2.5,(-width/2+.25,y,z),'x'))
+            # Estimated concentric fastener seating relief, not an OEM bolt pattern.
+            # Keep the outer annular relief separate and retain the blind floor.
+            q=q.cut(cyl(4.5,1.6,(-width/2,y,z),'x'))
         return q
     return pulley_face_recess(q,width,bore+2,root*.82,1.5)
 
