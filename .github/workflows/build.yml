@@ -143,6 +143,16 @@ jobs:
             exports/
             viewer/geometry.json
           if-no-files-found: error
+      - name: Report exact result cache status
+        if: always()
+        env:
+          CACHE_HIT: ${{ steps.result-cache.outputs.cache-hit }}
+          RESTORE_OUTCOME: ${{ steps.result-cache.outcome }}
+        run: |
+          if [ "$RESTORE_OUTCOME" != success ]; then status=unavailable
+          elif [ "$CACHE_HIT" = true ]; then status=hit
+          else status=miss; fi
+          printf '## Exact result cache\n\nStatus: %s\n' "$status" >> "$GITHUB_STEP_SUMMARY"
   collision:
     needs: [detect-changes]
     if: needs.detect-changes.outputs.mode != 'docs'
@@ -230,6 +240,16 @@ jobs:
           name: collision-${{ matrix.shard }}
           path: shard-${{ matrix.shard }}.json
           if-no-files-found: error
+      - name: Report exact result cache status
+        if: always()
+        env:
+          CACHE_HIT: ${{ steps.result-cache.outputs.cache-hit }}
+          RESTORE_OUTCOME: ${{ steps.result-cache.outcome }}
+        run: |
+          if [ "$RESTORE_OUTCOME" != success ]; then status=unavailable
+          elif [ "$CACHE_HIT" = true ]; then status=hit
+          else status=miss; fi
+          printf '## Exact result cache\n\nStatus: %s\n' "$status" >> "$GITHUB_STEP_SUMMARY"
   equivalence-reference:
     needs: [detect-changes]
     if: github.event_name == 'pull_request' && needs.detect-changes.outputs.mode == 'full'
@@ -430,7 +450,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install pytest
-      - run: python -m pytest tests/test_bmm_parts_catalog.py tests/test_ci_changes.py -q
+      - run: python -m pytest tests/test_bmm_parts_catalog.py tests/test_ci_changes.py tests/test_ci_fingerprint.py tests/test_ci_acceptance.py -q
   assemble:
     needs: [detect-changes, tests, build, collision, frontend, equivalence-compare, documentation]
     if: ${{ !cancelled() }}
@@ -438,30 +458,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
+      - uses: actions/checkout@v4
       - name: Validate required job results
         env:
           PLAN: ${{ needs.detect-changes.outputs.mode }}
           RESULTS: ${{ toJSON(needs) }}
           EVENT: ${{ github.event_name }}
-        run: |
-          python - <<'PY'
-          import json, os
-          needs=json.loads(os.environ['RESULTS'])
-          mode=os.environ['PLAN']
-          assert needs['detect-changes']['result']=='success'
-          assert mode in ('docs','frontend','full')
-          required={'documentation'} if mode=='docs' else {'build','collision','frontend'}
-          if mode=='full':
-              required.add('tests')
-              if os.environ['EVENT']=='pull_request':
-                  required.add('equivalence-compare')
-          for job in required:
-              assert needs[job]['result']=='success', (job, needs[job]['result'])
-          for job in set(needs)-required-{'detect-changes'}:
-              assert needs[job]['result']=='skipped', (job, needs[job]['result'])
-          PY
-      - uses: actions/checkout@v4
-        if: needs.detect-changes.outputs.mode != 'docs'
+        run: python -m scripts.ci_acceptance
       - uses: actions/setup-python@v5
         if: needs.detect-changes.outputs.mode != 'docs'
         with:
