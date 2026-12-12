@@ -18,6 +18,8 @@ class TestSpringCompression(unittest.TestCase):
                 for deg,h in enumerate(heights):
                     poses={name:loc for _,name,loc,_ in top_poses(deg)}
                     self.assertAlmostEqual(poses[f'spring_{kind}_{i+1}'][2]+h,
+                                           poses[f'retainer_{kind}_{i+1}'][2])
+                    self.assertAlmostEqual(poses[f'retainer_{kind}_{i+1}'][2]+v['spring_retainer_thickness'],
                                            poses[f'tappet_{kind}_{i+1}'][2])
 
     def test_closed_and_compressed_solids(self):

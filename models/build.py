@@ -555,6 +555,14 @@ def tappet():
     return cyl(VM['tappet_radius'],VM['tappet_height'],(0,0,VM['tappet_height']/2))
 
 @cached_shape
+def valve_spring_retainer():
+    """Estimated upper spring disc; keeper engagement is not yet modeled."""
+    v=VM
+    h=v['spring_retainer_thickness']
+    return (cyl(v['spring_retainer_radius'],h,(0,0,h/2))
+            .cut(cyl(v['spring_retainer_bore_radius'],h+2,(0,0,h/2))))
+
+@cached_shape
 def spring(height=None):
     """Round-wire helical spring with variable pitch and fixed wire diameter."""
     v=VM
@@ -641,7 +649,7 @@ def rocker_axis():
     return cyl(VM['rocker_pivot_radius'],HM['head_length'],axis='x')
 
 def top_shapes():
-    return {'camshaft':camshaft(),'valve':valve(),'tappet':tappet(),'valve_spring':spring(),
+    return {'camshaft':camshaft(),'valve':valve(),'tappet':tappet(),'valve_spring':spring(),'valve_spring_retainer':valve_spring_retainer(),
             'injector':injector(),'injector_plunger':injector_plunger(),'rocker':rocker(),
             'rocker_roller':rocker_roller(),'rocker_axis':rocker_axis()}
 
@@ -655,6 +663,7 @@ def top_poses(deg):
             yield 'valve',f'valve_{kind}_{i+1}',loc,0
             yield 'tappet',f'tappet_{kind}_{i+1}',(x+dx,0,HEAD_Z+VM['tappet_closed_z']-lift),0
             yield 'valve_spring',f'spring_{kind}_{i+1}',(x+dx,0,HEAD_Z+VM['spring_seat_z']),0
+            yield 'valve_spring_retainer',f'retainer_{kind}_{i+1}',(x+dx,0,HEAD_Z+VM['tappet_closed_z']-VM['spring_retainer_thickness']-lift),0
         y=VM['injector_y']
         yield 'injector',f'injector_{i+1}',(x,y,HEAD_Z),0
         angle,roller,shoe=pd_linkage(deg,i)
@@ -2241,7 +2250,7 @@ def build():
     colors.update(timing_crank_sprocket='#a2a9ae',timing_cam_sprocket='#a2a9ae',
                   timing_tensioner='#929da8',timing_idler='#929da8',
                   timing_water_pump='#8298aa',timing_belt='#30363b')
-    colors.update(camshaft='#778797',valve='#c8cdd2',tappet='#909ba6',valve_spring='#59636d',injector='#343b43',injector_plunger='#aab2ba',rocker='#a28b68',rocker_axis='#778797',rocker_roller='#b6bec7')
+    colors.update(camshaft='#778797',valve='#c8cdd2',tappet='#909ba6',valve_spring='#59636d',valve_spring_retainer='#9ca7b2',injector='#343b43',injector_plunger='#aab2ba',rocker='#a28b68',rocker_axis='#778797',rocker_roller='#b6bec7')
     for i in range(3):
         shapes[f'piston_ring_{i+1}']=piston_ring(i)
         colors[f'piston_ring_{i+1}']='#343b43'

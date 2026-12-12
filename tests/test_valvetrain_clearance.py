@@ -8,7 +8,7 @@ class TestValvetrainClearance(unittest.TestCase):
         self.assertGreaterEqual(VM['valve_closed_z'], 0)
         self.assertLessEqual(VM['valve_closed_z']+3, 5)
         self.assertAlmostEqual(VM['tappet_closed_z'],VM['valve_closed_z']+3+VM['stem_length'])
-        self.assertAlmostEqual(VM['spring_seat_z']+VM['spring_height'],VM['tappet_closed_z'])
+        self.assertAlmostEqual(VM['spring_seat_z']+VM['spring_height']+VM['spring_retainer_thickness'],VM['tappet_closed_z'])
 
 @pytest.fixture(scope='module')
 def clearance_shapes():
@@ -23,7 +23,8 @@ def test_local_clearance(deg,clearance_shapes):
             v=parts[f'valve_{kind}_{i}']
             t=parts[f'tappet_{kind}_{i}']
             spring=parts[f'spring_{kind}_{i}']
-            for a,b in ((head,v),(v,t),(spring,t)):
+            retainer=parts[f'retainer_{kind}_{i}']
+            for a,b in ((head,v),(v,t),(spring,t),(head,retainer),(v,retainer),(spring,retainer),(t,retainer)):
                 assert overlap(a,b)<=.001,(deg,i,kind)
         for a,b in ((parts['camshaft'],parts[f'rocker_{i}']),
                     (parts[f'injector_{i}'],parts[f'plunger_{i}'])):

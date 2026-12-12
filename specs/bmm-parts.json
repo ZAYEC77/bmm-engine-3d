@@ -1421,8 +1421,9 @@
       "scope": "core",
       "name": "Valve spring retainers",
       "quantity": 8,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": ["valve_spring_retainer"],
+      "mapping_note": "Estimated annular upper disc; keeper taper and engagement not yet modeled.",
       "evidence": [
         {
           "source_id": "valves",
