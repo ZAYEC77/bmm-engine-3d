@@ -21,12 +21,12 @@ jobs:
       - id: plan
         env:
           EVENT: ${{ github.event_name }}
-          BASE: ${{ github.event.pull_request.base.sha }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_REF: ${{ github.head_ref }}
         run: python3 -m scripts.ci_changes
   tests:
     needs: [detect-changes]
-    if: needs.detect-changes.outputs.mode == 'full'
+    if: needs.detect-changes.outputs.mode == 'full' || needs.detect-changes.outputs.mode == 'ci-only'
     env:
       BMM_CAD_CACHE: .cad-cache
       PYTEST_WORKERS: ${{ vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '6' || '2' }}
@@ -38,7 +38,12 @@ jobs:
         with:
           local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
       - uses: ./.github/actions/restore-cad-bodies
+        if: needs.detect-changes.outputs.mode == 'full'
+      - name: Run CI infrastructure regression tests
+        if: needs.detect-changes.outputs.mode == 'ci-only'
+        run: python -m pytest tests/test_ci_*.py -q --junitxml=pytest-results.xml
       - name: Run complete pytest suite with resource telemetry
+        if: needs.detect-changes.outputs.mode == 'full'
         run: |
           nproc
           free -h
@@ -297,7 +302,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install pytest
+      - run: python -m pip install pytest PyYAML==6.0.3
       - run: python -m pytest tests/test_bmm_parts_catalog.py tests/test_ci_changes.py tests/test_ci_fingerprint.py tests/test_ci_acceptance.py tests/test_ci_timing.py -q
   assemble:
     needs: [detect-changes, tests, build, collision, frontend, equivalence-compare, documentation]

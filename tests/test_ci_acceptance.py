@@ -10,6 +10,9 @@ class TestAcceptance(unittest.TestCase):
             ("full", "pull_request", {"build", "collision", "frontend", "tests",
                                       "equivalence-compare"}),
             ("full", "push", {"build", "collision", "frontend", "tests"}),
+            ("frontend", "push", {"build", "collision", "frontend"}),
+            ("ci-only", "push", {"build", "collision", "frontend", "tests"}),
+            ("ci-only", "pull_request", {"build", "collision", "frontend", "tests"}),
             ("full", "workflow_dispatch", {"build", "collision", "frontend", "tests"}),
         ]
         for mode, event, required in cases:

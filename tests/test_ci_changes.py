@@ -10,8 +10,8 @@ from scripts.ci_changes import classify
     (['models/build.py', 'viewer/template.html'], 'full'),
     (['specs/bmm-parts.json'], 'full'),
     (['scripts/render_viewer.py'], 'full'),
-    (['.github/workflows/build.yml'], 'full'),
-    (['tests/test_ci_changes.py'], 'full'),
+    (['.github/workflows/build.yml'], 'ci-only'),
+    (['tests/test_ci_changes.py'], 'ci-only'),
     (['docs/data.json'], 'full'),
     (['AGENTS.md'], 'full'),
     (['unknown.txt'], 'full'),
@@ -21,9 +21,21 @@ def test_classify(paths, expected):
     assert classify(paths) == expected
 
 
-@pytest.mark.parametrize('event', ['push', 'workflow_dispatch'])
-def test_main_and_manual_full(event):
-    assert classify(['README.md'], event) == 'full'
+@pytest.mark.parametrize('paths,expected', [
+    (['README.md'], 'ci-only'),
+    (['viewer/template.html'], 'frontend'),
+    (['.github/actions/setup-cad/action.yml', 'scripts/ci_local_env.py'], 'ci-only'),
+    (['models/build.py', '.github/workflows/build.yml'], 'full'),
+    (['requirements.txt'], 'full'),
+    (['unknown.txt'], 'full'),
+    ([], 'full'),
+])
+def test_main_routing(paths, expected):
+    assert classify(paths, 'push') == expected
+
+
+def test_manual_full():
+    assert classify(['README.md'], 'workflow_dispatch') == 'full'
 
 
 def test_preview_keeps_artifacts():

@@ -4,11 +4,13 @@ import os
 
 JOBS = frozenset(("detect-changes", "tests", "build", "collision", "frontend",
                   "equivalence-compare", "documentation"))
-MODES = frozenset(("docs", "frontend", "full"))
+MODES = frozenset(("docs", "frontend", "ci-only", "full"))
 
 
 def validate(mode, event, results):
-    if mode not in MODES or (event != "pull_request" and mode != "full"):
+    if (mode not in MODES or
+            (event not in {"push", "pull_request"} and mode != "full") or
+            (event == "push" and mode == "docs")):
         raise ValueError("Invalid CI mode/event combination")
     if set(results) != JOBS:
         raise ValueError("Unexpected or missing job results")
@@ -17,9 +19,9 @@ def validate(mode, event, results):
         required.add("documentation")
     else:
         required.update(("build", "collision", "frontend"))
-    if mode == "full":
+    if mode in {"full", "ci-only"}:
         required.add("tests")
-        if event == "pull_request":
+        if mode == "full" and event == "pull_request":
             required.add("equivalence-compare")
     for job in sorted(JOBS):
         expected = "success" if job in required else "skipped"
