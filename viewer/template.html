@@ -97,6 +97,7 @@ function updateBelt(deg){
   beltPosition.setXYZ(k+6,-w,iy,iz);beltPosition.setXYZ(k+7,-w,oy,oz);
  }
  beltPosition.needsUpdate=true;
+ beltGeometry.boundingBox=null;beltGeometry.boundingSphere=null;
  beltGeometry.computeVertexNormals();
 }
 updateBelt(0);
@@ -130,7 +131,7 @@ function updateSpring(m,height){
  if(m.userData.height===height)return;m.userData.height=height;
  const pos=m.geometry.attributes.position,wire=(vm.spring_outer_radius-vm.spring_inner_radius)/2,r=(vm.spring_outer_radius+vm.spring_inner_radius)/2,gap=vm.spring_end_clearance,rise=height-2*(wire+gap);
  for(let j=0;j<=springSegments;j++){const t=j/springSegments,phi=2*Math.PI*vm.spring_turns*t;for(let k=0;k<springSides;k++){const u=2*Math.PI*k/springSides,rr=r+wire*Math.cos(u);pos.setXYZ(j*springSides+k,rr*Math.cos(phi),rr*Math.sin(phi),wire+gap+rise*t+wire*Math.sin(u))}}
- pos.needsUpdate=true;m.geometry.computeVertexNormals();m.geometry.computeBoundingSphere();
+ pos.needsUpdate=true;m.geometry.boundingBox=null;m.geometry.computeVertexNormals();m.geometry.computeBoundingSphere();
 }
 function lift(i,k){const phase=(a-vm.firing_offsets[i]+720)%720,c={intake:450,exhaust:270,pd:0}[k],d=Math.abs((phase-c+1080)%720-360),h=k==='pd'?45:vm.valve_event_half_width;return d<h?(k==='pd'?vm.injector_lift:vm.valve_lift)*(1+Math.cos(Math.PI*d/h))/2:0}
 for(let i=0;i<4;i++){const x=(i-1.5)*s.pitch;for(const [k,dx] of [['intake',-s.head_model.valve_x_offset],['exhaust',s.head_model.valve_x_offset]]){for(const [name,z] of [['valve',vm.valve_closed_z],['tappet',vm.tappet_closed_z],['valve_spring',vm.spring_seat_z]]){const m=add(name);m.userData.cylinder=i+1;m.userData.valveType=k;m.position.set(x+dx,0,hz+z);train.push(m);if(name!=='valve_spring')top.push([m,i,k,hz+z]);else{m.geometry=springGeometry();springs.push([m,i,k])}}}const inj=add('injector');inj.position.set(x,vm.injector_y,hz);const pl=add('injector_plunger'),rock=add('rocker'),roller=add('rocker_roller');train.push(inj,pl,rock,roller);pd.push({x,i,pl,rock,roller})}
@@ -319,16 +320,19 @@ function toggleCatalogIsolation(matches){
  isolatedCatalogMeshes=new Set(matches);
  const button=$('catalogIsolate');button.textContent='Відновити сцену';button.setAttribute('aria-pressed','true');
 }
-function renderCatalogScene(){
- if(!isolatedCatalogMeshes){renderer.render(scene,camera);return}
+// BEGIN catalog visibility helper
+function withCatalogIsolation(meshes,overlays,isolated,render){
+ if(!isolated)return render();
  const saved=[];
  try{
-  for(const meshes of catalogMeshes.values())for(const mesh of meshes){
-   saved.push([mesh,mesh.visible]);mesh.visible=isolatedCatalogMeshes.has(mesh);
-  }
-  for(const overlay of [oilGroup,gasGroup]){saved.push([overlay,overlay.visible]);overlay.visible=false}
-  renderer.render(scene,camera);
+  for(const mesh of meshes){saved.push([mesh,mesh.visible]);mesh.visible=isolated.has(mesh)}
+  for(const overlay of overlays){saved.push([overlay,overlay.visible]);overlay.visible=false}
+  return render();
  }finally{for(const [object,visible] of saved)object.visible=visible}
+}
+// END catalog visibility helper
+function renderCatalogScene(){
+ withCatalogIsolation(pickableMeshes,[oilGroup,gasGroup],isolatedCatalogMeshes,()=>renderer.render(scene,camera));
 }
 function focusCatalogMeshes(matches){
  if(!matches.size)return;
@@ -383,6 +387,8 @@ function selectCatalogPart(part,instance=null){
  if(part.quantity_note)appendText(detail,'small',part.quantity_note);
  if(part.applicability?.condition)appendText(detail,'p',part.applicability.condition);
  if(part.mapping_note)appendText(detail,'p',part.mapping_note);
+ for(const ref of part.supplier_references||[])appendText(detail,'p',[ref.manufacturer,ref.number,ref.confidence].filter(Boolean).join(' · '));
+ if(part.reference_dimensions){const dims=document.createElement('details');detail.append(dims);appendText(dims,'summary','Довідкові розміри');for(const [key,value] of Object.entries(part.reference_dimensions)){if(key!=='source_ids')appendText(dims,'p',key+': '+String(value))}}
  for(const ref of part.oem_references||[])appendText(detail,'p','OEM '+ref.number+' · '+ref.confidence+' · '+ref.scope);
  const matches=instance&&catalogPartMatchesMesh(part,instance)?new Set([instance]):catalogInstancesForPart(part,catalogMeshes);
  for(const m of matches){highlighted.push([m,m.material.emissive.clone(),m.material.emissiveIntensity]);m.material.emissive.setHex(0x358cff);m.material.emissiveIntensity=.8}
@@ -408,8 +414,8 @@ function renderCatalog(){
   const children=catalog.nodes.filter(n=>n.parent_id===node.id).map(branch).filter(Boolean);
   const parts=matches.filter(p=>p.parent_id===node.id);
   if(!children.length&&!parts.length)return null;
-  const el=document.createElement('details');el.className='catalog-node';el.open=Boolean(term)||catalogOpenNodes.has(node.id);
-  el.addEventListener('toggle',()=>{if(!$('catalogSearch').value.trim()){if(el.open)catalogOpenNodes.add(node.id);else catalogOpenNodes.delete(node.id)}});
+  const el=document.createElement('details');el.className='catalog-node';el.open=Boolean(term)||status!=='all'||catalogOpenNodes.has(node.id);
+  el.addEventListener('toggle',()=>{if(el.isConnected&&!$('catalogSearch').value.trim()&&$('catalogFilter').value==='all'){if(el.open)catalogOpenNodes.add(node.id);else catalogOpenNodes.delete(node.id)}});
   appendText(el,'summary',node.name);
   for(const child of children)el.append(child);
   for(const p of parts){const b=appendText(el,'button',p.name);b.type='button';b.className='catalog-part';b.dataset.part=p.id;b.setAttribute('aria-pressed',String(selectedCatalogPart?.id===p.id));appendText(b,'small',p.id+' · '+catalogStatus[p.status]);b.onclick=()=>selectCatalogPart(p)}
@@ -472,7 +478,7 @@ canvas.addEventListener('lostpointercapture',cancelCatalogPointer);
 canvas.addEventListener('pointerup',e=>{
  const start=pickStart;activePointers.delete(e.pointerId);pickStart=null;
  if(start?.id===e.pointerId&&!activePointers.size&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<=5)pickCatalogAt(e.clientX,e.clientY);
-});
+},true);
 window.addEventListener('blur',()=>{activePointers.clear();pickStart=null});
 function resize(){const v=$('view');renderer.setSize(v.clientWidth,v.clientHeight);camera.aspect=v.clientWidth/v.clientHeight;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe($('view'));resize();$('status').textContent='163 компоненти · миша: обертання / масштаб';function frame(now){const dt=Math.min(now-last,100);if(playing)a=(a+dt*Number($('speed').value)*.006)%720;last=now;pose();updateOil(dt);updateTurbo(dt);updateGas(dt);if(controls.enabled)controls.update();renderCatalogScene();requestAnimationFrame(frame)}requestAnimationFrame(frame);
 </script></html>
