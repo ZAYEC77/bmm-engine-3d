@@ -2105,7 +2105,15 @@ def fuel_filter_center():
 def fuel_filter_housing():
     x,y,z=fuel_filter_center();h=AM['fuel_filter_height']
     r=AM['fuel_filter_diameter']/2;t=AM['fuel_filter_wall']
-    q=cyl(r,h,(x,y,z))
+    # Estimated pressed canister profile: rounded lower rim and two
+    # shallow circumferential reliefs below the future lid split.
+    # Keep the top plane and the original cylindrical inner cavity.
+    q=cyl(r,h,(x,y,z)).edges('<Z and %Circle').fillet(2)
+    for offset in (-h/2+12,h/2-18):
+        profile=[(r+1,offset-1.5),(r-.6,offset-1.5),
+                 (r-.6,offset+1.5),(r+1,offset+1.5)]
+        groove=cq.Workplane('XZ').polyline(profile).close().revolve(360,(0,0),(0,1))
+        q=q.cut(groove.translate((x,y,z)))
     q=q.cut(cyl(r-t,h-2*t,(x,y,z)))
     # Two upper pump connections and two open vehicle-side interfaces.
     for dx in (0,22):

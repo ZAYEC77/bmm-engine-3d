@@ -93,3 +93,32 @@ def test_tandem_port_integral_boss(y,z,bore,boss,outer):
     assert overlap(q,cyl(bore-.1,14,(x-7,y,z),'x'))<.001
     assert q.val().isValid()
     assert len(q.solids().vals())==1
+
+
+@pytest.mark.parametrize("end",["lower","upper"])
+def test_fuel_filter_canister_relief(end):
+    from models.build import fuel_filter_center, fuel_filter_housing
+    x,y,z=fuel_filter_center()
+    h,r=AM['fuel_filter_height'],AM['fuel_filter_diameter']/2
+    t=AM['fuel_filter_wall']
+    station=z+(-h/2+12 if end=="lower" else h/2-18)
+    q=fuel_filter_housing()
+    def probe(radius,height):
+        return cyl(.1,.2,(x+radius,y,height))
+    assert overlap(q,probe(r-.3,station))<.001
+    assert overlap(q,probe(r-1,station))>.006
+    assert overlap(q,probe(r-.3,station+2.5))>.006
+    assert overlap(q,probe(r-t-.3,station))<.001
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+
+def test_fuel_filter_lower_rim_preserves_bottom_and_wall():
+    from models.build import fuel_filter_center, fuel_filter_housing
+    x,y,z=fuel_filter_center()
+    h,r=AM['fuel_filter_height'],AM['fuel_filter_diameter']/2
+    q=fuel_filter_housing()
+    bottom=z-h/2
+    assert overlap(q,cyl(.1,.2,(x+r-.2,y,bottom+.2)))<.001
+    assert overlap(q,cyl(.1,.2,(x+r-2.5,y,bottom+.2)))>.006
+    assert overlap(q,cyl(.1,.2,(x+r-.2,y,bottom+3)))>.006
+    assert overlap(q,cyl(.1,.2,(x,y,bottom+1)))>.006

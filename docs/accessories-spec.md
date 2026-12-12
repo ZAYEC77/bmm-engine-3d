@@ -88,3 +88,6 @@ P2 validated at a4fe7f4a (CI run 49028965316): 738 tests passed, 49 sampled angl
 
 
 P3b: estimated integral fuel and vacuum connection bosses defined by subtractive annular reliefs, 2 mm deep (fuel radii 6/9 mm, vacuum radii 8/12 mm). Existing port bores, blind depth, axial mating plane and OD10 fuel line contact lands retained; no additional hardware or verified thread/barb geometry. Three added port regressions; existing line-contact and lumen checks unchanged. Owner authorized batching P3b through P3e without waiting for intermediate CI; final full validation required. No local CAD execution.
+
+
+P3c: estimated pressed fuel filter canister profile with R2 lower rim and two subtractive circumferential reliefs, 3 mm wide and 0.6 mm deep. Nominal 3 mm wall retains 2.4 mm at reliefs; inner cavity, top seating plane, four port axes and outer bounding envelope retained. No new parts or measured OEM profile. Three new regression cases, existing fuel line interface and STEP tests retained. Validation deferred through P3e.
