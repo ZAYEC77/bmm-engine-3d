@@ -90,3 +90,33 @@ assert.ok(catalogPartMatchesMesh(byId('air_exhaust.002'),casting));
         source = (root / "viewer/template.html").read_text(encoding="utf-8")
         module = source.split('<script type="module">', 1)[1].split("</script>", 1)[0]
         subprocess.run([node, "--input-type=module", "--check"], input=module, text=True, check=True)
+
+
+    def test_catalog_isolation_restores_visibility(self):
+        import shutil
+        import subprocess
+        from pathlib import Path
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node.js required")
+        source = (Path(__file__).resolve().parents[1] / "viewer/template.html").read_text()
+        helper = source.split("// BEGIN catalog visibility helper", 1)[1].split("\n", 1)[1].split("// END catalog visibility helper", 1)[0]
+        checks = """
+const assert=require('node:assert/strict');
+const a={visible:false},b={visible:true},c={visible:true},overlay={visible:true};
+const meshes=[a,b,c],overlays=[overlay],selected=new Set([a,c]);
+const state=()=>[a.visible,b.visible,c.visible,overlay.visible];
+assert.equal(withCatalogIsolation(meshes,overlays,selected,()=>{
+ assert.deepEqual(state(),[true,false,true,false]);return 7;
+}),7);
+assert.deepEqual(state(),[false,true,true,true]);
+assert.throws(()=>withCatalogIsolation(meshes,overlays,selected,()=>{
+ throw new Error('render failure');
+}),/render failure/);
+assert.deepEqual(state(),[false,true,true,true]);
+withCatalogIsolation(meshes,overlays,null,()=>assert.deepEqual(state(),[false,true,true,true]));
+b.visible=false;
+withCatalogIsolation(meshes,overlays,selected,()=>assert.deepEqual(state(),[true,false,true,false]));
+assert.deepEqual(state(),[false,false,true,true]);
+"""
+        subprocess.run([node, "-e", helper + checks], check=True)
