@@ -152,3 +152,6 @@ dev.7c refines the existing provisional EGR link collar (32 mm diameter, 8 mm ax
 
 
 dev.7d rounds the existing turbo support bracket lower and upper mounting pad corners with estimated R1 fillets, keeping the central web, interface planes and contact cores. The lower pad remains 12 x 14 x 10 mm; the upper remains 12 x 17 x 5 mm. Two regression cases verify both pad corner reliefs and retained seating material; the existing block/collector contact, clearance, oil-line and full collision tests are retained. Existing charge-air and oil pipe routes and connector footprints are unchanged: there is no BMM vehicle measurement to justify moving them. Validation deferred.
+
+
+dev.8a–b adds final acceptance regressions for all eight refined solids (STEP validity, one solid, volume and bounds round-trip), mating interfaces, conservative turbo swept clearance and assembly inventory/orientation at five cycle positions. These are supplemental checks; the existing full 49-angle strict collision audit, equivalence jobs, export and frontend checks remain mandatory, unchanged. Tests authored, not executed in this run; validation deferred by owner.
