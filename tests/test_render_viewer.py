@@ -9,10 +9,34 @@ class TestRenderViewer(unittest.TestCase):
         template = (root / 'viewer/template.html').read_text(encoding='utf-8')
         catalog = (root / 'specs/bmm-parts.json').read_text(encoding='utf-8')
         html = render(template, '{"meshes":{"test":{}}}', catalog)
+        self.assertIn('data:image/jpeg;base64,/9j/', html)
         self.assertNotIn("cdn.jsdelivr.net", html)
         self.assertNotIn('<script src=', html)
         self.assertLess(html.index('var THREE='), html.index('const {OrbitControls}=THREE'))
         self.assertIn('Не вдалося запустити WebGL 2', html)
+
+    def test_browser_mesh_decoder(self):
+        import shutil
+        import subprocess
+        from pathlib import Path
+        from scripts.render_viewer import pack_geometry
+        node = shutil.which('node')
+        if not node:
+            self.skipTest('Node.js required')
+        source = (Path(__file__).resolve().parents[1] / 'viewer/template.html').read_text()
+        decoder = source.split('// BEGIN mesh decoder')[1].split('// END mesh decoder')[0]
+        mesh = {'vertices': [[0, 1, -2], [3.14, 4, 5], [6, 7, 8]], 'faces': [[2, 0, 1]]}
+        payload = pack_geometry({'meshes': {'one': mesh, 'two': mesh}})
+        checks = """
+const assert = require('node:assert/strict');
+decodeMeshes(payload).then(result => {
+ for(const name of ['one', 'two']){
+  assert.deepEqual(result[name].vertices, new Float32Array([0,1,-2,3.14,4,5,6,7,8]));
+  assert.deepEqual(result[name].indices, new Uint32Array([2,0,1]));
+ }
+}).catch(e => {console.error(e);process.exitCode=1});
+"""
+        subprocess.run([node, '-e', 'const payload='+json.dumps(payload)+';'+decoder+checks], check=True)
 
     def test_embed(self):
         payload = {"meshes": {"test": {"label": "</script>"}}}

@@ -1,8 +1,42 @@
 """Render the standalone viewer without importing CAD dependencies."""
+from array import array
+from base64 import b64encode
+import gzip
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+def pack_geometry(payload):
+    """Keep WebGL float32 precision. Group like bytes to improve compression."""
+    meshes = {}
+    raw = bytearray()
+    for key, mesh in payload['meshes'].items():
+        # These two meshes are replaced by animated procedural surfaces at startup.
+        if key in ('valve_spring', 'timing_belt'):
+            continue
+        positions = array('f', (v for point in mesh['vertices'] for v in point))
+        indices = array('I')
+        previous = 0
+        for face in mesh['faces']:
+            for index in face:
+                if not 0 <= index < len(mesh['vertices']):
+                    raise ValueError(f'Invalid vertex index for {key}')
+                indices.append((index - previous) & 0xffffffff)
+                previous = index
+        meshes[key] = [len(positions), len(indices)]
+        for values in (positions, indices):
+            if values.itemsize != 4:
+                raise ValueError('Viewer requires 32-bit arrays')
+            if sys.byteorder != 'little':
+                values.byteswap()
+            buf = values.tobytes()
+            for offset in range(4):
+                raw.extend(buf[offset::4])
+    encoded = b64encode(gzip.compress(raw, compresslevel=6, mtime=0)).decode('ascii')
+    return dict(payload, meshes=meshes, buffers=encoded)
+
 
 def render(template: str, geometry: str, catalog: str | None = None) -> str:
     if template.count("__GEOMETRY__") != 1:
@@ -10,6 +44,11 @@ def render(template: str, geometry: str, catalog: str | None = None) -> str:
     payload = json.loads(geometry)
     if not isinstance(payload, dict) or not payload.get("meshes"):
         raise ValueError("Missing geometry meshes")
+    if 'id="geometry"' in template and all('vertices' in m and 'faces' in m for m in payload['meshes'].values()):
+        geometry = json.dumps(pack_geometry(payload), separators=(',', ':'))
+    if '__PREVIEW__' in template:
+        preview = (ROOT / 'viewer/preview.jpg.b64').read_text().strip()
+        template = template.replace('__PREVIEW__', preview, 1)
     # Prevent JSON string values from closing the script element.
     safe = geometry.replace("<", "\\u003c")
     html = template.replace("__GEOMETRY__", safe)
