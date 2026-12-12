@@ -90,7 +90,8 @@ const headParts=['head_gasket','cylinder_head'].map(add);function headMode(){con
 const vm=s.valvetrain_model,hz=s.stroke/2+s.rod_length+s.compression_height+s.deck_clearance+s.head_model.gasket_thickness;
 const cam=add('camshaft');cam.position.z=hz+s.head_model.cam_axis_height;
 // Render both sides of camshaft triangles to prevent missing faces from back-face culling.
-cam.material.side=THREE.DoubleSide;
+// Three.js DoubleSide enum (2); the slim vendor bundle omits this export.
+cam.material.side=2;
 const td=s.timing_drive_model,tc=add('timing_crank_sprocket'),tm=add('timing_cam_sprocket');tc.position.set(td.belt_x,0,0);tm.position.set(td.belt_x,0,cam.position.z);const timingParts=[tc,tm],timingWheels={timing_crank_sprocket:tc,timing_cam_sprocket:tm};for(const k of ['timing_tensioner','timing_idler','timing_water_pump','timing_belt']){const m=add(k);m.position.set(...data.timing_positions[k]);timingParts.push(m);if(k!=='timing_belt')timingWheels[k]=m}$('timing').onchange=()=>{for(const m of timingParts)m.visible=$('timing').checked};
 // Material-space belt mesh. Allocate topology once, update positions only.
 // The CAD profile is a raised cosine with chordal flanks; rendering samples
@@ -209,7 +210,13 @@ function addRotationIndex(wheel){
  const g=wheel.geometry;g.computeBoundingBox();
  const b=g.boundingBox,r=Math.min(b.max.y-b.min.y,b.max.z-b.min.z)/2;
  const length=r*.36,width=Math.max(.8,r*.065);
- const mark=new THREE.Mesh(new THREE.PlaneGeometry(width,length),rotationIndexMaterial);
+ const geometry=new THREE.BufferGeometry();
+ geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array([
+  -width/2,-length/2,0, width/2,-length/2,0,
+  width/2,length/2,0, -width/2,length/2,0
+ ]),3));
+ geometry.setIndex([0,1,2,0,2,3]);
+ const mark=new THREE.Mesh(geometry,rotationIndexMaterial);
  // Plane local Y is radial +Y; its normal points toward timing-side -X.
  mark.rotation.y=-Math.PI/2;
  mark.position.set(b.min.x-.12,r*.70,0);

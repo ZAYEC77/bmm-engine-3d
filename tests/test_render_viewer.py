@@ -155,3 +155,15 @@ withCatalogIsolation(meshes,overlays,selected,()=>assert.deepEqual(state(),[true
 assert.deepEqual(state(),[false,false,true,true]);
 """
         subprocess.run([node, "-e", helper + checks], check=True)
+
+    def test_viewer_uses_only_exported_three_symbols(self):
+        import re
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        source = (root / "viewer/template.html").read_text()
+        entry = (root / "viewer/vendor/entry.js").read_text()
+        exports = set()
+        for names in re.findall(r"export\s*\{([^}]+)\}", entry):
+            exports.update(name.strip().split(" as ")[-1] for name in names.split(","))
+        used = set(re.findall(r"\bTHREE\.([A-Za-z_]\w*)", source))
+        self.assertFalse(used - exports, sorted(used - exports))
