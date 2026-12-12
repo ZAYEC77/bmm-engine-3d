@@ -2732,7 +2732,8 @@
       "quantity": 1,
       "status": "partial",
       "mesh_keys": [
-        "timing_tensioner"
+        "timing_tensioner",
+        "timing_tensioner_inner_sleeve"
       ],
       "evidence": [
         {
@@ -2741,7 +2742,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Smooth roller only; eccentric adjustment, pointer and mounting mechanism not represented.",
+      "mapping_note": "Estimated stationary inner sleeve and rotating outer roller; rolling elements, seals and OEM bearing dimensions not represented. Eccentric adjustment and pointer not represented.",
       "parent_id": "group.timing",
       "part_kind": "service_assembly",
       "applicability": {
@@ -2755,9 +2756,10 @@
       "scope": "core",
       "name": "Timing idler",
       "quantity": 1,
-      "status": "represented",
+      "status": "partial",
       "mesh_keys": [
-        "timing_idler"
+        "timing_idler",
+        "timing_idler_inner_sleeve"
       ],
       "evidence": [
         {
@@ -2766,6 +2768,7 @@
           "claim": "component_presence"
         }
       ],
+      "mapping_note": "Estimated stationary inner sleeve and rotating outer roller; rolling elements, seals and OEM bearing dimensions not represented.",
       "parent_id": "group.timing",
       "part_kind": "component",
       "applicability": {
@@ -6140,9 +6143,10 @@
       "scope": "attached",
       "name": "Accessory tensioner roller",
       "quantity": 1,
-      "status": "represented",
+      "status": "partial",
       "mesh_keys": [
-        "accessory_tensioner_roller"
+        "accessory_tensioner_roller",
+        "accessory_tensioner_inner_sleeve"
       ],
       "evidence": [
         {
@@ -6151,6 +6155,7 @@
           "claim": "component_presence"
         }
       ],
+      "mapping_note": "Estimated stationary inner sleeve and rotating outer roller; rolling elements, seals and OEM bearing dimensions not represented.",
       "parent_id": "assembly.tensioner",
       "part_kind": "component",
       "applicability": {

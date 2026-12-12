@@ -806,11 +806,16 @@ def timing_layout():
     return layout(TD,CAM_Z)
 
 @cached_shape
+def roller_inner_sleeve(bore, width, wall):
+    """Estimated stationary bearing inner sleeve, not rolling elements."""
+    return cyl(bore+wall,width,axis='x').cut(cyl(bore,width+2,axis='x'))
+
+@cached_shape
 def timing_roller(radius):
     width=TD['sprocket_face_width']
     r=radius-TD['roller_radial_clearance']
     bore=TD['roller_bore_radius']
-    q=cyl(r,width,axis='x').cut(cyl(bore,width+2,axis='x'))
+    q=cyl(r,width,axis='x').cut(cyl(bore+1.5+.05,width+2,axis='x'))
     return pulley_face_recess(q,width,bore+2,r*.79,2.0)
 
 @cached_shape
@@ -885,6 +890,8 @@ def timing_shapes():
             'timing_cam_sprocket':timing_sprocket(TD['cam_teeth'],TD['cam_bore_radius']),
             'timing_tensioner':timing_roller(TD['tensioner_radius']),
             'timing_idler':timing_roller(TD['idler_radius']),
+            'timing_tensioner_inner_sleeve':roller_inner_sleeve(TD['roller_bore_radius'],TD['sprocket_face_width'],1.5),
+            'timing_idler_inner_sleeve':roller_inner_sleeve(TD['roller_bore_radius'],TD['sprocket_face_width'],1.5),
             'timing_water_pump':timing_pump(),
             'timing_belt':timing_belt()}
 
@@ -896,6 +903,8 @@ def timing_poses(deg):
                 ('timing_tensioner',4),('timing_idler',3),('timing_water_pump',1)]:
         phase,ratio=motion[k]
         yield k,k,(x,*centers[i]),phase+ratio*deg
+    for name,i in [('timing_tensioner_inner_sleeve',4),('timing_idler_inner_sleeve',3)]:
+        yield name,name,(x,*centers[i]),0
     yield 'timing_belt','timing_belt',(x,0,0),0
 
 LM=S['lubrication_model']
@@ -1958,7 +1967,7 @@ def accessory_tensioner_arm():
 @cached_shape
 def accessory_tensioner_roller():
     r=AM['tensioner_radius'];w=AM['tensioner_width'];bore=AM['tensioner_bore_radius']
-    q=cyl(r,w,axis='x').cut(cyl(bore,w+2,axis='x'))
+    q=cyl(r,w,axis='x').cut(cyl(bore+2.5+.05,w+2,axis='x'))
     return pulley_face_recess(q,w,bore+3,r*.79,2.0)
 
 def airbox_layout():
@@ -2260,7 +2269,8 @@ def accessory_unit_moving_shapes():
     return {'alternator_rotor':alternator_rotor(),
             'alternator_pulley':alternator_pulley(),
             'ac_compressor_pulley':ac_compressor_pulley(),
-            'accessory_tensioner_roller':accessory_tensioner_roller(),'tandem_pump_drive':tandem_pump_drive()}
+            'accessory_tensioner_roller':accessory_tensioner_roller(),
+            'accessory_tensioner_inner_sleeve':roller_inner_sleeve(AM['tensioner_bore_radius'],AM['tensioner_width'],2.5),'tandem_pump_drive':tandem_pump_drive()}
 
 def accessory_motion():
     ax,ay,az=AM['alternator_center']
@@ -2273,6 +2283,7 @@ def accessory_motion():
     roller_ratio=-(AM['damper_outer_radius']-d)/accessory_belt_layout().segments[6].radius
     return {'tandem_pump_drive':(tandem_drive_origin(),-.5),
             'accessory_tensioner_roller':((x,*AM['tensioner_yz']),roller_ratio),
+            'accessory_tensioner_inner_sleeve':((x,*AM['tensioner_yz']),0),
             'alternator_rotor':((ax,ay,az),-ra),
             'alternator_pulley':((x,ay,az),-ra),
             'ac_compressor_pulley':((x,cy,cz),-rc)}
@@ -2313,6 +2324,7 @@ def build():
     colors.update(valve_cover='#39434b',oil_filler_cap='#34383c',crankcase_breather_hose='#40464c')
     colors.update(tandem_pump_housing='#9ca5ad',tandem_pump_drive='#8498a9',fuel_filter_housing='#8d969e',fuel_supply_line='#d0bc8b',fuel_return_line='#6386a5')
     colors.update(air_filter_box='#353d45',air_filter_lid='#424b54',air_filter_element='#c9ad74',air_filter_to_turbo_duct='#39434b')
+    colors.update(timing_tensioner_inner_sleeve='#c4cbd1',timing_idler_inner_sleeve='#c4cbd1',accessory_tensioner_inner_sleeve='#c4cbd1')
     colors.update(accessory_tensioner_arm='#87939b',accessory_tensioner_roller='#9aa5ae',accessory_belt='#303438')
     colors.update(accessory_mount_bracket='#87939b',alternator_housing='#a3adb5',alternator_rotor='#a78b61',alternator_pulley='#77848d',ac_compressor_housing='#a3adb5',ac_compressor_pulley='#77848d')
     colors.update(accessory_crank_damper_hub='#89939b',accessory_crank_damper_ring='#68747f',accessory_crank_damper_elastomer='#303438')

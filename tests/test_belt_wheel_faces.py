@@ -24,3 +24,17 @@ def test_roller_front_relief_preserves_rear_and_rim():
     assert overlap(q,cyl(.3,.5,(-w/2+.6,14,0),'x'))<.001
     assert overlap(q,cyl(.3,.5,(w/2-.6,14,0),'x'))>.1
     assert overlap(q,cyl(.3,.5,(-w/2+.6,r-1,0),'x'))>.1
+
+
+def test_roller_inner_sleeves_have_clearance_and_fixed_phase():
+    from models.build import timing_shapes, timing_poses, accessory_motion, accessory_unit_moving_shapes
+    for roller in ('timing_tensioner','timing_idler'):
+        shapes=timing_shapes()
+        assert overlap(shapes[roller],shapes[roller+'_inner_sleeve'])<.001
+        for deg in (0,137,720):
+            poses={name:(loc,angle) for _,name,loc,angle in timing_poses(deg)}
+            assert poses[roller+'_inner_sleeve']==(poses[roller][0],0)
+    shapes=accessory_unit_moving_shapes()
+    assert overlap(shapes['accessory_tensioner_roller'],shapes['accessory_tensioner_inner_sleeve'])<.001
+    motion=accessory_motion()
+    assert motion['accessory_tensioner_inner_sleeve']==(motion['accessory_tensioner_roller'][0],0)
