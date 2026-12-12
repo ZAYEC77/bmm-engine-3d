@@ -80,3 +80,8 @@ CI run 47925792008 at aaea41c9 failed: nine test_cover_moving_clearance cases st
 
 ## Release checkpoint
 Functional baseline b5e45f7c084725935aad5ed3c8d6b3b75bc3c7fa, CI #81 (47927764224) completed/success: 312 tests in 273.05 s, 163 exported components, STEP/GLB/HTML smoke checks passed, 49 angles and zero pairs in assembled report. Owner verified deployed report and supplied dev.6 screenshot. See [validation-v0.13.md](validation-v0.13.md). Release changes documentation and viewer label only; exact release SHA CI and deployment pending.
+
+
+## v0.13.2 P2 / P3a checkpoint
+
+P2 validated at a4fe7f4a (CI run 49028965316): 738 tests passed, 49 sampled angles, zero colliding pairs, build/frontend/assemble success. P3a rounds the four longitudinal corners of the tandem pump housing with estimated R6 mm fillets before union with the unchanged head-side mounting flange and existing port cuts. Original body envelope, mounting plane, coupling cavity, port locations, fuel lines, component count and motion retained. Four corner regressions supplement the existing mount, port, STEP and collision tests. No measured OEM housing contour or hydraulic internals; P3a CI pending.

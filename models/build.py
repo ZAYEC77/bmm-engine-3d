@@ -2070,7 +2070,9 @@ def tandem_drive_origin():
 @cached_shape
 def tandem_pump_housing():
     x=tandem_mount_x();l=AM['tandem_length']
-    q=box(l,AM['tandem_width'],AM['tandem_height'],(x+l/2,0,CAM_Z))
+    # Estimated cast housing corner radii; preserve axial mounting planes,
+    # existing port axes and the integral head-side flange.
+    q=box(l,AM['tandem_width'],AM['tandem_height'],(x+l/2,0,CAM_Z)).edges('|X').fillet(6)
     # Integrated mounting flange contacts the existing head side walls.
     q=q.union(box(6,HM['head_width'],30,(x+3,0,HEAD_Z+70)))
     # Blind coaxial chamber clears the existing cam end and coupling.

@@ -55,3 +55,19 @@ def test_fuel_step_roundtrip(tmp_path,name):
         precise=lambda part:sum(s.Volume(tol=1e-7) for s in part.solids().vals())
         a,b=precise(q),precise(v)
     assert b==pytest.approx(a,rel=1e-6)
+
+
+@pytest.mark.parametrize("sy,sz",[(-1,-1),(-1,1),(1,-1),(1,1)])
+def test_tandem_housing_cast_corner_relief(sy,sz):
+    from models.build import box
+    q=tandem_fuel_shapes()['tandem_pump_housing']
+    x=tandem_mount_x()+AM['tandem_length']/2
+    y=AM['tandem_width']/2
+    z=AM['tandem_height']/2
+    def probe(dy,dz):
+        return box(.4,.4,.4,(x,sy*(y-dy),CAM_Z+sz*(z-dz)))
+    assert overlap(q,probe(.5,.5))<.001
+    assert overlap(q,probe(1,7))>.063
+    assert overlap(q,probe(7,1))>.063
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
