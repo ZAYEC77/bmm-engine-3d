@@ -1,5 +1,6 @@
 import math
 import unittest
+import pytest
 from models.build import VM, HM, pd_linkage, top_shapes, top_poses
 from models.collision_audit import placed, overlap
 
@@ -23,12 +24,14 @@ class TestPDLinkage(unittest.TestCase):
             self.assertGreater(max(heights)-min(heights),3)
             self.assertAlmostEqual(heights[0],heights[-1],places=8)
 
-    def test_actual_roller_clearance(self):
-        shapes=top_shapes()
-        for deg in range(0,720,30):
-            parts={name:placed(shapes[k],loc,angle) for k,name,loc,angle in top_poses(deg)}
-            for i in range(1,5):
-                with self.subTest(angle=deg,cylinder=i):
-                    for a,b in [('camshaft',f'rocker_roller_{i}'),('rocker_axis',f'rocker_{i}'),
-                                (f'rocker_{i}',f'rocker_roller_{i}'),(f'rocker_{i}',f'plunger_{i}')]:
-                        self.assertLessEqual(overlap(parts[a],parts[b]),.001)
+@pytest.fixture(scope='module')
+def pd_shapes():
+    return top_shapes()
+
+@pytest.mark.parametrize('deg',range(0,720,30))
+def test_actual_roller_clearance(deg,pd_shapes):
+    parts={name:placed(pd_shapes[k],loc,angle) for k,name,loc,angle in top_poses(deg)}
+    for i in range(1,5):
+        for a,b in [('camshaft',f'rocker_roller_{i}'),('rocker_axis',f'rocker_{i}'),
+                    (f'rocker_{i}',f'rocker_roller_{i}'),(f'rocker_{i}',f'plunger_{i}')]:
+            assert overlap(parts[a],parts[b])<=.001,(deg,i,a,b)

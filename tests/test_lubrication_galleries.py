@@ -5,16 +5,18 @@ from models.build import (LM,D,HEAD_Z,block,cylinder_head,head_gasket,
     filter_return_void,pump_discharge_void,oil_pickup_tube,lubrication_shapes)
 from models.collision_audit import overlap,volume,prepare,moving
 
-def test_physical_gallery_void_continuity():
-    for generator,voids in ((block,gallery_block_voids()),
-                            (cylinder_head,gallery_head_voids())):
-        original,modified=generator(False),generator()
-        assert modified.val().isValid()
-        assert len(modified.solids().vals())==1
-        assert volume(modified)<volume(original)
-        for q in voids:
-            assert overlap(original,q)>1
-            assert overlap(modified,q)<=.001
+@pytest.mark.parametrize('generator,void_generator',[
+    (block,gallery_block_voids),(cylinder_head,gallery_head_voids)])
+def test_physical_gallery_void_continuity(generator,void_generator):
+    original,modified=generator(False),generator()
+    assert modified.val().isValid()
+    assert len(modified.solids().vals())==1
+    assert volume(modified)<volume(original)
+    for q in void_generator():
+        assert overlap(original,q)>1
+        assert overlap(modified,q)<=.001
+
+def test_gallery_route_connectivity():
     routes=gallery_block_voids()
     for i in (0,3):
         assert overlap(routes[i],routes[i+1])>0

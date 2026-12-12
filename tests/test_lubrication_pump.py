@@ -37,14 +37,17 @@ def test_pump_solids_and_mount_clearance():
     for q in (housing,cover):
         assert overlap(q,oil_sump())<=.001
 
-def test_pump_gear_clearance():
-    housing,cover=oil_pump_housing(),oil_pump_cover()
-    shapes=pump_shapes()
-    # Finer than the main audit to exercise intermediate tooth phases.
-    for deg in range(0,31):
-        gears=[placed(shapes[k],loc,angle) for k,name,loc,angle in list(pump_poses(deg))[:2]]
-        assert overlap(*gears)<=.001
-        for q in gears:
-            assert overlap(q,housing)<=.001
-            assert overlap(q,cover)<=.001
-            assert overlap(q,oil_sump())<=.001
+@pytest.fixture(scope='module')
+def pump_clearance_shapes():
+    return oil_pump_housing(),oil_pump_cover(),pump_shapes(),oil_sump()
+
+# Finer than the main audit to exercise intermediate tooth phases.
+@pytest.mark.parametrize('deg',range(0,31))
+def test_pump_gear_clearance(deg,pump_clearance_shapes):
+    housing,cover,shapes,sump=pump_clearance_shapes
+    gears=[placed(shapes[k],loc,angle) for k,name,loc,angle in list(pump_poses(deg))[:2]]
+    assert overlap(*gears)<=.001
+    for q in gears:
+        assert overlap(q,housing)<=.001
+        assert overlap(q,cover)<=.001
+        assert overlap(q,sump)<=.001
