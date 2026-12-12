@@ -1,3 +1,21 @@
 # CI result cache
 
-Hosted runners remain ephemeral. Reuse generated CAD exports and collision shard JSON via exact-key GitHub Actions caches, not a live CAD process. Keys include tracked non-documentation contents, full installed package versions, Python/platform, job parameters and cache schema. No restore prefix. Only pushes to main save result caches; PRs can restore matching trusted main caches, not write them. Export verification and final shard coverage validation always run. Cache misses perform complete calculations. Changes to any non-documentation tracked input except `viewer/template.html` invalidate all results. The HTML template is rendered from the cached or freshly built geometry JSON on every build; HTML is not cached. The geometry cache schema is v3; partial per-component caching is intentionally deferred. GitHub cache eviction and runner image changes can cause misses. Tests run every time using two pytest-xdist workers and file-level scheduling; compare actual wall time before increasing workers. Assemble no longer installs CAD dependencies because angular partitioning is dependency-free. Existing per-run CAD worker initialization remains unchanged. No geometry changes or reduced sampling. Cache results are not yet benchmarked.
+Result caches use exact keys, with no restore prefix. Only trusted main pushes
+save them. Export verification and final shard coverage checks still run; misses
+perform complete calculations.
+
+Fingerprint v2 has geometry, export, collision, frontend and environment domains.
+The workflow consumes export (CAD cache v4) and collision (shard cache v2).
+Geometry and kinematics remain coupled in models/build.py and specs/bmm.json;
+both are included in every computational fingerprint. Audit-specific modules
+invalidate collision only; viewer template and renderer invalidate frontend only.
+Known verification scripts and tests are not production inputs and still execute
+under full validation. Unknown tracked inputs and workflow changes invalidate all
+computational domains. All domains include installed package versions, Python,
+platform, libc and runner image. Missing or symlinked included inputs fail closed.
+Old result cache keys are intentionally incompatible. BREP and intersection
+caches retain their existing independent namespaces.
+
+Frontend HTML is always rendered separately; it is not a cached export.
+No physical sampling, thresholds or pair coverage are changed. The first run
+after migration may miss the new result keys. Runtime gains require measurement.
