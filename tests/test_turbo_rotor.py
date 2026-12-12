@@ -121,3 +121,20 @@ def test_turbine_neck_outer_transition(sx,sz):
     assert overlap(q,_rear_side(turbine_neck(True)))<=.001
     assert q.val().isValid()
     assert len(q.solids().vals())==1
+
+
+@pytest.mark.parametrize("side", (-1,1))
+def test_compressor_outer_rim(side):
+    from models.build import box
+    x=TM['turbo_compressor_x']
+    h=TM['turbo_compressor_length']/2
+    r=TM['turbo_compressor_radius']
+    q=turbo_fixed_shapes()['turbo_compressor_housing']
+    corner=turbo_world(box(.2,.2,.2,(x+side*(h-.15),r-.15,0)))
+    land=turbo_world(box(.2,.2,.2,(x+side*(h-.15),r-1.5,0)))
+    assert overlap(q,corner)<=.001
+    assert overlap(q,land)==pytest.approx(volume(land),rel=1e-6)
+    for void in compressor_voids():
+        assert overlap(q,turbo_world(void))<=.001
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1

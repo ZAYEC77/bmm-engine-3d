@@ -1211,7 +1211,7 @@ def compressor_voids():
 @cached_shape
 def turbo_compressor_housing():
     x=TM['turbo_compressor_x']
-    q=cyl(TM['turbo_compressor_radius'],TM['turbo_compressor_length'],(x,0,0),'x')
+    q=cyl(TM['turbo_compressor_radius'],TM['turbo_compressor_length'],(x,0,0),'x').edges('%CIRCLE').fillet(1)
     # Planar outlet transition avoids perpendicular cylinder intersection curves.
     q=q.union(box(*TM['turbo_compressor_outlet_outer'],(x,-46,0)))
     for void in compressor_voids(): q=q.cut(void)

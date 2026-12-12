@@ -141,3 +141,8 @@ dev.6d.2 validated at 6ebe19c9 (PR CI #173: 429 tests, 49 angles, zero colliding
 
 
 dev.7a.1 validated at 7c189f54 (PR CI #175: 431 tests, 49 angles, zero colliding pairs, build, frontend, both equivalence jobs and assemble success). dev.7a.2 rounds the four longitudinal outer corners of the existing 28 x 55 x 20 mm collector-to-turbine neck with estimated R2 mm fillets parallel to Y. The inner 20 x 47 x 10 mm passage, offset and all interface dimensions are unchanged. Four regressions probe the rounded outer primitive and retained lands, verify the full inner tool stays within the outer primitive and the assembled passage is empty; check single solid validity. Existing full gas void and rotor clearance checks retained. This is a subtractive external transition refinement, not a measured OEM volute or a CFD/thermal validation. Expected 435 tests; PR CI pending.
+
+
+Owner authorized batching dev.7b through dev.8 without waiting for intermediate CI. CI workflows, acceptance thresholds and final merge gate remain intact. Last confirmed validation is dev.7a.1 / CI #175; all subsequent CAD revisions require combined final validation.
+
+dev.7b rounds the two axial compressor housing cylinder rims with estimated R1 fillets before union with the unchanged square outlet and before passage cuts. Retains CHRA and inlet planar contact cores, outlet transition footprint, cavity and rotor geometry. Two regression cases verify removed outer corners, preserved lands, open voids and valid single solid. No measured OEM compressor volute. Validation deferred.
