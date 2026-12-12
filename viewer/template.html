@@ -35,6 +35,27 @@ function bindOpacity(id,apply){
  refresh();
 }
 // END opacity controls
+// BEGIN viewer persistence
+const viewerStorageKey='bmm-engine-3d:viewer:v1';
+function readViewerState(){
+ try{const value=JSON.parse(window.localStorage.getItem(viewerStorageKey));return value&&typeof value==='object'&&!Array.isArray(value)?value:{};}catch{return {};}
+}
+function validCameraState(value){
+ const vector=v=>Array.isArray(v)&&v.length===3&&v.every(n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1e6);
+ return !!value&&vector(value.position)&&vector(value.target)&&Math.hypot(...value.position.map((n,i)=>n-value.target[i]))>1;
+}
+function restoreVisibility(inputs,state){
+ for(const el of inputs){
+  const value=state?.[el.id];
+  if(el.type==='checkbox'){if(typeof value==='boolean')el.checked=value;}
+  else if(el.tagName==='SELECT'){if([...el.options].some(o=>o.value===value))el.value=value;}
+  else if(typeof value==='number'&&Number.isFinite(value)&&value>=Number(el.min)&&value<=Number(el.max))el.value=String(value);
+ }
+}
+function captureVisibility(inputs){
+ return Object.fromEntries([...inputs].map(el=>[el.id,el.type==='checkbox'?el.checked:el.tagName==='SELECT'?el.value:Number(el.value)]));
+}
+// END viewer persistence
 function setDrawer(open){if(open)setCatalogDrawer(false);$('settingsDrawer').hidden=!open;$('settingsToggle').setAttribute('aria-expanded',String(open))}
 function setCatalogDrawer(open){if(!open&&document.getElementById('catalogIsolate'))restoreCatalogIsolation();if(open){$('settingsDrawer').hidden=true;$('settingsToggle').setAttribute('aria-expanded','false')}$('catalogDrawer').hidden=!open;$('catalogToggle').setAttribute('aria-expanded',String(open))}
 $('catalogToggle').onclick=()=>{setCatalogDrawer($('catalogDrawer').hidden);if(!$('catalogDrawer').hidden)$('catalogSearch').focus()};
@@ -603,6 +624,39 @@ renderer.domElement.addEventListener('webglcontextlost',()=>{
  $('status').textContent='Відновлення 3D…';
 });
 renderer.domElement.addEventListener('webglcontextrestored',()=>{firstFrame=true});
+// Restore only after all component handlers and meshes are ready.
+const visibilityInputs=$('settingsDrawer').querySelectorAll('select,input[type=checkbox],input[id$=Opacity]');
+const savedViewer=readViewerState();
+restoreVisibility(visibilityInputs,savedViewer.visibility);
+for(const el of visibilityInputs)el.dispatchEvent(new Event('change'));
+for(const el of visibilityInputs)if(el.type==='range')el.dispatchEvent(new Event('input'));
+const savedCamera=savedViewer.camera;
+if(validCameraState(savedCamera)){
+ const mode=[...$('layoutView').options].some(o=>o.value===savedCamera.mode)?savedCamera.mode:'default';
+ $('layoutView').value=mode;
+ $('layoutView').onchange();
+ camera.position.set(...savedCamera.position);
+ controls.target.set(...savedCamera.target);
+ camera.lookAt(controls.target);
+ if(controls.enabled)controls.update();
+}
+let saveTimer=null;
+function saveViewerState(){
+ if(saveTimer!==null){clearTimeout(saveTimer);saveTimer=null;}
+ try{window.localStorage.setItem(viewerStorageKey,JSON.stringify({
+  visibility:captureVisibility(visibilityInputs),
+  camera:{mode:$('layoutView').value,position:camera.position.toArray(),target:controls.target.toArray()}
+ }));}catch{/* Storage may be unavailable; the viewer remains usable. */}
+}
+function scheduleViewerSave(){
+ if(saveTimer!==null)clearTimeout(saveTimer);
+ saveTimer=setTimeout(saveViewerState,200);
+}
+for(const el of visibilityInputs){el.addEventListener('input',scheduleViewerSave);el.addEventListener('change',scheduleViewerSave);}
+controls.addEventListener('change',scheduleViewerSave);
+for(const id of ['reset','chargeCamera'])$(id).addEventListener('click',scheduleViewerSave);
+$('layoutView').addEventListener('change',scheduleViewerSave);
+window.addEventListener('pagehide',saveViewerState);
 frame(performance.now());
 }
 startViewer().catch(error=>{
