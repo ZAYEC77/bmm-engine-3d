@@ -77,7 +77,7 @@ const casting={userData:{catalogKey:'exhaust_manifold_turbine_housing'}};
 assert.ok(catalogPartMatchesMesh(byId('air_exhaust.001'),casting));
 assert.ok(catalogPartMatchesMesh(byId('air_exhaust.002'),casting));
 """
-        subprocess.run([node, "-e", helper + "\nconst parts=" + json.dumps(parts) + ";\n" + checks], check=True)
+        subprocess.run([node, "-"], input=helper + "\nconst parts=" + json.dumps(parts) + ";\n" + checks, text=True, check=True)
 
     def test_viewer_module_syntax(self):
         import shutil
