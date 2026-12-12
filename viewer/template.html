@@ -280,9 +280,9 @@ function addRotationIndex(wheel){
 for(const wheel of Object.values(timingWheels))addRotationIndex(wheel);
 addRotationIndex(accessoryParts[1]);
 for(const [wheel] of unitMovers)if(wheel.userData.catalogKey!=='alternator_rotor')addRotationIndex(wheel);
-const fuelParts=['tandem_pump_housing','fuel_filter_housing','fuel_supply_line','fuel_return_line','tandem_pump_drive'].map(k=>add(k));
+const fuelParts=['tandem_pump_housing','fuel_filter_housing','fuel_supply_line','fuel_return_line','tandem_pump_drive','fuel_filter_lid','fuel_filter_element','fuel_filter_core'].map(k=>add(k));
 const tandemDrive=fuelParts[4];tandemDrive.position.set(s.head_model.head_length/2+8,0,cam.position.z);
-bindOpacity('fuelMode',()=>{const mode=$('fuelMode').value;for(const [i,m] of fuelParts.entries()){m.visible=mode!=='hide';m.material.transparent=mode==='ghost'&&i<2;m.material.opacity=m.material.transparent?ghostOpacity('fuelMode'):1;m.material.depthWrite=!m.material.transparent;}});
+bindOpacity('fuelMode',()=>{const mode=$('fuelMode').value;for(const [i,m] of fuelParts.entries()){m.visible=mode!=='hide';m.material.transparent=mode==='ghost'&&(i<2||m.userData.catalogKey==='fuel_filter_lid');m.material.opacity=m.material.transparent?ghostOpacity('fuelMode'):1;m.material.depthWrite=!m.material.transparent;}});
 const coverParts=['valve_cover','oil_filler_cap','crankcase_breather_hose'].map(k=>add(k));
 function coverVisibility(){const mode=$('coverMode').value;for(const [i,m] of coverParts.entries()){m.visible=mode!=='hide';m.material.transparent=mode==='ghost'&&i===0;m.material.opacity=m.material.transparent?ghostOpacity('coverMode'):1;m.material.depthWrite=!m.material.transparent;}}
 bindOpacity('coverMode',coverVisibility);

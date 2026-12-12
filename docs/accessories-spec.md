@@ -91,3 +91,5 @@ P3b: estimated integral fuel and vacuum connection bosses defined by subtractive
 
 
 P3c: estimated pressed fuel filter canister profile with R2 lower rim and two subtractive circumferential reliefs, 3 mm wide and 0.6 mm deep. Nominal 3 mm wall retains 2.4 mm at reliefs; inner cavity, top seating plane, four port axes and outer bounding envelope retained. No new parts or measured OEM profile. Three new regression cases, existing fuel line interface and STEP tests retained. Validation deferred through P3e.
+
+P3d: split the filter at the original 3 mm lid underside and add estimated 120 mm high pleated cartridge (outer radius 42 mm, inner radius 15 mm, 48 pleats, depth 5 mm) and hollow core with 2 mm wall. Three new bodies, target 239 assembly instances. The core is part of the modeled service cartridge; no measured OEM internal dimensions, seals, end caps or hydraulic validation. Original four port positions and external envelope retained. Full validation deferred through P3e.

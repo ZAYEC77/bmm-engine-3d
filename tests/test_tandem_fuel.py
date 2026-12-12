@@ -25,22 +25,22 @@ def test_fuel_line_ports_and_lumens():
     for feed,name in [(True,'fuel_supply_line'),(False,'fuel_return_line')]:
         q=p[name]
         assert overlap(q,fuel_line_sweep(feed,AM['fuel_line_id']/2))<=.001
-        for v in (p['tandem_pump_housing'],p['fuel_filter_housing']):
+        for v in (p['tandem_pump_housing'],p['fuel_filter_lid']):
             assert overlap(q,v)<=.001
             assert q.val().distance(v.val())==pytest.approx(0,abs=1e-6)
         start,end=fuel_line_points(feed)[0],fuel_line_points(feed)[-1]
         assert overlap(p['tandem_pump_housing'],cyl(2.9,4,start,'x'))<=.001
-        assert overlap(p['fuel_filter_housing'],cyl(2.9,4,end))<=.001
+        assert overlap(p['fuel_filter_lid'],cyl(2.9,4,end))<=.001
     assert overlap(p['fuel_supply_line'],p['fuel_return_line'])<=.001
 
 def test_fuel_packaging_and_bom():
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0))==236
+    assert len(fixed)+len(moving(templates,shaft,0))==239
     for name,q in tandem_fuel_shapes().items():
         for other,v in {**charge_shapes(),**intake_shapes(),**air_filter_shapes()}.items():
             assert overlap(q,v)<=.001,(name,other)
 
-@pytest.mark.parametrize('name',['tandem_pump_housing','tandem_pump_drive','fuel_filter_housing','fuel_supply_line','fuel_return_line'])
+@pytest.mark.parametrize('name',['tandem_pump_housing','tandem_pump_drive','fuel_filter_housing','fuel_filter_lid','fuel_filter_element','fuel_filter_core','fuel_supply_line','fuel_return_line'])
 def test_fuel_step_roundtrip(tmp_path,name):
     q={**tandem_fuel_shapes(),'tandem_pump_drive':tandem_pump_drive()}[name]
     assert q.val().isValid(),name
@@ -122,3 +122,22 @@ def test_fuel_filter_lower_rim_preserves_bottom_and_wall():
     assert overlap(q,cyl(.1,.2,(x+r-2.5,y,bottom+.2)))>.006
     assert overlap(q,cyl(.1,.2,(x+r-.2,y,bottom+3)))>.006
     assert overlap(q,cyl(.1,.2,(x,y,bottom+1)))>.006
+
+
+def test_fuel_filter_separate_components():
+    from models.build import fuel_filter_center
+    p=tandem_fuel_shapes()
+    names=('fuel_filter_housing','fuel_filter_lid','fuel_filter_element','fuel_filter_core')
+    for i,name in enumerate(names):
+        for other in names[i+1:]:
+            assert overlap(p[name],p[other])<=.001,(name,other)
+    assert p[names[0]].val().distance(p[names[1]].val())==pytest.approx(0,abs=1e-6)
+    assert p[names[2]].val().distance(p[names[3]].val())==pytest.approx(0,abs=1e-6)
+    x,y,z=fuel_filter_center()
+    h=AM['fuel_filter_element_height']
+    r=AM['fuel_filter_element_inner_radius']
+    assert overlap(p['fuel_filter_core'],cyl(r-2,h+2,(x,y,z)))<=.001
+    assert overlap(p['fuel_filter_element'],cyl(r,h+2,(x,y,z)))<=.001
+    for dx in (0,22):
+        for side in (-1,1):
+            assert overlap(p['fuel_filter_lid'],cyl(2.9,8,(x+dx,y+side*AM['tandem_fuel_port_y'],AM['fuel_filter_top'])))<=.001

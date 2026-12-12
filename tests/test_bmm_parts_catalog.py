@@ -304,3 +304,10 @@ def test_refinement_catalog_mapping_scope():
     assert parts["air_exhaust.022"]["status"] == "partial"
     assert "not a functional N18" in parts["air_exhaust.022"]["mapping_note"]
     assert parts["air_exhaust.023"]["status"] == "partial"
+
+
+def test_fuel_filter_cartridge_mapping():
+    parts={p["id"]:p for p in json.loads((ROOT/"specs/bmm-parts.json").read_text())["parts"]}
+    assert parts["remote.015"]["mesh_keys"]==["fuel_filter_element","fuel_filter_core"]
+    assert parts["remote.016"]["mesh_keys"]==["fuel_filter_lid"]
+    assert parts["remote.016"]["status"]=="partial"

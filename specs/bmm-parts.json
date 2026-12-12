@@ -1422,7 +1422,9 @@
       "name": "Valve spring retainers",
       "quantity": 8,
       "status": "partial",
-      "mesh_keys": ["valve_spring_retainer"],
+      "mesh_keys": [
+        "valve_spring_retainer"
+      ],
       "mapping_note": "Estimated upper disc with tapered keeper socket; OEM dimensions unverified.",
       "evidence": [
         {
@@ -1455,7 +1457,10 @@
       "name": "Valve keepers",
       "quantity": 16,
       "status": "partial",
-      "mesh_keys": ["valve_keeper_pos", "valve_keeper_neg"],
+      "mesh_keys": [
+        "valve_keeper_pos",
+        "valve_keeper_neg"
+      ],
       "mapping_note": "Two estimated tapered collet halves with locating rib; OEM groove dimensions unverified.",
       "evidence": [
         {
@@ -1741,7 +1746,9 @@
       "name": "Inner valve springs",
       "quantity": 8,
       "status": "partial",
-      "mesh_keys": ["valve_spring_inner"],
+      "mesh_keys": [
+        "valve_spring_inner"
+      ],
       "mapping_note": "Estimated concentric opposite-hand spring with progressive ends; OEM dimensions unverified.",
       "evidence": [
         {
@@ -6715,14 +6722,18 @@
       "scope": "vehicle",
       "name": "Fuel filter element",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "fuel_filter_element",
+        "fuel_filter_core"
+      ],
       "parent_id": "assembly.fuel_supply",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated pleated cartridge and integrated hollow support tube; no verified media, end seals or filtration performance."
     },
     {
       "id": "remote.016",
@@ -6731,14 +6742,17 @@
       "name": "Fuel filter lid and seal",
       "quantity": null,
       "quantity_note": "1 set",
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "fuel_filter_lid"
+      ],
       "parent_id": "assembly.fuel_supply",
       "part_kind": "component_family",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "unresolved"
+      "quantity_basis": "unresolved",
+      "mapping_note": "Separate schematic lid with four existing port bores; seal not represented."
     },
     {
       "id": "remote.017",

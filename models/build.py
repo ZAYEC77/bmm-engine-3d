@@ -2115,12 +2115,42 @@ def fuel_filter_housing():
         groove=cq.Workplane('XZ').polyline(profile).close().revolve(360,(0,0),(0,1))
         q=q.cut(groove.translate((x,y,z)))
     q=q.cut(cyl(r-t,h-2*t,(x,y,z)))
+    # Split at the underside of the original lid; retain the open canister.
+    return q.cut(cyl(r+1,t+1,(x,y,z+h/2-t/2+.5)))
+
+@cached_shape
+def fuel_filter_lid():
+    x,y,z=fuel_filter_center()
+    t=AM['fuel_filter_wall'];r=AM['fuel_filter_diameter']/2
+    q=cyl(r,t,(x,y,AM['fuel_filter_top']-t/2))
     # Two upper pump connections and two open vehicle-side interfaces.
     for dx in (0,22):
         for side in (-1,1):
             q=q.cut(cyl(AM['fuel_line_id']/2,2*t+2,
                 (x+dx,y+side*AM['tandem_fuel_port_y'],AM['fuel_filter_top']-t/2)))
     return q
+
+@cached_shape
+def fuel_filter_element():
+    """Estimated pleated cartridge envelope, not porous-media geometry."""
+    x,y,z=fuel_filter_center()
+    h=AM['fuel_filter_element_height'];r=AM['fuel_filter_element_radius']
+    ri=AM['fuel_filter_element_inner_radius'];n=AM['fuel_filter_pleats']
+    points=[]
+    for j in range(2*n):
+        a=math.pi*j/n
+        rr=r if j%2==0 else r-AM['fuel_filter_pleat_depth']
+        points.append((rr*math.cos(a),rr*math.sin(a)))
+    q=cq.Workplane('XY').polyline(points).close().extrude(h).translate((x,y,z-h/2))
+    return q.cut(cyl(ri,h+2,(x,y,z)))
+
+@cached_shape
+def fuel_filter_core():
+    """Schematic hollow support tube integrated into the service cartridge."""
+    x,y,z=fuel_filter_center()
+    h=AM['fuel_filter_element_height']
+    r=AM['fuel_filter_element_inner_radius']
+    return cyl(r,h,(x,y,z)).cut(cyl(r-2,h+2,(x,y,z)))
 
 def fuel_line_points(feed):
     side=1 if feed else -1
@@ -2144,6 +2174,8 @@ def fuel_line(feed):
 def tandem_fuel_shapes():
     return {'tandem_pump_housing':tandem_pump_housing(),
             'fuel_filter_housing':fuel_filter_housing(),
+            'fuel_filter_lid':fuel_filter_lid(),'fuel_filter_element':fuel_filter_element(),
+            'fuel_filter_core':fuel_filter_core(),
             'fuel_supply_line':fuel_line(True),'fuel_return_line':fuel_line(False)}
 
 def cover_roof_z():
@@ -2350,7 +2382,7 @@ def build():
     shapes.update(accessory_fixed_shapes())
     shapes.update(accessory_unit_moving_shapes())
     colors.update(valve_cover='#39434b',oil_filler_cap='#34383c',crankcase_breather_hose='#40464c')
-    colors.update(tandem_pump_housing='#9ca5ad',tandem_pump_drive='#8498a9',fuel_filter_housing='#8d969e',fuel_supply_line='#d0bc8b',fuel_return_line='#6386a5')
+    colors.update(tandem_pump_housing='#9ca5ad',tandem_pump_drive='#8498a9',fuel_filter_housing='#8d969e',fuel_filter_lid='#aab4bd',fuel_filter_element='#c6a65e',fuel_filter_core='#697781',fuel_supply_line='#d0bc8b',fuel_return_line='#6386a5')
     colors.update(air_filter_box='#353d45',air_filter_lid='#424b54',air_filter_element='#c9ad74',air_filter_to_turbo_duct='#39434b')
     colors.update(timing_tensioner_inner_sleeve='#c4cbd1',timing_idler_inner_sleeve='#c4cbd1',accessory_tensioner_inner_sleeve='#c4cbd1')
     colors.update(accessory_tensioner_arm='#87939b',accessory_tensioner_roller='#9aa5ae',accessory_belt='#303438')
