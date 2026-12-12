@@ -201,6 +201,21 @@ const ar=(am.damper_outer_radius-am.damper_groove_depth/2)/(am.alternator_pulley
 const tr=-(am.damper_outer_radius-am.damper_groove_depth/2)/(am.tensioner_radius-am.belt_outer_offset+am.tensioner_back_clearance);
 const unitMovers=[['accessory_tensioner_roller',[am.damper_x,...am.tensioner_yz],tr],['alternator_rotor',am.alternator_center,ar],['alternator_pulley',[am.damper_x,...am.alternator_center.slice(1)],ar],['ac_compressor_pulley',[am.damper_x,...am.ac_center.slice(1)],cr]].map(([k,pos,ratio])=>{const m=add(k);m.position.set(...pos);return [m,ratio]});
 $('accessories').onchange=()=>{for(const m of [...accessoryParts,...unitFixed,...unitMovers.map(x=>x[0])])m.visible=$('accessories').checked;};
+// One viewer-only rotation index per belt wheel, on the timing-side face.
+const rotationIndexMaterial=new THREE.MeshBasicMaterial({color:0xf04432});
+function addRotationIndex(wheel){
+ const g=wheel.geometry;g.computeBoundingBox();
+ const b=g.boundingBox,r=Math.min(b.max.y-b.min.y,b.max.z-b.min.z)/2;
+ const length=r*.36,width=Math.max(.8,r*.065);
+ const mark=new THREE.Mesh(new THREE.PlaneGeometry(width,length),rotationIndexMaterial);
+ // Plane local Y is radial +Y; its normal points toward timing-side -X.
+ mark.rotation.y=-Math.PI/2;
+ mark.position.set(b.min.x-.12,r*.70,0);
+ wheel.add(mark);
+}
+for(const wheel of Object.values(timingWheels))addRotationIndex(wheel);
+addRotationIndex(accessoryParts[1]);
+for(const [wheel] of unitMovers)if(wheel.userData.catalogKey!=='alternator_rotor')addRotationIndex(wheel);
 const fuelParts=['tandem_pump_housing','fuel_filter_housing','fuel_supply_line','fuel_return_line','tandem_pump_drive'].map(k=>add(k));
 const tandemDrive=fuelParts[4];tandemDrive.position.set(s.head_model.head_length/2+8,0,cam.position.z);
 $('fuelMode').onchange=()=>{const mode=$('fuelMode').value;for(const [i,m] of fuelParts.entries()){m.visible=mode!=='hide';m.material.transparent=mode==='ghost'&&i<2;m.material.opacity=m.material.transparent?.18:1;m.material.depthWrite=!m.material.transparent;}};
