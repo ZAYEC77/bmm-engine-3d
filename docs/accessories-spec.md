@@ -85,3 +85,6 @@ Functional baseline b5e45f7c084725935aad5ed3c8d6b3b75bc3c7fa, CI #81 (4792776422
 ## v0.13.2 P2 / P3a checkpoint
 
 P2 validated at a4fe7f4a (CI run 49028965316): 738 tests passed, 49 sampled angles, zero colliding pairs, build/frontend/assemble success. P3a rounds the four longitudinal corners of the tandem pump housing with estimated R6 mm fillets before union with the unchanged head-side mounting flange and existing port cuts. Original body envelope, mounting plane, coupling cavity, port locations, fuel lines, component count and motion retained. Four corner regressions supplement the existing mount, port, STEP and collision tests. No measured OEM housing contour or hydraulic internals; P3a CI pending.
+
+
+P3b: estimated integral fuel and vacuum connection bosses defined by subtractive annular reliefs, 2 mm deep (fuel radii 6/9 mm, vacuum radii 8/12 mm). Existing port bores, blind depth, axial mating plane and OD10 fuel line contact lands retained; no additional hardware or verified thread/barb geometry. Three added port regressions; existing line-contact and lumen checks unchanged. Owner authorized batching P3b through P3e without waiting for intermediate CI; final full validation required. No local CAD execution.

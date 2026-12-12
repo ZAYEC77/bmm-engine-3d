@@ -2082,8 +2082,15 @@ def tandem_pump_housing():
         y=side*AM['tandem_fuel_port_y']
         z=CAM_Z+AM['tandem_fuel_port_z_offset']
         q=q.cut(cyl(AM['tandem_fuel_port_radius'],17,(x+l-7.5,y,z),'x'))
+        # Estimated annular recess around an integral port boss. Keep the
+        # original pipe seating plane and the complete OD10 contact land.
+        recess=cyl(9,3,(x+l-.5,y,z),'x').cut(cyl(6,5,(x+l-.5,y,z),'x'))
+        q=q.cut(recess)
     q=q.cut(cyl(AM['tandem_vacuum_port_radius'],17,(x+l-7.5,0,CAM_Z+30),'x'))
-    return q
+    # Vacuum connection has its own wider integral boss, not a modeled hose.
+    recess=cyl(12,3,(x+l-.5,0,CAM_Z+30),'x').cut(
+        cyl(8,5,(x+l-.5,0,CAM_Z+30),'x'))
+    return q.cut(recess)
 
 @cached_shape
 def tandem_pump_drive():

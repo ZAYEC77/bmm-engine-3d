@@ -71,3 +71,25 @@ def test_tandem_housing_cast_corner_relief(sy,sz):
     assert overlap(q,probe(7,1))>.063
     assert q.val().isValid()
     assert len(q.solids().vals())==1
+
+
+@pytest.mark.parametrize("y,z,bore,boss,outer",[
+    (-AM['tandem_fuel_port_y'],CAM_Z+AM['tandem_fuel_port_z_offset'],
+     AM['tandem_fuel_port_radius'],6,9),
+    (AM['tandem_fuel_port_y'],CAM_Z+AM['tandem_fuel_port_z_offset'],
+     AM['tandem_fuel_port_radius'],6,9),
+    (0,CAM_Z+30,AM['tandem_vacuum_port_radius'],8,12),
+])
+def test_tandem_port_integral_boss(y,z,bore,boss,outer):
+    q=tandem_fuel_shapes()['tandem_pump_housing']
+    x=tandem_mount_x()+AM['tandem_length']
+    def probe(depth,r):
+        return cyl(.2,.2,(x-depth,y+r,z),'x')
+    assert overlap(q,probe(.5,0))<.001
+    assert overlap(q,probe(.5,(bore+boss)/2))>.024
+    assert overlap(q,probe(.5,(boss+outer)/2))<.001
+    assert overlap(q,probe(2.5,(boss+outer)/2))>.024
+    assert overlap(q,probe(.5,outer+1))>.024
+    assert overlap(q,cyl(bore-.1,14,(x-7,y,z),'x'))<.001
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
