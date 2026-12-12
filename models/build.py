@@ -478,26 +478,71 @@ def valve_cam_profile():
                        -h*math.cos(t)+dh*math.sin(t)))
     return points
 
+def valve_cam_wire():
+    """Use the sampled working flank and an exact circular base arc."""
+    base=VM['valve_cam_base_radius']; lift=VM['valve_lift']
+    half=math.radians(VM['valve_event_half_width']/2)
+    step=2*math.pi/VM['cam_profile_segments']
+    angles=[-half]+[j*step for j in range(-VM['cam_profile_segments']//2,
+                                          VM['cam_profile_segments']//2+1)
+                    if -half<j*step<half]+[half]
+    def point(t):
+        h=base+lift*(1+math.cos(math.pi*t/half))/2
+        dh=-lift*math.pi/(2*half)*math.sin(math.pi*t/half)
+        return h*math.sin(t)+dh*math.cos(t),-h*math.cos(t)+dh*math.sin(t)
+    points=[point(t) for t in angles]
+    return (cq.Workplane('YZ').moveTo(*points[0]).polyline(points[1:])
+            .threePointArc((0,base),points[0]).close())
+
 @cached_shape
 def camshaft():
-    q=cyl(VM['cam_base_radius'],HM['head_length']+16,axis='x')
+    radius=VM['cam_base_radius']; w=VM['cam_width']
     td=S['timing_drive_model']
-    q=q.union(cyl(td['cam_extension_radius'],td['cam_extension_length'],(td['cam_extension_x'],0,0),'x'))
+    # Axial pieces meet on planar faces instead of overlapping nearly
+    # coincident cylindrical and polygonal surfaces.
+    parts=[]
     for i,x in enumerate(XS):
         for kind,dx in [('intake',-HM['valve_x_offset']),('exhaust',HM['valve_x_offset']),('pd',0)]:
             center={'intake':450,'exhaust':270,'pd':0}[kind]
             phase=(center+VM['firing_offsets'][i])/2
             if kind=='pd':
-                e=VM['pd_eccentricity']
-                t=math.radians(phase)
-                lobe=cyl(VM['pd_lobe_radius'],VM['cam_width'],
-                         (x+dx,-e*math.sin(t),e*math.cos(t)),'x')
+                e=VM['pd_eccentricity']; t=math.radians(phase)
+                lobe=(cq.Workplane('YZ').circle(VM['pd_lobe_radius']).extrude(w)
+                      .translate((x+dx-w/2,-e*math.sin(t),e*math.cos(t))))
             else:
-                w=VM['cam_width']
-                lobe=(cq.Workplane('YZ').polyline(valve_cam_profile()).close()
-                      .extrude(w).translate((-w/2,0,0))
+                lobe=(valve_cam_wire().extrude(w).translate((-w/2,0,0))
                       .rotate((0,0,0),(1,0,0),phase).translate((x+dx,0,0)))
-            q=q.union(lobe)
+            parts.append((x+dx,lobe,kind))
+    # Estimated microscopic shaft relief at PD shoulders only: no change
+    # to the eccentric working cylinders or journal nominal diameter.
+    relief=.001; land=.05
+    def journal(a,b):
+        return cq.Workplane('YZ').circle(radius).extrude(b-a).translate((a,0,0))
+    def taper(a,r1,r2):
+        return cq.Workplane('XY').newObject([cq.Solid.makeCone(
+            r1,r2,land,cq.Vector(a,0,0),cq.Vector(1,0,0))])
+    q=None
+    start=-(HM['head_length']+16)/2
+    # Current extension is coaxial, equal-radius and contiguous.
+    extension_start=td['cam_extension_x']-td['cam_extension_length']/2
+    if td['cam_extension_radius']==radius:
+        start=min(start,extension_start)
+    prev_pd=False
+    for x,lobe,kind in sorted(parts,key=lambda item:item[0]):
+        end=x-w/2; pd=kind=='pd'
+        a=start+land if prev_pd else start
+        b=end-land if pd else end
+        pieces=[]
+        if prev_pd: pieces.append(taper(start,radius-relief,radius))
+        pieces.append(journal(a,b))
+        if pd: pieces.append(taper(b,radius,radius-relief))
+        for piece in pieces+[lobe]:
+            q=piece if q is None else q.union(piece)
+        start=x+w/2; prev_pd=pd
+    q=q.union(journal(start,(HM['head_length']+16)/2))
+    if td['cam_extension_radius']!=radius:
+        q=q.union(cyl(td['cam_extension_radius'],td['cam_extension_length'],
+                      (td['cam_extension_x'],0,0),'x'))
     return q
 
 @cached_shape
@@ -2117,38 +2162,6 @@ def mesh(q):
     v,f=q.val().tessellate(.35,.15)
     return {'vertices':[[round(c,5) for c in a.toTuple()] for a in v], 'faces':[list(t) for t in f]}
 
-def camshaft_mesh(q):
-    """Tessellate the tangent lobe/shaft junctions without visible cracks.
-
-    Keep the original per-face vertices for sharp-edge shading. Weld a
-    temporary copy only to locate residual microscopic boundary holes.
-    """
-    from OCP.BRepTools import BRepTools
-    shape=q.val().copy()
-    BRepTools.Clean_s(shape.wrapped)
-    v,f=shape.tessellate(.01,.03)
-    vertices=[[round(c,5) for c in a.toTuple()] for a in v]
-    faces=[list(triangle) for triangle in f]
-    welded=trimesh.Trimesh(vertices=vertices,faces=faces,process=False)
-    welded.merge_vertices(digits_vertex=5)
-    count=len(welded.faces)
-    if not welded.is_watertight:
-        welded.fill_holes()
-    if not welded.is_watertight or not welded.is_winding_consistent:
-        raise ValueError('camshaft tessellation is not a closed oriented mesh')
-    # Never conceal a substantial CAD/export defect with a large patch.
-    patches=welded.vertices[welded.faces[count:]]
-    if len(patches):
-        if np.max(welded.area_faces[count:]) > .01 or np.max(
-            np.linalg.norm(patches-np.roll(patches,1,axis=1),axis=2)
-        ) > 1.0:
-            raise ValueError('camshaft tessellation repair exceeds micro-gap limit')
-        for triangle in patches:
-            start=len(vertices)
-            vertices.extend(triangle.tolist())
-            faces.append([start,start+1,start+2])
-    return {'vertices':vertices,'faces':faces}
-
 def build():
     (ROOT/'exports').mkdir(exist_ok=True)
     shapes={'block':block(),'crankshaft':crank(),'piston':piston(),'rod':rod(),'pin':piston_pin(),'main_cap':main_cap(),'main_shell_upper':main_shell(True),'main_shell_lower':main_shell(False),'rod_cap':rod_cap(),'rod_shell_upper':rod_shell(True),'rod_shell_lower':rod_shell(False)}
@@ -2199,7 +2212,7 @@ def build():
         assert q.val().isValid(),k
         cq.exporters.export(q,str(ROOT/'exports'/f'{k}.step'))
     ass=cq.Assembly(name='BMM_MVP'); scene=trimesh.Scene(); data={}
-    for k,q in shapes.items(): data[k]=camshaft_mesh(q) if k=='camshaft' else mesh(q)
+    for k,q in shapes.items(): data[k]=mesh(q)
     def add(k,name,loc=(0,0,0),angle=0,shape=None):
         color=colors[k]; rgb=[int(color[j:j+2],16) for j in (1,3,5)]
         ass.add(shapes[k] if shape is None else shape,name=name,loc=cq.Location(cq.Vector(*loc),cq.Vector(1,0,0),angle),color=cq.Color(*(c/255 for c in rgb)))

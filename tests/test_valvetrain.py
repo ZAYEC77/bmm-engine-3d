@@ -14,9 +14,9 @@ class TestValvetrain(unittest.TestCase):
 
     def test_camshaft_export_is_closed(self):
         import trimesh
-        from models.build import camshaft, camshaft_mesh
+        from models.build import camshaft, mesh as export_mesh
         shape=camshaft()
-        payload=camshaft_mesh(shape)
+        payload=export_mesh(shape)
         mesh=trimesh.Trimesh(vertices=payload['vertices'],faces=payload['faces'],process=False)
         mesh.merge_vertices(digits_vertex=5)
         self.assertTrue(mesh.is_watertight)
