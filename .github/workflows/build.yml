@@ -35,6 +35,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-cad
+        with:
+          local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
       - uses: ./.github/actions/restore-cad-bodies
       - name: Run complete pytest suite with resource telemetry
         run: |
@@ -59,6 +61,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-cad
+        with:
+          local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
       - uses: ./.github/actions/restore-cad-bodies
         id: cad-body-cache
       - name: Fingerprint inputs and installed environment
@@ -121,6 +125,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-cad
+        with:
+          local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
       - uses: ./.github/actions/restore-cad-bodies
         id: cad-body-cache
       - name: Fingerprint inputs and installed environment
@@ -185,6 +191,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-cad
+        with:
+          local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
       - name: Compute independent uncached reference sample
         env:
           SAMPLE: ${{ matrix.sample }}
@@ -203,6 +211,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-cad
+        with:
+          local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
       - run: python -m scripts.verify_sharded_audit --candidate-output sharded.json
       - uses: actions/upload-artifact@v4
         with:
@@ -218,6 +228,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-cad
+        with:
+          local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
       - run: python -m scripts.verify_incremental_audit --candidate-output incremental
       - uses: actions/upload-artifact@v4
         with:
@@ -233,6 +245,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-cad
+        with:
+          local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
       - uses: actions/download-artifact@v4
         with:
           pattern: equivalence-reference-*
