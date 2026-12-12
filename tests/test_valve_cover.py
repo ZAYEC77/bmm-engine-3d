@@ -37,7 +37,7 @@ def assembly():
 def test_cover_moving_clearance(deg,assembly):
     fixed,templates,shaft=assembly
     parts=moving(templates,shaft,deg)
-    assert len(fixed)+len(parts)==175
+    assert len(fixed)+len(parts)==193
     q=fixed['valve_cover']
     # Explicit positive clearance for both previously intersecting shafts.
     for name in ('camshaft','rocker_axis'):

@@ -56,7 +56,7 @@ def test_accessory_tensioner_mount_and_clearance():
 def test_accessory_belt_pulley_clearance_and_bom():
     fixed,templates,shaft=prepare()
     parts=moving(templates,shaft,0)
-    assert len(fixed)+len(parts)==175
+    assert len(fixed)+len(parts)==193
     belt=fixed['accessory_belt']
     for name in ['accessory_crank_damper_ring','alternator_pulley','ac_compressor_pulley']:
         q=parts[name]

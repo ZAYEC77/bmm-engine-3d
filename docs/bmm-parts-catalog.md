@@ -15,7 +15,7 @@ The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering
 | Vehicle systems | 67 |
 | Total | 313 |
 
-Current: 77 represented, 21 partial, 215 unmapped; 94 distinct mesh keys. A shared mesh key can map to multiple inventory rows (e.g. intake/exhaust valves or the combined exhaust manifold/turbine casting). Do not sum these mappings to obtain physical instance counts. The 175-body assembly includes eight pin clips and four small-end bushes. See [pin joint](pin-joint.md).
+Current: 79 represented, 21 partial, 213 unmapped; 98 distinct mesh keys. A shared mesh key can map to multiple inventory rows (e.g. intake/exhaust valves or the combined exhaust manifold/turbine casting). Do not sum these mappings to obtain physical instance counts. The 193-body assembly includes ten main cap bolts, eight rod bolts, eight pin clips and four small-end bushes. See [pin joint](pin-joint.md).
 
 ## Data contract
 

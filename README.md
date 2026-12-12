@@ -1,4 +1,4 @@
-# BMM engine 3D — v0.13.2-dev.1
+# BMM engine 3D — v0.13.2-dev.2
 
 Parametric educational reconstruction of the VW EA188 2.0 TDI PD BMM engine (Škoda Octavia II). Not OEM CAD or a manufacturing drawing.
 
@@ -21,7 +21,7 @@ Open `viewer/index.html` in a WebGL browser after building. Three.js is loaded f
 
 ## Scope
 
-175 components including four hollow piston pins, eight retaining clips and four small-end bushes. Pin bore, extended bosses, bush and clip dimensions are estimates. See [pin joint](docs/pin-joint.md).
+193 components including ten main cap bolts, eight connecting rod bolts, four hollow piston pins, eight retaining clips and four small-end bushes. Bolt profiles, pin bore, extended bosses, bush and clip dimensions are estimates. See [pin joint](docs/pin-joint.md).
 
 Assembly overview: cranktrain, block, head and gasket, 12-lobe camshaft, eight valves/tappets/helical springs, four PD injector linkages and common rocker axis; six timing-drive bodies (22T crank and pump, 44T cam, two smooth rollers and a single 104-tooth belt). Sixteen lubrication bodies add the sump, seal, drain plug, pickup and strainer, schematic gear pump and chain drive, and cartridge filter assembly. Local oil galleries are voids in the existing block, gasket and head; a separate illustrative flow overlay distinguishes modeled local passages from conceptual links. Twenty turbo/air-system bodies add an integral exhaust manifold/turbine casting, CHRA, independently animated rotor, schematic VNT and actuator, intake/EGR, remote intercooler and ducts, turbo oil lines and support. Separate gas-flow overlay illustrates local passages and conceptual connections, not CFD. Twenty-four accessory bodies add the crank damper, alternator and AC compressor, common bracket, six-rib accessory belt and backside tensioner, remote air cleaner and MAF duct, cam-driven tandem pump, fuel filter housing and lines, valve cover, filler cap and crankcase breather. The timing belt is animated in material coordinates; accessory pulley rotation follows ideal signed pitch-radius ratios. The physical audit rebuilds the belt at 49 sampled crank angles including 720°. Sampled geometric interference audit; not a continuous clearance, stress, manufacturing or OEM tolerance validation. Not for machining or repair decisions.
 

@@ -311,8 +311,28 @@ def rod():
     return q.cut(cyl(ROD_HOUSING/2,40,axis='x')).cut(cyl(bush_radii()[1],40,(0,0,L),'x'))
 
 @cached_shape
+def cap_bolt(kind, side):
+    """Estimated flanged external-hex bolt in the local bearing frame."""
+    if kind not in ('main','rod') or side not in (-1,1):
+        raise ValueError('invalid cap bolt')
+    support=M if kind=='main' else RM
+    y=side*support['bolt_offset']
+    seat=-M['cap_depth'] if kind=='main' else -12
+    tip=22 if kind=='main' else 10
+    r=support['bolt_hole_diameter']/2-0.5
+    shank=cyl(r,tip-seat,(0,y,(tip+seat)/2))
+    flange=cyl(1.6*r,0.4*r,(0,y,seat-0.2*r))
+    head=(cq.Workplane('XY').polygon(6,3*r).extrude(r)
+          .translate((0,y,seat-1.4*r)))
+    return shank.union(flange).union(head)
+
+@cached_shape
 def rod_cap():
-    return rod_big_end(False)
+    q=rod_big_end(False)
+    # Spotfaces terminate at the underside of the existing rod bolt bosses.
+    for side in (-1,1):
+        q=q.cut(cyl(5,RM['big_end_radius'],(0,side*RM['bolt_offset'],-12-RM['big_end_radius']/2)))
+    return q
 
 @cached_shape
 def rod_shell(upper):
@@ -2101,6 +2121,10 @@ def build():
     (ROOT/'exports').mkdir(exist_ok=True)
     shapes={'block':block(),'crankshaft':crank(),'piston':piston(),'rod':rod(),'pin':piston_pin(),'main_cap':main_cap(),'main_shell_upper':main_shell(True),'main_shell_lower':main_shell(False),'rod_cap':rod_cap(),'rod_shell_upper':rod_shell(True),'rod_shell_lower':rod_shell(False)}
     colors={'block':'#59616b','crankshaft':'#748da5','piston':'#d5d9de','rod':'#a28b68','pin':'#75818d','main_cap':'#59616b','main_shell_upper':'#c2a773','main_shell_lower':'#c2a773','rod_cap':'#a28b68','rod_shell_upper':'#c2a773','rod_shell_lower':'#c2a773'}
+    shapes.update(main_bolt_neg=cap_bolt('main',-1),main_bolt_pos=cap_bolt('main',1),
+                  rod_bolt_neg=cap_bolt('rod',-1),rod_bolt_pos=cap_bolt('rod',1))
+    colors.update(main_bolt_neg='#87929e',main_bolt_pos='#87929e',
+                  rod_bolt_neg='#87929e',rod_bolt_pos='#87929e')
     shapes.update(pin_clip_neg=pin_clip(-1),pin_clip_pos=pin_clip(1),rod_bush=rod_bush())
     colors.update(pin_clip_neg='#536578',pin_clip_pos='#536578',rod_bush='#be9053')
     shapes.update(head_gasket=head_gasket(),cylinder_head=cylinder_head())
@@ -2154,11 +2178,11 @@ def build():
     add('block','block'); add('crankshaft','crankshaft')
     add('head_gasket','head_gasket'); add('cylinder_head','cylinder_head')
     for i,x in enumerate(MAIN_XS):
-        for k in ('main_cap','main_shell_upper','main_shell_lower'):
+        for k in ('main_cap','main_shell_upper','main_shell_lower','main_bolt_neg','main_bolt_pos'):
             add(k,f'{k}_{i+1}',(x,0,0))
     for i,x in enumerate(XS):
         y,z,pin,angle=pose(0,i)
-        for k in ('rod_cap','rod_shell_upper','rod_shell_lower','rod_bush'):
+        for k in ('rod_cap','rod_shell_upper','rod_shell_lower','rod_bush','rod_bolt_neg','rod_bolt_pos'):
             add(k,f'{k}_{i+1}',(x,y,z),angle)
         add('rod',f'rod_{i+1}',(x,y,z),angle); add('piston',f'piston_{i+1}',(x,0,pin)); add('pin',f'pin_{i+1}',(x,0,pin))
         for k in ('pin_clip_neg','pin_clip_pos'):

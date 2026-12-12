@@ -35,7 +35,7 @@ def test_fuel_line_ports_and_lumens():
 
 def test_fuel_packaging_and_bom():
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0))==175
+    assert len(fixed)+len(moving(templates,shaft,0))==193
     for name,q in tandem_fuel_shapes().items():
         for other,v in {**charge_shapes(),**intake_shapes(),**air_filter_shapes()}.items():
             assert overlap(q,v)<=.001,(name,other)

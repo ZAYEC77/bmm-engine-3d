@@ -692,8 +692,12 @@
       "scope": "core",
       "name": "Main bearing cap bolts",
       "quantity": 10,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "main_bolt_neg",
+        "main_bolt_pos"
+      ],
+      "mapping_note": "Estimated flanged hex head and plain shank in modeled main cap holes. Head style and thread engagement are unverified.",
       "parent_id": "assembly.crankshaft",
       "part_kind": "component",
       "applicability": {
@@ -707,8 +711,12 @@
       "scope": "core",
       "name": "Connecting rod bolts",
       "quantity": 8,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "rod_bolt_neg",
+        "rod_bolt_pos"
+      ],
+      "mapping_note": "Estimated flanged hex head and plain shank in modeled rod cap holes. Head style and thread engagement are unverified.",
       "parent_id": "assembly.connecting_rod",
       "part_kind": "component",
       "applicability": {
