@@ -1821,7 +1821,11 @@ def accessory_crank_damper_hub():
     # Four blind fastener-seat impressions, not through-holes or loose bolts.
     for i in range(4):
         a=math.pi/4+i*math.pi/2
-        q=q.cut(cyl(4.2,3,(-w/2+.5,25*math.cos(a),25*math.sin(a)),'x'))
+        y,z=25*math.cos(a),25*math.sin(a)
+        q=q.cut(cyl(4.2,3,(-w/2+.5,y,z),'x'))
+        # Estimated shallow counterbore for the fastener head seating face.
+        # Keep the original blind pocket depth and all mounting interfaces.
+        q=q.cut(cyl(6,2,(-w/2,y,z),'x'))
     return q
 
 @cached_shape

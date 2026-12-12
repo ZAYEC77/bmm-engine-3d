@@ -48,3 +48,18 @@ def test_inner_sleeve_chamfer_preserves_bore_and_rear_face():
     assert overlap(q,cyl(8.05,29,axis='x'))<.001
     assert overlap(q,cyl(.1,.1,(-13.45,9.45,0),'x'))<.001
     assert overlap(q,cyl(.1,.1,(13.35,9.0,0),'x'))>.001
+
+
+@pytest.mark.parametrize("i", range(4))
+def test_damper_fastener_counterbore_preserves_blind_seat(i):
+    import math
+    w=AM['damper_width']
+    a=math.pi/4+i*math.pi/2
+    y,z=25*math.cos(a),25*math.sin(a)
+    q=accessory_crank_damper_hub()
+    # Annular counterbore, underlying seating shoulder, blind pocket floor.
+    assert overlap(q,cyl(.25,.4,(-w/2+.5,y+5,z),'x'))<.001
+    assert overlap(q,cyl(.25,.4,(-w/2+1.5,y+5,z),'x'))>.07
+    assert overlap(q,cyl(.25,.4,(-w/2+1.5,y,z),'x'))<.001
+    assert overlap(q,cyl(.25,.4,(-w/2+2.5,y,z),'x'))>.07
+    assert overlap(q,cyl(.25,.4,(-w/2+.5,y+7,z),'x'))>.07
