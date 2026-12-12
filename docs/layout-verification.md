@@ -158,3 +158,6 @@ dev.8a–b adds final acceptance regressions for all eight refined solids (STEP 
 
 
 dev.8c synchronizes the existing catalog mapping notes with the eight refined CAD keys (ten inventory rows, unchanged quantities, evidence, hierarchy and mesh coverage). No new OEM claims. Added one catalog regression for refined mapping notes and explicit EGR limitations. Validation deferred.
+
+
+dev.8d records implementation completion and final acceptance checklist in docs/validation-v0.13.1.md. No final CI result claimed, no release tag or version promotion. Owner-authorized intermediate CI deferral ends here; next action is final combined validation, repair as needed, then owner review. v0.14 remains on hold.
