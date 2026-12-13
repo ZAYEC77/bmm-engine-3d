@@ -1650,10 +1650,11 @@ def _legacy_egr_valve_and_pipe():
     # The former lower inlet seats against the now-closed collector roof.
     # A lateral reduced-bore inlet feeds the chamber above that plane.
     side_z=a+TM['egr_return_inlet_height']
-    boss_end=x+TM['egr_return_boss_end_offset']
-    q=q.union(cyl(3, boss_end-x-8,( (boss_end+x+8)/2,y,side_z),'x'))
-    q=q.cut(cyl(TM['egr_return_inner'],boss_end-x-3,
-        ((boss_end+x+3)/2,y,side_z),'x'))
+    offset=TM['egr_return_boss_end_offset']
+    # Legacy -Y maps to physical +Y. Face away from the intake flap.
+    q=q.union(cyl(3,offset-8,(x,y-(offset+8)/2,side_z),'y'))
+    q=q.cut(cyl(TM['egr_return_inner'],offset-3,
+        (x,y-(offset+3)/2,side_z),'y'))
     # Restore all internal voids after the boss union; the union must not
     # refill the conical chamber or the axial passage.
     q=q.cut(chamber.translate((x,y,mid))).cut(egr_lumen(ri))
@@ -1758,12 +1759,13 @@ def egr_return_points():
     x,y,z=egr_cooler_center()
     start=(x+TM['egr_cooler_length']/2+TM['egr_gas_spigot_length'],y,z)
     p=egr_centerline().positionAt(0)
-    end=(p.x+TM['egr_return_boss_end_offset'],-p.y,p.z+TM['egr_return_inlet_height'])
-    # Approach the valve from +X through a reduced-bore local return.
-    # The external route is estimated and deliberately kept separate from
-    # the cooler coolant spigots.
+    end=(p.x,-p.y+TM['egr_return_boss_end_offset'],p.z+TM['egr_return_inlet_height'])
+    # Drop below the CHRA oil drain before traversing X, then rise on
+    # the firewall side of the collector and approach the valve along -Y.
     turn=TM['egr_return_turn_x']
-    return [start,(turn,y,z),(turn,end[1],z),(turn,end[1],end[2]),end]
+    low=z-TM['egr_return_drop']
+    return [start,(turn,y,z),(turn,y,low),(end[0],y,low),
+            (end[0],y,end[2]),end]
 
 def egr_return_wire():
     return rounded_oil_route(egr_return_points(),TM['egr_return_bend'])

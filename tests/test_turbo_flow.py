@@ -141,11 +141,12 @@ def test_egr_poppet_chamber_and_collar_flats(side):
     half=TM['egr_chamber_half_height']
     assert overlap(q,cyl(.2,.2,(x+rc-1,y,z)))<.001
     assert overlap(q,cyl(.2,.2,(x+rc+1,y,z)))>.024
-    # Check the tapered seat on the side opposite the lateral return bore.
-    # The +X lower seat is intentionally intersected by that inlet.
+    # Both X-side seat probes are now clear of the +Y inlet.
     assert overlap(q,cyl(.2,.2,(x-rc+1,y,z+side*(half+1.2))))>.024
-    assert overlap(q,box(.2,.2,.2,(x,y+side*15,z)))<.001
-    assert overlap(q,box(.2,.2,.2,(x,y+side*14,z)))>.007
+    assert overlap(q,cyl(.2,.2,(x+rc-1,y,z+side*(half+1.2))))>.024
+    # Sample the machined flats away from the new inlet axis.
+    assert overlap(q,box(.2,.2,.2,(x+4,y+side*15,z)))<.001
+    assert overlap(q,box(.2,.2,.2,(x+4,y+side*14,z)))>.007
     assert q.val().isValid()
     assert len(q.solids().vals())==1
 
@@ -306,10 +307,10 @@ def test_egr_lateral_inlet_preserves_open_bore_and_opposite_seat():
     p=egr_centerline().positionAt(0)
     x,y,z=p.x,-p.y,p.z+TM['egr_return_inlet_height']
     q=egr_valve_and_pipe()
-    end=x+TM['egr_return_boss_end_offset']
-    start=x+3
-    assert overlap(q,cyl(TM['egr_return_inner']-.1,end-start,( (start+end)/2,y,z),'x'))<=.001
-    assert overlap(q,cyl(.2,.2,(x-TM['egr_chamber_radius']+1,y,z)))>.024
+    end=y+TM['egr_return_boss_end_offset']
+    start=y+3
+    assert overlap(q,cyl(TM['egr_return_inner']-.1,end-start,(x,(start+end)/2,z),'y'))<=.001
+    assert overlap(q,cyl(.2,.2,(x,y-TM['egr_chamber_radius']+1,z)))>.024
 
 
 def test_egr_feed_and_turbo_oil_feed_envelopes_are_disjoint():
@@ -318,3 +319,12 @@ def test_egr_feed_and_turbo_oil_feed_envelopes_are_disjoint():
     # another pipe's lumen even if their solid material does not overlap.
     assert overlap(egr_feed_sweep(TM['egr_outer']),
                    turbo_oil_sweep(True,TM['turbo_oil_feed_od']/2))<=.001
+
+
+@pytest.mark.parametrize('name',['intake_flap_housing','intake_flap_disc','turbo_oil_return_line'])
+def test_egr_return_clearance_regression(name):
+    from models.build import egr_return_sweep,intake_shapes
+    q={**intake_shapes(),**turbo_service_shapes()}[name]
+    if name=='turbo_oil_return_line':
+        q=turbo_oil_sweep(False,TM['turbo_oil_return_od']/2)
+    assert overlap(egr_return_sweep(3),q)<=.001,name
