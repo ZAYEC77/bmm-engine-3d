@@ -46,7 +46,7 @@ def test_gas_graph_reachability():
 
 def test_turbo_service_bom():
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0))==245
+    assert len(fixed)+len(moving(templates,shaft,0))==246
     assert not set(gas_flow_graph()['nodes']) & set(fixed)
     assert turbine_center()[1]==195
 
@@ -268,3 +268,13 @@ def test_egr_return_pipe_lumen_and_valve_interface():
     assert e['physical']
     assert e['points'][0]==list(egr_return_points()[0])
     assert e['points'][-1]==list(egr_return_points()[-1])
+
+
+@pytest.mark.parametrize("angle",[0,15,30,45,60,75,90])
+def test_egr_bypass_flap_clearance(angle):
+    from models.build import egr_bypass_flap,egr_bypass_pivot,egr_cooler
+    x,y,z=egr_bypass_pivot()
+    q=egr_bypass_flap().rotate((x,y,z),(x,y,z+1),angle)
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+    assert overlap(q,egr_cooler())<=.001

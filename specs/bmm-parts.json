@@ -5076,9 +5076,11 @@
       "scope": "core",
       "name": "EGR cooler bypass flap",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
-      "mapping_note": "Former flap/actuator aggregate; actuator now air_exhaust.040.",
+      "status": "partial",
+      "mesh_keys": [
+        "egr_bypass_flap"
+      ],
+      "mapping_note": "Estimated internal butterfly disc and integral pivot in enlarged gas tube; demonstration rotation only, external shaft penetration and vacuum actuation unresolved.",
       "evidence": [
         {
           "source_id": "bmm_vacuum_service",

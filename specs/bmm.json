@@ -675,6 +675,7 @@
     "egr_return_boss_end_offset": 22,
     "egr_return_inlet_height": 3,
     "egr_return_bend": 12,
+    "egr_bypass_disc_radius": 4,
     "egr_return_turn_x": 220,
     "egr_coolant_spigot_length": 6,
     "egr_coolant_od": 10,
