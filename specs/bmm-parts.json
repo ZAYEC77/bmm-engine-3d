@@ -4978,7 +4978,8 @@
       "status": "partial",
       "mesh_keys": [
         "egr_valve_and_pipe",
-        "egr_feed_pipe"
+        "egr_feed_pipe",
+        "egr_return_pipe"
       ],
       "evidence": [
         {
@@ -4994,7 +4995,7 @@
       },
       "quantity_basis": "unresolved",
       "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
-      "mapping_note": "Estimated hollow collector-to-cooler feed pipe and provisional short valve link; return routing and OEM geometry unresolved."
+      "mapping_note": "Estimated collector-to-cooler feed and reduced-bore cooler-to-valve return; original direct collector roof opening closed. OEM routing and hydraulic sizing unresolved."
     },
     {
       "id": "air_exhaust.024",

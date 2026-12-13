@@ -11,7 +11,7 @@ def test_intake_solid_validity():
         assert q.val().isValid(),name
         assert len(q.solids().vals())==1,name
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0))==244
+    assert len(fixed)+len(moving(templates,shaft,0))==245
 
 def test_intake_manifold_connectivity():
     q=intake_shapes()['intake_manifold']
@@ -48,7 +48,8 @@ def test_egr_endpoints():
         assert overlap(tube,housing)<=.001
         assert tube.val().distance(housing.val())==pytest.approx(0,abs=1e-6)
     assert overlap(p['intake_manifold'],intake_egr_port())<=.001
-    assert overlap(exhaust_manifold_turbine_housing(),exhaust_egr_port())<=.001
+    from models.build import _rear_side
+    assert overlap(exhaust_manifold_turbine_housing(),_rear_side(exhaust_egr_port()))>1
 
 def test_intake_preserves_head_interfaces():
     q=cylinder_head()
