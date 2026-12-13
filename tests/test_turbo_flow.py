@@ -328,3 +328,13 @@ def test_egr_return_clearance_regression(name):
     if name=='turbo_oil_return_line':
         q=turbo_oil_sweep(False,TM['turbo_oil_return_od']/2)
     assert overlap(egr_return_sweep(3),q)<=.001,name
+
+
+def test_egr_return_route_bends_have_positive_clearance():
+    from models.build import egr_return_points
+    pts=[cq.Vector(*p) for p in egr_return_points()]
+    r=TM['egr_return_bend']
+    assert r>3
+    for i,(a,b) in enumerate(zip(pts,pts[1:])):
+        assert (b-a).Length>r*(1 if i in (0,len(pts)-2) else 2)
+

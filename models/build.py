@@ -1764,8 +1764,11 @@ def egr_return_points():
     # the firewall side of the collector and approach the valve along -Y.
     turn=TM['egr_return_turn_x']
     low=z-TM['egr_return_drop']
+    rise_y=TM['egr_return_rise_y']
+    # Move toward the manifold below the compressor inlet duct, then
+    # rise with sufficient lateral clearance from its outer envelope.
     return [start,(turn,y,z),(turn,y,low),(end[0],y,low),
-            (end[0],y,end[2]),end]
+            (end[0],rise_y,low),(end[0],rise_y,end[2]),end]
 
 def egr_return_wire():
     return rounded_oil_route(egr_return_points(),TM['egr_return_bend'])
