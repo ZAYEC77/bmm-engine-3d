@@ -4951,7 +4951,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Shared schematic EGR mesh with estimated concentric chamber, tapered seat and machined collar flats; conical valve tappet, G212 and V338 not modeled; not a functional N18 valve or actuator.",
+      "mapping_note": "Shared schematic EGR mesh with estimated concentric chamber, tapered seat and machined collar flats; separate conical tappet represented, G212 and V338 not modeled; not a functional N18 valve or actuator.",
       "oem_references": [
         {
           "number": "03G131501N",
@@ -5241,8 +5241,10 @@
       "scope": "core",
       "name": "EGR valve conical tappet",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "egr_poppet"
+      ],
       "evidence": [
         {
           "source_id": "bmm_egr_service",
@@ -5255,7 +5257,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated conical poppet and integral stem at nominal open position; demonstration travel only, not verified OEM stroke or closure."
     },
     {
       "id": "air_exhaust.034",

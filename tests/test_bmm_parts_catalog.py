@@ -171,7 +171,7 @@ def test_bmm_turbo_egr_and_vacuum_inventory():
     assert parts["air_exhaust.024"]["name"] == "EGR valve position sensor G212"
     assert parts["air_exhaust.034"]["name"] == "EGR valve actuator motor V338"
     assert parts["remote.026"]["name"] == "EGR cooler changeover solenoid N345"
-    for part_id in ("air_exhaust.024", "air_exhaust.033", "air_exhaust.034",
+    for part_id in ("air_exhaust.024", "air_exhaust.034",
                     "air_exhaust.039", "air_exhaust.040", "remote.026",
                     "remote.044"):
         p = parts[part_id]
@@ -311,3 +311,9 @@ def test_fuel_filter_cartridge_mapping():
     assert parts["remote.015"]["mesh_keys"]==["fuel_filter_element","fuel_filter_core"]
     assert parts["remote.016"]["mesh_keys"]==["fuel_filter_lid"]
     assert parts["remote.016"]["status"]=="partial"
+
+
+def test_egr_poppet_mapping():
+    parts={p["id"]:p for p in json.loads((ROOT/"specs/bmm-parts.json").read_text())["parts"]}
+    assert parts["air_exhaust.033"]["mesh_keys"]==["egr_poppet"]
+    assert parts["air_exhaust.033"]["status"]=="partial"

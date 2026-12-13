@@ -46,7 +46,7 @@ def test_gas_graph_reachability():
 
 def test_turbo_service_bom():
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0))==239
+    assert len(fixed)+len(moving(templates,shaft,0))==240
     assert not set(gas_flow_graph()['nodes']) & set(fixed)
     assert turbine_center()[1]==195
 
@@ -145,3 +145,15 @@ def test_egr_poppet_chamber_and_collar_flats(side):
     assert overlap(q,box(.2,.2,.2,(x,y+side*14,z)))>.007
     assert q.val().isValid()
     assert len(q.solids().vals())==1
+
+
+@pytest.mark.parametrize("fraction",[-.5,-.25,0,.25,.5])
+def test_egr_poppet_demo_travel(fraction):
+    from models.build import egr_poppet,egr_valve_and_pipe,intake_shapes
+    q=egr_poppet().translate((0,0,fraction*TM['egr_demo_travel']))
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+    for name,v in intake_shapes().items():
+        if name!='egr_poppet':
+            assert overlap(q,v)<=.001,name
+    assert overlap(q,exhaust_manifold_turbine_housing())<=.001

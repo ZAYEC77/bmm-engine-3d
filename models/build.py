@@ -1636,10 +1636,21 @@ def _legacy_egr_valve_and_pipe():
         q=q.cut(box(34,4,10,(x,y+side*16.5,mid)))
     return q.cut(egr_lumen(ri))
 
+@cached_shape
+def egr_poppet():
+    """Estimated conical tappet and integral stem, nominal open position."""
+    p=egr_centerline().positionAt(.5)
+    # Local profile fits the prepared chamber even at +/- 0.5 mm travel.
+    # Stem is a schematic integral part; actuator linkage remains unresolved.
+    profile=[(0,-1.2),(5.8,-1.2),(8.4,0),(8.4,.5),
+             (2,.5),(2,4),(0,4)]
+    q=cq.Workplane('XZ').polyline(profile).close().revolve(360,(0,0),(0,1))
+    return q.translate((p.x,-p.y,p.z))
+
 def intake_shapes():
     return {'intake_manifold':intake_manifold(),'intake_manifold_gasket':intake_manifold_gasket(),
             'intake_flap_housing':intake_flap_housing(),'intake_flap_disc':intake_flap_disc(),
-            'egr_valve_and_pipe':egr_valve_and_pipe()}
+            'egr_valve_and_pipe':egr_valve_and_pipe(),'egr_poppet':egr_poppet()}
 
 def charge_core_channels():
     x,y,z=TM['charge_core_center']
@@ -2427,7 +2438,7 @@ def build():
     colors.update(accessory_crank_damper_hub='#89939b',accessory_crank_damper_ring='#68747f',accessory_crank_damper_elastomer='#303438')
     colors.update(turbo_oil_feed_line='#b9a46e',turbo_oil_return_line='#b9a46e',turbo_support='#747f88')
     colors.update(intercooler_core='#9caeb9',intercooler_inlet_tank='#8296a5',intercooler_outlet_tank='#8296a5',charge_pipe_hot='#9d8071',charge_pipe_cold='#7899af')
-    colors.update(intake_manifold='#899ca9',intake_manifold_gasket='#454d54',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79')
+    colors.update(intake_manifold='#899ca9',intake_manifold_gasket='#454d54',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79',egr_poppet='#c5a56e')
     shapes['turbo_rotor']=turbo_rotor()
     colors.update(turbo_center_housing='#78838c',turbo_compressor_housing='#a2afb9',turbo_rotor='#c6b18c',turbo_vnt_ring='#ad9370',turbo_vacuum_actuator='#737d85')
     colors.update(exhaust_manifold_turbine_housing='#88776b',exhaust_manifold_gasket='#b4a99c')

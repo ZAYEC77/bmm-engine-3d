@@ -664,6 +664,7 @@
     "egr_chamber_radius": 10,
     "egr_chamber_half_height": 2,
     "egr_seat_taper_height": 1,
+    "egr_demo_travel": 1,
     "egr_x": 130,
     "egr_route_y": -120,
     "egr_top_offset": 180,
