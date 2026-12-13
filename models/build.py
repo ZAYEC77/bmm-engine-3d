@@ -1654,6 +1654,13 @@ def _legacy_egr_valve_and_pipe():
     q=q.union(cyl(3, boss_end-x-8,( (boss_end+x+8)/2,y,side_z),'x'))
     q=q.cut(cyl(TM['egr_return_inner'],boss_end-x-3,
         ((boss_end+x+3)/2,y,side_z),'x'))
+    # Restore all internal voids after the boss union; the union must not
+    # refill the conical chamber or the axial passage.
+    q=q.cut(chamber.translate((x,y,mid))).cut(egr_lumen(ri))
+    for end,sign in ((a,1),(b,-1)):
+        profile=[(r-ch,0),(r+1,0),(r+1,sign*ch),(r,sign*ch)]
+        cutter=cq.Workplane('XZ').polyline(profile).close().revolve(360,(0,0),(0,1))
+        q=q.cut(cutter.translate((x,y,end)))
     return q
 
 @cached_shape
@@ -1756,7 +1763,7 @@ def egr_return_points():
     # The external route is estimated and deliberately kept separate from
     # the cooler coolant spigots.
     turn=TM['egr_return_turn_x']
-    return [start,(turn,y,z),(turn,y,end[2]),(turn,end[1],end[2]),end]
+    return [start,(turn,y,z),(turn,end[1],z),(turn,end[1],end[2]),end]
 
 def egr_return_wire():
     return rounded_oil_route(egr_return_points(),TM['egr_return_bend'])

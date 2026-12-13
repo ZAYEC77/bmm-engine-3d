@@ -86,8 +86,9 @@ def test_egr_collar_profile_and_lumen(side):
     p=egr_centerline().positionAt(.5)
     x,y,z=p.x,-p.y,p.z
     q=egr_valve_and_pipe()
-    corner=box(.2,.2,.2,(x+15.85,y,z+side*3.85))
-    land=box(.2,.2,.2,(x+14.5,y,z+side*3.85))
+    # Inspect the unmodified side opposite the new lateral inlet.
+    corner=box(.2,.2,.2,(x-15.85,y,z+side*3.85))
+    land=box(.2,.2,.2,(x-14.5,y,z+side*3.85))
     assert overlap(q,corner)<=.001
     assert overlap(q,land)==pytest.approx(volume(land),rel=1e-6)
     assert overlap(q,_rear_side(egr_lumen(TM['egr_inner'])))<=.001
@@ -291,3 +292,8 @@ def test_egr_bypass_guide_isolated_bore():
     assert overlap(q,cyl(.15,.5,(x+1.6,y,lo+2),'z'))>.03
     assert q.val().isValid()
     assert len(q.solids().vals())==1
+
+
+def test_egr_return_pipe_clears_turbo_air_duct():
+    from models.build import egr_return_pipe,air_filter_to_turbo_duct
+    assert overlap(egr_return_pipe(),air_filter_to_turbo_duct())<=.001
