@@ -5125,8 +5125,11 @@
       "scope": "core",
       "name": "EGR cooler coolant hoses",
       "quantity": 2,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "egr_coolant_feed",
+        "egr_coolant_return"
+      ],
       "quantity_note": "Two coolant hoses shown at positions 1 and 10 of EGR cooling overview.",
       "evidence": [
         {
@@ -5145,7 +5148,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Two estimated hollow local hoses mating to integral cooler spigots; open engine-side boundaries, no verified vehicle routing or hydraulic calibration."
     },
     {
       "id": "air_exhaust.029",

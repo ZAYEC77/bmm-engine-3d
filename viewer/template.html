@@ -335,7 +335,7 @@ function exhaustMode(){
  exhaustHousing.material.depthWrite=mode!=='ghost';exhaustHousing.material.needsUpdate=true;
 }
 $('exhaust').onchange=exhaustMode;bindOpacity('exhaustMode',exhaustMode);
-const intakeCasings=[add('intake_manifold'),add('intake_flap_housing'),add('egr_valve_and_pipe'),add('egr_cooler')],intakeInternals=[add('intake_manifold_gasket'),add('intake_flap_disc'),add('egr_poppet')];
+const intakeCasings=[add('intake_manifold'),add('intake_flap_housing'),add('egr_valve_and_pipe'),add('egr_cooler')],intakeInternals=[add('intake_manifold_gasket'),add('intake_flap_disc'),add('egr_poppet'),add('egr_coolant_feed'),add('egr_coolant_return')];
 const egrPoppet=intakeInternals[2];
 function intakeMode(){
  const enabled=$('intake').checked,mode=$('intakeMode').value;

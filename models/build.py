@@ -1669,15 +1669,37 @@ def egr_cooler():
         q=q.cut(cyl(TM['egr_inner'],5,(x+side*(l/2-1),y,z),'x'))
     for ty,tz,ro,ri in egr_cooler_tube_axes():
         q=q.cut(cyl(ri,l-9,(x,ty,tz),'x'))
-    # Two open local coolant ports, reserved for P4e hose connections.
+    # Integral flat-ended coolant spigots extend out of the curved shell.
     for side in (-1,1):
-        q=q.cut(cyl(3,8,(x+side*25,y+r-2,z),'y'))
+        px=x+side*25
+        extension=TM['egr_coolant_spigot_length']
+        q=q.union(cyl(5,extension+4,(px,y+r+(extension-4)/2,z),'y'))
+        q=q.cut(cyl(3,extension+8,(px,y+r+(extension-8)/2,z),'y'))
     return q
+
+def egr_coolant_points(side):
+    x,y,z=egr_cooler_center()
+    start=y+TM['egr_cooler_radius']+TM['egr_coolant_spigot_length']
+    # Provisional local hose ends; engine-side water circuit is not modeled.
+    return [(x+side*25,start,z),(x+side*25,start+22,z),
+            (x+side*25,start+22,z-25)]
+
+def egr_coolant_sweep(side,radius):
+    pts=egr_coolant_points(side)
+    a,b=map(cq.Vector,pts[:2])
+    return cq.Workplane(cq.Plane(origin=a,normal=b-a)).circle(radius).sweep(
+        rounded_oil_route(pts,TM['egr_coolant_bend']),isFrenet=False)
+
+@cached_shape
+def egr_coolant_hose(side):
+    return egr_coolant_sweep(side,TM['egr_coolant_od']/2).cut(
+        egr_coolant_sweep(side,TM['egr_coolant_id']/2))
 
 def intake_shapes():
     return {'intake_manifold':intake_manifold(),'intake_manifold_gasket':intake_manifold_gasket(),
             'intake_flap_housing':intake_flap_housing(),'intake_flap_disc':intake_flap_disc(),
-            'egr_valve_and_pipe':egr_valve_and_pipe(),'egr_poppet':egr_poppet(),'egr_cooler':egr_cooler()}
+            'egr_valve_and_pipe':egr_valve_and_pipe(),'egr_poppet':egr_poppet(),'egr_cooler':egr_cooler(),
+            'egr_coolant_feed':egr_coolant_hose(-1),'egr_coolant_return':egr_coolant_hose(1)}
 
 def charge_core_channels():
     x,y,z=TM['charge_core_center']
@@ -2465,7 +2487,7 @@ def build():
     colors.update(accessory_crank_damper_hub='#89939b',accessory_crank_damper_ring='#68747f',accessory_crank_damper_elastomer='#303438')
     colors.update(turbo_oil_feed_line='#b9a46e',turbo_oil_return_line='#b9a46e',turbo_support='#747f88')
     colors.update(intercooler_core='#9caeb9',intercooler_inlet_tank='#8296a5',intercooler_outlet_tank='#8296a5',charge_pipe_hot='#9d8071',charge_pipe_cold='#7899af')
-    colors.update(intake_manifold='#899ca9',intake_manifold_gasket='#454d54',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79',egr_poppet='#c5a56e',egr_cooler='#8e9ca5')
+    colors.update(intake_manifold='#899ca9',intake_manifold_gasket='#454d54',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79',egr_poppet='#c5a56e',egr_cooler='#8e9ca5',egr_coolant_feed='#526b80',egr_coolant_return='#626a75')
     shapes['turbo_rotor']=turbo_rotor()
     colors.update(turbo_center_housing='#78838c',turbo_compressor_housing='#a2afb9',turbo_rotor='#c6b18c',turbo_vnt_ring='#ad9370',turbo_vacuum_actuator='#737d85')
     colors.update(exhaust_manifold_turbine_housing='#88776b',exhaust_manifold_gasket='#b4a99c')

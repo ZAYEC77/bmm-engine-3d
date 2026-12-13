@@ -15,7 +15,7 @@ The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering
 | Vehicle systems | 67 |
 | Total | 313 |
 
-Current counts are derived from specs/bmm-parts.json; see catalog integrity tests. A shared mesh key can map to multiple inventory rows (e.g. intake/exhaust valves or the combined exhaust manifold/turbine casting). Do not sum these mappings to obtain physical instance counts. The 241-body assembly includes ten main cap bolts, eight rod bolts, eight pin clips and four small-end bushes. See [pin joint](pin-joint.md).
+Current counts are derived from specs/bmm-parts.json; see catalog integrity tests. A shared mesh key can map to multiple inventory rows (e.g. intake/exhaust valves or the combined exhaust manifold/turbine casting). Do not sum these mappings to obtain physical instance counts. The 243-body assembly includes ten main cap bolts, eight rod bolts, eight pin clips and four small-end bushes. See [pin joint](pin-joint.md).
 
 ## Data contract
 

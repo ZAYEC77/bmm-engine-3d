@@ -46,7 +46,7 @@ def test_gas_graph_reachability():
 
 def test_turbo_service_bom():
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0))==241
+    assert len(fixed)+len(moving(templates,shaft,0))==243
     assert not set(gas_flow_graph()['nodes']) & set(fixed)
     assert turbine_center()[1]==195
 
@@ -175,3 +175,17 @@ def test_egr_cooler_isolated_passages():
         assert overlap(q,cyl(TM['egr_inner']-.1,5,(x+side*(l/2-1),y,z),'x'))<=.001
         # Header/coolant partition remains solid outside the tube bores.
         assert overlap(q,cyl(.2,1,(x+side*(l/2-8.5),y,z),'x'))>.12
+
+
+@pytest.mark.parametrize("side",[-1,1])
+def test_egr_coolant_hose_interfaces(side):
+    from models.build import egr_cooler,egr_coolant_hose,egr_coolant_sweep,egr_coolant_points,cyl
+    q=egr_coolant_hose(side)
+    cooler=egr_cooler()
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+    assert overlap(q,egr_coolant_sweep(side,TM['egr_coolant_id']/2))<=.001
+    assert overlap(q,cooler)<=.001
+    assert q.val().distance(cooler.val())==pytest.approx(0,abs=1e-6)
+    assert overlap(cooler,cyl(2.9,4,egr_coolant_points(side)[0],'y'))<=.001
+    assert overlap(q,egr_coolant_hose(-side))<=.001
