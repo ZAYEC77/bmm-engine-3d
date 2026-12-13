@@ -128,3 +128,20 @@ def test_egr_end_chamfer_preserves_seating_land(side):
     assert overlap(q,_rear_side(egr_lumen(TM['egr_inner'])))<=.001
     assert q.val().isValid()
     assert len(q.solids().vals())==1
+
+
+@pytest.mark.parametrize("side",[-1,1])
+def test_egr_poppet_chamber_and_collar_flats(side):
+    from models.build import egr_valve_and_pipe,egr_centerline,cyl,box
+    p=egr_centerline().positionAt(.5)
+    x,y,z=p.x,-p.y,p.z
+    q=egr_valve_and_pipe()
+    rc=TM['egr_chamber_radius']
+    half=TM['egr_chamber_half_height']
+    assert overlap(q,cyl(.2,.2,(x+rc-1,y,z)))<.001
+    assert overlap(q,cyl(.2,.2,(x+rc+1,y,z)))>.024
+    assert overlap(q,cyl(.2,.2,(x+rc-1,y,z+side*(half+1.2))))>.024
+    assert overlap(q,box(.2,.2,.2,(x,y+side*15,z)))<.001
+    assert overlap(q,box(.2,.2,.2,(x,y+side*14,z)))>.007
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1

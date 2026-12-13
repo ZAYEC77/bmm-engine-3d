@@ -1619,7 +1619,22 @@ def _legacy_egr_valve_and_pipe():
         profile=[(r-ch,0),(r+1,0),(r+1,sign*ch),(r,sign*ch)]
         cutter=cq.Workplane('XZ').polyline(profile).close().revolve(360,(0,0),(0,1))
         q=q.cut(cutter.translate((TM['egr_x'],TM['egr_route_y'],end)))
-    return q.cut(egr_lumen(TM['egr_inner']))
+    # BMM uses an electrically driven conical poppet. Prepare a concentric
+    # chamber and tapered seat within the existing short-link envelope.
+    # Dimensions are estimated; the actual actuator packaging is unresolved.
+    x,y=TM['egr_x'],TM['egr_route_y']
+    mid=(a+b)/2
+    ri=TM['egr_inner'];rc=TM['egr_chamber_radius']
+    half=TM['egr_chamber_half_height']
+    taper=TM['egr_seat_taper_height']
+    profile=[(0,-half-taper),(ri,-half-taper),(rc,-half),
+             (rc,half),(ri,half+taper),(0,half+taper)]
+    chamber=cq.Workplane('XZ').polyline(profile).close().revolve(360,(0,0),(0,1))
+    q=q.cut(chamber.translate((x,y,mid)))
+    # Two opposed machined flats on the collar, away from the end lands.
+    for side in (-1,1):
+        q=q.cut(box(34,4,10,(x,y+side*16.5,mid)))
+    return q.cut(egr_lumen(ri))
 
 def intake_shapes():
     return {'intake_manifold':intake_manifold(),'intake_manifold_gasket':intake_manifold_gasket(),

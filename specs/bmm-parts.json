@@ -4951,7 +4951,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Shared schematic EGR mesh; conical valve tappet, G212 and V338 not modeled. Mid-body collar refined only; not a functional N18 valve or actuator.",
+      "mapping_note": "Shared schematic EGR mesh with estimated concentric chamber, tapered seat and machined collar flats; conical valve tappet, G212 and V338 not modeled; not a functional N18 valve or actuator.",
       "oem_references": [
         {
           "number": "03G131501N",
