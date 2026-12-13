@@ -141,7 +141,9 @@ def test_egr_poppet_chamber_and_collar_flats(side):
     half=TM['egr_chamber_half_height']
     assert overlap(q,cyl(.2,.2,(x+rc-1,y,z)))<.001
     assert overlap(q,cyl(.2,.2,(x+rc+1,y,z)))>.024
-    assert overlap(q,cyl(.2,.2,(x+rc-1,y,z+side*(half+1.2))))>.024
+    # Check the tapered seat on the side opposite the lateral return bore.
+    # The +X lower seat is intentionally intersected by that inlet.
+    assert overlap(q,cyl(.2,.2,(x-rc+1,y,z+side*(half+1.2))))>.024
     assert overlap(q,box(.2,.2,.2,(x,y+side*15,z)))<.001
     assert overlap(q,box(.2,.2,.2,(x,y+side*14,z)))>.007
     assert q.val().isValid()
@@ -297,3 +299,14 @@ def test_egr_bypass_guide_isolated_bore():
 def test_egr_return_pipe_clears_turbo_air_duct():
     from models.build import egr_return_pipe,air_filter_to_turbo_duct
     assert overlap(egr_return_pipe(),air_filter_to_turbo_duct())<=.001
+
+
+def test_egr_lateral_inlet_preserves_open_bore_and_opposite_seat():
+    from models.build import egr_valve_and_pipe,egr_centerline,cyl
+    p=egr_centerline().positionAt(0)
+    x,y,z=p.x,-p.y,p.z+TM['egr_return_inlet_height']
+    q=egr_valve_and_pipe()
+    end=x+TM['egr_return_boss_end_offset']
+    start=x+3
+    assert overlap(q,cyl(TM['egr_return_inner']-.1,end-start,( (start+end)/2,y,z),'x'))<=.001
+    assert overlap(q,cyl(.2,.2,(x-TM['egr_chamber_radius']+1,y,z)))>.024
