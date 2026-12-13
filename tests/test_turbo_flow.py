@@ -278,3 +278,16 @@ def test_egr_bypass_flap_clearance(angle):
     assert q.val().isValid()
     assert len(q.solids().vals())==1
     assert overlap(q,egr_cooler())<=.001
+
+
+def test_egr_bypass_guide_isolated_bore():
+    from models.build import egr_bypass_pivot,egr_bypass_guide_limits,egr_cooler,cyl
+    x,y,z=egr_bypass_pivot()
+    lo,hi=egr_bypass_guide_limits()
+    q=egr_cooler()
+    bore=TM['egr_bypass_guide_bore']
+    assert overlap(q,cyl(bore-.05,hi-lo,(x,y,(lo+hi)/2),'z'))<=.001
+    # A radial wall probe in the former water cavity must be solid.
+    assert overlap(q,cyl(.15,.5,(x+1.6,y,lo+2),'z'))>.03
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1

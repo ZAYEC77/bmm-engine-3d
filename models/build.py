@@ -1699,6 +1699,12 @@ def egr_cooler():
         extension=TM['egr_coolant_spigot_length']
         q=q.union(cyl(5,extension+4,(px,y+r+(extension-4)/2,z),'y'))
         q=q.cut(cyl(3,extension+8,(px,y+r+(extension-8)/2,z),'y'))
+    # Integral guide sleeve joins the upper bypass tube to the outer jacket.
+    # Drill only after fusing the sleeve, leaving an annular coolant barrier.
+    bx,by,bz=egr_bypass_pivot()
+    lo,hi=egr_bypass_guide_limits()
+    q=q.union(cyl(TM['egr_bypass_guide_radius'],hi-lo,(bx,by,(lo+hi)/2),'z'))
+    q=q.cut(cyl(TM['egr_bypass_guide_bore'],hi-lo+2,(bx,by,(lo+hi)/2),'z'))
     return q
 
 def egr_coolant_points(side):
@@ -1769,14 +1775,23 @@ def egr_bypass_pivot():
     ty,tz,_,_=egr_cooler_tube_axes()[-1]
     return (x,ty,tz)
 
+def egr_bypass_guide_limits():
+    _,_,z=egr_cooler_center()
+    _,_,bz=egr_bypass_pivot()
+    # Begin inside the bypass tube wall, not in the adjacent gas tube.
+    return bz+4.8,z+TM['egr_cooler_radius']+TM['egr_bypass_guide_extension']
+
 @cached_shape
 def egr_bypass_flap():
-    # Nominal open disk lies in the axial XZ plane. Integral pivot pin
-    # remains inside the gas passage; no penetration of the water jacket.
+    # Nominal open disk lies in the axial XZ plane. Shaft extends
+    # through the isolated guide to a future external lever interface.
     x,y,z=egr_bypass_pivot()
     r=TM['egr_bypass_disc_radius']
+    _,hi=egr_bypass_guide_limits()
+    top=hi+TM['egr_bypass_shaft_extension']
+    bottom=z-r
     q=cyl(r,.6,(x,y,z),'y')
-    return q.union(cyl(.7,2*r,(x,y,z),'z'))
+    return q.union(cyl(.7,top-bottom,(x,y,(top+bottom)/2),'z'))
 
 def intake_shapes():
     return {'intake_manifold':intake_manifold(),'intake_manifold_gasket':intake_manifold_gasket(),
