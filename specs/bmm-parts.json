@@ -5078,9 +5078,10 @@
       "quantity": 1,
       "status": "partial",
       "mesh_keys": [
-        "egr_bypass_flap"
+        "egr_bypass_flap",
+        "egr_bypass_lever"
       ],
-      "mapping_note": "Estimated butterfly disc and extended pivot shaft in enlarged gas tube; integral guide sleeve isolates coolant jacket geometrically, external vacuum actuation and shaft seal unresolved.",
+      "mapping_note": "Estimated butterfly, extended shaft, integral coolant-isolating guide and external linkage lever; dynamic seal, actuator and rod unresolved.",
       "evidence": [
         {
           "source_id": "bmm_vacuum_service",

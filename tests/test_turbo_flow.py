@@ -46,7 +46,7 @@ def test_gas_graph_reachability():
 
 def test_turbo_service_bom():
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0))==246
+    assert len(fixed)+len(moving(templates,shaft,0))==247
     assert not set(gas_flow_graph()['nodes']) & set(fixed)
     assert turbine_center()[1]==195
 
@@ -338,3 +338,21 @@ def test_egr_return_route_bends_have_positive_clearance():
     for i,(a,b) in enumerate(zip(pts,pts[1:])):
         assert (b-a).Length>r*(1 if i in (0,len(pts)-2) else 2)
 
+
+
+@pytest.mark.parametrize("angle",[0,15,30,45,60,75,90])
+def test_egr_bypass_lever_fits_shaft_and_clears_cooler(angle):
+    from models.build import egr_bypass_lever,egr_bypass_lever_center,egr_bypass_flap,egr_bypass_pivot,egr_cooler,cyl
+    q=egr_bypass_lever()
+    x,y,z=egr_bypass_lever_center()
+    t=TM['egr_bypass_lever_thickness']
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+    assert overlap(q,cyl(.7,t,(x,y,z)))<=.001
+    assert overlap(q,cyl(1,t,(x+TM['egr_bypass_lever_length'],y,z)))<=.001
+    a,b,c=egr_bypass_pivot()
+    q=q.rotate((a,b,c),(a,b,c+1),angle)
+    shaft=egr_bypass_flap().rotate((a,b,c),(a,b,c+1),angle)
+    assert overlap(q,shaft)<=.001
+    assert q.val().distance(shaft.val())==pytest.approx(0,abs=1e-6)
+    assert overlap(q,egr_cooler())<=.001
