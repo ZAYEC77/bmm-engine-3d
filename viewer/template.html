@@ -357,7 +357,7 @@ for(const edge of data.gas_flow.edges){
  const geometry=new THREE.BufferGeometry().setFromPoints(points);
  const material=edge.physical?new THREE.LineBasicMaterial({color}):new THREE.LineDashedMaterial({color,dashSize:5,gapSize:4,transparent:true,opacity:.65});
  const line=new THREE.Line(geometry,material);line.computeLineDistances();gasGroup.add(line);
- const particles=new THREE.InstancedMesh(oilParticleGeometry,new THREE.MeshBasicMaterial({color}),count);
+ const particles=new THREE.InstancedMesh(oilParticleGeometry,new THREE.MeshBasicMaterial({color,transparent:!edge.physical,opacity:edge.physical?1:.55}),count);
  particles.frustumCulled=false;gasGroup.add(particles);gasTracks.push({curve,length,count,particles,line,edge});
 }
 // BEGIN chamber overlay helpers (pure, tested independently of Three.js).

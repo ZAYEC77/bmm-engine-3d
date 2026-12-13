@@ -5066,7 +5066,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Estimated shell-and-tube housing, isolated coolant jacket, four gas passages and end headers; no verified OEM dimensions, routing, bypass flap or actuator."
+      "mapping_note": "Estimated shell-and-tube housing, isolated coolant jacket, four gas passages and end headers; no verified OEM dimensions, routing, bypass flap or actuator. Integral OD22/ID14 gas spigots; flow graph includes four physical tube segments; external gas connections conceptual."
     },
     {
       "id": "air_exhaust.026",

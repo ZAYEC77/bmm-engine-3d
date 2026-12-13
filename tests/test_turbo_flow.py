@@ -189,3 +189,36 @@ def test_egr_coolant_hose_interfaces(side):
     assert q.val().distance(cooler.val())==pytest.approx(0,abs=1e-6)
     assert overlap(cooler,cyl(2.9,4,egr_coolant_points(side)[0],'y'))<=.001
     assert overlap(q,egr_coolant_hose(-side))<=.001
+
+
+def test_egr_graph_uses_cooler_without_direct_shortcut():
+    from models.build import egr_cooler,egr_cooler_center,egr_cooler_tube_axes,cyl
+    graph=gas_flow_graph()
+    edges={(e['source'],e['target']):e for e in graph['edges']}
+    assert ('collector','egr_in') not in edges
+    assert not edges['collector','egr_cooler_in']['physical']
+    assert not edges['egr_cooler_out','egr_in']['physical']
+    assert not edges['egr_in','egr_out']['physical']
+    x,y,z=egr_cooler_center()
+    half=TM['egr_cooler_length']/2
+    q=egr_cooler()
+    for i,(ty,tz,ro,ri) in enumerate(egr_cooler_tube_axes()):
+        a,b=f'egr_tube_in_{i}',f'egr_tube_out_{i}'
+        assert ('egr_cooler_in',a) in edges and (b,'egr_cooler_out') in edges
+        e=edges[a,b]
+        assert e['physical']
+        assert e['points']==[[x-half+5,ty,tz],[x+half-5,ty,tz]]
+        assert overlap(q,cyl(ri-.1,2*half-10,(x,ty,tz),'x'))<=.001
+
+@pytest.mark.parametrize("side",[-1,1])
+def test_egr_gas_spigot_lumen_and_wall(side):
+    from models.build import egr_cooler,egr_cooler_center,cyl
+    q=egr_cooler()
+    x,y,z=egr_cooler_center()
+    half=TM['egr_cooler_length']/2
+    ext=TM['egr_gas_spigot_length']
+    px=x+side*(half+ext/2)
+    assert overlap(q,cyl(TM['egr_inner']-.1,ext,(px,y,z),'x'))<=.001
+    assert overlap(q,cyl(.2,1,(px,y+9,z),'x'))>.12
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1

@@ -1665,8 +1665,12 @@ def egr_cooler():
     for ty,tz,ro,ri in egr_cooler_tube_axes():
         q=q.union(cyl(ro,l-18,(x,ty,tz),'x'))
     for side in (-1,1):
+        extension=TM['egr_gas_spigot_length']
+        q=q.union(cyl(TM['egr_outer'],extension+2,
+            (x+side*(l/2+(extension-2)/2),y,z),'x'))
         q=q.cut(cyl(r-4,5,(x+side*(l/2-4.5),y,z),'x'))
-        q=q.cut(cyl(TM['egr_inner'],5,(x+side*(l/2-1),y,z),'x'))
+        q=q.cut(cyl(TM['egr_inner'],extension+5,
+            (x+side*(l/2+(extension-3)/2),y,z),'x'))
     for ty,tz,ro,ri in egr_cooler_tube_axes():
         q=q.cut(cyl(ri,l-9,(x,ty,tz),'x'))
     # Integral flat-ended coolant spigots extend out of the curved shell.
@@ -1894,8 +1898,25 @@ def gas_flow_graph():
     edge('collector','turbine',[(0,120,exhaust_port_z()),(0,ty-41.5,tz+24),(0,ty,tz)],'exhaust')
     edge('turbine','dpf_interface',[(0,ty,tz),(-20,ty,tz),(-65,ty,tz)],'exhaust')
     egr=[(px,-py,pz) for px,py,pz in samples(egr_centerline())]
-    edge('collector','egr_in',[(0,120,exhaust_port_z()),(TM['egr_x'],120,exhaust_port_z()),egr[0]],'egr')
-    edge('egr_in','egr_out',egr,'egr',True)
+    # Local cooler tubes are physical; unbuilt connecting pipes are dashed.
+    # Do not animate a direct hot collector-to-valve shortcut in parallel.
+    ex,ey,ez=egr_cooler_center()
+    half=TM['egr_cooler_length']/2
+    ext=TM['egr_gas_spigot_length']
+    ci=(ex-half-ext,ey,ez);co=(ex+half+ext,ey,ez)
+    edge('collector','egr_cooler_in',[(0,120,exhaust_port_z()),
+        (ex-half-ext-20,120,exhaust_port_z()),
+        (ex-half-ext-20,ey,ez),ci],'egr')
+    for i,(ty,tz,ro,ri) in enumerate(egr_cooler_tube_axes()):
+        a=(ex-half+5,ty,tz);b=(ex+half-5,ty,tz)
+        edge('egr_cooler_in',f'egr_tube_in_{i}',[ci,(ex-half+5,ey,ez),a],'egr')
+        edge(f'egr_tube_in_{i}',f'egr_tube_out_{i}',[a,b],'egr',True)
+        edge(f'egr_tube_out_{i}','egr_cooler_out',[b,(ex+half-5,ey,ez),co],'egr')
+    edge('egr_cooler_out','egr_in',[co,(ex+half+ext+20,ey,ez),
+        (TM['egr_x'],ey,ez),(TM['egr_x'],ey,egr[0][2]),egr[0]],'egr')
+    # The centerline intersects the nominal poppet. Keep this local valve
+    # transition explicitly conceptual until a resolved flow path exists.
+    edge('egr_in','egr_out',egr,'egr')
     edge('egr_out','plenum',[egr[-1],(TM['egr_x'],y,z),(0,y,z)],'egr')
     return dict(nodes=nodes,edges=edges,status='illustrative valve-gated gas paths; no CFD or flow rates')
 
