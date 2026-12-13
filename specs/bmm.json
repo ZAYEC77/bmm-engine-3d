@@ -669,6 +669,8 @@
     "egr_cooler_length": 100,
     "egr_cooler_radius": 19,
     "egr_gas_spigot_length": 6,
+    "egr_feed_outboard_offset": 75,
+    "egr_feed_bend": 18,
     "egr_coolant_spigot_length": 6,
     "egr_coolant_od": 10,
     "egr_coolant_id": 6,
@@ -724,7 +726,7 @@
     "exhaust_port_x_offset": 7,
     "head_port_layout_status": "Same-side staggered ports; estimated exhaust and intake passages reach existing seat pockets; no verified valve-bowl geometry",
     "intake_port_z_offset": 45,
-    "egr_route_status": "Estimated cooler and local valve geometry; collector end takeoff and cooler tube paths physical, connecting gas pipes and valve transition conceptual; OEM routing unresolved"
+    "egr_route_status": "Estimated cooler and local valve geometry; collector end takeoff, cooler feed pipe and cooler tube paths physical, return pipe and valve transition conceptual; OEM routing unresolved"
   },
   "accessory_model": {
     "status": "estimated 6PK damper, schematic shaft interface; not OEM",

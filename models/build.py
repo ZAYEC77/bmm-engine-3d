@@ -1711,11 +1711,33 @@ def egr_coolant_hose(side):
     return egr_coolant_sweep(side,TM['egr_coolant_od']/2).cut(
         egr_coolant_sweep(side,TM['egr_coolant_id']/2))
 
+def egr_feed_points():
+    start=egr_collector_takeoff_origin()
+    x,y,z=egr_cooler_center()
+    end=(x-TM['egr_cooler_length']/2-TM['egr_gas_spigot_length'],y,z)
+    # Route outboard of the collector and cooler, approaching both axial
+    # mating planes tangentially. Estimated packaging, not an OEM route.
+    turn=min(start[0],end[0])-TM['egr_feed_outboard_offset']
+    return [start,(turn,start[1],start[2]),(turn,y,start[2]),
+            (turn,y,z),end]
+
+def egr_feed_wire():
+    return rounded_oil_route(egr_feed_points(),TM['egr_feed_bend'])
+
+def egr_feed_sweep(radius):
+    a,b=map(cq.Vector,egr_feed_points()[:2])
+    return cq.Workplane(cq.Plane(origin=a,normal=b-a)).circle(radius).sweep(
+        egr_feed_wire(),isFrenet=False)
+
+@cached_shape
+def egr_feed_pipe():
+    return egr_feed_sweep(TM['egr_outer']).cut(egr_feed_sweep(TM['egr_inner']))
+
 def intake_shapes():
     return {'intake_manifold':intake_manifold(),'intake_manifold_gasket':intake_manifold_gasket(),
             'intake_flap_housing':intake_flap_housing(),'intake_flap_disc':intake_flap_disc(),
             'egr_valve_and_pipe':egr_valve_and_pipe(),'egr_poppet':egr_poppet(),'egr_cooler':egr_cooler(),
-            'egr_coolant_feed':egr_coolant_hose(-1),'egr_coolant_return':egr_coolant_hose(1)}
+            'egr_coolant_feed':egr_coolant_hose(-1),'egr_coolant_return':egr_coolant_hose(1),'egr_feed_pipe':egr_feed_pipe()}
 
 def charge_core_channels():
     x,y,z=TM['charge_core_center']
@@ -1918,9 +1940,9 @@ def gas_flow_graph():
     ci=(ex-half-ext,ey,ez);co=(ex+half+ext,ey,ez)
     takeoff=egr_collector_takeoff_origin()
     edge('collector','egr_collector_port',[(0,120,exhaust_port_z()),takeoff],'egr',True)
-    edge('egr_collector_port','egr_cooler_in',[takeoff,
-        (ex-half-ext-20,120,exhaust_port_z()),
-        (ex-half-ext-20,ey,ez),ci],'egr')
+    feed=samples(egr_feed_wire())
+    feed[0],feed[-1]=egr_feed_points()[0],egr_feed_points()[-1]
+    edge('egr_collector_port','egr_cooler_in',feed,'egr',True)
     for i,(ty,tz,ro,ri) in enumerate(egr_cooler_tube_axes()):
         a=(ex-half+5,ty,tz);b=(ex+half-5,ty,tz)
         edge('egr_cooler_in',f'egr_tube_in_{i}',[ci,(ex-half+5,ey,ez),a],'egr')
@@ -2522,7 +2544,7 @@ def build():
     colors.update(accessory_crank_damper_hub='#89939b',accessory_crank_damper_ring='#68747f',accessory_crank_damper_elastomer='#303438')
     colors.update(turbo_oil_feed_line='#b9a46e',turbo_oil_return_line='#b9a46e',turbo_support='#747f88')
     colors.update(intercooler_core='#9caeb9',intercooler_inlet_tank='#8296a5',intercooler_outlet_tank='#8296a5',charge_pipe_hot='#9d8071',charge_pipe_cold='#7899af')
-    colors.update(intake_manifold='#899ca9',intake_manifold_gasket='#454d54',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79',egr_poppet='#c5a56e',egr_cooler='#8e9ca5',egr_coolant_feed='#526b80',egr_coolant_return='#626a75')
+    colors.update(intake_manifold='#899ca9',intake_manifold_gasket='#454d54',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79',egr_poppet='#c5a56e',egr_cooler='#8e9ca5',egr_coolant_feed='#526b80',egr_coolant_return='#626a75',egr_feed_pipe='#a39789')
     shapes['turbo_rotor']=turbo_rotor()
     colors.update(turbo_center_housing='#78838c',turbo_compressor_housing='#a2afb9',turbo_rotor='#c6b18c',turbo_vnt_ring='#ad9370',turbo_vacuum_actuator='#737d85')
     colors.update(exhaust_manifold_turbine_housing='#88776b',exhaust_manifold_gasket='#b4a99c')

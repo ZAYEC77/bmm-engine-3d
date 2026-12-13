@@ -46,7 +46,7 @@ def test_gas_graph_reachability():
 
 def test_turbo_service_bom():
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0))==243
+    assert len(fixed)+len(moving(templates,shaft,0))==244
     assert not set(gas_flow_graph()['nodes']) & set(fixed)
     assert turbine_center()[1]==195
 
@@ -197,7 +197,7 @@ def test_egr_graph_uses_cooler_without_direct_shortcut():
     edges={(e['source'],e['target']):e for e in graph['edges']}
     assert ('collector','egr_in') not in edges
     assert edges['collector','egr_collector_port']['physical']
-    assert not edges['egr_collector_port','egr_cooler_in']['physical']
+    assert edges['egr_collector_port','egr_cooler_in']['physical']
     assert not edges['egr_cooler_out','egr_in']['physical']
     assert not edges['egr_in','egr_out']['physical']
     x,y,z=egr_cooler_center()
@@ -237,3 +237,18 @@ def test_egr_collector_takeoff_lumen_and_seating_land():
     edge=next(e for e in gas_flow_graph()['edges'] if e['target']=='egr_collector_port')
     assert edge['physical']
     assert edge['points'][-1]==list((x,y,z))
+
+
+def test_egr_feed_pipe_interfaces_and_lumen():
+    from models.build import egr_feed_pipe,egr_feed_sweep,egr_feed_points,egr_cooler
+    q=egr_feed_pipe()
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+    assert overlap(q,egr_feed_sweep(TM['egr_inner']))<=.001
+    for v in (exhaust_manifold_turbine_housing(),egr_cooler()):
+        assert overlap(q,v)<=.001
+        assert q.val().distance(v.val())==pytest.approx(0,abs=1e-6)
+    e=next(e for e in gas_flow_graph()['edges'] if e['source']=='egr_collector_port')
+    assert e['physical']
+    assert e['points'][0]==list(egr_feed_points()[0])
+    assert e['points'][-1]==list(egr_feed_points()[-1])
