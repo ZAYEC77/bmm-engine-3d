@@ -5029,8 +5029,10 @@
       "scope": "core",
       "name": "EGR cooler",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "egr_cooler"
+      ],
       "evidence": [
         {
           "source_id": "intake",
@@ -5063,7 +5065,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated shell-and-tube housing, isolated coolant jacket, four gas passages and end headers; no verified OEM dimensions, routing, bypass flap or actuator."
     },
     {
       "id": "air_exhaust.026",

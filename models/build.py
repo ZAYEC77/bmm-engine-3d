@@ -1647,10 +1647,37 @@ def egr_poppet():
     q=cq.Workplane('XZ').polyline(profile).close().revolve(360,(0,0),(0,1))
     return q.translate((p.x,-p.y,p.z))
 
+def egr_cooler_center():
+    x,y,dz=TM['egr_cooler_center']
+    return x,y,HEAD_Z+dz
+
+def egr_cooler_tube_axes():
+    x,y,z=egr_cooler_center()
+    return [(y+dy,z+dz,ro,ri) for dy,dz,ro,ri in TM['egr_cooler_tubes']]
+
+@cached_shape
+def egr_cooler():
+    """Estimated shell-and-tube cooler with isolated gas and coolant cavities."""
+    x,y,z=egr_cooler_center()
+    l,r=TM['egr_cooler_length'],TM['egr_cooler_radius']
+    # Coolant jacket occupies central 80 mm. End plates separate gas headers.
+    q=cyl(r,l,(x,y,z),'x').cut(cyl(r-2,l-20,(x,y,z),'x'))
+    for ty,tz,ro,ri in egr_cooler_tube_axes():
+        q=q.union(cyl(ro,l-18,(x,ty,tz),'x'))
+    for side in (-1,1):
+        q=q.cut(cyl(r-4,5,(x+side*(l/2-4.5),y,z),'x'))
+        q=q.cut(cyl(TM['egr_inner'],5,(x+side*(l/2-1),y,z),'x'))
+    for ty,tz,ro,ri in egr_cooler_tube_axes():
+        q=q.cut(cyl(ri,l-9,(x,ty,tz),'x'))
+    # Two open local coolant ports, reserved for P4e hose connections.
+    for side in (-1,1):
+        q=q.cut(cyl(3,8,(x+side*25,y+r-2,z),'y'))
+    return q
+
 def intake_shapes():
     return {'intake_manifold':intake_manifold(),'intake_manifold_gasket':intake_manifold_gasket(),
             'intake_flap_housing':intake_flap_housing(),'intake_flap_disc':intake_flap_disc(),
-            'egr_valve_and_pipe':egr_valve_and_pipe(),'egr_poppet':egr_poppet()}
+            'egr_valve_and_pipe':egr_valve_and_pipe(),'egr_poppet':egr_poppet(),'egr_cooler':egr_cooler()}
 
 def charge_core_channels():
     x,y,z=TM['charge_core_center']
@@ -2438,7 +2465,7 @@ def build():
     colors.update(accessory_crank_damper_hub='#89939b',accessory_crank_damper_ring='#68747f',accessory_crank_damper_elastomer='#303438')
     colors.update(turbo_oil_feed_line='#b9a46e',turbo_oil_return_line='#b9a46e',turbo_support='#747f88')
     colors.update(intercooler_core='#9caeb9',intercooler_inlet_tank='#8296a5',intercooler_outlet_tank='#8296a5',charge_pipe_hot='#9d8071',charge_pipe_cold='#7899af')
-    colors.update(intake_manifold='#899ca9',intake_manifold_gasket='#454d54',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79',egr_poppet='#c5a56e')
+    colors.update(intake_manifold='#899ca9',intake_manifold_gasket='#454d54',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79',egr_poppet='#c5a56e',egr_cooler='#8e9ca5')
     shapes['turbo_rotor']=turbo_rotor()
     colors.update(turbo_center_housing='#78838c',turbo_compressor_housing='#a2afb9',turbo_rotor='#c6b18c',turbo_vnt_ring='#ad9370',turbo_vacuum_actuator='#737d85')
     colors.update(exhaust_manifold_turbine_housing='#88776b',exhaust_manifold_gasket='#b4a99c')
