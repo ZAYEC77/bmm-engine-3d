@@ -57,6 +57,8 @@ def main():
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_text(json.dumps(report,indent=2)+'\n')
     print(f"Validated {len(report['sample_angles_deg'])} angles; {len(report['collision_pairs'])} colliding pairs")
+    for pair in report['collision_pairs']:
+        print(f"{pair['parts']}: {pair['max_overlap_mm3']:.6f} mm3 at {pair['angle_deg']} deg")
 
 if __name__=='__main__':
     main()

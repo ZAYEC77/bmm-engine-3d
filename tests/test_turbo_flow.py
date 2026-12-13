@@ -310,3 +310,11 @@ def test_egr_lateral_inlet_preserves_open_bore_and_opposite_seat():
     start=x+3
     assert overlap(q,cyl(TM['egr_return_inner']-.1,end-start,( (start+end)/2,y,z),'x'))<=.001
     assert overlap(q,cyl(.2,.2,(x-TM['egr_chamber_radius']+1,y,z)))>.024
+
+
+def test_egr_feed_and_turbo_oil_feed_envelopes_are_disjoint():
+    from models.build import egr_feed_sweep
+    # Full outer envelopes, not just hollow walls: forbid a pipe through
+    # another pipe's lumen even if their solid material does not overlap.
+    assert overlap(egr_feed_sweep(TM['egr_outer']),
+                   turbo_oil_sweep(True,TM['turbo_oil_feed_od']/2))<=.001

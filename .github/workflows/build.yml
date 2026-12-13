@@ -382,6 +382,16 @@ jobs:
             exports/
             viewer/index.html
           if-no-files-found: error
+      - name: Require zero sampled collisions before publishing
+        if: needs.detect-changes.outputs.mode != 'docs'
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path('exports/collisions.json').read_text())
+          if report['collision_pairs'] or report['status'] != 'no_sampled_collisions':
+              raise SystemExit('Collision gate failed; inspect bmm-cad artifact and merge log')
+          PY
       - if: needs.detect-changes.outputs.mode != 'docs'
         run: |
           mkdir -p site/downloads

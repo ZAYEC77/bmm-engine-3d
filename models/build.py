@@ -1896,7 +1896,8 @@ def turbo_oil_points(feed):
     if feed:
         # Upstream open boundary is provisional, on the exhaust side.
         return [(x,y,z+30),(x,y,z+65),(x,165,z+65),
-                (-175,165,z+65),(-175,165,45)]
+                (-175,165,z+65),(-175,TM['turbo_oil_feed_drop_y'],z+65),
+                (-175,TM['turbo_oil_feed_drop_y'],45)]
     return [(x,y,z-32),(x,y,z-43),(x,130,z-43),
             (x,130,TM['turbo_oil_return_z']),(x,95,TM['turbo_oil_return_z'])]
 
