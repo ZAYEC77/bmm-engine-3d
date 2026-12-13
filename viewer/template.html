@@ -335,7 +335,7 @@ function exhaustMode(){
  exhaustHousing.material.depthWrite=mode!=='ghost';exhaustHousing.material.needsUpdate=true;
 }
 $('exhaust').onchange=exhaustMode;bindOpacity('exhaustMode',exhaustMode);
-const intakeCasings=[add('intake_manifold'),add('intake_flap_housing'),add('egr_valve_and_pipe'),add('egr_cooler'),add('egr_feed_pipe'),add('egr_return_pipe')],intakeInternals=[add('intake_manifold_gasket'),add('intake_flap_disc'),add('egr_poppet'),add('egr_coolant_feed'),add('egr_coolant_return'),add('egr_bypass_flap')];
+const intakeCasings=[add('intake_manifold'),add('intake_flap_housing'),add('egr_valve_and_pipe'),add('egr_cooler'),add('egr_feed_pipe'),add('egr_return_pipe'),add('egr_bypass_actuator_housing')],intakeInternals=[add('intake_manifold_gasket'),add('intake_flap_disc'),add('egr_poppet'),add('egr_coolant_feed'),add('egr_coolant_return'),add('egr_bypass_flap')];
 const egrBypass=intakeInternals[intakeInternals.length-1];
 const egrBypassLever=add('egr_bypass_lever');intakeInternals.push(egrBypassLever);
 const ec=s.turbo_manifolds_model.egr_cooler_center, et=s.turbo_manifolds_model.egr_cooler_tubes.at(-1);

@@ -5416,8 +5416,10 @@
       "scope": "core",
       "name": "EGR cooler vacuum actuator",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "egr_bypass_actuator_housing"
+      ],
       "evidence": [
         {
           "source_id": "bmm_vacuum_service",
@@ -5430,7 +5432,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Workshop specifies replacing with EGR cooler; not an additional separately orderable assembly.",
+      "mapping_note": "Estimated hollow vacuum capsule, integral saddle, rod guide and vacuum nipple; diaphragm, moving rod, mounting fasteners and vacuum hose unresolved. Workshop specifies replacing with cooler assembly.",
       "parent_id": "assembly.egr_cooler",
       "part_kind": "integrated_component",
       "applicability": {
