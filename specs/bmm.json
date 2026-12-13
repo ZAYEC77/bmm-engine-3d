@@ -724,7 +724,7 @@
     "exhaust_port_x_offset": 7,
     "head_port_layout_status": "Same-side staggered ports; estimated exhaust and intake passages reach existing seat pockets; no verified valve-bowl geometry",
     "intake_port_z_offset": 45,
-    "egr_route_status": "Estimated cooler and local valve geometry; cooler tube paths physical, connecting gas pipes and valve transition conceptual; OEM routing unresolved"
+    "egr_route_status": "Estimated cooler and local valve geometry; collector end takeoff and cooler tube paths physical, connecting gas pipes and valve transition conceptual; OEM routing unresolved"
   },
   "accessory_model": {
     "status": "estimated 6PK damper, schematic shaft interface; not OEM",

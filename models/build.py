@@ -1389,6 +1389,9 @@ def _legacy_exhaust_manifold_turbine_housing():
     q=q.union(housing.cut(relief))
     for void in exhaust_gas_voids(): q=q.cut(void)
     q=q.cut(exhaust_egr_port())
+    # P5a: dedicated cooler-feed takeoff through the negative-X collector
+    # end wall. Preserve the original local EGR link until rerouting.
+    q=q.cut(_legacy_egr_collector_takeoff())
     # CHRA shaft opening through the previously closed positive-X end.
     _,y,z=_legacy_turbine_center()
     return q.cut(cyl(TM['turbo_shaft_bore_radius'],6,(18,y,z),'x'))
@@ -1543,6 +1546,15 @@ def intake_flap_axis():
 def intake_flap_port():
     y,z=intake_flap_axis()
     return cyl(TM['intake_flap_bore'],8,(153,y,z),'x')
+
+def _legacy_egr_collector_takeoff():
+    # End-wall bore meets the rectangular collector cavity. No external
+    # projection or new body until the connecting pipe is routed.
+    half=TM['collector_outer'][0]/2
+    return cyl(TM['egr_inner'],12,(-half+4,TM['collector_y'],exhaust_port_z()),'x')
+
+def egr_collector_takeoff_origin():
+    return (-TM['collector_outer'][0]/2,-TM['collector_y'],exhaust_port_z())
 
 def exhaust_egr_port():
     x=TM['egr_x']
@@ -1904,7 +1916,9 @@ def gas_flow_graph():
     half=TM['egr_cooler_length']/2
     ext=TM['egr_gas_spigot_length']
     ci=(ex-half-ext,ey,ez);co=(ex+half+ext,ey,ez)
-    edge('collector','egr_cooler_in',[(0,120,exhaust_port_z()),
+    takeoff=egr_collector_takeoff_origin()
+    edge('collector','egr_collector_port',[(0,120,exhaust_port_z()),takeoff],'egr',True)
+    edge('egr_collector_port','egr_cooler_in',[takeoff,
         (ex-half-ext-20,120,exhaust_port_z()),
         (ex-half-ext-20,ey,ez),ci],'egr')
     for i,(ty,tz,ro,ri) in enumerate(egr_cooler_tube_axes()):

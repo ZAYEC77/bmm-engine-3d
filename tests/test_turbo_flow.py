@@ -196,7 +196,8 @@ def test_egr_graph_uses_cooler_without_direct_shortcut():
     graph=gas_flow_graph()
     edges={(e['source'],e['target']):e for e in graph['edges']}
     assert ('collector','egr_in') not in edges
-    assert not edges['collector','egr_cooler_in']['physical']
+    assert edges['collector','egr_collector_port']['physical']
+    assert not edges['egr_collector_port','egr_cooler_in']['physical']
     assert not edges['egr_cooler_out','egr_in']['physical']
     assert not edges['egr_in','egr_out']['physical']
     x,y,z=egr_cooler_center()
@@ -222,3 +223,17 @@ def test_egr_gas_spigot_lumen_and_wall(side):
     assert overlap(q,cyl(.2,1,(px,y+9,z),'x'))>.12
     assert q.val().isValid()
     assert len(q.solids().vals())==1
+
+
+def test_egr_collector_takeoff_lumen_and_seating_land():
+    from models.build import egr_collector_takeoff_origin,exhaust_manifold_turbine_housing,cyl
+    x,y,z=egr_collector_takeoff_origin()
+    q=exhaust_manifold_turbine_housing()
+    r=TM['egr_inner']
+    assert overlap(q,cyl(r-.1,8,(x+3,y,z),'x'))<=.001
+    assert overlap(q,cyl(.2,1,(x+2,y+r+2,z),'x'))>.12
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+    edge=next(e for e in gas_flow_graph()['edges'] if e['target']=='egr_collector_port')
+    assert edge['physical']
+    assert edge['points'][-1]==list((x,y,z))
