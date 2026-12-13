@@ -1612,6 +1612,13 @@ def _legacy_egr_valve_and_pipe():
     # The local axial passage and both end interfaces remain unchanged.
     collar=cyl(16,8,(TM['egr_x'],TM['egr_route_y'],(a+b)/2))
     q=q.union(collar.edges('%CIRCLE').fillet(1))
+    # Estimated 0.5 mm turned lead-in chamfers at both pipe ends.
+    # Keep a full annular seating land and do not extend the short EGR link.
+    r=TM['egr_outer'];ch=.5
+    for end,sign in ((a,1),(b,-1)):
+        profile=[(r-ch,0),(r+1,0),(r+1,sign*ch),(r,sign*ch)]
+        cutter=cq.Workplane('XZ').polyline(profile).close().revolve(360,(0,0),(0,1))
+        q=q.cut(cutter.translate((TM['egr_x'],TM['egr_route_y'],end)))
     return q.cut(egr_lumen(TM['egr_inner']))
 
 def intake_shapes():

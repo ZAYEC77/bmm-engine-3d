@@ -88,3 +88,7 @@ Validated at 6d1bb802, CI #72 (run 47869045734) success: 256 tests in 227.57 s, 
 
 ## Release accepted
 91e4f36e, CI #73 success, owner verified release screenshot and 139/0/49 report. Owner explicitly lifted hold and authorized v0.13 on 2026-12-07.
+
+## v0.13.2 P3 / P4a checkpoint
+
+P3 validated at 5c971475 (CI run 49042650796): 755 tests passed, 49 sampled angles, zero colliding pairs, build/frontend/assemble success. P4a adds estimated 0.5 mm turned lead-in chamfers on the existing short EGR link, preserving the original bore, annular end contact lands and mid-body collar. Two end regressions supplement the existing interface, STEP and collision tests. This is not a reconstructed EGR valve or cooler; actual routing and OEM geometry remain unresolved. P4a CI pending.

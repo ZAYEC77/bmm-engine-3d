@@ -111,3 +111,20 @@ def test_turbo_support_rounded_mounting_pads(side):
         assert overlap(q,land)==pytest.approx(volume(land),rel=1e-6)
     assert q.val().isValid()
     assert len(q.solids().vals())==1
+
+
+@pytest.mark.parametrize("side",[-1,1])
+def test_egr_end_chamfer_preserves_seating_land(side):
+    from models.build import egr_valve_and_pipe,egr_centerline,egr_lumen,_rear_side,cyl
+    p=egr_centerline().positionAt(0 if side==1 else 1)
+    x,y,z=p.x,-p.y,p.z
+    r=TM['egr_outer']
+    q=egr_valve_and_pipe()
+    def probe(depth,radial):
+        return cyl(.05,.1,(x+radial,y,z+side*depth))
+    assert overlap(q,probe(.1,r-.1))<.0001
+    assert overlap(q,probe(.8,r-.1))>.0007
+    assert overlap(q,probe(.1,r-1))>.0007
+    assert overlap(q,_rear_side(egr_lumen(TM['egr_inner'])))<=.001
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
