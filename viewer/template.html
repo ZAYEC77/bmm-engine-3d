@@ -337,7 +337,7 @@ function exhaustMode(){
 $('exhaust').onchange=exhaustMode;bindOpacity('exhaustMode',exhaustMode);
 const intakeCasings=[add('intake_manifold'),add('intake_flap_housing'),add('egr_valve_and_pipe'),add('egr_cooler'),add('egr_feed_pipe'),add('egr_return_pipe'),add('egr_bypass_actuator_housing')],intakeInternals=[add('intake_manifold_gasket'),add('intake_flap_disc'),add('egr_poppet'),add('egr_coolant_feed'),add('egr_coolant_return'),add('egr_bypass_flap')];
 const egrBypass=intakeInternals[intakeInternals.length-1];
-const egrBypassLever=add('egr_bypass_lever');intakeInternals.push(egrBypassLever);
+const egrBypassLever=add('egr_bypass_lever');intakeInternals.push(egrBypassLever,add('egr_bypass_diaphragm'),add('egr_bypass_actuator_rod'));
 const ec=s.turbo_manifolds_model.egr_cooler_center, et=s.turbo_manifolds_model.egr_cooler_tubes.at(-1);
 const egrBypassPivot=new THREE.Vector3(ec[0],ec[1]+et[0],R+L+s.compression_height+s.deck_clearance+s.head_model.gasket_thickness+ec[2]+et[1]);
 const egrPoppet=intakeInternals[2];

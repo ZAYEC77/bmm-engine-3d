@@ -5418,7 +5418,9 @@
       "quantity": 1,
       "status": "partial",
       "mesh_keys": [
-        "egr_bypass_actuator_housing"
+        "egr_bypass_actuator_housing",
+        "egr_bypass_diaphragm",
+        "egr_bypass_actuator_rod"
       ],
       "evidence": [
         {
@@ -5432,7 +5434,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Estimated hollow vacuum capsule, integral saddle, rod guide and vacuum nipple; diaphragm, moving rod, mounting fasteners and vacuum hose unresolved. Workshop specifies replacing with cooler assembly.",
+      "mapping_note": "Estimated hollow vacuum capsule, integral saddle, rod guide, vacuum nipple, nominal membrane and axial plunger; offset linkage, membrane deformation, mounting fasteners and vacuum hose unresolved. Workshop specifies replacing with cooler assembly.",
       "parent_id": "assembly.egr_cooler",
       "part_kind": "integrated_component",
       "applicability": {
