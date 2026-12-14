@@ -684,6 +684,7 @@
     "egr_bypass_lever_length": 12,
     "egr_bypass_lever_thickness": 2,
     "egr_bypass_actuator_offset_x": 37,
+    "egr_bypass_actuator_offset_z": 4,
     "egr_bypass_actuator_radius": 9,
     "egr_bypass_actuator_length": 16,
     "egr_bypass_actuator_wall": 1.2,

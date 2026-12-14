@@ -1823,7 +1823,7 @@ def egr_bypass_lever():
 
 def egr_bypass_actuator_center():
     x,y,z=egr_bypass_lever_center()
-    return x+TM['egr_bypass_actuator_offset_x'],y,z
+    return x+TM['egr_bypass_actuator_offset_x'],y,z+TM['egr_bypass_actuator_offset_z']
 
 @cached_shape
 def egr_bypass_actuator_housing():

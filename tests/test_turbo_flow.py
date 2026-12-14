@@ -400,3 +400,15 @@ def test_egr_bypass_axial_internals_clearance(fraction):
     for angle in (0,15,30,45,60,75,90):
         lever=egr_bypass_lever().rotate((x,y,z),(x,y,z+1),angle)
         assert overlap(rod,lever)<=.001
+
+
+def test_egr_bypass_actuator_chamber_clears_cooler_envelope():
+    from models.build import egr_bypass_actuator_center,egr_cooler_center,cyl
+    x,y,z=egr_bypass_actuator_center()
+    cx,cy,cz=egr_cooler_center()
+    r=TM['egr_bypass_actuator_radius']
+    h=TM['egr_bypass_actuator_length']
+    capsule=cyl(r,h,(x,y,z),'x')
+    envelope=cyl(TM['egr_cooler_radius'],TM['egr_cooler_length'],(cx,cy,cz),'x')
+    assert overlap(capsule,envelope)<=.001
+    assert capsule.val().distance(envelope.val())>=.5
