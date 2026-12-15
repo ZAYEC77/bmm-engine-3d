@@ -46,7 +46,7 @@ def test_gas_graph_reachability():
 
 def test_turbo_service_bom():
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0))==252
+    assert len(fixed)+len(moving(templates,shaft,0))==253
     assert not set(gas_flow_graph()['nodes']) & set(fixed)
     assert turbine_center()[1]==195
 
@@ -487,3 +487,19 @@ def test_egr_bypass_rigid_link_pose(angle):
         assert q.val().distance(joint.val())==pytest.approx(0,abs=1e-6)
     assert overlap(rod,housing)<=.001
     assert overlap(membrane,housing)<=.001
+
+
+def test_egr_motor_housing_interfaces():
+    from models.build import egr_motor_housing,egr_motor_center,egr_valve_and_pipe,cyl,intake_shapes
+    q=egr_motor_housing()
+    x,y,z=egr_motor_center()
+    r,h,t=(TM[k] for k in ('egr_motor_radius','egr_motor_length','egr_motor_wall'))
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+    assert overlap(q,cyl(r-t-.1,h-2*t-.1,(x,y,z),'y'))<=.001
+    assert overlap(q,cyl(1.1,t,(x,y+h/2-t/2,z),'y'))<=.001
+    valve=egr_valve_and_pipe()
+    assert q.val().distance(valve.val())==pytest.approx(0,abs=1e-6)
+    for name,other in intake_shapes().items():
+        if name!='egr_motor_housing':
+            assert overlap(q,other)<=.001,name

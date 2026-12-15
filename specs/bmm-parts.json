@@ -4951,7 +4951,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Shared schematic EGR mesh with estimated concentric chamber, tapered seat and machined collar flats; separate conical tappet represented, G212 and V338 not modeled; not a functional N18 valve or actuator.",
+      "mapping_note": "Shared schematic EGR mesh with estimated concentric chamber, tapered seat and machined collar flats; separate conical tappet represented, estimated V338 housing represented separately; G212 and V338 internals not modeled; not a functional N18 valve or actuator.",
       "oem_references": [
         {
           "number": "03G131501N",
@@ -5278,8 +5278,10 @@
       "scope": "core",
       "name": "EGR valve actuator motor V338",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "egr_motor_housing"
+      ],
       "evidence": [
         {
           "source_id": "intake",
@@ -5297,7 +5299,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated compact V338 housing on valve collar flat opposite EGR inlet; local packaging surrogate, not measured motor dimensions. Rotor, transmission, connector and G212 unresolved."
     },
     {
       "id": "air_exhaust.035",

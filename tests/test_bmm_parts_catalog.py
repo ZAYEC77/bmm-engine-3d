@@ -171,12 +171,16 @@ def test_bmm_turbo_egr_and_vacuum_inventory():
     assert parts["air_exhaust.024"]["name"] == "EGR valve position sensor G212"
     assert parts["air_exhaust.034"]["name"] == "EGR valve actuator motor V338"
     assert parts["remote.026"]["name"] == "EGR cooler changeover solenoid N345"
-    for part_id in ("air_exhaust.024", "air_exhaust.034",
+    for part_id in ("air_exhaust.024",
                     "air_exhaust.039", "remote.026",
                     "remote.044"):
         p = parts[part_id]
         assert p["status"] == "unmapped"
         assert p["evidence"]
+    motor = parts["air_exhaust.034"]
+    assert motor["status"] == "partial"
+    assert motor["mesh_keys"] == ["egr_motor_housing"]
+    assert motor["evidence"]
     actuator = parts["air_exhaust.040"]
     assert actuator["status"] == "partial"
     assert actuator["mesh_keys"] == ["egr_bypass_actuator_housing",
