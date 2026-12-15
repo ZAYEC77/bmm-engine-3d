@@ -46,7 +46,7 @@ def test_gas_graph_reachability():
 
 def test_turbo_service_bom():
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0))==251
+    assert len(fixed)+len(moving(templates,shaft,0))==252
     assert not set(gas_flow_graph()['nodes']) & set(fixed)
     assert turbine_center()[1]==195
 
@@ -460,3 +460,30 @@ def test_egr_ball_stud_analytic_volume_and_step(name,shaft_radius,tmp_path):
         assert part.val().isValid()
         assert len(part.solids().vals())==1
         assert sum(s.Volume(tol=1e-9) for s in part.solids().vals())==pytest.approx(expected,rel=1e-6)
+
+
+@pytest.mark.parametrize("angle",[0,5,10,15,20])
+def test_egr_bypass_rigid_link_pose(angle):
+    import math
+    from models.build import (egr_bypass_link_pose,egr_bypass_joint_centers,egr_bypass_link,
+        egr_bypass_pivot,egr_bypass_lever_pin,egr_bypass_lever,egr_bypass_actuator_rod,
+        egr_bypass_diaphragm,egr_bypass_actuator_housing,egr_cooler)
+    a,b=egr_bypass_joint_centers()
+    tip,slider,rotation,shift=egr_bypass_link_pose(angle)
+    assert math.dist(tip,slider)==pytest.approx(math.dist(a,b),abs=1e-9)
+    assert abs(shift)<=TM['egr_bypass_rod_demo_travel']/2
+    q=egr_bypass_link().rotate(a,(a[0],a[1],a[2]+1),rotation).translate(tuple(v-u for u,v in zip(a,tip)))
+    x,y,z=egr_bypass_pivot()
+    pin=egr_bypass_lever_pin().rotate((x,y,z),(x,y,z+1),angle)
+    lever=egr_bypass_lever().rotate((x,y,z),(x,y,z+1),angle)
+    rod=egr_bypass_actuator_rod().translate((shift,0,0))
+    membrane=egr_bypass_diaphragm().translate((shift,0,0))
+    housing=egr_bypass_actuator_housing()
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+    for other in (pin,lever,rod,membrane,housing,egr_cooler()):
+        assert overlap(q,other)<=.001
+    for joint in (pin,rod):
+        assert q.val().distance(joint.val())==pytest.approx(0,abs=1e-6)
+    assert overlap(rod,housing)<=.001
+    assert overlap(membrane,housing)<=.001

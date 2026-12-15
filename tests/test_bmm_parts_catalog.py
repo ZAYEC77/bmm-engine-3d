@@ -181,7 +181,7 @@ def test_bmm_turbo_egr_and_vacuum_inventory():
     assert actuator["status"] == "partial"
     assert actuator["mesh_keys"] == ["egr_bypass_actuator_housing",
                                      "egr_bypass_diaphragm", "egr_bypass_actuator_rod",
-                                     "egr_bypass_lever_pin"]
+                                     "egr_bypass_lever_pin", "egr_bypass_link"]
     assert actuator["evidence"]
     assert actuator["part_kind"] == "integrated_component"
     assert parts["remote.044"]["quantity"] == 2

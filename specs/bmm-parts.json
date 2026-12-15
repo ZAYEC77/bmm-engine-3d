@@ -5421,7 +5421,8 @@
         "egr_bypass_actuator_housing",
         "egr_bypass_diaphragm",
         "egr_bypass_actuator_rod",
-        "egr_bypass_lever_pin"
+        "egr_bypass_lever_pin",
+        "egr_bypass_link"
       ],
       "evidence": [
         {
@@ -5435,7 +5436,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Estimated vacuum capsule, membrane, axial plunger with ball end, and separate ball-ended lever stud; connecting link, calibrated stroke, membrane deformation, fasteners and vacuum hose unresolved.",
+      "mapping_note": "Estimated vacuum capsule, membrane, axial plunger, ball-ended lever stud and rigid link with open spherical seats; coupled 0–20 degree demonstration, retention, full OEM stroke, membrane deformation, fasteners and vacuum hose unresolved.",
       "parent_id": "assembly.egr_cooler",
       "part_kind": "integrated_component",
       "applicability": {
