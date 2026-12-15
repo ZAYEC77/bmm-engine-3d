@@ -691,6 +691,7 @@
     "egr_bypass_diaphragm_thickness": 0.8,
     "egr_bypass_rod_extension": 8,
     "egr_bypass_rod_demo_travel": 4,
+    "egr_bypass_joint_radius": 1.5,
     "egr_return_turn_x": -25,
     "egr_return_drop": 44,
     "egr_coolant_spigot_length": 6,

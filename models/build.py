@@ -1862,13 +1862,29 @@ def egr_bypass_actuator_rod():
     lo=x-TM['egr_bypass_actuator_length']/2-TM['egr_bypass_rod_extension']
     hi=x+t/2+1
     q=cyl(1.2,hi-lo,((lo+hi)/2,y,z),'x')
-    return q.union(cyl(2.5,1,(x+t/2+.5,y,z),'x'))
+    q=q.union(cyl(2.5,1,(x+t/2+.5,y,z),'x'))
+    return q.union(cq.Workplane('XY').sphere(TM['egr_bypass_joint_radius']).translate((lo,y,z)))
+
+def egr_bypass_joint_centers():
+    x,y,z=egr_bypass_lever_center()
+    ax,ay,az=egr_bypass_actuator_center()
+    return ((x+TM['egr_bypass_lever_length'],y,az),
+            (ax-TM['egr_bypass_actuator_length']/2-TM['egr_bypass_rod_extension'],ay,az))
+
+@cached_shape
+def egr_bypass_lever_pin():
+    """Separate ball-ended pivot stud seated in the lever eye."""
+    (x,y,z),_=egr_bypass_joint_centers()
+    _,_,lz=egr_bypass_lever_center()
+    lo=lz-TM['egr_bypass_lever_thickness']/2
+    return cyl(1,z-lo,(x,y,(z+lo)/2)).union(
+        cq.Workplane('XY').sphere(TM['egr_bypass_joint_radius']).translate((x,y,z)))
 
 def intake_shapes():
     return {'intake_manifold':intake_manifold(),'intake_manifold_gasket':intake_manifold_gasket(),
             'intake_flap_housing':intake_flap_housing(),'intake_flap_disc':intake_flap_disc(),
             'egr_valve_and_pipe':egr_valve_and_pipe(),'egr_poppet':egr_poppet(),'egr_cooler':egr_cooler(),
-            'egr_coolant_feed':egr_coolant_hose(-1),'egr_coolant_return':egr_coolant_hose(1),'egr_feed_pipe':egr_feed_pipe(),'egr_return_pipe':egr_return_pipe(),'egr_bypass_flap':egr_bypass_flap(),'egr_bypass_lever':egr_bypass_lever(),'egr_bypass_actuator_housing':egr_bypass_actuator_housing(),'egr_bypass_diaphragm':egr_bypass_diaphragm(),'egr_bypass_actuator_rod':egr_bypass_actuator_rod()}
+            'egr_coolant_feed':egr_coolant_hose(-1),'egr_coolant_return':egr_coolant_hose(1),'egr_feed_pipe':egr_feed_pipe(),'egr_return_pipe':egr_return_pipe(),'egr_bypass_flap':egr_bypass_flap(),'egr_bypass_lever':egr_bypass_lever(),'egr_bypass_actuator_housing':egr_bypass_actuator_housing(),'egr_bypass_diaphragm':egr_bypass_diaphragm(),'egr_bypass_actuator_rod':egr_bypass_actuator_rod(),'egr_bypass_lever_pin':egr_bypass_lever_pin()}
 
 def charge_core_channels():
     x,y,z=TM['charge_core_center']
@@ -2679,7 +2695,7 @@ def build():
     colors.update(accessory_crank_damper_hub='#89939b',accessory_crank_damper_ring='#68747f',accessory_crank_damper_elastomer='#303438')
     colors.update(turbo_oil_feed_line='#b9a46e',turbo_oil_return_line='#b9a46e',turbo_support='#747f88')
     colors.update(intercooler_core='#9caeb9',intercooler_inlet_tank='#8296a5',intercooler_outlet_tank='#8296a5',charge_pipe_hot='#9d8071',charge_pipe_cold='#7899af')
-    colors.update(intake_manifold='#899ca9',intake_manifold_gasket='#454d54',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79',egr_poppet='#c5a56e',egr_cooler='#8e9ca5',egr_coolant_feed='#526b80',egr_coolant_return='#626a75',egr_feed_pipe='#a39789',egr_return_pipe='#a39789',egr_bypass_flap='#b3a17c',egr_bypass_lever='#9c927d',egr_bypass_actuator_housing='#78858d',egr_bypass_diaphragm='#41494e',egr_bypass_actuator_rod='#b4b8bc')
+    colors.update(intake_manifold='#899ca9',intake_manifold_gasket='#454d54',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79',egr_poppet='#c5a56e',egr_cooler='#8e9ca5',egr_coolant_feed='#526b80',egr_coolant_return='#626a75',egr_feed_pipe='#a39789',egr_return_pipe='#a39789',egr_bypass_flap='#b3a17c',egr_bypass_lever='#9c927d',egr_bypass_actuator_housing='#78858d',egr_bypass_diaphragm='#41494e',egr_bypass_actuator_rod='#b4b8bc',egr_bypass_lever_pin='#b4b8bc')
     shapes['turbo_rotor']=turbo_rotor()
     colors.update(turbo_center_housing='#78838c',turbo_compressor_housing='#a2afb9',turbo_rotor='#c6b18c',turbo_vnt_ring='#ad9370',turbo_vacuum_actuator='#737d85')
     colors.update(exhaust_manifold_turbine_housing='#88776b',exhaust_manifold_gasket='#b4a99c')

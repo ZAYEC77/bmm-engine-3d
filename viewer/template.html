@@ -337,7 +337,7 @@ function exhaustMode(){
 $('exhaust').onchange=exhaustMode;bindOpacity('exhaustMode',exhaustMode);
 const intakeCasings=[add('intake_manifold'),add('intake_flap_housing'),add('egr_valve_and_pipe'),add('egr_cooler'),add('egr_feed_pipe'),add('egr_return_pipe'),add('egr_bypass_actuator_housing')],intakeInternals=[add('intake_manifold_gasket'),add('intake_flap_disc'),add('egr_poppet'),add('egr_coolant_feed'),add('egr_coolant_return'),add('egr_bypass_flap')];
 const egrBypass=intakeInternals[intakeInternals.length-1];
-const egrBypassLever=add('egr_bypass_lever');intakeInternals.push(egrBypassLever,add('egr_bypass_diaphragm'),add('egr_bypass_actuator_rod'));
+const egrBypassLever=add('egr_bypass_lever'),egrBypassPin=add('egr_bypass_lever_pin');intakeInternals.push(egrBypassLever,egrBypassPin,add('egr_bypass_diaphragm'),add('egr_bypass_actuator_rod'));
 const ec=s.turbo_manifolds_model.egr_cooler_center, et=s.turbo_manifolds_model.egr_cooler_tubes.at(-1);
 const egrBypassPivot=new THREE.Vector3(ec[0],ec[1]+et[0],R+L+s.compression_height+s.deck_clearance+s.head_model.gasket_thickness+ec[2]+et[1]);
 const egrPoppet=intakeInternals[2];
@@ -348,7 +348,7 @@ function intakeMode(){
 }
 $('intake').onchange=intakeMode;bindOpacity('intakeMode',intakeMode);
 $('egrStroke').oninput=()=>{egrPoppet.position.z=(Number($('egrStroke').value)/100-.5)*s.turbo_manifolds_model.egr_demo_travel;};
-$('egrBypass').oninput=()=>{const angle=Number($('egrBypass').value)*Math.PI/180;for(const m of [egrBypass,egrBypassLever]){m.rotation.z=angle;m.position.copy(egrBypassPivot).sub(egrBypassPivot.clone().applyEuler(m.rotation));}};
+$('egrBypass').oninput=()=>{const angle=Number($('egrBypass').value)*Math.PI/180;for(const m of [egrBypass,egrBypassLever,egrBypassPin]){m.rotation.z=angle;m.position.copy(egrBypassPivot).sub(egrBypassPivot.clone().applyEuler(m.rotation));}};
 const chargeParts=['intercooler_core','intercooler_inlet_tank','intercooler_outlet_tank','charge_pipe_hot','charge_pipe_cold'].map(k=>add(k));
 $('charge').onchange=()=>{for(const m of chargeParts)m.visible=$('charge').checked};
 $('chargeCamera').onclick=()=>{controls.enabled=true;$('layoutView').value='default';$('layoutNote').hidden=true;camera.up.set(0,0,1);controls.target.set(0,0,140);camera.position.set(1050,-1050,850);controls.update()};
