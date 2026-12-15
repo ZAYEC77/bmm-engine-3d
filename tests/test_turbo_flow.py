@@ -435,3 +435,28 @@ def test_egr_bypass_lever_ball_stud(angle):
     for fraction in (-.5,0,.5):
         rod=egr_bypass_actuator_rod().translate((fraction*TM['egr_bypass_rod_demo_travel'],0,0))
         assert overlap(q,rod)<=.001
+
+
+@pytest.mark.parametrize("name,shaft_radius",[
+    ("egr_bypass_actuator_rod",1.2),("egr_bypass_lever_pin",1)])
+def test_egr_ball_stud_analytic_volume_and_step(name,shaft_radius,tmp_path):
+    import math
+    from models.build import intake_shapes,egr_bypass_joint_centers,egr_bypass_lever_center
+    q=intake_shapes()[name]
+    r=TM['egr_bypass_joint_radius']
+    join=math.sqrt(r*r-shaft_radius**2)
+    a,b=egr_bypass_joint_centers()
+    if name=="egr_bypass_actuator_rod":
+        length=TM['egr_bypass_actuator_length']/2+TM['egr_bypass_rod_extension']+TM['egr_bypass_diaphragm_thickness']/2+1
+        extra=math.pi*(2.5**2-shaft_radius**2)
+    else:
+        length=a[2]-egr_bypass_lever_center()[2]+TM['egr_bypass_lever_thickness']/2
+        extra=0
+    expected=math.pi*(r*r*(join+r)-(join**3+r**3)/3+shaft_radius**2*(length-join))+extra
+    path=tmp_path/(name+'.step')
+    cq.exporters.export(q,str(path))
+    restored=cq.importers.importStep(str(path))
+    for part in (q,restored):
+        assert part.val().isValid()
+        assert len(part.solids().vals())==1
+        assert sum(s.Volume(tol=1e-9) for s in part.solids().vals())==pytest.approx(expected,rel=1e-6)

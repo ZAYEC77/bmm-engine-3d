@@ -1854,6 +1854,18 @@ def egr_bypass_diaphragm():
     t=TM['egr_bypass_diaphragm_thickness']
     return cyl(r,t,(x,y,z),'x').cut(cyl(1.2,t+2,(x,y,z),'x'))
 
+def egr_ball_stud_profile(shaft_radius,length,collar=None):
+    """Single revolved meridian; local X points from ball center into shaft."""
+    r=TM['egr_bypass_joint_radius']
+    join=math.sqrt(r*r-shaft_radius*shaft_radius)
+    profile=cq.Workplane('XY').moveTo(-r,0).threePointArc((0,r),(join,shaft_radius))
+    if collar is not None:
+        start,outer=collar
+        profile=profile.lineTo(start,shaft_radius).lineTo(start,outer).lineTo(length,outer)
+    else:
+        profile=profile.lineTo(length,shaft_radius)
+    return profile.lineTo(length,0).close().revolve(360,(0,0),(1,0))
+
 @cached_shape
 def egr_bypass_actuator_rod():
     """Axial plunger with integral rear retaining collar and free linkage end."""
@@ -1861,9 +1873,7 @@ def egr_bypass_actuator_rod():
     t=TM['egr_bypass_diaphragm_thickness']
     lo=x-TM['egr_bypass_actuator_length']/2-TM['egr_bypass_rod_extension']
     hi=x+t/2+1
-    q=cyl(1.2,hi-lo,((lo+hi)/2,y,z),'x')
-    q=q.union(cyl(2.5,1,(x+t/2+.5,y,z),'x'))
-    return q.union(cq.Workplane('XY').sphere(TM['egr_bypass_joint_radius']).translate((lo,y,z)))
+    return egr_ball_stud_profile(1.2,hi-lo,(hi-lo-1,2.5)).translate((lo,y,z))
 
 def egr_bypass_joint_centers():
     x,y,z=egr_bypass_lever_center()
@@ -1877,8 +1887,7 @@ def egr_bypass_lever_pin():
     (x,y,z),_=egr_bypass_joint_centers()
     _,_,lz=egr_bypass_lever_center()
     lo=lz-TM['egr_bypass_lever_thickness']/2
-    return cyl(1,z-lo,(x,y,(z+lo)/2)).union(
-        cq.Workplane('XY').sphere(TM['egr_bypass_joint_radius']).translate((x,y,z)))
+    return egr_ball_stud_profile(1,z-lo).rotate((0,0,0),(0,1,0),90).translate((x,y,z))
 
 def intake_shapes():
     return {'intake_manifold':intake_manifold(),'intake_manifold_gasket':intake_manifold_gasket(),
