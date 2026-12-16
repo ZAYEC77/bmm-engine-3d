@@ -4951,7 +4951,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Shared schematic EGR mesh with estimated concentric chamber, tapered seat and machined collar flats; separate conical tappet represented, estimated V338 housing, stator and rotor represented separately; G212 and transmission not modeled; not a functional N18 valve or actuator.",
+      "mapping_note": "Shared schematic EGR mesh with estimated concentric chamber, tapered seat and machined collar flats; separate conical tappet represented, estimated V338 housing represented separately; G212 and transmission not modeled; not a functional N18 valve or actuator.",
       "oem_references": [
         {
           "number": "03G131501N",
@@ -5280,9 +5280,7 @@
       "quantity": 1,
       "status": "partial",
       "mesh_keys": [
-        "egr_motor_housing",
-        "egr_motor_stator",
-        "egr_motor_rotor"
+        "egr_motor_housing"
       ],
       "evidence": [
         {
@@ -5302,7 +5300,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Estimated compact V338 housing, annular stator envelope and rotor with integral output shaft; clearance-driven surrogate, not measured motor geometry. Windings, bearings, transmission, connector and G212 unresolved."
+      "mapping_note": "Estimated external V338 package, integral to N18 service assembly. Hidden stator and rotor deliberately omitted per owner-approved catalog-level scope; actual internal drive architecture unresolved."
     },
     {
       "id": "air_exhaust.035",

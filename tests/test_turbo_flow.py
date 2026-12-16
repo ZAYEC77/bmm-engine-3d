@@ -46,7 +46,7 @@ def test_gas_graph_reachability():
 
 def test_turbo_service_bom():
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0))==255
+    assert len(fixed)+len(moving(templates,shaft,0))==253
     assert not set(gas_flow_graph()['nodes']) & set(fixed)
     assert turbine_center()[1]==195
 
@@ -503,29 +503,3 @@ def test_egr_motor_housing_interfaces():
     for name,other in intake_shapes().items():
         if name!='egr_motor_housing':
             assert overlap(q,other)<=.001,name
-
-
-@pytest.mark.parametrize("angle",[0,45,90,135,180,225,270,315])
-def test_egr_motor_rotor_stator_clearance(angle):
-    from models.build import egr_motor_housing,egr_motor_stator,egr_motor_rotor,egr_motor_center,egr_valve_and_pipe
-    x,y,z=egr_motor_center()
-    housing=egr_motor_housing()
-    stator=egr_motor_stator()
-    rotor=egr_motor_rotor().rotate((x,y,z),(x,y+1,z),angle)
-    for q in (stator,rotor):
-        assert q.val().isValid()
-        assert len(q.solids().vals())==1
-        assert overlap(q,housing)<=.001
-        assert overlap(q,egr_valve_and_pipe())<=.001
-    assert overlap(stator,rotor)<=.001
-    assert stator.val().distance(rotor.val())==pytest.approx(.2,abs=1e-6)
-    assert stator.val().distance(housing.val())==pytest.approx(0,abs=1e-6)
-
-def test_egr_motor_output_shaft_clearance():
-    from models.build import egr_motor_center,egr_motor_housing,egr_motor_rotor,cyl
-    x,y,z=egr_motor_center()
-    h=TM['egr_motor_length']
-    t=TM['egr_motor_wall']
-    shaft=cyl(TM['egr_motor_shaft_radius'],t,(x,y+h/2-t/2,z),'y')
-    assert overlap(shaft,egr_motor_housing())<=.001
-    assert overlap(shaft,egr_motor_rotor())==pytest.approx(sum(s.Volume() for s in shaft.solids().vals()),rel=1e-6)

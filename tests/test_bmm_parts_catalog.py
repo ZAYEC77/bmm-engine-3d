@@ -179,7 +179,7 @@ def test_bmm_turbo_egr_and_vacuum_inventory():
         assert p["evidence"]
     motor = parts["air_exhaust.034"]
     assert motor["status"] == "partial"
-    assert motor["mesh_keys"] == ["egr_motor_housing", "egr_motor_stator", "egr_motor_rotor"]
+    assert motor["mesh_keys"] == ["egr_motor_housing"]
     assert motor["evidence"]
     actuator = parts["air_exhaust.040"]
     assert actuator["status"] == "partial"
