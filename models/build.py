@@ -1366,6 +1366,25 @@ def exhaust_gas_voids():
              cyl(TM['turbine_cavity_radius'],TM['turbine_cavity_length'],center,'x'),
              cyl(TM['turbine_outlet_radius'],8,(-18,center[1],center[2]),'x')])
 
+def exhaust_runner_cast_transition(x):
+    # Local tapered reinforcement following the existing runner centerline.
+    # Sections are normal to the original tangent; the gas sweep is unchanged.
+    sign=1 if x<0 else -1
+    r=TM['runner_bend_radius']
+    a=math.radians(TM['runner_bend_angle_deg'])
+    wires=[]
+    for y,extra in TM['runner_cast_transition_sections']:
+        d=-67-y
+        if d<=r*math.sin(a):
+            angle=math.asin(d/r)
+            px=x+sign*r*(1-math.cos(angle))
+        else:
+            angle=a
+            px=x+sign*(r*(1-math.cos(a))+(d-r*math.sin(a))*math.tan(a))
+        plane=cq.Plane(origin=(px,y,exhaust_port_z()),normal=(sign*math.sin(angle),-math.cos(angle),0),xDir=(math.cos(angle),sign*math.sin(angle),0))
+        wires.append(cq.Workplane(plane).circle(TM['runner_outer_radius']+extra).val())
+    return cq.Workplane('XY').newObject([cq.Solid.makeLoft(wires,False)])
+
 def exhaust_collector_casting_blank():
     # Rounded cast log profile; preserve the flat axial end faces and cavity.
     return box(*TM['collector_outer'],(0,TM['collector_y'],exhaust_port_z())).edges('|X').fillet(TM['collector_cast_corner_radius'])
@@ -1377,7 +1396,7 @@ def _legacy_exhaust_manifold_turbine_housing():
     q=box(TM['exhaust_flange_length'],f,TM['exhaust_flange_height'],(0,-67-f/2,z))
     collector=exhaust_collector_casting_blank()
     for x in exhaust_port_xs():
-        q=q.union(exhaust_runner(x,TM['runner_outer_radius']))
+        q=q.union(exhaust_runner(x,TM['runner_outer_radius'])).union(exhaust_runner_cast_transition(x))
     q=q.union(collector).union(turbine_neck())
     # Estimated stepped outlet flange: retain the original outlet face and
     # CHRA interface, relieve the exterior of the outlet-side housing only.

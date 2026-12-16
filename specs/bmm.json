@@ -550,6 +550,7 @@
       42
     ],
     "collector_cast_corner_radius": 9,
+    "runner_cast_transition_sections": [[-87,-0.5],[-94,1],[-101,3],[-108,3],[-115,1]],
     "collector_inner": [
       280,
       32,

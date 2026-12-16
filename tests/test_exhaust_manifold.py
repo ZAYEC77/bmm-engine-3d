@@ -76,3 +76,18 @@ def test_collector_cast_profile_preserves_envelope_and_cavity():
     assert overlap(new,padded)==pytest.approx(volume(padded),rel=1e-6)
     for void in exhaust_gas_voids():
         assert overlap(exhaust_manifold_turbine_housing(),_rear_side(void))<=.001
+
+
+def test_runner_cast_transitions():
+    from models.build import (exhaust_runner_cast_transition,exhaust_port_xs,
+        exhaust_runner,exhaust_collector_casting_blank,_rear_side)
+    casting=exhaust_manifold_turbine_housing()
+    for x in exhaust_port_xs():
+        blend=exhaust_runner_cast_transition(x)
+        runner=exhaust_runner(x,TM['runner_outer_radius'])
+        assert blend.val().isValid()
+        assert len(blend.solids().vals())==1
+        assert overlap(blend,runner)>0
+        assert overlap(blend,exhaust_collector_casting_blank())>0
+        assert volume(blend)-overlap(blend,runner)>0
+        assert overlap(casting,_rear_side(exhaust_runner(x,TM['runner_inner_radius'])))<=.001
