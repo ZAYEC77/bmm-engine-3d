@@ -176,7 +176,8 @@ def test_egr_cooler_isolated_passages():
     assert overlap(q,cyl(2,l-22,(x,y,z),'x'))<=.001
     for side in (-1,1):
         assert overlap(q,cyl(2.9,5,(x+side*25,y+r-1,z),'y'))<=.001
-        assert overlap(q,cyl(TM['egr_inner']-.1,5,(x+side*(l/2-1),y,z),'x'))<=.001
+        # Check the full-width internal header before the outlet taper.
+        assert overlap(q,cyl(TM['egr_inner']-.1,3,(x+side*(l/2-1.5),y,z),'x'))<=.001
         # Header/coolant partition remains solid outside the tube bores.
         assert overlap(q,cyl(.2,1,(x+side*(l/2-8.5),y,z),'x'))>.12
 
@@ -224,8 +225,20 @@ def test_egr_gas_spigot_lumen_and_wall(side):
     half=TM['egr_cooler_length']/2
     ext=TM['egr_gas_spigot_length']
     px=x+side*(half+ext/2)
-    assert overlap(q,cyl(TM['egr_inner']-.1,ext,(px,y,z),'x'))<=.001
-    assert overlap(q,cyl(.2,1,(px,y+9,z),'x'))>.12
+    if side == -1:
+        assert overlap(q,cyl(TM['egr_inner']-.1,ext,(px,y,z),'x'))<=.001
+        assert overlap(q,cyl(.2,1,(px,y+9,z),'x'))>.12
+    else:
+        face=x+half
+        # Verify the entire tapered bore, not only the minimum aperture.
+        probe=cq.Workplane(obj=cq.Solid.makeCone(
+            TM['egr_inner']-.1,TM['egr_return_inner']-.1,ext,
+            cq.Vector(face,y,z),cq.Vector(1,0,0)))
+        assert overlap(q,probe)<=.001
+        for f in (.2,.5,.8):
+            ri=TM['egr_inner']*(1-f)+TM['egr_return_inner']*f
+            ro=TM['egr_outer']*(1-f)+3*f
+            assert overlap(q,cyl(.1,.1,(face+ext*f,y+(ri+ro)/2,z),'x'))>.003
     assert q.val().isValid()
     assert len(q.solids().vals())==1
 
