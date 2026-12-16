@@ -4951,7 +4951,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Shared schematic EGR mesh with conical poppet and separate V338 exterior/connector. OEM 03G131501N is the service assembly; G212 is integrated, its internal geometry and the transmission are not established. Not a calibrated valve model.",
+      "mapping_note": "Shared schematic EGR mesh with conical poppet and separate V338 exterior/connector. OEM 03G131501N is the service assembly; G212 is integrated, its internal geometry and the transmission are not established. Not a calibrated valve model; not a functional N18 actuator simulation.",
       "oem_references": [
         {
           "number": "03G131501N",
