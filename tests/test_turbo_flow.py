@@ -46,7 +46,7 @@ def test_gas_graph_reachability():
 
 def test_turbo_service_bom():
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0))==253
+    assert len(fixed)+len(moving(templates,shaft,0))==256
     assert not set(gas_flow_graph()['nodes']) & set(fixed)
     assert turbine_center()[1]==195
 
@@ -265,7 +265,7 @@ def test_egr_feed_pipe_interfaces_and_lumen():
     assert overlap(q,egr_feed_sweep(TM['egr_inner']))<=.001
     for v in (exhaust_manifold_turbine_housing(),egr_cooler()):
         assert overlap(q,v)<=.001
-        assert q.val().distance(v.val())==pytest.approx(0,abs=1e-6)
+        assert q.val().distance(v.val())==pytest.approx(1,abs=1e-6)
     e=next(e for e in gas_flow_graph()['edges'] if e['source']=='egr_collector_port')
     assert e['physical']
     assert e['points'][0]==list(egr_feed_points()[0])
@@ -318,7 +318,7 @@ def test_egr_cooler_return_reducer_interface():
     assert cooler.val().isValid()
     assert len(cooler.solids().vals())==1
     assert overlap(cooler,pipe)<=.001
-    assert cooler.val().distance(pipe.val())==pytest.approx(0,abs=1e-6)
+    assert cooler.val().distance(pipe.val())==pytest.approx(1,abs=1e-6)
     assert overlap(cooler,cyl(TM['egr_return_inner']-.05,1,(x-.5,y,z),'x'))<=.001
     assert overlap(cooler,cyl(.15,.2,(x-.2,y+2.5,z),'x'))>.005
     assert overlap(cooler,cyl(.15,.2,(x-.2,y+5,z),'x'))<=.001
@@ -545,3 +545,20 @@ def test_egr_motor_connector_recess_and_latch():
         (x,face-d+(d-t-.1)/2,z)))<=.001
     assert overlap(q,box(w-.1,t/2,h-.1,(x,face-t/2,z)))>0
     assert overlap(q,box(w*.5,d*.4,.2,(x,face-d*.55,z+h/2+.2)))>0
+
+
+@pytest.mark.parametrize("side",[0,-1,1])
+def test_egr_sealing_ring_interfaces(side):
+    from models.build import (egr_pipe_gasket,egr_gasket_dimensions,egr_feed_pipe,
+        egr_return_pipe,egr_cooler,exhaust_manifold_turbine_housing,cyl)
+    q=egr_pipe_gasket(side)
+    center,ro,ri=egr_gasket_dimensions(side)
+    pipe=egr_return_pipe() if side==1 else egr_feed_pipe()
+    housing=exhaust_manifold_turbine_housing() if side==0 else egr_cooler()
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+    assert q.val().Volume()==pytest.approx(3.141592653589793*(ro**2-ri**2),rel=1e-6)
+    assert overlap(q,cyl(ri,3,center,'x'))<=.001
+    for v in (pipe,housing):
+        assert overlap(q,v)<=.001
+        assert q.val().distance(v.val())==pytest.approx(0,abs=1e-6)

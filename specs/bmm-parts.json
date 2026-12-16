@@ -5104,8 +5104,9 @@
       "scope": "core",
       "name": "EGR pipe and cooler gaskets",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": ["egr_collector_gasket", "egr_cooler_inlet_gasket", "egr_cooler_outlet_gasket"],
+      "mapping_note": "Three estimated flat sealing rings at modeled gas pipe interfaces; OEM count, flange profile and material not established.",
       "evidence": [
         {
           "source_id": "bmm_turbo_service",
