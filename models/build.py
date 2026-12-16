@@ -1694,11 +1694,24 @@ def egr_cooler():
         q=q.union(cyl(ro,l-18,(x,ty,tz),'x'))
     for side in (-1,1):
         extension=TM['egr_gas_spigot_length']
-        q=q.union(cyl(TM['egr_outer'],extension+2,
-            (x+side*(l/2+(extension-2)/2),y,z),'x'))
+        if side == 1:
+            # Estimated integral reducer, matching the small return pipe.
+            face=x+l/2
+            axis=cq.Vector(1,0,0)
+            q=q.union(cq.Workplane(obj=cq.Solid.makeCone(
+                TM['egr_outer'],3,extension,cq.Vector(face,y,z),axis)))
+        else:
+            q=q.union(cyl(TM['egr_outer'],extension+2,
+                (x+side*(l/2+(extension-2)/2),y,z),'x'))
         q=q.cut(cyl(r-4,5,(x+side*(l/2-4.5),y,z),'x'))
-        q=q.cut(cyl(TM['egr_inner'],extension+5,
-            (x+side*(l/2+(extension-3)/2),y,z),'x'))
+        if side == 1:
+            q=q.cut(cyl(TM['egr_inner'],4,(face-2,y,z),'x'))
+            q=q.cut(cq.Workplane(obj=cq.Solid.makeCone(
+                TM['egr_inner'],TM['egr_return_inner'],extension,
+                cq.Vector(face,y,z),axis)))
+        else:
+            q=q.cut(cyl(TM['egr_inner'],extension+5,
+                (x+side*(l/2+(extension-3)/2),y,z),'x'))
     for ty,tz,ro,ri in egr_cooler_tube_axes():
         q=q.cut(cyl(ri,l-9,(x,ty,tz),'x'))
     # Integral flat-ended coolant spigots extend out of the curved shell.

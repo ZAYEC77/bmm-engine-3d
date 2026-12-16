@@ -297,6 +297,20 @@ def test_egr_bypass_guide_isolated_bore():
     assert len(q.solids().vals())==1
 
 
+def test_egr_cooler_return_reducer_interface():
+    from models.build import egr_cooler,egr_return_pipe,egr_return_points,cyl
+    cooler=egr_cooler()
+    pipe=egr_return_pipe()
+    x,y,z=egr_return_points()[0]
+    assert cooler.val().isValid()
+    assert len(cooler.solids().vals())==1
+    assert overlap(cooler,pipe)<=.001
+    assert cooler.val().distance(pipe.val())==pytest.approx(0,abs=1e-6)
+    assert overlap(cooler,cyl(TM['egr_return_inner']-.05,1,(x-.5,y,z),'x'))<=.001
+    assert overlap(cooler,cyl(.15,.2,(x-.2,y+2.5,z),'x'))>.005
+    assert overlap(cooler,cyl(.15,.2,(x-.2,y+5,z),'x'))<=.001
+
+
 def test_egr_return_pipe_clears_turbo_air_duct():
     from models.build import egr_return_pipe,air_filter_to_turbo_duct
     assert overlap(egr_return_pipe(),air_filter_to_turbo_duct())<=.001
