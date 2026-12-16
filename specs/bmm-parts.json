@@ -5188,8 +5188,9 @@
       "scope": "core",
       "name": "Intake and EGR fasteners",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": ["intake_mount_bolt_0", "intake_mount_bolt_1", "intake_mount_bolt_2"],
+      "mapping_note": "Three estimated intermediate intake flange fasteners; OEM count, dimensions and EGR fasteners unresolved.",
       "evidence": [
         {
           "source_id": "intake",

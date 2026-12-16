@@ -11,7 +11,7 @@ def test_intake_solid_validity():
         assert q.val().isValid(),name
         assert len(q.solids().vals())==1,name
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0))==256
+    assert len(fixed)+len(moving(templates,shaft,0))==259
 
 def test_intake_manifold_connectivity():
     q=intake_shapes()['intake_manifold']
@@ -70,3 +70,23 @@ def test_intake_step_roundtrip(tmp_path):
         assert len(restored.solids().vals())==1
         precise=lambda part: sum(s.Volume(tol=1e-9) for s in part.solids().vals())
         assert precise(restored)==pytest.approx(precise(q),rel=1e-6),name
+
+
+@pytest.mark.parametrize("index",range(3))
+def test_intake_mount_bolt_interface(index):
+    from models.build import (intake_mount_bolt,intake_mount_xs,intake_mount_hole,
+        intake_port_z,cyl)
+    p=intake_shapes()
+    q=intake_mount_bolt(index)
+    x=intake_mount_xs()[index]
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+    for name,v in p.items():
+        if name!=f'intake_mount_bolt_{index}':
+            assert overlap(q,v)<=.001,name
+    assert overlap(q,cylinder_head())<=.001
+    assert q.val().distance(p['intake_manifold'].val())==pytest.approx(0,abs=1e-6)
+    assert overlap(intake_mount_hole(x),cylinder_head())<=.001
+    for v in intake_head_ports()+list(gallery_head_voids())+[gallery_drain_void()]:
+        assert overlap(intake_mount_hole(x),v)<=.001
+    assert overlap(cylinder_head(),cyl(1,1,(x,60,intake_port_z()),'y'))>1
