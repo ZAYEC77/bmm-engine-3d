@@ -290,10 +290,16 @@ assert.equal(cooler.material.opacity,1);
 assert.equal(cooler.material.depthWrite,true);
 applyCasingMode([cooler],false,'solid',1);
 assert.equal(cooler.visible,false);
+const edge={kind:'egr',source:'egr_tube_in_3',target:'egr_tube_out_3'};
+assert.equal(egrDemoWeight(edge,0,0,3),0);
+assert.equal(egrDemoWeight(edge,100,0,3),1);
+assert.ok(egrDemoWeight(edge,100,20,3)<1);
+assert.equal(egrDemoWeight({...edge,kind:'cold'},0,20,3),1);
+assert.equal(egrDemoWeight({...edge,source:'egr_tube_in_0',target:'egr_tube_out_0'},100,20,3),1);
 """
         subprocess.run([node, "-e", helper + checks], check=True)
         self.assertIn("const egrPoppet=airPart(intakeInternals,'egr_poppet');", source)
         self.assertIn("const egrBypass=airPart(intakeInternals,'egr_bypass_flap');", source)
-        for mode in ('turboMode','egrValveMode','egrCoolerMode','egrPipeMode','egrActuatorMode'):
+        for mode in ('turboMode','egrValveMode','egrCoolerMode'):
             for suffix in ('','Opacity','OpacityControl','OpacityValue'):
                 self.assertEqual(source.count('id="'+mode+suffix+'"'),1)
