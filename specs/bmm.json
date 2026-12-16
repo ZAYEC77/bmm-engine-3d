@@ -549,6 +549,7 @@
       42,
       42
     ],
+    "collector_cast_corner_radius": 9,
     "collector_inner": [
       280,
       32,

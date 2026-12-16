@@ -58,3 +58,21 @@ def test_exhaust_step_roundtrip(tmp_path):
             precise=lambda part:sum(s.Volume(tol=1e-7) for s in part.solids().vals())
             a,b=precise(q),precise(restored)
         assert b==pytest.approx(a,rel=1e-6)
+
+
+def test_collector_cast_profile_preserves_envelope_and_cavity():
+    from models.build import exhaust_collector_casting_blank,exhaust_port_z,_rear_side
+    center=(0,TM['collector_y'],exhaust_port_z())
+    old=box(*TM['collector_outer'],center).edges('|X').fillet(5)
+    new=exhaust_collector_casting_blank()
+    assert new.val().isValid()
+    assert len(new.solids().vals())==1
+    assert volume(new)<volume(old)
+    assert overlap(new,old)==pytest.approx(volume(new),rel=1e-6)
+    for attr in ('xmin','xmax','ymin','ymax','zmin','zmax'):
+        assert getattr(new.val().BoundingBox(),attr)==pytest.approx(getattr(old.val().BoundingBox(),attr),abs=1e-6)
+    # Preserve at least 2 mm of material around the rectangular cavity.
+    padded=box(*(v+4 for v in TM['collector_inner']),center)
+    assert overlap(new,padded)==pytest.approx(volume(padded),rel=1e-6)
+    for void in exhaust_gas_voids():
+        assert overlap(exhaust_manifold_turbine_housing(),_rear_side(void))<=.001

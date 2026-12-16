@@ -1366,14 +1366,16 @@ def exhaust_gas_voids():
              cyl(TM['turbine_cavity_radius'],TM['turbine_cavity_length'],center,'x'),
              cyl(TM['turbine_outlet_radius'],8,(-18,center[1],center[2]),'x')])
 
+def exhaust_collector_casting_blank():
+    # Rounded cast log profile; preserve the flat axial end faces and cavity.
+    return box(*TM['collector_outer'],(0,TM['collector_y'],exhaust_port_z())).edges('|X').fillet(TM['collector_cast_corner_radius'])
+
 @cached_shape
 def _legacy_exhaust_manifold_turbine_housing():
     z=exhaust_port_z()
     f=TM['exhaust_flange_thickness']
     q=box(TM['exhaust_flange_length'],f,TM['exhaust_flange_height'],(0,-67-f/2,z))
-    collector=box(*TM['collector_outer'],(0,TM['collector_y'],z))
-    # Rounded exterior corners, without claiming a measured volute profile.
-    collector=collector.edges('|X').fillet(5)
+    collector=exhaust_collector_casting_blank()
     for x in exhaust_port_xs():
         q=q.union(exhaust_runner(x,TM['runner_outer_radius']))
     q=q.union(collector).union(turbine_neck())
