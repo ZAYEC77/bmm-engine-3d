@@ -257,3 +257,43 @@ assert.equal(beltMesh,belt);
 timingParts.reverse();
 """ + "{ " + selection.group(0) + " assert.equal(beltMesh,belt); }"
         subprocess.run([node, "-e", checks], check=True)
+
+    def test_air_system_mesh_identity_and_independent_casing_modes(self):
+        import shutil
+        import subprocess
+        from pathlib import Path
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node.js required")
+        source = (Path(__file__).resolve().parents[1] / "viewer/template.html").read_text()
+        helper = source.split("// BEGIN air casing helpers", 1)[1].split("// END air casing helpers", 1)[0]
+        checks = """
+const assert=require('node:assert/strict');
+const mesh=key=>({userData:{catalogKey:key},material:{},visible:true});
+const bolt=mesh('intake_mount_bolt_1'),poppet=mesh('egr_poppet'),flap=mesh('egr_bypass_flap');
+const parts=[bolt,flap,poppet];
+assert.equal(airPart(parts,'egr_poppet'),poppet);
+parts.reverse();
+assert.equal(airPart(parts,'egr_poppet'),poppet);
+assert.equal(airPart(parts,'egr_bypass_flap'),flap);
+assert.throws(()=>airPart(parts,'missing'),/Missing air-system mesh/);
+const cooler=mesh('egr_cooler'),pipe=mesh('egr_feed_pipe');
+applyCasingMode([cooler],true,'ghost',.44);
+assert.equal(cooler.material.opacity,.44);
+assert.equal(cooler.material.depthWrite,false);
+assert.equal(pipe.visible,true);
+applyCasingMode([pipe],true,'hide',.3);
+assert.equal(pipe.visible,false);
+assert.equal(cooler.visible,true);
+applyCasingMode([cooler],true,'solid',.44);
+assert.equal(cooler.material.opacity,1);
+assert.equal(cooler.material.depthWrite,true);
+applyCasingMode([cooler],false,'solid',1);
+assert.equal(cooler.visible,false);
+"""
+        subprocess.run([node, "-e", helper + checks], check=True)
+        self.assertIn("const egrPoppet=airPart(intakeInternals,'egr_poppet');", source)
+        self.assertIn("const egrBypass=airPart(intakeInternals,'egr_bypass_flap');", source)
+        for mode in ('turboMode','egrValveMode','egrCoolerMode','egrPipeMode','egrActuatorMode'):
+            for suffix in ('','Opacity','OpacityControl','OpacityValue'):
+                self.assertEqual(source.count('id="'+mode+suffix+'"'),1)
