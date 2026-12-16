@@ -1925,8 +1925,20 @@ def egr_motor_housing():
     t=TM['egr_motor_wall']
     q=cyl(r,h,(x,y,z),'y')
     q=q.cut(cyl(r-t,h-2*t,(x,y,z),'y'))
-    # Output opening faces the valve; transmission is a later increment.
+    # Preserve the existing valve interface and internal envelope.
     q=q.cut(cyl(1.2,t+2,(x,y+h/2-t/2,z),'y'))
+    # Integral molded connector shroud on the free end. Dimensions and
+    # orientation are packaging estimates, not an OEM connector drawing.
+    w,depth,height=TM['egr_motor_connector_size']
+    face=y-h/2
+    q=q.union(box(w,depth+.4,height,(x,face-depth/2+.2,z)))
+    wall=TM['egr_motor_connector_wall']
+    recess=depth-wall
+    q=q.cut(box(w-2*wall,recess+.2,height-2*wall,
+                (x,face-depth+recess/2-.1,z)))
+    # External latch ramp surrogate; stays within the motor radial envelope.
+    q=q.union(box(w*.55,depth*.45,.5,
+                  (x,face-depth*.55,z+height/2+.1)))
     return q
 
 def intake_shapes():

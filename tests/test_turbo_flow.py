@@ -503,3 +503,18 @@ def test_egr_motor_housing_interfaces():
     for name,other in intake_shapes().items():
         if name!='egr_motor_housing':
             assert overlap(q,other)<=.001,name
+
+
+def test_egr_motor_connector_recess_and_latch():
+    from models.build import egr_motor_housing,egr_motor_center,box
+    x,y,z=egr_motor_center()
+    face=y-TM['egr_motor_length']/2
+    w,d,h=TM['egr_motor_connector_size']
+    t=TM['egr_motor_connector_wall']
+    q=egr_motor_housing()
+    assert q.val().isValid()
+    assert len(q.solids().vals())==1
+    assert overlap(q,box(w-2*t-.1,d-t-.1,h-2*t-.1,
+        (x,face-d+(d-t-.1)/2,z)))<=.001
+    assert overlap(q,box(w-.1,t/2,h-.1,(x,face-t/2,z)))>0
+    assert overlap(q,box(w*.5,d*.4,.2,(x,face-d*.55,z+h/2+.2)))>0

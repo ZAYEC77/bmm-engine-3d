@@ -4951,7 +4951,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Shared schematic EGR mesh with estimated concentric chamber, tapered seat and machined collar flats; separate conical tappet represented, estimated V338 housing represented separately; G212 and transmission not modeled; not a functional N18 valve or actuator.",
+      "mapping_note": "Shared schematic EGR mesh with conical poppet and separate V338 exterior/connector. OEM 03G131501N is the service assembly; G212 is integrated, its internal geometry and the transmission are not established. Not a calibrated valve model.",
       "oem_references": [
         {
           "number": "03G131501N",
@@ -5003,9 +5003,11 @@
       "scope": "core",
       "name": "EGR valve position sensor G212",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
-      "mapping_note": "Former combined sensor and motor row; motor now air_exhaust.034. Both integral to valve assembly.",
+      "status": "partial",
+      "mesh_keys": [
+        "egr_motor_housing"
+      ],
+      "mapping_note": "Shared external V338/G212 electrical package only; no separate sensor body, sensor internals, pin assignment or calibrated sensing modeled.",
       "evidence": [
         {
           "source_id": "intake",
@@ -5300,7 +5302,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Estimated external V338 package, integral to N18 service assembly. Hidden stator and rotor deliberately omitted per owner-approved catalog-level scope; actual internal drive architecture unresolved."
+      "mapping_note": "Estimated exterior V338 package and integral recessed electrical connector with latch, part of N18 service assembly. Internal drive architecture not represented."
     },
     {
       "id": "air_exhaust.035",
