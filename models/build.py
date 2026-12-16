@@ -1929,11 +1929,32 @@ def egr_motor_housing():
     q=q.cut(cyl(1.2,t+2,(x,y+h/2-t/2,z),'y'))
     return q
 
+@cached_shape
+def egr_motor_stator():
+    """Estimated annular stator envelope; individual windings not modeled."""
+    x,y,z=egr_motor_center()
+    r=TM['egr_motor_radius']-TM['egr_motor_wall']
+    h=TM['egr_motor_active_length']
+    return cyl(r,h,(x,y,z),'y').cut(
+        cyl(TM['egr_motor_stator_bore'],h+2,(x,y,z),'y'))
+
+@cached_shape
+def egr_motor_rotor():
+    """Estimated rotor with integral output shaft, terminating at valve face."""
+    x,y,z=egr_motor_center()
+    h=TM['egr_motor_active_length']
+    length=TM['egr_motor_length']
+    sr=TM['egr_motor_shaft_radius']
+    start=y-length/2+TM['egr_motor_wall']+.3
+    end=y+length/2
+    q=cyl(TM['egr_motor_rotor_radius'],h,(x,y,z),'y')
+    return q.union(cyl(sr,end-start,(x,(start+end)/2,z),'y'))
+
 def intake_shapes():
     return {'intake_manifold':intake_manifold(),'intake_manifold_gasket':intake_manifold_gasket(),
             'intake_flap_housing':intake_flap_housing(),'intake_flap_disc':intake_flap_disc(),
             'egr_valve_and_pipe':egr_valve_and_pipe(),'egr_poppet':egr_poppet(),'egr_cooler':egr_cooler(),
-            'egr_coolant_feed':egr_coolant_hose(-1),'egr_coolant_return':egr_coolant_hose(1),'egr_feed_pipe':egr_feed_pipe(),'egr_return_pipe':egr_return_pipe(),'egr_bypass_flap':egr_bypass_flap(),'egr_bypass_lever':egr_bypass_lever(),'egr_bypass_actuator_housing':egr_bypass_actuator_housing(),'egr_bypass_diaphragm':egr_bypass_diaphragm(),'egr_bypass_actuator_rod':egr_bypass_actuator_rod(),'egr_bypass_lever_pin':egr_bypass_lever_pin(),'egr_bypass_link':egr_bypass_link(),'egr_motor_housing':egr_motor_housing()}
+            'egr_coolant_feed':egr_coolant_hose(-1),'egr_coolant_return':egr_coolant_hose(1),'egr_feed_pipe':egr_feed_pipe(),'egr_return_pipe':egr_return_pipe(),'egr_bypass_flap':egr_bypass_flap(),'egr_bypass_lever':egr_bypass_lever(),'egr_bypass_actuator_housing':egr_bypass_actuator_housing(),'egr_bypass_diaphragm':egr_bypass_diaphragm(),'egr_bypass_actuator_rod':egr_bypass_actuator_rod(),'egr_bypass_lever_pin':egr_bypass_lever_pin(),'egr_bypass_link':egr_bypass_link(),'egr_motor_housing':egr_motor_housing(),'egr_motor_stator':egr_motor_stator(),'egr_motor_rotor':egr_motor_rotor()}
 
 def charge_core_channels():
     x,y,z=TM['charge_core_center']
@@ -2744,7 +2765,7 @@ def build():
     colors.update(accessory_crank_damper_hub='#89939b',accessory_crank_damper_ring='#68747f',accessory_crank_damper_elastomer='#303438')
     colors.update(turbo_oil_feed_line='#b9a46e',turbo_oil_return_line='#b9a46e',turbo_support='#747f88')
     colors.update(intercooler_core='#9caeb9',intercooler_inlet_tank='#8296a5',intercooler_outlet_tank='#8296a5',charge_pipe_hot='#9d8071',charge_pipe_cold='#7899af')
-    colors.update(intake_manifold='#899ca9',intake_manifold_gasket='#454d54',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79',egr_poppet='#c5a56e',egr_cooler='#8e9ca5',egr_coolant_feed='#526b80',egr_coolant_return='#626a75',egr_feed_pipe='#a39789',egr_return_pipe='#a39789',egr_bypass_flap='#b3a17c',egr_bypass_lever='#9c927d',egr_bypass_actuator_housing='#78858d',egr_bypass_diaphragm='#41494e',egr_bypass_actuator_rod='#b4b8bc',egr_bypass_lever_pin='#b4b8bc',egr_bypass_link='#858f96',egr_motor_housing='#677780')
+    colors.update(intake_manifold='#899ca9',intake_manifold_gasket='#454d54',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79',egr_poppet='#c5a56e',egr_cooler='#8e9ca5',egr_coolant_feed='#526b80',egr_coolant_return='#626a75',egr_feed_pipe='#a39789',egr_return_pipe='#a39789',egr_bypass_flap='#b3a17c',egr_bypass_lever='#9c927d',egr_bypass_actuator_housing='#78858d',egr_bypass_diaphragm='#41494e',egr_bypass_actuator_rod='#b4b8bc',egr_bypass_lever_pin='#b4b8bc',egr_bypass_link='#858f96',egr_motor_housing='#677780',egr_motor_stator='#a66e42',egr_motor_rotor='#adb6bd')
     shapes['turbo_rotor']=turbo_rotor()
     colors.update(turbo_center_housing='#78838c',turbo_compressor_housing='#a2afb9',turbo_rotor='#c6b18c',turbo_vnt_ring='#ad9370',turbo_vacuum_actuator='#737d85')
     colors.update(exhaust_manifold_turbine_housing='#88776b',exhaust_manifold_gasket='#b4a99c')
