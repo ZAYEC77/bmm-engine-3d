@@ -6045,6 +6045,7 @@
       "mesh_keys": [
         "alternator_housing"
       ],
+      "mapping_note": "Axial and radial vents. Estimated geometry.",
       "parent_id": "assembly.alternator",
       "part_kind": "component",
       "applicability": {
@@ -6106,6 +6107,7 @@
       "mesh_keys": [
         "ac_compressor_housing"
       ],
+      "mapping_note": "Longitudinal casing ribs and end bands. Estimated geometry.",
       "parent_id": "assembly.compressor",
       "part_kind": "component",
       "applicability": {
@@ -6476,6 +6478,7 @@
       "mesh_keys": [
         "air_filter_box"
       ],
+      "mapping_note": "Moulded ribs and perimeter flange. Estimated geometry.",
       "evidence": [
         {
           "source_id": "bmm_vacuum_service",
@@ -6500,6 +6503,7 @@
       "mesh_keys": [
         "air_filter_lid"
       ],
+      "mapping_note": "Raised ribs and six recessed fixing bosses. Estimated geometry.",
       "parent_id": "assembly.airbox",
       "part_kind": "component",
       "applicability": {
@@ -6602,6 +6606,7 @@
       "mesh_keys": [
         "intercooler_core"
       ],
+      "mapping_note": "Fifteen charge passages and fourteen simplified transverse cooling rows. Estimated geometry.",
       "evidence": [
         {
           "source_id": "bmm_vacuum_service",
@@ -6626,6 +6631,7 @@
       "mesh_keys": [
         "intercooler_inlet_tank"
       ],
+      "mapping_note": "Ribbed inlet tank and header lip. Estimated geometry.",
       "parent_id": "assembly.charge_air",
       "part_kind": "component",
       "applicability": {
@@ -6643,6 +6649,7 @@
       "mesh_keys": [
         "intercooler_outlet_tank"
       ],
+      "mapping_note": "Ribbed outlet tank and header lip. Estimated geometry.",
       "parent_id": "assembly.charge_air",
       "part_kind": "component",
       "applicability": {
@@ -6660,6 +6667,7 @@
       "mesh_keys": [
         "charge_pipe_hot"
       ],
+      "mapping_note": "Integral connection bands at cooler inlet. Estimated geometry.",
       "parent_id": "assembly.charge_air",
       "part_kind": "component",
       "applicability": {
@@ -6677,6 +6685,7 @@
       "mesh_keys": [
         "charge_pipe_cold"
       ],
+      "mapping_note": "Lower return below cooler with gearbox-side riser and coupling bands. Estimated geometry.",
       "evidence": [
         {
           "source_id": "intake",

@@ -61,3 +61,16 @@ def test_airbox_forward_layout_and_flow_route():
     assert edge['points'][0]==list(points[-1])
     assert edge['points'][-1]==[100,ty,tz]
     assert len(edge['points'])>3
+
+
+def test_airbox_moulded_lid_and_socket():
+    from models.build import air_filter_lid
+    lid = air_filter_lid()
+    x, y, z, _ = airbox_layout()
+    roof = z + AM['airbox_lid_height']/2
+    assert overlap(lid, box(2, 20, 2, (x, y, roof+2))) > 79
+    assert overlap(lid, box(2, 20, 2, (x+8, y, roof+2))) <= .001
+    for side in (-1, 1):
+        boss_y = y + side*(AM['airbox_size'][1]/2+2)
+        assert overlap(lid, cyl(2, 6, (x, boss_y, roof-3))) <= .001
+        assert overlap(lid, cyl(1, 6, (x+5, boss_y, roof-3))) > 18

@@ -85,3 +85,17 @@ def test_charge_step_roundtrip(tmp_path,name):
         precise=lambda part: sum(s.Volume(tol=1e-7) for s in part.solids().vals())
         a,b=precise(q),precise(v)
     assert b==pytest.approx(a,rel=1e-6),name
+
+
+def test_separate_crossflow_and_lower_return():
+    from models.build import intercooler_core, box
+    core = intercooler_core()
+    x, y, z = TM['charge_core_center']
+    for i in range(14):
+        row = z + (i - 6.5) * TM['charge_channel_pitch']
+        assert overlap(core, box(4, 44, 3, (x, y, row))) <= .001
+    assert overlap(core, box(1, 38, 3, (x + 35, y, z + 10))) > 110
+    points = charge_route_points(False)
+    assert points[0] == (-315, -300, 80)
+    assert max(p[2] for p in points) == points[-1][2]
+    assert points[2][2] + TM['charge_duct_outer_radius'] < z - TM['charge_core_size'][2] / 2

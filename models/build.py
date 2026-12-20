@@ -2068,6 +2068,24 @@ def charge_core_channels():
 def intercooler_core():
     q=box(*TM['charge_core_size'],TM['charge_core_center'])
     for v in charge_core_channels(): q=q.cut(v)
+    # Estimated transverse ambient-air slots between sealed charge passages.
+    # Retain 2 mm walls on either side of each slot and continuous end lands.
+    x,y,z=TM['charge_core_center']
+    length,depth,height=TM['charge_core_size']
+    count=TM['charge_channel_count']
+    pitch=TM['charge_channel_pitch']
+    slot=pitch-TM['charge_channel_size'][2]-4
+    windows=[]
+    for i in range(count-1):
+        cz=z+(i-(count-2)/2)*pitch
+        for j in range(-3,4):
+            windows.append(box(68,depth+2,slot,(x+j*70,y,cz)).val())
+    # Recess both faces of each tube to expose the horizontal header bars.
+    for i in range(count):
+        cz=z+(i-(count-1)/2)*pitch
+        for sign in (-1,1):
+            windows.append(box(length-12,4,10,(x,y+sign*(depth/2-1),cz)).val())
+    q=q.cut(cq.Compound.makeCompound(windows))
     return q
 
 def charge_tank_voids(sign):
@@ -2077,6 +2095,11 @@ def charge_tank_voids(sign):
 @cached_shape
 def intercooler_tank(sign):
     q=box(*TM['charge_tank_size'],(sign*275,-300,80))
+    q=q.faces('>X' if sign>0 else '<X').edges().fillet(5)
+    for side in (-1,1):
+        q=q.union(box(6,5,296,(sign*255,-300+side*24,80)))
+        for dz in range(-125,126,25):
+            q=q.union(box(32,4,3,(sign*278,-300+side*24,80+dz)))
     q=q.union(cyl(TM['charge_duct_outer_radius'],15,(sign*307.5,-300,80),'x'))
     for v in charge_tank_voids(sign): q=q.cut(v)
     return q
@@ -2088,8 +2111,10 @@ def charge_route_points(hot):
     if hot:
         return [(x,ty+115,tz),(x,390,tz),(380,390,tz),
                 (380,390,80),(380,-300,80),(315,-300,80)]
-    return [(-315,-300,80),(-390,-300,80),(-390,-300,460),
-            (280,-300,460),(280,-y,460),(280,-y,z),(200,-y,z)]
+    # Follow the lower rail before rising at the gearbox end. Keep the
+    # outside of the bend below the tank and away from the timing drive.
+    return [(-315,-300,80),(-375,-300,80),(-375,-300,-112),
+            (285,-300,-112),(285,-y,-112),(285,-y,z),(200,-y,z)]
 
 def charge_route(hot):
     """Tangent quarter-circle bends on an orthogonal packaging route."""
@@ -2120,6 +2145,14 @@ def charge_pipe(hot):
     r=TM['charge_duct_outer_radius'];ri=TM['charge_duct_inner_radius']
     q=charge_sweep(hot,r).cut(charge_sweep(hot,ri))
     if hot: q=q.union(charge_transition(42,r).cut(charge_transition(38,ri)))
+    # Integral coupling bands just behind the mating faces.
+    points=charge_route_points(hot)
+    for a,b in ((points[-1],points[-2]),) if hot else ((points[0],points[1]),(points[-1],points[-2])):
+        sign=1 if b[0]>a[0] else -1
+        for d,w,extra in [(4,6,2),(14,5,1.5)]:
+            center=(a[0]+sign*d,a[1],a[2])
+            band=cyl(r+extra,w,center,'x').edges('%Circle').fillet(.7)
+            q=q.union(band.cut(cyl(ri+1,w+2,center,'x')))
     return q
 
 def charge_shapes():
@@ -2347,6 +2380,15 @@ def alternator_housing():
     for i in range(12):
         a=2*math.pi*i/12
         q=q.cut(box(20,8,18,(x+l/2-5,0,43)).edges('|X').fillet(2).rotate((0,0,0),(1,0,0),math.degrees(a)).translate((0,y,z)))
+    # Radial vents open into the existing chamber. Leave the mounting land intact.
+    vents=[]
+    for angle in range(0,360,20):
+        for dx in (-31,31):
+            vent=box(26,10,18,(x+dx,0,r-5)).edges('|Z').fillet(3)
+            vents.append(vent.rotate((0,0,0),(1,0,0),angle).translate((0,y,z)).val())
+        vent=box(20,9,18,(x-l/2+5,0,43)).edges('|X').fillet(3)
+        vents.append(vent.rotate((0,0,0),(1,0,0),angle).translate((0,y,z)).val())
+    q=q.cut(cq.Compound.makeCompound(vents))
     # Integral mounting ear reaches the flat bracket interface Y=-105.
     q=q.union(box(24,20,18,(-150,-115,65)).edges('|Y').fillet(1.5))
     return q
@@ -2378,6 +2420,13 @@ def ac_compressor_housing():
                  (offset+1,r-.8),(offset+1,r+1)]
         groove=cq.Workplane('XY').polyline(profile).close().revolve(360,(0,0),(1,0))
         q=q.cut(groove.translate((x,y,z)))
+    # Leave axial ribs between shallow cast pockets and retain both end bands.
+    pockets=[]
+    for angle in range(0,360,30):
+        for dx,width in [(0,59),(-55,23),(55,23)]:
+            pocket=box(width,20,8,(x+dx,0,r)).edges('|Z').fillet(3)
+            pockets.append(pocket.rotate((0,0,0),(1,0,0),angle).translate((0,y,z)).val())
+    q=q.cut(cq.Compound.makeCompound(pockets))
     q=q.cut(cyl(AM['ac_bore_radius'],AM['ac_length']+2,(x,y,z),'x'))
     q=q.union(box(24,30,18,(-150,-120,-65)).edges('|Y').fillet(1.5))
     return q
@@ -2453,7 +2502,12 @@ def airbox_layout():
 def air_filter_box():
     x,y,z,seam=airbox_layout()
     l,w,h=AM['airbox_size'];t=AM['airbox_wall']
-    q=box(l,w,h,(x,y,seam-h/2))
+    q=box(l,w,h,(x,y,seam-h/2)).edges('|Z').fillet(7).edges('<Z').fillet(6)
+    q=q.union(box(l+10,w+10,4,(x,y,seam-2)).edges('|Z').fillet(10))
+    for side in (-1,1):
+        for dx in range(-120,121,30):
+            rib=box(4,7,h-14,(x+dx,y+side*w/2,seam-h/2))
+            q=q.union(rib.edges('|Z').fillet(1.5))
     q=q.cut(box(l-2*t,w-2*t,h,(x,y,seam-h/2+t)))
     py,pz=AM['airbox_dirty_port']
     return q.cut(box(t+2,py,pz,(x+l/2,y,seam-h/2)))
@@ -2462,7 +2516,16 @@ def air_filter_box():
 def air_filter_lid():
     x,y,z,seam=airbox_layout()
     l,w,_=AM['airbox_size'];h=AM['airbox_lid_height'];t=AM['airbox_wall']
-    q=box(l,w,h,(x,y,z))
+    q=box(l,w,h,(x,y,z)).edges('|Z').fillet(7).edges('>Z').fillet(5)
+    # The 65 mm outlet has only 2.5 mm to the seam on this 70 mm lid.
+    q=q.union(box(l+10,w+10,2,(x,y,seam+1)).edges('|Z').fillet(10))
+    for dx in range(-112,113,16):
+        rib=box(5,w-32,5,(x+dx,y,z+h/2+1.5))
+        q=q.union(rib.edges('|Z').fillet(2).edges('>Z').fillet(1))
+    for side in (-1,1):
+        for dx in (-110,0,110):
+            boss=cyl(7,h,(x+dx,y+side*(w/2+2),z))
+            q=q.union(boss).cut(cyl(3,9,(x+dx,y+side*(w/2+2),z+h/2-3)))
     q=q.cut(box(l-2*t,w-2*t,h,(x,y,z-t)))
     return q.cut(cyl(AM['airbox_duct_id']/2,t+2,(x-l/2,y,z),'x'))
 
@@ -2868,7 +2931,7 @@ def build():
     colors.update(accessory_mount_bracket='#87939b',alternator_housing='#a3adb5',alternator_rotor='#a78b61',alternator_pulley='#77848d',ac_compressor_housing='#a3adb5',ac_compressor_pulley='#77848d')
     colors.update(accessory_crank_damper_hub='#89939b',accessory_crank_damper_ring='#68747f',accessory_crank_damper_elastomer='#303438')
     colors.update(turbo_oil_feed_line='#b9a46e',turbo_oil_return_line='#b9a46e',turbo_support='#747f88')
-    colors.update(intercooler_core='#9caeb9',intercooler_inlet_tank='#8296a5',intercooler_outlet_tank='#8296a5',charge_pipe_hot='#9d8071',charge_pipe_cold='#7899af')
+    colors.update(intercooler_core='#99a4aa',intercooler_inlet_tank='#343b40',intercooler_outlet_tank='#343b40',charge_pipe_hot='#404448',charge_pipe_cold='#454c50')
     colors.update(intake_manifold='#899ca9',intake_manifold_gasket='#454d54',intake_mount_bolt_0='#87929e',intake_mount_bolt_1='#87929e',intake_mount_bolt_2='#87929e',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79',egr_poppet='#c5a56e',egr_cooler='#8e9ca5',egr_coolant_feed='#526b80',egr_coolant_return='#626a75',egr_feed_pipe='#a39789',egr_return_pipe='#a39789',egr_collector_gasket='#c4b9a3',egr_cooler_inlet_gasket='#c4b9a3',egr_cooler_outlet_gasket='#c4b9a3',egr_bypass_flap='#b3a17c',egr_bypass_lever='#9c927d',egr_bypass_actuator_housing='#78858d',egr_bypass_diaphragm='#41494e',egr_bypass_actuator_rod='#b4b8bc',egr_bypass_lever_pin='#b4b8bc',egr_bypass_link='#858f96',egr_motor_housing='#677780')
     shapes['turbo_rotor']=turbo_rotor()
     colors.update(turbo_center_housing='#78838c',turbo_compressor_housing='#a2afb9',turbo_rotor='#c6b18c',turbo_vnt_ring='#ad9370',turbo_vacuum_actuator='#737d85')
