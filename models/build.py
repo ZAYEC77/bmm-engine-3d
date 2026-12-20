@@ -384,6 +384,33 @@ def crank():
 HM=S['head_model']
 HEAD_Z=D+HM['gasket_thickness']
 
+# Estimated hardware fitted to the existing 12 mm through bores.
+HEAD_SEAT=HEAD_Z+HM['head_height']
+HEAD_WASHER_H=2.0
+
+def head_fastener_positions():
+    for i,x in enumerate(MAIN_XS,1):
+        for side in (-1,1):
+            yield 2*i-(side<0), (x,side*HM['bolt_offset'],0)
+
+@cached_shape
+def head_bolt_washer():
+    return (cq.Workplane('XY').circle(9.5).circle(5.6).extrude(HEAD_WASHER_H)
+            .edges('%Circle').chamfer(.16).translate((0,0,HEAD_SEAT)))
+
+@cached_shape
+def head_bolt():
+    # Smooth shank, lead-in, flanged head and estimated twelve-point socket.
+    base=HEAD_SEAT+HEAD_WASHER_H
+    tip=D-25
+    shank=cyl(5,base-tip,(0,0,(base+tip)/2)).edges('<Z').chamfer(.8)
+    flange=cyl(8.8,1.6,(0,0,base+.8)).edges('>Z').chamfer(.35)
+    cap=cyl(7.6,8,(0,0,base+5.6)).edges('>Z').chamfer(.55)
+    socket=[((4.7 if j%2==0 else 3.8)*math.cos(j*math.pi/12),
+             (4.7 if j%2==0 else 3.8)*math.sin(j*math.pi/12)) for j in range(24)]
+    tool=cq.Workplane('XY').polyline(socket).close().extrude(7).translate((0,0,base+4))
+    return shank.union(flange).union(cap).cut(tool)
+
 @cached_shape
 def head_gasket(galleries=True):
     h=HM['gasket_thickness']
@@ -2818,7 +2845,9 @@ def build():
                   rod_bolt_neg='#87929e',rod_bolt_pos='#87929e')
     shapes.update(pin_clip_neg=pin_clip(-1),pin_clip_pos=pin_clip(1),rod_bush=rod_bush())
     colors.update(pin_clip_neg='#536578',pin_clip_pos='#536578',rod_bush='#be9053')
+    shapes.update(head_bolt=head_bolt(),head_bolt_washer=head_bolt_washer())
     shapes.update(head_gasket=head_gasket(),cylinder_head=cylinder_head())
+    colors.update(head_bolt='#647384',head_bolt_washer='#aeb6c0')
     colors.update(head_gasket='#262c33',cylinder_head='#939ba3')
     shapes.update(top_shapes())
     shapes.update(timing_shapes())
@@ -2868,6 +2897,9 @@ def build():
         tf=trimesh.transformations.rotation_matrix(math.radians(angle),[1,0,0]); tf[:3,3]=loc
         scene.add_geometry(m,node_name=name,geom_name=name,transform=tf)
     add('block','block'); add('crankshaft','crankshaft')
+    for i,loc in head_fastener_positions():
+        for k in ('head_bolt','head_bolt_washer'):
+            add(k,f'{k}_{i}',loc)
     add('head_gasket','head_gasket'); add('cylinder_head','cylinder_head')
     for i,x in enumerate(MAIN_XS):
         for k in ('main_cap','main_shell_upper','main_shell_lower','main_bolt_neg','main_bolt_pos'):

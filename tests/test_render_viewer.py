@@ -303,3 +303,29 @@ assert.equal(egrDemoWeight({...edge,source:'egr_tube_in_0',target:'egr_tube_out_
         for mode in ('turboMode','egrValveMode','egrCoolerMode'):
             for suffix in ('','Opacity','OpacityControl','OpacityValue'):
                 self.assertEqual(source.count('id="'+mode+suffix+'"'),1)
+
+    def test_all_standalone_catalog_illustrations(self):
+        import shutil
+        import subprocess
+        from pathlib import Path
+        if not shutil.which('node'):
+            self.skipTest('Node.js required')
+        root = Path(__file__).resolve().parents[1]
+        subprocess.run(['node', '-e', """
+const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
+for(const file of ['viewer/vendor/three.min.js','viewer/catalog-parts.js'])
+ vm.runInThisContext(fs.readFileSync(file,'utf8'));
+const parts=JSON.parse(fs.readFileSync('specs/bmm-parts.json')).parts;
+for(const p of parts.filter(p=>!p.mesh_keys.length)){
+ const model=catalogIllustration(p.id);
+ const b=new THREE.Box3().setFromObject(model);
+ const r=b.getBoundingSphere(new THREE.Sphere()).radius;
+ assert(Number.isFinite(r)&&r>0,p.id);
+ for(const mesh of model.children){
+  const g=mesh.geometry;
+  assert(g.attributes.position.array.every(Number.isFinite),p.id);
+  assert(g.attributes.normal.array.every(Number.isFinite),p.id);
+  assert(g.index.array.every(i=>i<g.attributes.position.count),p.id);
+ }
+}
+"""], cwd=root, check=True)

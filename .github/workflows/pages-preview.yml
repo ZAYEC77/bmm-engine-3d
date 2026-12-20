@@ -68,6 +68,9 @@ jobs:
           [[ "$(gh api "repos/$REPO/branches/main" --jq .commit.sha)" == "$main_sha" ]] || { echo "::error::main changed during assembly"; exit 1; }
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: site
       - uses: actions/deploy-pages@v4
         id: deployment
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

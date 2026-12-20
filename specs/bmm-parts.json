@@ -1100,8 +1100,9 @@
       "scope": "core",
       "name": "Cylinder head bolts",
       "quantity": 10,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": ["head_bolt"],
+      "mapping_note": "Estimated profile. Ten stations in existing bores, one washer per bolt assumed.",
       "evidence": [
         {
           "source_id": "bmm_head_service",
@@ -1780,8 +1781,9 @@
       "scope": "core",
       "name": "Cylinder head bolt washers",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": ["head_bolt_washer"],
+      "mapping_note": "Estimated profile. Ten stations in existing bores, one washer per bolt assumed.",
       "evidence": [
         {
           "source_id": "valves",

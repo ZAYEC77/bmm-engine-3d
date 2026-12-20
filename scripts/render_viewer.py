@@ -49,6 +49,11 @@ def render(template: str, geometry: str, catalog: str | None = None) -> str:
     if '__PREVIEW__' in template:
         preview = (ROOT / 'viewer/preview.jpg.b64').read_text().strip()
         template = template.replace('__PREVIEW__', preview, 1)
+    if '__CATALOG_ILLUSTRATIONS__' in template:
+        illustrations = (ROOT / 'viewer/catalog-parts.js').read_text(encoding='utf-8')
+        if '</script' in illustrations.lower():
+            raise ValueError('Unsafe script terminator in catalog illustrations')
+        template = template.replace('__CATALOG_ILLUSTRATIONS__', illustrations, 1)
     # Prevent JSON string values from closing the script element.
     safe = geometry.replace("<", "\\u003c")
     html = template.replace("__GEOMETRY__", safe)
