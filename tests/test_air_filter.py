@@ -74,3 +74,10 @@ def test_airbox_moulded_lid_and_socket():
         boss_y = y + side*(AM['airbox_size'][1]/2+2)
         assert overlap(lid, cyl(2, 6, (x, boss_y, roof-3))) <= .001
         assert overlap(lid, cyl(1, 6, (x+5, boss_y, roof-3))) > 18
+
+
+def test_airbox_fuel_canister_clearance():
+    from models.build import air_filter_box, air_filter_lid, fuel_filter_housing
+    fuel = fuel_filter_housing()
+    for part in (air_filter_box(), air_filter_lid()):
+        assert part.val().distance(fuel.val()) >= 1.99

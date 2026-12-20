@@ -2503,7 +2503,7 @@ def air_filter_box():
     x,y,z,seam=airbox_layout()
     l,w,h=AM['airbox_size'];t=AM['airbox_wall']
     q=box(l,w,h,(x,y,seam-h/2)).edges('|Z').fillet(7).edges('<Z').fillet(6)
-    q=q.union(box(l+10,w+10,4,(x,y,seam-2)).edges('|Z').fillet(10))
+    q=q.union(box(l+10,w+6,4,(x,y,seam-2)).edges('|Z').fillet(10))
     for side in (-1,1):
         for dx in range(-120,121,30):
             rib=box(4,7,h-14,(x+dx,y+side*w/2,seam-h/2))
@@ -2518,12 +2518,12 @@ def air_filter_lid():
     l,w,_=AM['airbox_size'];h=AM['airbox_lid_height'];t=AM['airbox_wall']
     q=box(l,w,h,(x,y,z)).edges('|Z').fillet(7).edges('>Z').fillet(5)
     # The 65 mm outlet has only 2.5 mm to the seam on this 70 mm lid.
-    q=q.union(box(l+10,w+10,2,(x,y,seam+1)).edges('|Z').fillet(10))
+    q=q.union(box(l+10,w+6,2,(x,y,seam+1)).edges('|Z').fillet(10))
     for dx in range(-112,113,16):
         rib=box(5,w-32,5,(x+dx,y,z+h/2+1.5))
         q=q.union(rib.edges('|Z').fillet(2).edges('>Z').fillet(1))
     for side in (-1,1):
-        for dx in (-110,0,110):
+        for dx in (-100,0,100):
             boss=cyl(7,h,(x+dx,y+side*(w/2+2),z))
             q=q.union(boss).cut(cyl(3,9,(x+dx,y+side*(w/2+2),z+h/2-3)))
     q=q.cut(box(l-2*t,w-2*t,h,(x,y,z-t)))
