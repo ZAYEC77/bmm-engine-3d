@@ -318,6 +318,18 @@ for(const file of ['viewer/vendor/three.min.js','viewer/catalog-parts.js'])
 const parts=JSON.parse(fs.readFileSync('specs/bmm-parts.json')).parts;
 for(const p of parts.filter(p=>!p.mesh_keys.length)){
  const model=catalogIllustration(p.id);
+ if(p.id==='cooling.008'){
+  // Every collar must overlap the hose end after its local 90-degree rotation.
+  const [hose,...collars]=model.children;
+  const tube=new THREE.Box3().setFromObject(hose);
+  assert.equal(collars.length,4);
+  for(const collar of collars){
+   const bounds=new THREE.Box3().setFromObject(collar);
+   assert(tube.intersectsBox(bounds));
+   const center=bounds.getCenter(new THREE.Vector3());
+   assert(Math.abs(center.z-Math.sign(center.x))<1e-5);
+  }
+ }
  const b=new THREE.Box3().setFromObject(model);
  const r=b.getBoundingSphere(new THREE.Sphere()).radius;
  assert(Number.isFinite(r)&&r>0,p.id);

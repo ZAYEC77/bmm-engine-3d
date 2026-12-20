@@ -37,8 +37,9 @@ function catalogIllustration(id) {
   m.position.set(x,y,0);if(n<12)m.material.flatShading=true;return m;
  }
  function sleeve(r,h,z,c=alloy,bore=0,x=0,y=0,n=64){
-  const a=z-h/2,b=z+h/2,f=Math.min(h*.12,(r-bore)*.13,.055);
-  return turn([[bore,a+f],[bore+f,a],[r-f,a],[r,a+f],[r,b-f],[r-f,b],[bore+f,b],[bore,b-f],[bore,a+f]],c,x,y,n);
+  const a=-h/2,b=h/2,f=Math.min(h*.12,(r-bore)*.13,.055);
+  const m=turn([[bore,a+f],[bore+f,a],[r-f,a],[r,a+f],[r,b-f],[r-f,b],[bore+f,b],[bore,b-f],[bore,a+f]],c,x,y,n);
+  m.position.z=z;return m;
  }
  function path(points,r,c=steel,n=16){
   const pts=points.map(p=>new V(...p));
@@ -156,9 +157,17 @@ function catalogIllustration(id) {
  case 'block.031':
   sleeve(.45,.45,0,brass,.24);
   path([[.32,0,0],[1,0,0],[1.25,0,.12],[1.4,0,.4],[1.7,0,1.4],[1.65,0,1.6],[1.35,0,1.93]],.115,brass);break;
- case 'head.005':case 'pd.011':
-  sleeve(.87,.87,0,steel,.58).rotation.x=Math.PI/2;
-  for(const s of [-1,1])sleeve(.39,.68,0,alloy,.19,s*1.1);break;
+ case 'head.005':
+  for(let i=0;i<36;i++){
+   const a=(i+.5)*Math.PI/36;
+   box(.36,.9,.09,alloy,.75*Math.cos(a),0,.75*Math.sin(a)).rotation.y=-a;
+  }
+  for(const sign of [-1,1])sleeve(.41,.55,.275,steel,.18,sign*1.06);
+  break;
+ case 'pd.011':
+  sleeve(.68,.53,0,steel,.28);box(1.06,.88,.54,steel,-.85);
+  for(const sign of [-1,1])box(1.36,.32,.47,steel,.91,sign*.36).rotation.z=sign*.14;
+  break;
  case 'head.015':sleeve(.54,.78,0,steel,.32);seal(.51);sleeve(.46,.36,.49,rubber,.29);coil(.46,.04,.54,0,1);break;
  case 'head.017':turn([[.8,0],[1,0],[1,.29],[.89,.29],[.8,.18],[.8,0]],steel);break;
  case 'head.019':gasket(3.8,1.3);break;
@@ -206,9 +215,13 @@ function catalogIllustration(id) {
   if(index!==44)thread(.28,.5,-.81);break;
  case 'timing.007':sleeve(1.4,.28,0,steel,.41);sleeve(.64,1.27,.23,alloy,.4);
   repeat(3,1,(x,y)=>sleeve(.22,.08,.17,dark,.14,x,y));break;
- case 'timing.012':case 'timing.013':case 'timing.014':case 'timing.015':case 'oil.022':case 'air_exhaust.016':{
-  const h=index===15?6:index===12?2.6:1.7,c=family==='timing'?dark:alloy;
-  box(3,.64,h,c);sleeve(1.5,.64,h/2,c).rotation.x=Math.PI/2;
+ case 'timing.012':case 'timing.013':case 'timing.014':case 'timing.015':{
+  const h=index===15?6:index===12?2.6:index===13?2:1.4,c=dark;
+  box(3,.64,h,c);
+  if(index!==13)sleeve(1.5,.64,index===14?-h/2:h/2,c).rotation.x=Math.PI/2;
+  if(index===15||index===14)sleeve(.78,.21,-h/2,c,.48,0,-.4).rotation.x=Math.PI/2;
+  if(index===12||index===15)coil(1.25,.05,0,0,1,steel,Math.PI).rotation.x=Math.PI/2;
+  if(index===12||index===15)group.children.at(-1).position.set(0,-.33,h/2);
   for(const s of [-1,1]){
    box(.09,.16,h+.43,c,1.13*s,-.34,.18);
    for(const z of [-h*.4,h*.45])sleeve(.21,.62,z,c,.11,1.61*s).rotation.x=Math.PI/2;
@@ -216,6 +229,22 @@ function catalogIllustration(id) {
   for(let i=-2;i<=2;i++)box(.07,.13,h*.68,c,i*.38,-.33).rotation.y=.22;
   break;
  }
+ case 'oil.022':
+  box(5.6,2.7,.1,alloy);
+  for(const x of [-2.73,2.73])box(.12,2.7,.43,steel,x,0,.16);
+  for(const y of [-1.3,1.3])box(5.6,.1,.45,steel,0,y,.17);
+  for(let i=-3;i<=3;i++)box(.39,2.08,.09,steel,i*.68,0,.16).rotation.y=.5;
+  break;
+ case 'air_exhaust.016':
+  for(let i=0;i<32;i++){
+   const a=(i+.5)*Math.PI/32;
+   box(4.8,.11,.17,alloy,0,1.55*Math.cos(a),1.55*Math.sin(a)).rotation.x=a;
+  }
+  for(const sign of [-1,1]){
+   box(4.8,.34,.12,steel,0,sign*1.64);
+   for(const x of [-1.85,1.85])sleeve(.22,.12,0,steel,.1,x,sign*1.92);
+  }
+  break;
  case 'timing.017':
   sleeve(1.15,1.33,0,alloy,.43);sleeve(1.57,.24,.27,steel,.36);
   repeat(3,1.62,(x,y)=>sleeve(.34,.28,.27,alloy,.16,x,y));
@@ -295,7 +324,15 @@ function catalogIllustration(id) {
  case 'remote.031':case 'remote.034':case 'remote.055':case 'remote.056':case 'remote.057':
   sender(index===34?1.51:2.35,alloy);
   path([[0,0,1.5],[0,0,2.4],[.29,0,2.71],[1.6,0,3.2]],.11,rubber);break;
- case 'remote.035':case 'remote.039':case 'remote.048':case 'remote.066':case 'remote.067':
+ case 'remote.066':
+  box(4,2.8,.65,rubber);
+  for(let i=0;i<4;i++)box(.79,1,1,dark,i*.93-1.4,.64,.65);
+  for(let i=0;i<10;i++)for(let j=0;j<2;j++)box(.26,.42,.47,[blue,orange,0x903328][(i+j)%3],i*.36-1.62,-.37-j*.54,.49);
+  break;
+ case 'remote.067':
+  box(4,.9,.31,steel);for(let i=-2;i<=2;i++)connector(i*.76,0,.46,.57);
+  break;
+ case 'remote.035':case 'remote.039':case 'remote.048':
   box(3.8,2.7,.84,index===35?alloy:dark);
   for(let i=-6;i<=6;i++)box(.09,2.3,.18,index===35?steel:rubber,i*.26,0,.49);
   for(const s of [-1,1])connector(s*.89,-1.44,.13,1.45);break;
