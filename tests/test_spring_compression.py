@@ -17,7 +17,8 @@ class TestSpringCompression(unittest.TestCase):
                 for inner in (False,True):
                     _,rw,turns,gap,_=spring_parameters(inner)
                     rise=min(heights)-2*(rw+gap)
-                    self.assertAlmostEqual(spring_pitch_law(turns,rise,turns,rw)[0],rise)
+                    self.assertAlmostEqual(spring_pitch_law(0,rise,turns,rw)[0],-.45*rw)
+                    self.assertAlmostEqual(spring_pitch_law(turns,rise,turns,rw)[0],rise+.45*rw)
                     self.assertTrue(all(spring_pitch_law(turns*j/100,rise,turns,rw)[1]>2*rw for j in range(101)))
                 for deg,h in enumerate(heights):
                     poses={name:loc for _,name,loc,_ in top_poses(deg)}
@@ -33,10 +34,15 @@ class TestSpringCompression(unittest.TestCase):
             for q in (outer,inner):
                 self.assertTrue(q.val().isValid())
                 self.assertEqual(len(q.solids().vals()),1)
-                b=q.val().BoundingBox()
-                self.assertGreaterEqual(b.zmin,-.001)
-                self.assertLessEqual(b.zmax,h+.001)
-                self.assertAlmostEqual(b.zlen,h-2*VM['spring_end_clearance'],delta=.15)
+                # OCC can bound the untrimmed sweep after grinding. Check
+                # both flat faces and the exact material beyond each plane.
+                gap=VM['spring_end_clearance']
+                planes=sorted(f.Center().z for f in q.faces('|Z').vals())
+                self.assertEqual(len(planes),2)
+                for surface,target,direction in zip(planes,(gap,h-gap),(-1,1)):
+                    self.assertAlmostEqual(surface,target,places=6)
+                    outside=box(30,30,20,(0,0,target+direction*10))
+                    self.assertLessEqual(overlap(q,outside),.001)
                 self.assertLessEqual(overlap(q,box(6,6,h,(0,0,h/2))),.001)
 
     def test_deforming_pair_does_not_reuse_rigid_result(self):

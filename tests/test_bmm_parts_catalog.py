@@ -70,9 +70,9 @@ def test_bmm_dual_valve_springs():
         (ROOT / "specs/bmm-parts.json").read_text())["parts"]}
     outer, inner = parts["head.012"], parts["head.027"]
     assert outer["quantity"] == inner["quantity"] == 8
-    assert outer["status"] == "partial"
+    assert outer["status"] == "represented"
     assert outer["mesh_keys"] == ["valve_spring"]
-    assert inner["status"] == "partial"
+    assert inner["status"] == "represented"
     assert inner["mesh_keys"] == ["valve_spring_inner"]
 
 

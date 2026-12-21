@@ -2,6 +2,7 @@
 import pytest
 from models.build import (XS,head_injector_void,exhaust_head_ports,intake_head_ports,
                           cylinder_head,HM,HEAD_Z,cyl)
+from models.build import valve_dims
 from models.collision_audit import overlap
 
 @pytest.mark.parametrize('i',range(4))
@@ -17,8 +18,8 @@ def test_pd_bore_isolation_and_port_continuity(i,kind,ports,sign):
     assert overlap(q,head_injector_void(x,1.0))<=.001
     assert overlap(q,head_injector_void(x))<=.001
     assert overlap(q,cylinder_head())<=.001
-    seat=cyl(HM['valve_seat_diameter']/2,6,
-             (x+sign*HM['valve_x_offset'],0,HEAD_Z+2))
+    seat=cyl(valve_dims(kind)[0]+1,6,
+             (x+(-sign if i<2 else sign)*HM['valve_x_offset'],0,HEAD_Z+2))
     assert overlap(q,seat)>.001
     assert q.val().BoundingBox().ymax==pytest.approx(67,abs=1e-6)
 
@@ -27,7 +28,7 @@ def test_intake_bypass_elliptical_section(i):
     import math
     from models.build import TM,box
     from models.collision_audit import volume
-    x=XS[i]-20
+    x=XS[i]+(20 if i<2 else -20)
     z=HEAD_Z+TM['intake_floor_z_offset']
     radius=TM['intake_internal_radius']
     # Straight portion of the bypass, away from transition bends.
@@ -45,7 +46,7 @@ def test_intake_bypass_elliptical_section(i):
 def test_terminal_port_aligned_with_valve_seat(i,ports,sign,z_offset,end_y):
     from models.build import box
     from models.collision_audit import volume
-    x=XS[i]+sign*HM['valve_x_offset']
+    x=XS[i]+(-sign if i<2 else sign)*HM['valve_x_offset']
     probe=box(2,1,2,(x,end_y+1,HEAD_Z+z_offset))
     assert overlap(ports()[i],probe)==pytest.approx(volume(probe),rel=1e-6)
     assert overlap(cylinder_head(),probe)<=.001

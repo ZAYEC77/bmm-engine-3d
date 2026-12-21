@@ -101,8 +101,8 @@ decodeMeshes(payload).then(result => {
 const assert=require('node:assert/strict');
 const byId=id=>parts.find(p=>p.id===id);
 const pistons=Array.from({length:4},(_,i)=>({userData:{catalogKey:i<2?'piston':'piston_34',cylinder:i+1}}));
-const valves=Array.from({length:8},(_,i)=>({userData:{catalogKey:'valve',cylinder:Math.floor(i/2)+1,valveType:i%2?'exhaust':'intake'}}));
-const map=new Map([['piston',pistons.slice(0,2)],['piston_34',pistons.slice(2)],['valve',valves]]);
+const valves=Array.from({length:8},(_,i)=>({userData:{catalogKey:i%2?'exhaust_valve':'valve',cylinder:Math.floor(i/2)+1,valveType:i%2?'exhaust':'intake'}}));
+const map=new Map([['piston',pistons.slice(0,2)],['piston_34',pistons.slice(2)],['valve',valves.filter(m=>m.userData.catalogKey==='valve')],['exhaust_valve',valves.filter(m=>m.userData.catalogKey==='exhaust_valve')]]);
 assert.deepEqual([...catalogInstancesForPart(byId('block.006'),map)],pistons.slice(0,2));
 assert.deepEqual([...catalogInstancesForPart(byId('block.034'),map)],pistons.slice(2));
 assert.deepEqual([...catalogInstancesForPart(byId('head.009'),map)],valves.filter(m=>m.userData.valveType==='intake'));

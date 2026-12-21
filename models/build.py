@@ -927,7 +927,209 @@ def head_gasket(galleries=True):
             q=q.cut(cyl(HM['bolt_hole_diameter']/2,h+2,(x,y,D+h/2)))
     for x,y,z in HEAD_DOWELS:
         q=q.cut(cyl(7.2,h+2,(x,y,z+h/2)))
+    q=head_water_windows(q)
     return q.cut(gallery_drain_void()) if galleries else q
+
+# Positive X points to the flywheel. Installation figure V13-1204.
+def inlet_side(x):
+    return 1 if x<0 else -1
+
+def valve_stations(x):
+    dx=inlet_side(x)*HM['valve_x_offset']
+    return [('intake',dx),('exhaust',-dx)]
+
+def valve_dims(kind):
+    return VM[kind+'_diameter']/2,VM[kind+'_stem_diameter']/2
+
+@cached_shape
+def valve_insert(kind):
+    r,_=valve_dims(kind)
+    # 45 degree mating band. Local zero is the combustion face.
+    return (cq.Workplane('XZ').polyline([
+        (r+.35,.45),(r+.85,.45),(r+1, .6),(r+1,4.85),(r+.85,5),
+        (r-2.25,5),(r-2.25,4.8),(r+.2,2.35),(r+.2,.6)])
+        .close().revolve(360,(0,0),(0,1)))
+
+@cached_shape
+def valve_guide():
+    return (cq.Workplane('XZ').polyline([
+        (3.55,13),(4.15,13),(4.5,14),(4.5,21),(4,21.5),(4,25),
+        (3.7,25),(3.55,24.85)]).close().revolve(360,(0,0),(0,1)))
+
+@cached_shape
+def stem_seal():
+    return (cq.Workplane('XZ').polyline([
+        (4,22),(4.53,22),(4.53,24.8),(4.28,25.1),(4.28,25.7),
+        (4.5,25.8),(4.5,26.2),(4.1,26.5),(3.52,26.5),(3.52,25),(4,25)])
+        .close().revolve(360,(0,0),(0,1)))
+
+def plug_axis(q):
+    # Estimated oblique bore on the accessible radiator face.
+    return q.rotate((0,0,0),(1,0,0),66).translate((0,-20,.2))
+
+@cached_shape
+def glow_plug():
+    profile=[(0,0),(1.35,0),(1.8,.65),(1.8,12),(2.3,12),(3.35,14),
+             (3.35,33),(3.9,34),(3.9,51),(4.8,51),(4.8,53),
+             (4,53),(4,61),(3.25,61),(3.25,65),(2,65),(2,70),
+             (1.6,70),(1.6,71),(2,71),(2,73),(1.5,73.5),(0,73.5)]
+    q=cq.Workplane('XZ').polyline(profile).close().revolve(360,(0,0),(0,1))
+    drive=cq.Workplane('XY').polygon(6,11.55).extrude(7).edges('%LINE and |Z').fillet(.28)
+    return plug_axis(q.union(drive.translate((0,0,53))))
+
+def chamber_detail(q,x):
+    for kind,dx in valve_stations(x):
+        r,_=valve_dims(kind)
+        for radius,lo,hi in ((r+1,-1,5),(r-2.25,4,12),(4.5,11,21)):
+            q=q.cut(cyl(radius,hi-lo,(x+dx,0,HEAD_Z+(lo+hi)/2)))
+    def bore(r,a,b):
+        return plug_axis(cyl(r,b-a,(0,0,(a+b)/2))).translate((x,0,HEAD_Z))
+    q=q.union(plug_axis(cyl(8.2,19,(0,0,44.5)).edges('>Z').fillet(1)).translate((x,0,HEAD_Z)))
+    for radius,lo,hi in ((2.1,-8,12),(3.55,11,34),(4,33,51),(6,51,79)):
+        q=q.cut(bore(radius,lo,hi))
+    return q
+
+@cached_shape
+def cam_cap():
+    q=box(16,68,13,(0,0,6.5)).edges('|Z').fillet(4)
+    arch=cyl(21,16,axis='x').intersect(box(18,46,24,(0,0,12)))
+    q=q.union(arch).cut(cyl(17,18,axis='x'))
+    for y in (-27,27):
+        q=q.cut(cyl(3.25,16,(0,y,7)))
+    return q
+
+@cached_shape
+def cam_shell(upper):
+    q=cyl(17,14,axis='x').cut(cyl(16.06,16,axis='x'))
+    q=q.intersect(box(16,36,18,(0,0,9 if upper else -9)))
+    if not upper:
+        q=q.cut(cyl(16.42,1.6,axis='x')).cut(cyl(1.4,4,(0,0,-16)))
+    return q
+
+@cached_shape
+def cam_cap_bolt():
+    q=cyl(3,25,(0,0,.5)).edges('<Z').chamfer(.45)
+    q=q.union(cyl(5.8,1,(0,0,13.5))).union(cyl(5,5,(0,0,16.5)).edges('>Z').chamfer(.45))
+    return q.cut(cq.Workplane('XY').polygon(6,5.8).extrude(4).translate((0,0,16)))
+
+@cached_shape
+def cam_seal():
+    return (cq.Workplane('XY').polyline([
+        (-3,16.3),(-2.6,16.1),(-2,17.4),(1,17.4),(2,16.1),(3,16.45),
+        (3,20),(-2.5,20),(-3,19.5)]).close().revolve(360,(0,0),(1,0)))
+
+# Local mixing rail in the PD gallery. Service items 11/12, estimated
+# drill locations and seal count. The pump's internal feed is not modeled.
+RAIL_Y=17.5
+RAIL_Z=HEAD_Z+27
+RAIL_SEALS=(-154,176)
+
+@cached_shape
+def mixing_tube():
+    q=cyl(3.2,351,(14.5,RAIL_Y,RAIL_Z),'x')
+    q=q.cut(cyl(2.2,352,(15.5,RAIL_Y,RAIL_Z),'x'))
+    for x in XS:
+        q=q.cut(cyl(1.35,5,(x,RAIL_Y+3,RAIL_Z),'y'))
+    for x in RAIL_SEALS:
+        center=(x,RAIL_Y,RAIL_Z)
+        q=q.cut(cyl(4,2,center,'x').cut(cyl(2.8,3,center,'x')))
+    return q
+
+@cached_shape
+def rail_seal():
+    return cyl(3.6,2,axis='x').cut(cyl(2.8,3,axis='x')).edges('%Circle').fillet(.28)
+
+def cover_stations():
+    return [(x,y,HEAD_SEAT) for x in (-150,-58,58,150) for y in (-59,59)]
+
+@cached_shape
+def cover_screw():
+    q=cyl(2.45,57,(0,0,19.5)).edges('<Z').chamfer(.45)
+    q=q.union(cyl(5.2,1,(0,0,48.5)))
+    q=q.union(cyl(4.5,4,(0,0,51)).edges('>Z').fillet(.6))
+    return q.cut(cq.Workplane('XY').polygon(6,5).extrude(4).translate((0,0,50)))
+
+@cached_shape
+def cover_gasket():
+    # Follow the underside of the two cam tunnel arches.
+    def envelope(d):
+        q=box(379,131,1+d,(0,0,HEAD_SEAT+(d-1)/2))
+        for x,r in ((-188,20),(188,17)):
+            q=q.union(cyl(r+d,4,(x,0,CAM_Z),'x'))
+        return q
+    strip=box(379,131,11,(0,0,HEAD_SEAT+5)).cut(box(375,127,13,(0,0,HEAD_SEAT+5)))
+    return strip.intersect(envelope(.9)).cut(envelope(0))
+
+@cached_shape
+def filler_seal():
+    z=cover_roof_z()+AM['filler_neck_height']
+    return (cq.Workplane('XY').circle(19).circle(16).extrude(1.2)
+            .edges('%Circle').fillet(.33).translate((*AM['filler_xy'],z)))
+
+# Raised separator bowl and pressure regulator on the cover. The visible
+# bodies and openings are modeled without a pressure or aerosol solver.
+VENT_PADS={'oil_separator':(8,-9,26),'vent_regulator':(80,-9,21)}
+
+@cached_shape
+def vent_module(key):
+    x,y,r=VENT_PADS[key]
+    q=cyl(r,4,(0,0,2)).edges('>Z').fillet(.8)
+    q=q.union(cyl(r-2,9,(0,0,7)).edges('>Z').fillet(3))
+    q=q.cut(cyl(r-4,11,(0,0,3.5)))
+    q=q.union(cyl(r-5,1,(0,0,11.8)).edges('>Z').fillet(.4))
+    if key=='vent_regulator':
+        q=q.union(box(13,15,7,(0,r-1,5)).edges('|Z').fillet(2))
+    else:
+        q=q.union(box(3,r-4,2,(0,-(r-4)/2,12)).edges('>Z').fillet(.7))
+    return q.translate((x,y,cover_roof_z()))
+
+def head_water_windows(q):
+    # Corresponding deck apertures. These shallow registrations stop
+    # below the gas ports and do not imply a complete cooling circuit.
+    cutters=[tool.translate((0,0,HM['gasket_thickness'])) for tool in deck_windows()]
+    return q.cut(cq.Compound.makeCompound([tool.val() for tool in cutters]))
+
+def head_upper_detail(q):
+    for x,y,z in cover_stations():
+        q=q.cut(cyl(2.55,12,(x,y,z-5)))
+    rail=box(354,10,14,(13,RAIL_Y,HEAD_Z+26)).edges('>Z').fillet(2)
+    q=q.union(rail).cut(cyl(3.6,355,(13.5,RAIL_Y,RAIL_Z),'x'))
+    for x in XS:
+        q=q.cut(cyl(1.35,8,(x,RAIL_Y+4,RAIL_Z),'y'))
+        # Oblique plug lands and drilled bosses below the upper panels.
+        for dx in (-26,26):
+            boss=cyl(6,8,(x+dx,-67,HEAD_Z+17),'y').edges('<Y').fillet(1)
+            q=q.union(boss).cut(cyl(2.7,10,(x+dx,-68,HEAD_Z+17),'y'))
+        q=q.cut(casting_relief(x,-66,HEAD_Z+47,52,13,2).translate((0,1,0)))
+    return head_water_windows(q)
+
+
+def head_hardware():
+    return dict(mixing_tube=mixing_tube(),rail_seal=rail_seal(),cover_screw=cover_screw(),
+                cam_cap=cam_cap(),cam_shell_upper=cam_shell(True),
+                cam_shell_lower=cam_shell(False),cam_seal=cam_seal(),cam_cap_bolt=cam_cap_bolt(),
+                valve_guide=valve_guide(),stem_seal=stem_seal(),glow_plug=glow_plug(),
+                seat_intake=valve_insert('intake'),seat_exhaust=valve_insert('exhaust'))
+
+def head_hardware_poses():
+    yield 'mixing_tube','mixing_tube',(0,0,0)
+    for i,x in enumerate(RAIL_SEALS,1):
+        yield 'rail_seal',f'rail_seal_{i}',(x,RAIL_Y,RAIL_Z)
+    for i,pos in enumerate(cover_stations(),1):
+        yield 'cover_screw',f'cover_screw_{i}',pos
+    yield 'cam_seal','cam_seal',(-187,0,CAM_Z)
+    for i,x in enumerate(MAIN_XS,1):
+        for key in ('cam_cap','cam_shell_upper','cam_shell_lower'):
+            yield key,f'{key}_{i}',(x,0,CAM_Z)
+        for side in (-1,1):
+            yield 'cam_cap_bolt',f'cam_cap_bolt_{i}_{side}',(x,side*27,CAM_Z)
+    for i,x in enumerate(XS,1):
+        yield 'glow_plug',f'glow_plug_{i}',(x,0,HEAD_Z)
+        for kind,dx in valve_stations(x):
+            for key in ('valve_guide','stem_seal','seat_'+kind):
+                name=f'{key}_{i}' if key.startswith('seat_') else f'{key}_{kind}_{i}'
+                yield key,name,(x+dx,0,HEAD_Z)
+
 
 @cached_shape
 def cylinder_head(galleries=True,exhaust=True,intake=True):
@@ -939,15 +1141,14 @@ def cylinder_head(galleries=True,exhaust=True,intake=True):
     for x in MAIN_XS:
         q=q.union(box(16,w,h,(x,0,HEAD_Z+h/2)))
     for x in XS:
-        for dx in (-HM['valve_x_offset'],HM['valve_x_offset']):
-            q=q.cut(cyl(HM['valve_seat_diameter']/2,6,(x+dx,0,HEAD_Z+2)))
-            q=q.cut(cyl(HM['valve_stem_diameter']/2+1,24,(x+dx,0,HEAD_Z+10)))
+        q=chamber_detail(q,x)
         q=q.cut(head_injector_void(x))
     for x in MAIN_XS:
         for y in (-HM['bolt_offset'],HM['bolt_offset']):
             q=q.cut(cyl(HM['bolt_hole_diameter']/2,h+2,(x,y,HEAD_Z+h/2)))
     for x,y,z in HEAD_DOWELS:
         q=q.cut(cyl(7.05,10,(x,y,z+4)))
+    q=head_upper_detail(q)
     # Round only the upper casting's four external vertical corners.
     # Keep 20 mm deck and top sealing lands intact. The tool is the
     # difference between rectangular and rounded envelopes, extended
@@ -983,7 +1184,12 @@ def cylinder_head(galleries=True,exhaust=True,intake=True):
     face=-length/2
     ear=cyl(15,17,(face+8.5,y,z),'x').edges('%Circle').fillet(1)
     q=q.union(ear).cut(cyl(5.1,10,(face+4,y,z),'x'))
-    # Cam tunnel: schematic clearance, not OEM bearing geometry.
+    # Split bearing saddles and removable bridges.
+    for x in MAIN_XS:
+        q=q.cut(box(16.2,68.2,16,(x,0,CAM_Z+8)))
+        for y in (-27,27):
+            q=q.cut(cyl(3.05,15,(x,y,CAM_Z-6)))
+    q=q.cut(cyl(20,6.5,(-187.25,0,CAM_Z),'x'))
     q=q.cut(cyl(17,length+2,(0,HM['cam_axis_y'],HEAD_Z+HM['cam_axis_height']),'x'))
     if galleries:
         for void in gallery_head_voids(): q=q.cut(void)
@@ -1045,7 +1251,7 @@ def camshaft():
     # coincident cylindrical and polygonal surfaces.
     parts=[]
     for i,x in enumerate(XS):
-        for kind,dx in [('intake',-HM['valve_x_offset']),('exhaust',HM['valve_x_offset']),('pd',0)]:
+        for kind,dx in valve_stations(x)+[('pd',0)]:
             center={'intake':450,'exhaust':270,'pd':0}[kind]
             phase=(center+VM['firing_offsets'][i])/2
             if kind=='pd':
@@ -1089,10 +1295,15 @@ def camshaft():
     return q
 
 @cached_shape
-def valve():
-    q=cyl(VM['valve_diameter']/2,3,(0,0,1.5))
+def valve(kind='intake'):
+    r,stem=valve_dims(kind)
     v=VM
-    q=q.union(cyl(v['stem_radius'],v['stem_length'],(0,0,3+v['stem_length']/2)))
+    # Retain the model's compressed axial stack up to the tappet.
+    q=(cq.Workplane('XZ').polyline([
+        (0,.35),(r-4,.35),(r-2,0),(r-.2,0),(r,.2),(r,1.55),
+        (r-1.45,3),(stem+4,3.8),(stem+1.1,5.6),(stem,8),
+        (stem,3+v['stem_length']),(0,3+v['stem_length'])])
+        .close().revolve(360,(0,0),(0,1)))
     z=3+v['stem_length']-v['spring_retainer_thickness']+v['keeper_groove_center']
     w=v['keeper_groove_width']
     groove=cyl(v['stem_radius']+1,w,(0,0,z)).cut(
@@ -1114,8 +1325,10 @@ def valve_spring_retainer():
     """Estimated upper disc with a tapered split-keeper socket."""
     v=VM
     h=v['spring_retainer_thickness']
-    return cyl(v['spring_retainer_radius'],h,(0,0,h/2)).cut(
-        keeper_cone(v['keeper_radial_clearance']))
+    # Two ground spring tracks with a shallow annular relief between.
+    q=cyl(v['spring_retainer_radius'],h,(0,0,h/2)).edges('%Circle').chamfer(.16)
+    relief=cyl(7.2,.4).cut(cyl(6.5,1))
+    return q.cut(relief).cut(keeper_cone(v['keeper_radial_clearance']))
 
 @cached_shape
 def valve_keeper(sign):
@@ -1125,7 +1338,7 @@ def valve_keeper(sign):
     z=v['keeper_groove_center']
     w=v['keeper_rib_width']
     bore=v['stem_radius']+v['keeper_radial_clearance']
-    q=keeper_cone().cut(cyl(v['keeper_groove_radius']+v['keeper_radial_clearance'],h+2,(0,0,h/2)))
+    q=keeper_cone().edges('%Circle').chamfer(.06).cut(cyl(v['keeper_groove_radius']+v['keeper_radial_clearance'],h+2,(0,0,h/2)))
     lo=z-w/2; hi=z+w/2
     q=q.cut(cyl(bore,lo+1,(0,0,(lo-1)/2)))
     q=q.cut(cyl(bore,h-hi+1,(0,0,(hi+h+1)/2)))
@@ -1137,8 +1350,10 @@ def valve_spring_seat():
     """Estimated lower seat washer on the existing head deck."""
     v=VM
     h=v['spring_seat_thickness']
-    return cyl(v['spring_seat_radius'],h,(0,0,h/2)).cut(
+    q=cyl(v['spring_seat_radius'],h,(0,0,h/2)).cut(
         cyl(v['spring_seat_bore_radius'],h+2,(0,0,h/2)))
+    q=q.edges('%Circle').chamfer(.13)
+    return q.cut(cyl(7.2,.4,(0,0,h)).cut(cyl(6.5,1,(0,0,h))))
 
 def spring_parameters(inner=False):
     v=VM
@@ -1148,11 +1363,12 @@ def spring_parameters(inner=False):
             v['spring_end_clearance'], -1 if inner else 1)
 
 def spring_pitch_law(t,rise,turns,wire):
-    """Constant pitch per installed height; return rise and derivative."""
-    pitch=rise/turns
+    """Extend the wire into both seat planes before grinding."""
+    grind=.45*wire
+    pitch=(rise+2*grind)/turns
     if pitch<=2*wire:
         raise ValueError('spring coil bind')
-    return t*pitch,pitch
+    return t*pitch-grind,pitch
 
 @cached_shape
 def spring(height=None,inner=False):
@@ -1160,16 +1376,12 @@ def spring(height=None,inner=False):
     v=VM
     height=v['spring_height'] if height is None else height
     radius,wire,turns,gap,hand=spring_parameters(inner)
-    # Use OCC's analytic cylindrical helix rather than a dense interpolating
-    # spline followed by a boolean trim. Both hands preserve installed height.
-    rise=height-2*(wire+gap)
-    pitch=rise/turns
-    if pitch<=2*wire:
-        raise ValueError('spring coil bind')
-    path=cq.Wire.makeHelix(pitch,rise,radius,center=cq.Vector(0,0,wire+gap),lefthand=hand<0)
+    offset,pitch=spring_pitch_law(0,height-2*(wire+gap),turns,wire)
+    path=cq.Wire.makeHelix(pitch,turns*pitch,radius,center=cq.Vector(0,0,wire+gap+offset),lefthand=hand<0)
     tangent=cq.Vector(0,hand*2*math.pi*radius,pitch)
-    plane=cq.Plane(origin=(radius,0,wire+gap),xDir=(1,0,0),normal=tangent)
-    return cq.Workplane(plane).circle(wire).sweep(path,isFrenet=True)
+    plane=cq.Plane(origin=(radius,0,wire+gap+offset),xDir=(1,0,0),normal=tangent)
+    coil=cq.Workplane(plane).circle(wire).sweep(path,isFrenet=True)
+    return coil.intersect(box(24,24,height-2*gap,(0,0,height/2)))
 
 def spring_height_at(deg,i,kind):
     return VM['spring_height']-event_lift(deg,i,kind)
@@ -1243,7 +1455,7 @@ def rocker_axis():
     return cyl(VM['rocker_pivot_radius'],HM['head_length'],axis='x')
 
 def top_shapes():
-    return {'camshaft':camshaft(),'valve':valve(),'tappet':tappet(),'valve_spring':spring(),'valve_spring_inner':spring(inner=True),'valve_spring_seat':valve_spring_seat(),'valve_spring_retainer':valve_spring_retainer(),
+    return {'camshaft':camshaft(),'valve':valve(),'exhaust_valve':valve('exhaust'),'tappet':tappet(),'valve_spring':spring(),'valve_spring_inner':spring(inner=True),'valve_spring_seat':valve_spring_seat(),'valve_spring_retainer':valve_spring_retainer(),
             'valve_keeper_pos':valve_keeper(1),'valve_keeper_neg':valve_keeper(-1),
             'injector':injector(),'injector_plunger':injector_plunger(),'rocker':rocker(),
             'rocker_roller':rocker_roller(),'rocker_axis':rocker_axis()}
@@ -1252,10 +1464,10 @@ def top_poses(deg):
     yield 'camshaft','camshaft',(0,0,CAM_Z),-deg/2
     yield 'rocker_axis','rocker_axis',(0,VM['rocker_axis_y'],HEAD_Z+VM['rocker_axis_z']),0
     for i,x in enumerate(XS):
-        for kind,dx in [('intake',-HM['valve_x_offset']),('exhaust',HM['valve_x_offset'])]:
+        for kind,dx in valve_stations(x):
             lift=event_lift(deg,i,kind)
             loc=(x+dx,0,HEAD_Z+VM['valve_closed_z']-lift)
-            yield 'valve',f'valve_{kind}_{i+1}',loc,0
+            yield ('valve' if kind=='intake' else 'exhaust_valve'),f'valve_{kind}_{i+1}',loc,0
             yield 'tappet',f'tappet_{kind}_{i+1}',(x+dx,0,HEAD_Z+VM['tappet_closed_z']-lift),0
             yield 'valve_spring_seat',f'spring_seat_{kind}_{i+1}',(x+dx,0,HEAD_Z+VM['spring_seat_z']),0
             base=(x+dx,0,HEAD_Z+VM['spring_seat_z']+VM['spring_seat_thickness'])
@@ -1926,7 +2138,7 @@ def oil_flow_graph():
 TM=S['turbo_manifolds_model']
 
 def exhaust_port_xs():
-    return [x+TM['exhaust_port_x_offset'] for x in XS]
+    return [x-inlet_side(x)*TM['exhaust_port_x_offset'] for x in XS]
 
 def exhaust_port_z():
     return HEAD_Z+10
@@ -2143,7 +2355,7 @@ def turbo_advance(phase,elapsed_seconds,rpm):
     return (phase+elapsed_seconds*rpm*6)%360
 
 def intake_port_xs():
-    return [x+TM['intake_port_x_offset'] for x in XS]
+    return [x-inlet_side(x)*TM['intake_port_x_offset'] for x in XS]
 
 def intake_mount_xs():
     # Estimated intermediate flange lands between the four intake runners.
@@ -2859,8 +3071,8 @@ def gas_flow_graph():
         intake_floor=samples(head_port_floor_wire(x,-1,iz,60,-TM['intake_seat_end_y']))
         exhaust_floor=samples(head_port_floor_wire(x,1,ez,67,0))
         chamber=(x,0,HEAD_Z-5)
-        iv=(x-HM['valve_x_offset'],0,HEAD_Z-2)
-        ev=(x+HM['valve_x_offset'],0,HEAD_Z-2)
+        iv=(x+inlet_side(x)*HM['valve_x_offset'],0,HEAD_Z-2)
+        ev=(x-inlet_side(x)*HM['valve_x_offset'],0,HEAD_Z-2)
         ip=(ix,67,intake_port_z())
         ep=(ex,67,ez)
         gate=dict(cylinder=i,valve='intake')
@@ -3369,10 +3581,17 @@ def valve_cover():
     outer=box(l,w,h,(0,0,bottom+h/2)).edges('>Z').fillet(r)
     inner=box(l-2*t,w-2*t,h,(0,0,bottom+h/2-t)).edges('>Z').fillet(r-t)
     q=outer.cut(inner)
+    for x,y,z in cover_stations():
+        q=q.union(cyl(7.5,52,(x,y,z+26)).edges('>Z').fillet(1.5))
+        q=q.cut(cyl(2.7,58,(x,y,z+28))).cut(cyl(5.6,12,(x,y,z+54)))
+    for x,y,radius in VENT_PADS.values():
+        q=q.cut(cyl(radius-5,6,(x,y,roof-1)))
+    q=q.cut(cover_gasket())
     # Low integral external ribs leave the original filler and breather necks clear.
     rw=AM['cover_reinforcement_rib_width'];rh=AM['cover_reinforcement_rib_height']
     for x in AM['cover_reinforcement_rib_x']:
         q=q.union(box(rw,AM['cover_reinforcement_rib_length'],rh+1,(x,0,roof+(rh-1)/2)))
+    q=q.cut(cyl(20,6.5,(-187.25,0,CAM_Z),'x'))
     # End-wall reliefs continue the head cam tunnel and clear the full
     # rocker pivot shaft. Cut only the cover, not either rotating assembly.
     q=q.cut(cyl(VM['cam_base_radius']+AM['cover_cam_radial_clearance'],l+2,(0,HM['cam_axis_y'],CAM_Z),'x'))
@@ -3389,7 +3608,9 @@ def oil_filler_cap():
     x,y=AM['filler_xy'];h=AM['filler_cap_height']
     z=cover_roof_z()+AM['filler_neck_height']
     # Removable flat seating cap with integral pilot into the neck.
-    q=cyl(AM['filler_cap_radius'],h,(x,y,z+h/2))
+    q=cyl(AM['filler_cap_radius'],h,(x,y,z+h/2)).edges('>Z').fillet(2)
+    q=q.cut(filler_seal())
+    q=q.union(box(39,9,6,(x,y,z+h+2)).edges('|Z').fillet(3).edges('>Z').fillet(1.5))
     return q.union(cyl(AM['filler_neck_inner_radius']-.15,5,(x,y,z-1.5)))
 
 def breather_points():
@@ -3409,7 +3630,9 @@ def crankcase_breather_hose():
     return breather_sweep(AM['breather_od']/2).cut(breather_sweep(AM['breather_id']/2))
 
 def cover_shapes():
-    return {'valve_cover':valve_cover(),'oil_filler_cap':oil_filler_cap(),
+    return {'cover_gasket':cover_gasket(),'filler_seal':filler_seal(),
+            'oil_separator':vent_module('oil_separator'),'vent_regulator':vent_module('vent_regulator'),
+            'valve_cover':valve_cover(),'oil_filler_cap':oil_filler_cap(),
             'crankcase_breather_hose':crankcase_breather_hose()}
 
 
@@ -3428,8 +3651,8 @@ def head_injector_void(x, wall=0):
 
 def head_port_floor_wire(x, sign, z, start_y, end_y):
     """Estimated continuous swept passage with a lateral PD bore bypass."""
-    px=x+(TM['exhaust_port_x_offset'] if sign>0 else TM['intake_port_x_offset'])
-    bx=x+sign*20
+    px=x-inlet_side(x)*(TM['exhaust_port_x_offset'] if sign>0 else TM['intake_port_x_offset'])
+    bx=x-inlet_side(x)*sign*20
     # Keep the bypass near the valve seat axis rather than returning
     # toward the cylinder center, preserving the original end plane.
     points=[(px,start_y,z),(px,50,z),(bx,50,z)]
@@ -3443,7 +3666,7 @@ def head_port_floor_wire(x, sign, z, start_y, end_y):
 
 def head_port_floor(x, sign, radius, z, start_y, end_y):
     wire=head_port_floor_wire(x,sign,z,start_y,end_y)
-    px=x+(TM['exhaust_port_x_offset'] if sign>0 else TM['intake_port_x_offset'])
+    px=x-inlet_side(x)*(TM['exhaust_port_x_offset'] if sign>0 else TM['intake_port_x_offset'])
     plane=cq.Plane(origin=(px,start_y,z),normal=(0,-1,0),xDir=(1,0,0))
     # Exhaust keeps its circular flange interface. Intake floor receives an
     # estimated vertically elongated elliptical profile (equal area to the
@@ -3576,6 +3799,11 @@ def build():
     shapes.update(head_gasket=head_gasket(),cylinder_head=cylinder_head())
     colors.update(head_bolt='#647384',head_bolt_washer='#aeb6c0')
     colors.update(head_gasket='#262c33',cylinder_head='#939ba3')
+    shapes.update(head_hardware())
+    colors.update(cam_cap='#9da4ad',cam_cap_bolt='#606976',cam_shell_upper='#c4ac86',
+                  cam_shell_lower='#c4ac86',cam_seal='#242932',glow_plug='#ac9267',
+                  valve_guide='#aa9162',stem_seal='#305043',seat_intake='#686f74',
+                  seat_exhaust='#686f74',exhaust_valve='#b2a695')
     shapes.update(top_shapes())
     shapes.update(timing_shapes())
     shapes.update(lubrication_shapes())
@@ -3587,7 +3815,9 @@ def build():
     shapes.update(accessory_shapes())
     shapes.update(accessory_fixed_shapes())
     shapes.update(accessory_unit_moving_shapes())
-    colors.update(valve_cover='#39434b',oil_filler_cap='#34383c',crankcase_breather_hose='#40464c')
+    colors.update(cover_gasket='#181d21',filler_seal='#181d21',cover_screw='#6c737b',
+                  mixing_tube='#bb9659',rail_seal='#282e31',oil_separator='#23292f',vent_regulator='#242b31')
+    colors.update(valve_cover='#30373e',oil_filler_cap='#34383c',crankcase_breather_hose='#40464c')
     colors.update(tandem_pump_housing='#9ca5ad',tandem_pump_drive='#8498a9',fuel_filter_housing='#8d969e',fuel_filter_lid='#78838b',fuel_filter_element='#c6a65e',fuel_filter_core='#697781',fuel_supply_line='#41474c',fuel_return_line='#364d62')
     colors.update(air_filter_box='#353d45',air_filter_lid='#424b54',air_filter_element='#c9ad74',air_filter_to_turbo_duct='#39434b')
     colors.update(timing_idler_bolt='#687581',timing_tensioner_stud='#9f8f74',timing_pump_body='#84919b')
@@ -3625,6 +3855,7 @@ def build():
         tf=trimesh.transformations.rotation_matrix(math.radians(angle),[1,0,0]); tf[:3,3]=loc
         scene.add_geometry(m,node_name=name,geom_name=name,transform=tf)
     add('block','block'); add('crankshaft','crankshaft')
+    for k,name,loc in head_hardware_poses(): add(k,name,loc)
     add('crank_encoder','crank_encoder')
     add('magnetic_track','magnetic_track')
     for key,name,angle in flywheel_poses(0):
@@ -3668,7 +3899,7 @@ def build():
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))
     ass.export(str(ROOT/'exports/bmm.step'))
-    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'block_fittings':list(block_fitting_poses()),'flywheel_poses':list(flywheel_poses(0)),'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)},'oil_flow':oil_flow_graph(),'turbo_origin':turbine_center(),'gas_flow':gas_flow_graph()},separators=(',',':')))
+    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'valve_stations':[valve_stations(x) for x in XS],'head_hardware':list(head_hardware_poses()),'block_fittings':list(block_fitting_poses()),'flywheel_poses':list(flywheel_poses(0)),'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)},'oil_flow':oil_flow_graph(),'turbo_origin':turbine_center(),'gas_flow':gas_flow_graph()},separators=(',',':')))
     # Use the same standalone page builder as Pages, including catalog and runtime.
     import runpy
     runpy.run_path(str(ROOT/'scripts/render_viewer.py'),run_name='__main__')

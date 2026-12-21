@@ -1262,8 +1262,10 @@
       "scope": "core",
       "name": "Camshaft bearing caps",
       "quantity": 5,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "cam_cap"
+      ],
       "evidence": [
         {
           "source_id": "valves",
@@ -1276,7 +1278,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "П’ять знімних кришок опор розподільного вала. Профіль оцінковий."
     },
     {
       "id": "head.006",
@@ -1284,8 +1287,11 @@
       "scope": "core",
       "name": "Camshaft bearing shells",
       "quantity": 10,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "cam_shell_upper",
+        "cam_shell_lower"
+      ],
       "evidence": [
         {
           "source_id": "valves",
@@ -1309,7 +1315,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Верхні та нижні піввкладиші. Нижні мають мастильну канавку й отвір. Профіль оцінковий."
     },
     {
       "id": "head.007",
@@ -1317,14 +1324,17 @@
       "scope": "core",
       "name": "Camshaft seal",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "cam_seal"
+      ],
       "parent_id": "assembly.camshaft",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Радіальний сальник розподільного вала з боку ГРМ. Профіль оцінковий."
     },
     {
       "id": "head.008",
@@ -1332,8 +1342,10 @@
       "scope": "core",
       "name": "Camshaft bearing cap bolts",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "cam_cap_bolt"
+      ],
       "evidence": [
         {
           "source_id": "valves",
@@ -1347,7 +1359,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "По два болти на кожну кришку опори. Кількість припущена. Профіль оцінковий."
     },
     {
       "id": "head.009",
@@ -1355,7 +1368,7 @@
       "scope": "core",
       "name": "Intake valves",
       "quantity": 4,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "valve"
       ],
@@ -1396,7 +1409,8 @@
           "bmm_valve_dimensions"
         ],
         "note": "Factory workshop reference table, nominal dimensions; not a full manufacturing drawing."
-      }
+      },
+      "mapping_note": "Діаметри тарілки й стрижня та кут фаски за даними BMM. Довжина у складеній моделі 51 мм замість 89,45 мм. Профіль оцінковий."
     },
     {
       "id": "head.010",
@@ -1404,9 +1418,9 @@
       "scope": "core",
       "name": "Exhaust valves",
       "quantity": 4,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
-        "valve"
+        "exhaust_valve"
       ],
       "evidence": [
         {
@@ -1445,7 +1459,8 @@
           "bmm_valve_dimensions"
         ],
         "note": "Factory workshop reference table, nominal dimensions; not a full manufacturing drawing."
-      }
+      },
+      "mapping_note": "Діаметри тарілки й стрижня та кут фаски за даними BMM. Довжина у складеній моделі 51 мм замість 89,05 мм. Профіль оцінковий."
     },
     {
       "id": "head.011",
@@ -1487,7 +1502,7 @@
       "scope": "core",
       "name": "Outer valve springs",
       "quantity": 8,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "valve_spring"
       ],
@@ -1498,7 +1513,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Estimated outer spring with progressive ends; inner spring modeled separately. OEM dimensions unverified.",
+      "mapping_note": "Зовнішня пружина зі шліфованими торцями та змінною висотою під час роботи. Геометрія оцінкова.",
       "oem_references": [
         {
           "number": "038109623F",
@@ -1522,11 +1537,11 @@
       "scope": "core",
       "name": "Valve spring retainers",
       "quantity": 8,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "valve_spring_retainer"
       ],
-      "mapping_note": "Estimated upper disc with tapered keeper socket; OEM dimensions unverified.",
+      "mapping_note": "Тарілка з конусним отвором під сухарі й двома опорними доріжками. Геометрія оцінкова.",
       "evidence": [
         {
           "source_id": "valves",
@@ -1557,12 +1572,12 @@
       "scope": "core",
       "name": "Valve keepers",
       "quantity": 16,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "valve_keeper_pos",
         "valve_keeper_neg"
       ],
-      "mapping_note": "Two estimated tapered collet halves with locating rib; OEM groove dimensions unverified.",
+      "mapping_note": "Пара конусних сухарів із фасками та виступом під канавку стрижня. Геометрія оцінкова.",
       "evidence": [
         {
           "source_id": "valves",
@@ -1593,8 +1608,10 @@
       "scope": "core",
       "name": "Valve stem seals",
       "quantity": 8,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "stem_seal"
+      ],
       "evidence": [
         {
           "source_id": "valves",
@@ -1617,7 +1634,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Ущільнення на верхній частині напрямної під внутрішньою пружиною. Профіль оцінковий."
     },
     {
       "id": "head.016",
@@ -1625,8 +1643,10 @@
       "scope": "core",
       "name": "Valve guides",
       "quantity": 8,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "valve_guide"
+      ],
       "evidence": [
         {
           "source_id": "valves",
@@ -1639,7 +1659,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Втулка із заплечиком під ущільнення стрижня. Профіль оцінковий."
     },
     {
       "id": "head.017",
@@ -1647,14 +1668,18 @@
       "scope": "core",
       "name": "Valve seat inserts",
       "quantity": 8,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "seat_intake",
+        "seat_exhaust"
+      ],
       "parent_id": "assembly.valves",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Сідла двох діаметрів з робочою фаскою 45°. Профіль оцінковий."
     },
     {
       "id": "head.018",
@@ -1686,8 +1711,10 @@
       "scope": "core",
       "name": "Cover gasket",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "cover_gasket"
+      ],
       "evidence": [
         {
           "source_id": "bmm_head_service",
@@ -1700,7 +1727,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Контурне ущільнення кришки з дугами навколо розподільного вала. Геометрія оцінкова."
     },
     {
       "id": "head.020",
@@ -1708,8 +1736,10 @@
       "scope": "core",
       "name": "Cover fasteners",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "cover_screw"
+      ],
       "evidence": [
         {
           "source_id": "bmm_head_service",
@@ -1723,7 +1753,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Вісім гвинтів у колодязях кришки. Кількість і положення припущені. Геометрія оцінкова."
     },
     {
       "id": "head.021",
@@ -1755,14 +1786,17 @@
       "scope": "core",
       "name": "Filler cap seal",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "filler_seal"
+      ],
       "parent_id": "assembly.cover",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Ущільнювальне кільце в канавці кришки горловини. Геометрія оцінкова."
     },
     {
       "id": "head.023",
@@ -1770,14 +1804,17 @@
       "scope": "core",
       "name": "Crankcase ventilation separator",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "oil_separator"
+      ],
       "parent_id": "assembly.cover",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Корпус оливовідділювача на кришці ГБЦ. Внутрішнє розділення фаз не моделюється. Геометрія оцінкова."
     },
     {
       "id": "head.024",
@@ -1809,14 +1846,17 @@
       "scope": "core",
       "name": "Breather pressure regulator",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "vent_regulator"
+      ],
       "parent_id": "assembly.cover",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Корпус регулятора вентиляції картера. Без симуляції тиску. Геометрія оцінкова."
     },
     {
       "id": "head.026",
@@ -1824,8 +1864,10 @@
       "scope": "core",
       "name": "Glow plugs",
       "quantity": 4,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "glow_plug"
+      ],
       "evidence": [
         {
           "source_id": "electrical",
@@ -1838,7 +1880,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Чотири свічки розжарювання Q10–Q13. Кут і розміщення з боку радіатора припущені. Профіль оцінковий."
     },
     {
       "id": "head.027",
@@ -1846,11 +1889,11 @@
       "scope": "core",
       "name": "Inner valve springs",
       "quantity": 8,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "valve_spring_inner"
       ],
-      "mapping_note": "Estimated concentric opposite-hand spring with progressive ends; OEM dimensions unverified.",
+      "mapping_note": "Внутрішня пружина зі шліфованими торцями й протилежним напрямком навивки. Геометрія оцінкова.",
       "evidence": [
         {
           "source_id": "valves",
@@ -1905,8 +1948,10 @@
       "scope": "core",
       "name": "Cylinder head mixing tube",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "mixing_tube"
+      ],
       "evidence": [
         {
           "source_id": "bmm_head_service",
@@ -1919,7 +1964,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Змішувальна трубка з чотирма бічними отворами. Розташування каналу припущене. Геометрія оцінкова."
     },
     {
       "id": "head.030",
@@ -1927,8 +1973,10 @@
       "scope": "core",
       "name": "Cylinder head mixing tube seals",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "rail_seal"
+      ],
       "evidence": [
         {
           "source_id": "bmm_head_service",
@@ -1942,7 +1990,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Два ущільнення змішувальної трубки. Кількість і положення припущені. Геометрія оцінкова."
     },
     {
       "id": "head.031",
@@ -1950,11 +1999,11 @@
       "scope": "core",
       "name": "Lower valve spring support washers",
       "quantity": 8,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "valve_spring_seat"
       ],
-      "mapping_note": "Estimated separate support washers; separate OEM part presence and dimensions not established.",
+      "mapping_note": "Опорна шайба з проточкою між пружинами. Окрема деталь у заводській комплектації не підтверджена. Геометрія оцінкова.",
       "parent_id": "assembly.valves",
       "part_kind": "component",
       "applicability": {

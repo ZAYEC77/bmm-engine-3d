@@ -10,7 +10,7 @@ from models.collision_audit import overlap
 def test_staggered_port_interfaces(kind,positions,ports,gasket,side):
     expected=positions()
     assert len(expected)==4
-    assert all(side*(x-c)<0 for x,c in zip(expected,XS))
+    assert [x-c for x,c in zip(expected,XS)] == [side*7,side*7,-side*7,-side*7]
     q=gasket()
     graph=gas_flow_graph()
     for i,(x,p) in enumerate(zip(expected,ports())):
