@@ -135,6 +135,156 @@ HEAD_DOWELS=tuple((x,-S['head_model']['bolt_offset'],D) for x in (-P,P))
 def cover_blank(depth,x,gap=0):
     return box(depth,170+2*gap,160+2*gap,(x,0,0)).edges('|X').fillet(24+gap)
 
+# Estimated interfaces for the manual gearbox installation, in mm.
+JET_SEATS=tuple((x+9.5,-61,76) for x in XS)
+GEARBOX_SEATS=((END_FACE,-112,54),(END_FACE,112,40))
+OIL_PLUG_SEATS=tuple((-175,-95,S['lubrication_model'][k]) for k in ('gallery_dirty_z','gallery_clean_z'))
+DRAIN_SEAT=(XS[2],-54,130)
+FLYWHEEL_FACE=MAIN_XS[-1]+S['crank_model']['main_width']/2+S['crank_model']['flange_width']-2
+FLYWHEEL_PCD=S['crank_model']['flange_bolt_circle']
+# Offset one hole to give the wheel a unique installation phase.
+FLYWHEEL_ANGLES=tuple(360*i/S['crank_model']['flange_bolt_count']+(3 if i==0 else 0)
+                       for i in range(S['crank_model']['flange_bolt_count']))
+
+def flange_centres():
+    for angle in FLYWHEEL_ANGLES:
+        a=math.radians(angle)
+        yield FLYWHEEL_PCD/2*math.cos(a),FLYWHEEL_PCD/2*math.sin(a)
+
+def cast_skirt(skirt):
+    # Diagonal webs and drilled bosses from the bare-block references.
+    # Preserve the oil adapter, accessory foot and turbo bracket lands.
+    for side,stations in ((1,[-162,-88,0,88,156]),(-1,[-120,-62,0,46])):
+        for z in (-78,-11,52):
+            lo,hi=stations[0],stations[-1]
+            rail=box(hi-lo,5,6,((hi+lo)/2,side*96,z)).edges('|X').fillet(1.8)
+            skirt=skirt.union(rail)
+        for i,(x1,x2) in enumerate(zip(stations,stations[1:])):
+            for z1,z2 in ((-78,-11),(-11,52)):
+                a,b=(z1,z2) if (i%2)==(z1==-78) else (z2,z1)
+                web=box(math.hypot(x2-x1,b-a),5,4.5).edges('|X').fillet(1.5)
+                web=web.rotate((0,0,0),(0,1,0),-math.degrees(math.atan2(b-a,x2-x1)))
+                skirt=skirt.union(web.translate(((x1+x2)/2,side*96,(a+b)/2)))
+        for i,x in enumerate(stations):
+            for z in (-78,52 if i%2==0 else -11):
+                pad=cyl(9,13,(x,side*100,z),'y').edges('%Circle').fillet(.9)
+                skirt=skirt.union(pad).cut(cyl(4.3,12,(x,side*102,z),'y'))
+    return skirt
+
+def deck_windows():
+    # Blind water-side cores in the deck. Keep the bore fire lands intact.
+    for x in XS:
+        for side in (-1,1):
+            for dx in (-18,18):
+                if x==XS[2] and side<0 and dx<0: continue  # oil drain
+                yield (cq.Workplane('XY',origin=(x+dx,46*side,D-10))
+                       .slot2D(20,6,-side*math.copysign(20,dx)).extrude(11))
+    for x in MAIN_XS[1:-1]:
+        for side in (-1,1):
+            yield cyl(4.6,11,(x,side*31,D-4.5))
+
+def jacket_detail(b):
+    # Radiator-side cast coolant neck and paired mounting ears.
+    x,z=-94,162
+    neck=cyl(26,34,(x,-63,z),'y').edges('<Y').fillet(1.5)
+    for dx,dz in ((-6,-27),(6,27)):
+        neck=neck.union(cyl(7,27,(x+dx,-66.5,z+dz),'y'))
+        neck=neck.cut(cyl(3.2,18,(x+dx,-72,z+dz),'y'))
+    b=b.union(neck).cut(cyl(19.5,32,(x,-66,z),'y'))
+    b=b.cut(cyl(22,5,(x,-79,z),'y'))
+    for side,x,z in [(-1,-158,177),(-1,-39,175),(-1,-12,112),
+                     (1,-71,182),(1,69,182),(1,-82,143),(1,82,143)]:
+        b=b.union(cyl(9,21,(x,side*56,z),'y').edges('%Circle').fillet(1))
+        b=b.cut(cyl(4.2,15,(x,side*60,z),'y'))
+    return b.cut(cq.Compound.makeCompound([tool.val() for tool in deck_windows()]))
+
+
+def service_registers(b,galleries):
+    for x,y,z in GEARBOX_SEATS:
+        # Cast ears with an axial sleeve bore and tapered reinforcing webs.
+        sign=1 if y>0 else -1
+        ear=cyl(16,23,(x-11.5,y,z),'x').edges('<X').fillet(2)
+        root=box(23,23,32,(x-11.5,sign*100,z))
+        b=b.union(ear).union(root)
+        for dz in (-11,11):
+            brace=cq.Workplane('XY',origin=(0,0,z+dz-2.5)).polyline(
+                [(144,sign*94),(177,sign*94),(177,sign*117)]).close().extrude(5)
+            b=b.union(brace)
+        b=b.cut(cyl(8,12,(x-5,y,z),'x')).cut(cyl(5.6,26,(x-11,y,z),'x'))
+    for x,y,z in OIL_PLUG_SEATS:
+        b=b.cut(cyl(3.5,5,(x,y+1.5,z),'y'))
+        if galleries:
+            b=b.cut(gallery_drill((x,-91,z),(-159,-91,z),2.5))
+    x,y,z=DRAIN_SEAT
+    y+=4
+    b=b.union(cyl(11,5,(x,y-1.5,z),'y').edges('<Y').fillet(.8))
+    b=b.cut(cyl(6,12,(x,y+1,z),'y'))
+    for x,y,z in JET_SEATS:
+        b=b.cut(cyl(4.1,10,(x,y,z+4)))
+        if galleries:
+            b=b.cut(gallery_drill((x,-91,38),(x,-91,83),1.3))
+            b=b.cut(gallery_drill((x,-91,83),(x,y,83),1.3))
+    if galleries:
+        b=b.cut(gallery_drill((99,-91,38),(JET_SEATS[-1][0]+1,-91,38),2.5))
+    return b
+
+@cached_shape
+def gearbox_dowel():
+    return (cq.Workplane('YZ').circle(8).circle(5.6).extrude(22)
+            .edges('%Circle').chamfer(.5).translate((-11,0,0)))
+
+@cached_shape
+def service_plug(drain):
+    # Axis +Y into the casting. Shoulder and recessed internal hex.
+    r,h=(6,9) if drain else (3.5,3.5)
+    q=cyl(r,h,(0,h/2,0),'y').edges('>Y').chamfer(.45)
+    q=q.union(cyl(r+2,1,(0,-.5,0),'y'))
+    q=q.union(cyl(r+1.5,3,(0,-2.5,0),'y').edges('<Y').chamfer(.45))
+    return q.cut(cq.Workplane('XZ').polygon(6,r*1.3).extrude(4).translate((0,-1,0)))
+
+@cached_shape
+def thrust_half(positive,upper):
+    # Grooves face the rotating cheek, flat backs seat on main bearing 3.
+    x=M['saddle_width']/2
+    q=cyl(34.5,1.85,(x+.925,0,0),'x').cut(cyl(27.15,4,(x+1,0,0),'x'))
+    q=q.intersect(box(4,72,35,(x+1,0,17.55)))
+    for angle in (-45,45):
+        q=q.cut(box(.6,2.2,11,(x+1.9,0,31)).rotate((0,0,0),(1,0,0),angle))
+    if not upper: q=q.mirror('XY')
+    return q if positive else q.mirror('YZ')
+
+def jet_path():
+    # Stay between the rod beam and web, above the swept big end.
+    # A tangent bend aims the outlet up and in towards the piston crown.
+    a=cq.Vector(0,3,-3)
+    def arc(deg):
+        t=math.radians(deg)
+        return cq.Vector(0,15+5*math.sin(t),2-5*math.cos(t))
+    return cq.Wire.assembleEdges([cq.Edge.makeLine(a,arc(0)),
+                                cq.Edge.makeThreePointArc(arc(0),arc(22.5),arc(45))])
+
+@cached_shape
+def piston_jet():
+    # Hollow banjo eye and continuous bent tube terminating below the skirt.
+    eye=cyl(7,6,(0,0,-3)).edges('%Circle').fillet(.45)
+    path=jet_path()
+    a=path.startPoint()
+    plane=cq.Plane(origin=a,normal=(0,1,0))
+    def pipe(r):
+        return cq.Workplane(plane).circle(r).sweep(path)
+    q=eye.union(pipe(1.5)).cut(pipe(.85))
+    return q.cut(cyl(4.1,9,(0,0,-3)))
+
+@cached_shape
+def jet_pressure_valve():
+    # Retaining screw, axial drilling and annular cross-feed at the eye.
+    q=cyl(4,14,(0,0,1)).edges('>Z').chamfer(.5)
+    q=q.cut(cyl(5,2.4,(0,0,-3)).cut(cyl(3,3,(0,0,-3))))
+    q=q.union(cyl(6.5,1,(0,0,-6.5)))
+    q=q.union(cq.Workplane('XY').polygon(6,12).extrude(4).translate((0,0,-11)))
+    return q.cut(cyl(1.25,13,(0,0,2))).cut(cyl(.8,10,(0,0,-3),'y'))
+
+
 def block_registers(b):
     for sign in (-1,1):
         b=b.cut(cover_blank(7,sign*(FLANGE_SEAT+3.5),.2))
@@ -220,15 +370,88 @@ def engine_speed_sender():
         q=q.union(box(1,10,1.4,(END_FACE+6.5,-93,z)))
     return q.union(box(3,7,5,(END_FACE+13,-94,0)))
 
+def flywheel_profile(points):
+    return (cq.Workplane('XY').polyline([(FLYWHEEL_FACE+x,r) for x,r in points])
+            .close().revolve(360,(0,0),(1,0)))
+
+@cached_shape
+def flywheel_primary():
+    # Relieved back clears G28 and both projecting gearbox sleeves.
+    q=flywheel_profile([(0,14),(0,43),(1,44),(12,49),(12,129),(14,131),
+                        (16,131),(16,137),(28,137),(28,134),(34,134),
+                        (35,133),(35,128),(29,126),(29,59),(32,58),
+                        (32,49),(27,45),(14,45),(14,14)])
+    for y,z in flange_centres():
+        q=q.cut(cyl(5.25,16,(FLYWHEEL_FACE+7,y,z),'x'))
+    for i in range(12):
+        a=math.radians(15+i*30)
+        q=q.cut(cyl(5,5,(FLYWHEEL_FACE+13,118*math.cos(a),118*math.sin(a)),'x'))
+    return q
+
+@cached_shape
+def starter_ring():
+    # Estimated trapezoidal starter teeth, built in one closed contour.
+    points=[]
+    n=132
+    for i in range(n):
+        for step,r in ((-.32,140),(-.18,144),(.18,144),(.32,140)):
+            a=2*math.pi*(i+step)/n
+            points.append((r*math.cos(a),r*math.sin(a)))
+    return (cq.Workplane('YZ',origin=(FLYWHEEL_FACE+16,0,0)).polyline(points)
+            .close().moveTo(0,0).circle(137).extrude(12))
+
+@cached_shape
+def flywheel_secondary():
+    q=flywheel_profile([(32,46),(32,59),(36,64),(36,131),(37,132),
+                        (50,132),(51,131),(51,121),(52,120),(52,76),
+                        (51,75),(47,75),(47,49),(46,46)])
+    for i in range(6):
+        for offset,r,rad,depth in ((0,3.5,126,17),(15,6,61,18)):
+            a=math.radians(60*i+offset)
+            q=q.cut(cyl(r,depth,(FLYWHEEL_FACE+42,rad*math.cos(a),rad*math.sin(a)),'x'))
+    return q
+
+@cached_shape
+def flywheel_bolt():
+    q=cyl(4.9,25,(1.5,0,0),'x').edges('<X').chamfer(.7)
+    q=q.union(cyl(9,1.6,(14.8,0,0),'x'))
+    q=q.union(cyl(8,7,(19,0,0),'x').edges('>X').fillet(.6))
+    points=[((5 if i%2==0 else 3.8)*math.cos(math.pi*i/12),
+             (5 if i%2==0 else 3.8)*math.sin(math.pi*i/12)) for i in range(24)]
+    drive=cq.Workplane('YZ',origin=(17,0,0)).polyline(points).close().extrude(6)
+    return q.cut(drive).translate((FLYWHEEL_FACE,FLYWHEEL_PCD/2,0))
+
+def flywheel_shapes():
+    return {'flywheel_primary':flywheel_primary(),'starter_ring':starter_ring(),
+            'flywheel_secondary':flywheel_secondary(),'flywheel_bolt':flywheel_bolt()}
+
+def flywheel_poses(deg):
+    # Both masses move together. No torsional damper simulation.
+    for k in ('flywheel_primary','starter_ring','flywheel_secondary'):
+        yield k,k,-deg
+    for i,phase in enumerate(FLYWHEEL_ANGLES,1):
+        yield 'flywheel_bolt',f'flywheel_bolt_{i}',phase-deg
+
+THRUST_KEYS=('thrust_front_upper','thrust_front_lower','thrust_rear_upper','thrust_rear_lower')
+
+
 def block_fittings():
-    return {'front_sealing_flange':sealing_flange(False),'rear_sealing_flange':sealing_flange(True),
+    return {**{k:thrust_half(i>=2,i%2==0) for i,k in enumerate(THRUST_KEYS)},
+            'gearbox_dowel':gearbox_dowel(),'piston_jet':piston_jet(),
+            'jet_pressure_valve':jet_pressure_valve(),'oil_gallery_plug':service_plug(False),
+            'coolant_plug':service_plug(True),'front_sealing_flange':sealing_flange(False),'rear_sealing_flange':sealing_flange(True),
             'front_crank_seal':crank_seal(False),'rear_crank_seal':crank_seal(True),
             'engine_speed_sender':engine_speed_sender(),'core_plug':core_plug(),'head_dowel':head_dowel()}
 
 def block_fitting_poses():
+    for key in THRUST_KEYS:
+        yield key,key,(0,0,0)
+    yield 'coolant_plug','coolant_plug',DRAIN_SEAT
     for key in ('front_sealing_flange','rear_sealing_flange','front_crank_seal','rear_crank_seal','engine_speed_sender'):
         yield key,key,(0,0,0)
-    for key,seats in [('core_plug',CORE_SEATS),('head_dowel',HEAD_DOWELS)]:
+    for key,seats in [('core_plug',CORE_SEATS),('head_dowel',HEAD_DOWELS),
+                      ('gearbox_dowel',GEARBOX_SEATS),('oil_gallery_plug',OIL_PLUG_SEATS),
+                      ('piston_jet',JET_SEATS),('jet_pressure_valve',JET_SEATS)]:
         for i,pos in enumerate(seats,1):
             yield key,f'{key}_{i}',pos
 
@@ -252,16 +475,7 @@ def block(galleries=True):
     skirt=skirt.edges('|Z').fillet(9).edges('>Z').fillet(4)
     skirt=skirt.cut(box(c['rail_length']-2*c['skirt_end_thickness'],c['skirt_inner_width'],skirt_h+2,(0,0,(skirt_top+c['rail_bottom'])/2)))
     # End covers register in stepped recesses machined after casting.
-    # Shallow cast pockets leave cross ribs and continuous rails. The oil
-    # filter foot, accessory bracket and turbo support keep full seating faces.
-    for side,stations in ((1,XS),(-1,(-88,0,140))):
-        for x in stations:
-            for z in (-44,26):
-                if side<0 and x==140 and z>0: continue
-                pocket=box(68,4,59,(x,side*94,z)).edges('|Y').fillet(9)
-                pad=cyl(12,6,(x,side*94,z),'y')
-                skirt=skirt.cut(pocket.cut(pad))
-                skirt=skirt.cut(cyl(5,3,(x,side*94.5,z),'y'))
+    skirt=cast_skirt(skirt)
     skirt=skirt.cut(cyl(c['crank_end_aperture_radius'],c['rail_length']+2,axis='x'))
     # Bridges above the crank envelope connect barrels to the skirt.
     for side in [-1,1]:
@@ -347,7 +561,7 @@ def block(galleries=True):
     if galleries:
         for q in gallery_block_voids(): b=b.cut(q)
         b=b.cut(gallery_drain_void())
-    return block_registers(b)
+    return service_registers(block_registers(jacket_detail(b)),galleries)
 
 PM=S['piston_model']
 PISTON_R=(S['bore']-S['piston_clearance'])/2
@@ -512,10 +726,9 @@ def crank():
     q=q.union(cyl(c['nose_radius'],c['nose_length'],(nose_x,0,0),'x'))
     flange_x=MAIN_XS[-1]+c['main_width']/2+c['flange_width']/2-2
     q=q.union(cyl(c['flange_radius'],c['flange_width'],(flange_x,0,0),'x'))
-    for i in range(c['flange_bolt_count']):
-        t=2*math.pi*i/c['flange_bolt_count']; rad=c['flange_bolt_circle']/2
+    for y,z in flange_centres():
         q=q.cut(cyl(c['flange_hole_diameter']/2,c['flange_width']+2,
-                    (flange_x,rad*math.cos(t),rad*math.sin(t)),'x'))
+                    (flange_x,y,z),'x'))
     lm=S['lubrication_model']
     lo,hi=lm['oil_drive_crank_extension_x']
     q=q.union(cyl(lm['oil_drive_crank_extension_radius'],hi-lo,((lo+hi)/2,0,0),'x'))
@@ -1540,6 +1753,12 @@ def oil_flow_graph():
     edge('turbo_in','turbo_out',[nodes['turbo_in'],nodes['turbo_out']],'return')
     edge('turbo_sump','sump',[nodes['turbo_sump'],sump],'return')
     edge('filter_out','main_start',[(x,-95,z),(x,y,z),(x,y,cz),(start,y,cz)],'pressure',True)
+    nozzle=jet_path()
+    for i,(jx,jy,jz) in enumerate(JET_SEATS,1):
+        samples=[(nozzle.positionAt(t/16)+cq.Vector(jx,jy,jz)).toTuple() for t in range(17)]
+        edge('main_start',f'jet_out_{i}',[(start,y,cz),(jx,y,cz),(jx,y,83),
+             (jx,jy,83),(jx,jy,jz-3),*samples],'pressure',True)
+        edge(f'jet_out_{i}','sump',[samples[-1],(jx,-30,87),(jx,-48,-90),sump],'return')
     edge('main_start','head_start',[(start,y,cz),(-160,y,110),(-he,hy,hz)],'pressure')
     edge('head_start','head_end',[(-he,hy,hz),(he,hy,hz)],'pressure',True)
     for i,bx in enumerate(MAIN_XS):
@@ -2405,8 +2624,8 @@ def turbo_oil_points(feed):
         drop=TM['turbo_oil_feed_drop_y']
         # Estimated gearbox-side route. The wire runs from CHRA to adapter.
         return [(x,y,z+30),(x,y,z+65),(x,drop,z+65),
-                (225,drop,z+65),(225,drop,145),(225,124,145),
-                (225,124,48),(225,fy,48),(225,fy,-18),
+                (225,drop,z+65),(225,drop,160),(225,-175,160),
+                (225,-175,-18),(155,-175,-18),(155,fy,-18),
                 (fx,fy,-18),(fx,fy,LM['filter_bottom']-12.5)]
     return [(x,y,z-32),(x,y,z-43),(x,130,z-43),
             (x,130,TM['turbo_oil_return_z']),(x,95,TM['turbo_oil_return_z'])]
@@ -3174,7 +3393,7 @@ def mesh(q):
 def build():
     (ROOT/'exports').mkdir(exist_ok=True)
     shapes={'block':block(),'crankshaft':crank(),'piston':piston(),'rod':rod(),'pin':piston_pin(),'main_cap':main_cap(),'main_shell_upper':main_shell(True),'main_shell_lower':main_shell(False),'rod_cap':rod_cap(),'rod_shell_upper':rod_shell(True),'rod_shell_lower':rod_shell(False)}
-    colors={'block':'#59616b','crankshaft':'#748da5','piston':'#d5d9de','rod':'#a28b68','pin':'#75818d','main_cap':'#59616b','main_shell_upper':'#c2a773','main_shell_lower':'#c2a773','rod_cap':'#a28b68','rod_shell_upper':'#c2a773','rod_shell_lower':'#c2a773'}
+    colors={'block':'#393e43','crankshaft':'#748da5','piston':'#d5d9de','rod':'#a28b68','pin':'#75818d','main_cap':'#59616b','main_shell_upper':'#c2a773','main_shell_lower':'#c2a773','rod_cap':'#a28b68','rod_shell_upper':'#c2a773','rod_shell_lower':'#c2a773'}
     shapes.update(main_bolt_neg=cap_bolt('main',-1),main_bolt_pos=cap_bolt('main',1),
                   rod_bolt_neg=cap_bolt('rod',-1),rod_bolt_pos=cap_bolt('rod',1))
     colors.update(main_bolt_neg='#87929e',main_bolt_pos='#87929e',
@@ -3183,6 +3402,20 @@ def build():
     colors.update(pin_clip_neg='#536578',pin_clip_pos='#536578',rod_bush='#be9053')
     shapes.update(head_bolt=head_bolt(),head_bolt_washer=head_bolt_washer())
     shapes.update(block_fittings())
+    shapes.update(flywheel_shapes())
+    colors.update(thrust_front_upper='#c5a476',
+                  thrust_front_lower='#c5a476',
+                  thrust_rear_upper='#c5a476',
+                  thrust_rear_lower='#c5a476',
+                  flywheel_primary='#7d858b',
+                  starter_ring='#54585f',
+                  flywheel_secondary='#b1b6ba',
+                  flywheel_bolt='#525c66',
+                  oil_gallery_plug='#ae996e',
+                  gearbox_dowel='#b5bec4',
+                  piston_jet='#c5a162',
+                  jet_pressure_valve='#879197',
+                  coolant_plug='#b99f6c')
     shapes.update(crank_encoder=crank_encoder())
     colors.update(front_crank_seal='#38332f',
                   rear_crank_seal='#433931',
@@ -3245,6 +3478,8 @@ def build():
         scene.add_geometry(m,node_name=name,geom_name=name,transform=tf)
     add('block','block'); add('crankshaft','crankshaft')
     add('crank_encoder','crank_encoder')
+    for key,name,angle in flywheel_poses(0):
+        add(key,name,angle=angle)
     for key,name,loc in block_fitting_poses():
         add(key,name,loc)
     for i,loc in head_fastener_positions():
@@ -3284,7 +3519,7 @@ def build():
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))
     ass.export(str(ROOT/'exports/bmm.step'))
-    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'block_fittings':list(block_fitting_poses()),'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)},'oil_flow':oil_flow_graph(),'turbo_origin':turbine_center(),'gas_flow':gas_flow_graph()},separators=(',',':')))
+    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'block_fittings':list(block_fitting_poses()),'flywheel_poses':list(flywheel_poses(0)),'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)},'oil_flow':oil_flow_graph(),'turbo_origin':turbine_center(),'gas_flow':gas_flow_graph()},separators=(',',':')))
     # Use the same standalone page builder as Pages, including catalog and runtime.
     import runpy
     runpy.run_path(str(ROOT/'scripts/render_viewer.py'),run_name='__main__')

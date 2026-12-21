@@ -32,7 +32,7 @@ def test_end_stack():
 
 def test_block_instances_and_drive():
     poses = list(block_fitting_poses())
-    assert len({name for _, name, _ in poses}) == len(poses) == 11
+    assert len({name for _, name, _ in poses}) == len(poses) == 28
     for angle in (0, 47, 360, 719):
         transforms = {name:(pos, rot) for _, name, pos, rot in moving_poses({}, angle)}
         assert transforms['crank_encoder'] == transforms['crankshaft']
@@ -56,4 +56,4 @@ def test_fittings_step_roundtrip(tmp_path):
         cq.exporters.export(part, path)
         restored = cq.importers.importStep(path)
         assert len(restored.solids().vals()) == 1 and restored.val().isValid(), key
-        assert restored.val().Volume() == pytest.approx(part.val().Volume(), rel=1e-6), key
+        assert restored.val().Volume(tol=1e-9) == pytest.approx(part.val().Volume(tol=1e-9), rel=1e-6), key

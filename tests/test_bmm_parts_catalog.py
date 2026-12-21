@@ -137,7 +137,8 @@ def test_cranktrain_piston_variants_and_supplier_evidence():
         assert p["supplier_references"][0]["number"] == number
         assert p["reference_dimensions"]["compression_height_mm"] == 45.8
     assert parts["block.031"]["quantity"] == 4
-    assert parts["block.031"]["status"] == "unmapped"
+    assert parts["block.031"]["mesh_keys"] == ["piston_jet"]
+    assert all(p["mesh_keys"] for p in parts.values() if p["group"] == "block")
 
 
 def test_lubrication_reference_inventory():

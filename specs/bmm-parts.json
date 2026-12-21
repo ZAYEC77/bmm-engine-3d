@@ -664,8 +664,14 @@
       "scope": "core",
       "name": "Crankshaft thrust washers",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "thrust_front_upper",
+        "thrust_front_lower",
+        "thrust_rear_upper",
+        "thrust_rear_lower"
+      ],
+      "mapping_note": "Чотири півкільця на третій корінній опорі. Канавки повернуті до щік колінвала. Розміри оцінкові.",
       "evidence": [
         {
           "source_id": "bmm_bearing_supplier",
@@ -865,8 +871,20 @@
       "scope": "core",
       "name": "Flywheel or drive plate",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "flywheel_primary",
+        "starter_ring",
+        "flywheel_secondary"
+      ],
+      "mapping_note": "Варіант для механічної КПП. Обидві маси обертаються разом, пружне скручування не моделюється. Розміри оцінкові.",
+      "evidence": [
+        {
+          "source_id": "pd20_crank_ends",
+          "locator": "Sealing flange and flywheel, item 4",
+          "claim": "component_presence"
+        }
+      ],
       "parent_id": "group.block",
       "part_kind": "component",
       "applicability": {
@@ -881,8 +899,18 @@
       "scope": "core",
       "name": "Flywheel bolts",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "flywheel_bolt"
+      ],
+      "mapping_note": "Шість болтів. Один отвір зміщений для однозначного встановлення. Розміри оцінкові.",
+      "evidence": [
+        {
+          "source_id": "pd20_crank_ends",
+          "locator": "Sealing flange and flywheel, item 5",
+          "claim": "component_presence"
+        }
+      ],
       "parent_id": "group.block",
       "part_kind": "component",
       "applicability": {
@@ -916,8 +944,11 @@
       "scope": "core",
       "name": "Oil gallery plugs",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "oil_gallery_plug"
+      ],
+      "mapping_note": "Дві заглушки технологічних свердлінь масляних каналів. Розміри оцінкові.",
       "parent_id": "group.block",
       "part_kind": "component",
       "applicability": {
@@ -950,8 +981,11 @@
       "scope": "core",
       "name": "Gearbox locating dowels",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "gearbox_dowel"
+      ],
+      "mapping_note": "Дві порожнисті втулки на торці з боку коробки. Розміри оцінкові.",
       "parent_id": "group.block",
       "part_kind": "component",
       "applicability": {
@@ -966,8 +1000,11 @@
       "scope": "core",
       "name": "Piston cooling oil jets",
       "quantity": 4,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "piston_jet"
+      ],
+      "mapping_note": "Чотири трубчасті форсунки під циліндрами. Розміри оцінкові.",
       "evidence": [
         {
           "source_id": "pd20_lubrication_service",
@@ -988,8 +1025,11 @@
       "scope": "core",
       "name": "Piston oil jet pressure-relief valves / retaining hardware",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "jet_pressure_valve"
+      ],
+      "mapping_note": "По одному порожнистому болту з клапаном на форсунку. Внутрішній механізм клапана спрощено. Розміри оцінкові.",
       "evidence": [
         {
           "source_id": "pd20_lubrication_service",
@@ -1021,8 +1061,11 @@
       "scope": "core",
       "name": "Block coolant drain or plugs",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "coolant_plug"
+      ],
+      "mapping_note": "Оцінкове місце заглушки сорочки охолодження. Повний водяний контур не відтворено. Розміри оцінкові.",
       "parent_id": "group.block",
       "part_kind": "component",
       "applicability": {

@@ -6,7 +6,7 @@ The viewer starts with a solid block. Use the block opacity control to inspect t
 
 ## Timing supports and skirt
 
-Estimated longitudinal walls join the barrel envelopes at |Y| = 42–50 mm. Rounded 3 mm deep skirt pockets retain circular lands, the top and bottom rails and the accessory, turbo and oil filter contacts. The blind marks in those lands are integral casting features. They do not add service plugs to the catalog. The timing-end web carries the tensioner and water pump seats. A projecting ear on the head carries the guide roller bolt. See [timing-side mounts](belt-wheel-face-refinement.md#timing-side-mounts). The exterior defaults to solid in the current viewer, with independent cutaway controls.
+Estimated longitudinal walls join the barrel envelopes at |Y| = 42–50 mm. Horizontal rails, diagonal webs and drilled bosses follow the supplied bare-block photographs. The accessory, turbo and oil filter seating planes are retained. The timing-end web carries the tensioner and water pump seats. A projecting ear on the head carries the guide roller bolt. See [timing-side mounts](belt-wheel-face-refinement.md#timing-side-mounts). The exterior defaults to solid in the current viewer, with independent cutaway controls.
 
 ## Crankcase interfaces
 
@@ -15,3 +15,15 @@ Use the crank centreline and the deck as datums. Positive X points towards the g
 All dimensions here are estimates fitted to the current assembly. Recessed covers register at |X| = 193 mm and finish at 199 mm, leaving 0.5 mm before the timing sprocket. The sealing lips use the modeled 40 and 90 mm shaft diameters with 0.12 mm radial visualization clearance. A real flexible seal bears on its running surface. The bolt pattern, integrated heads, locating shanks and pickup connector are illustrative. Front flange dowel sleeves and the gearbox intermediate plate remain unresolved.
 
 The skirt has rounded shoulders and inclined webs rising into the cylinder jacket. Four estimated pressed cups sit in blind recesses at Y = 50 mm. Two estimated hollow locating sleeves share bolt centres at X = ±88 mm, Y = −49 mm. They enter both block and head through the gasket. The number and positions of these cups and dowels are provisional. No coolant circulation is implied.
+
+## Manual gearbox installation and remaining block fittings
+
+The eight remaining inventory rows add 26 solids to the assembly. This completes the block group at the inventory level. All new casting dimensions, drill paths, tooth profiles and installation depths are estimated. The supplied photos guide the rib layout, deck windows, sensor clearances and mounting ears. Blind openings show the mouth of the coolant passages only. The lettering and casting numbers were left off because the photos do not establish a single casting revision.
+
+* **block.017** Four grooved halves back onto the faces of the third saddle and cap. Their 1.85 mm thickness leaves 0.15 mm to each crank cheek in the current stack.
+* **block.025–026** The [PD service diagram](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/enginecrankshaft_group_pistons/removing_and_installing_sealing_flange_and_flywheel/) identifies the two-mass flywheel and offset holes. The [LuK application note](https://www.techtips.ie/LuK/clutch-and-dual-mass-flywheel-identification.pdf) includes BMM. Both masses, the estimated 132-tooth starter ring and six bolts rotate rigidly together in the unloaded demonstration. A shared pattern indexes the crank and flywheel. The turbo feed clears the wheel above the gear and returns to the original adapter port. No clutch, internal springs or automatic drive plate are implied.
+* **block.028 and .030** Two service plugs terminate the gallery extensions. Hollow gearbox locating sleeves fit the two new cast ears. These are separate from the deck sleeves.
+* **block.031–032** Each jet uses a bent hollow tube, annular eye and cross-drilled retaining valve. The pressure overlay follows the additional drillings to the tip. The return is illustrative. There is no pressure or atomization solver.
+* **block.033** One recessed hex plug fits a blind boss on the radiator side. Its location and count are provisional.
+
+The viewer has independent flywheel and oil jet controls. The thrust washers follow the bearing controls. The block control includes the gallery plugs and gearbox dowels.
