@@ -3492,7 +3492,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Schematic wet sump with estimated lower corner reliefs and internal floor-wall ribs; OEM sump profile unverified."
+      "mapping_note": "Estimated wet sump casting with scalloped bolt access, floor runners, G266 flange and dipstick port. OEM pan profile unverified."
     },
     {
       "id": "oil.002",
@@ -3549,8 +3549,10 @@
       "scope": "core",
       "name": "Drain plug seal",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "drain_washer"
+      ],
       "evidence": [
         {
           "source_id": "pd20_lubrication_service",
@@ -3563,7 +3565,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Мідна шайба у вибірці під зливною пробкою. Геометрія оцінкова."
     },
     {
       "id": "oil.005",
@@ -3864,7 +3867,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Stationary guide with estimated socket, offset arm and lower skirt attachment. Internal spring not shown.",
+      "mapping_note": "Stationary guide with estimated socket, offset arm and lower skirt attachment. Spring represented on the pivot without dynamic deflection.",
       "oem_references": [
         {
           "number": "038115130",
@@ -3899,7 +3902,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Schematic filter holder lacks integrated oil retaining valve and separate cooler. Estimated mounting foot, clean oil drilling and lower take-off to turbo; circuit not hydraulically validated.",
+      "mapping_note": "Estimated ribbed housing with a separate retaining valve, cooler saddle and lower take-off to turbo. Hydraulic continuity through the cooler remains unverified.",
       "parent_id": "assembly.filter",
       "part_kind": "component",
       "applicability": {
@@ -3984,8 +3987,10 @@
       "scope": "core",
       "name": "Oil pressure relief valve",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "pump_relief"
+      ],
       "evidence": [
         {
           "source_id": "pd20_lubrication_service",
@@ -4005,7 +4010,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Корпус клапана з поперечним каналом без моделювання тиску відкриття. Геометрія оцінкова."
     },
     {
       "id": "oil.019",
@@ -4013,8 +4019,10 @@
       "scope": "core",
       "name": "Oil pump and pickup seals",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "pickup_seal"
+      ],
       "evidence": [
         {
           "source_id": "pd20_lubrication_service",
@@ -4028,7 +4036,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Ущільнення стику маслоприймача з насосом. Решту ущільнень не підтверджено. Геометрія оцінкова."
     },
     {
       "id": "oil.020",
@@ -4036,8 +4045,10 @@
       "scope": "core",
       "name": "Oil pump fasteners",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "pump_screw"
+      ],
       "evidence": [
         {
           "source_id": "pd20_lubrication_service",
@@ -4051,7 +4062,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Два гвинти кріплення насоса. Кількість і розташування припущені. Геометрія оцінкова."
     },
     {
       "id": "oil.021",
@@ -4059,15 +4071,18 @@
       "scope": "core",
       "name": "Sump fasteners",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "pan_screw"
+      ],
       "parent_id": "assembly.sump",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Двадцять гвинтів із внутрішнім шестигранником. Кількість і розміщення припущені. Геометрія оцінкова."
     },
     {
       "id": "oil.022",
@@ -4075,8 +4090,10 @@
       "scope": "core",
       "name": "Oil baffle",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "windage_tray"
+      ],
       "evidence": [
         {
           "source_id": "pd20_lubrication_service",
@@ -4089,7 +4106,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Масловідбивна пластина з вікнами, ребрами та опорами. Геометрія оцінкова."
     },
     {
       "id": "oil.023",
@@ -4097,8 +4115,10 @@
       "scope": "core",
       "name": "Oil cooler heat exchanger",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "plate_cooler"
+      ],
       "evidence": [
         {
           "source_id": "pd20_oil_filter_service",
@@ -4121,7 +4141,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Пластинчастий теплообмінник із патрубками. Внутрішні контури умовні. Геометрія оцінкова."
     },
     {
       "id": "oil.024",
@@ -4129,8 +4150,10 @@
       "scope": "core",
       "name": "Oil cooler seals",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "cooler_seal"
+      ],
       "evidence": [
         {
           "source_id": "pd20_oil_filter_service",
@@ -4144,7 +4167,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Два ущільнення масляних каналів теплообмінника. Геометрія оцінкова."
     },
     {
       "id": "oil.025",
@@ -4152,8 +4176,10 @@
       "scope": "core",
       "name": "Oil filter cap O-ring",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "cap_seal"
+      ],
       "evidence": [
         {
           "source_id": "pd20_oil_filter_service",
@@ -4166,7 +4192,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Кільце в кільцевій канавці кришки. Геометрія оцінкова."
     },
     {
       "id": "oil.026",
@@ -4174,8 +4201,10 @@
       "scope": "core",
       "name": "Oil filter housing gasket",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "holder_seal"
+      ],
       "evidence": [
         {
           "source_id": "pd20_oil_filter_service",
@@ -4188,7 +4217,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Два контурні ущільнення отворів у площині стику з блоком. Геометрія оцінкова."
     },
     {
       "id": "oil.027",
@@ -4196,8 +4226,10 @@
       "scope": "core",
       "name": "Oil dipstick",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "oil_dipstick"
+      ],
       "evidence": [
         {
           "source_id": "pd20_lubrication_service",
@@ -4210,7 +4242,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Щуп із кільцевою ручкою і гнучким стрижнем. Геометрія оцінкова."
     },
     {
       "id": "oil.028",
@@ -4218,8 +4251,10 @@
       "scope": "core",
       "name": "Dipstick guide tube",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "dip_guide"
+      ],
       "evidence": [
         {
           "source_id": "pd20_lubrication_service",
@@ -4232,7 +4267,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Вигнута напрямна трубка з посадковим буртом. Геометрія оцінкова."
     },
     {
       "id": "oil.029",
@@ -4240,14 +4276,17 @@
       "scope": "core",
       "name": "Dipstick tube seal",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "dip_seal"
+      ],
       "parent_id": "group.oil",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Ущільнення в гнізді напрямної. Геометрія оцінкова."
     },
     {
       "id": "oil.030",
@@ -4255,8 +4294,10 @@
       "scope": "core",
       "name": "Oil pressure switch",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "pressure_switch"
+      ],
       "evidence": [
         {
           "source_id": "pd20_oil_filter_service",
@@ -4285,7 +4326,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Корпус датчика з контактним роз’ємом. Тиск не обчислюється. Геометрія оцінкова."
     },
     {
       "id": "oil.031",
@@ -4293,8 +4335,11 @@
       "scope": "core",
       "name": "Oil level and temperature sensor G266",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "level_sender",
+        "sender_screw"
+      ],
       "evidence": [
         {
           "source_id": "pd20_lubrication_service",
@@ -4307,7 +4352,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Датчик G266 з трьома гвинтами, зондом та роз’ємом. Геометрія оцінкова."
     },
     {
       "id": "oil.032",
@@ -4315,8 +4361,10 @@
       "scope": "core",
       "name": "Oil level sensor seal",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "sender_seal"
+      ],
       "evidence": [
         {
           "source_id": "pd20_lubrication_service",
@@ -4329,7 +4377,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Кільцеве ущільнення фланця G266. Геометрія оцінкова."
     },
     {
       "id": "oil.033",
@@ -4337,8 +4386,10 @@
       "scope": "core",
       "name": "Oil pump locating sleeves",
       "quantity": 2,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "pump_dowel"
+      ],
       "evidence": [
         {
           "source_id": "pd20_lubrication_service",
@@ -4351,7 +4402,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Дві втулки для центрування кришки насоса. Геометрія оцінкова."
     },
     {
       "id": "oil.034",
@@ -4359,8 +4411,10 @@
       "scope": "core",
       "name": "Oil pump sprocket retaining bolt",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "pump_sprocket_bolt"
+      ],
       "evidence": [
         {
           "source_id": "pd20_lubrication_service",
@@ -4373,7 +4427,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Осьовий болт, що обертається разом із валом привода. Геометрія оцінкова."
     },
     {
       "id": "oil.035",
@@ -4381,8 +4436,10 @@
       "scope": "core",
       "name": "Oil chain tensioner spring",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "tension_spring"
+      ],
       "evidence": [
         {
           "source_id": "pd20_lubrication_service",
@@ -4390,7 +4447,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Internal part of non-disassembled service tensioner; no additional service assembly.",
+      "mapping_note": "Гвинтова пружина на опорній осі башмака. Деформація не моделюється. Геометрія оцінкова.",
       "parent_id": "assembly.drive",
       "part_kind": "integrated_component",
       "applicability": {
@@ -4404,8 +4461,10 @@
       "scope": "core",
       "name": "Oil dipstick guide funnel",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "dip_funnel"
+      ],
       "evidence": [
         {
           "source_id": "pd20_lubrication_service",
@@ -4418,7 +4477,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Напрямна лійка з ущільнювальними ребрами. Геометрія оцінкова."
     },
     {
       "id": "oil.037",
@@ -4426,8 +4486,10 @@
       "scope": "core",
       "name": "Upper G266 wiring bracket",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "upper_clip"
+      ],
       "evidence": [
         {
           "source_id": "pd20_lubrication_service",
@@ -4440,7 +4502,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Верхня скоба кабелю G266 з відкритим затискачем. Геометрія оцінкова."
     },
     {
       "id": "oil.038",
@@ -4448,8 +4511,10 @@
       "scope": "core",
       "name": "Lower G266 wiring bracket",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "lower_clip"
+      ],
       "evidence": [
         {
           "source_id": "pd20_lubrication_service",
@@ -4462,7 +4527,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Нижня скоба кабелю G266 з відкритим затискачем. Геометрія оцінкова."
     },
     {
       "id": "oil.039",
@@ -4470,8 +4536,10 @@
       "scope": "core",
       "name": "Oil filter holder integrated retaining valve",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "filter_check"
+      ],
       "evidence": [
         {
           "source_id": "pd20_oil_filter_service",
@@ -4479,7 +4547,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Integrated non-individually replaceable valve; not a separate OEM orderable part.",
+      "mapping_note": "Вставка зворотного клапана в каналі корпусу. Відкриття не моделюється. Геометрія оцінкова.",
       "parent_id": "assembly.filter",
       "part_kind": "integrated_component",
       "applicability": {
@@ -4493,8 +4561,10 @@
       "scope": "core",
       "name": "Oil pressure switch sealing ring",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "switch_seal"
+      ],
       "evidence": [
         {
           "source_id": "pd20_oil_filter_service",
@@ -4507,7 +4577,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Шайба між корпусом датчика тиску і припливом фільтра. Геометрія оцінкова."
     },
     {
       "id": "oil.041",
@@ -4515,8 +4586,10 @@
       "scope": "core",
       "name": "Oil cooler screw plug",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "cooler_plug"
+      ],
       "evidence": [
         {
           "source_id": "pd20_oil_filter_service",
@@ -4529,7 +4602,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Центральна гвинтова пробка пакета теплообмінника. Геометрія оцінкова."
     },
     {
       "id": "oil.042",
@@ -4537,8 +4611,10 @@
       "scope": "core",
       "name": "Oil filter holder fixing bolts",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "holder_screw"
+      ],
       "evidence": [
         {
           "source_id": "pd20_oil_filter_service",
@@ -4552,7 +4628,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Чотири фланцеві гвинти кріплення корпусу до блока. Геометрія оцінкова."
     },
     {
       "id": "air_exhaust.001",

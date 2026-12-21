@@ -153,8 +153,9 @@ def test_lubrication_reference_inventory():
     assert parts["block.032"]["reference_dimensions"]["opening_pressure_bar"] == [2.5, 3.2]
     assert parts["oil.030"]["reference_dimensions"]["nominal_switch_pressure_bar"] == 0.7
     assert parts["oil.033"]["quantity"] == 2
+    assert all(p["mesh_keys"] for p in parts.values() if p["group"] == "oil")
     for part_id in ("oil.033", "oil.035", "oil.039"):
-        assert parts[part_id]["status"] == "unmapped"
+        assert parts[part_id]["status"] in ("partial", "represented")
         assert parts[part_id]["evidence"]
     assert parts["oil.002"]["status"] == "partial"
     assert parts["oil.002"]["mesh_keys"] == ["oil_sump_gasket"]

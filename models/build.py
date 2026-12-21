@@ -578,6 +578,16 @@ def block_fitting_poses():
             yield key,f'{key}_{i}',pos
 
 
+# Estimated service positions in mm. Common tooling for the block,
+# pan, gasket and removable hardware.
+PAN_FIXINGS = [(x, y) for y in (-89,89) for x in (-175,-124,-74,-18,18,74,124,175)]
+PAN_FIXINGS += [(x,y) for x in (-193,193) for y in (-54,54)]
+FILTER_FIXINGS = [(64,41),(136,41),(64,81),(136,81)]
+
+def pan_drillings(q, z, depth):
+    return q.cut(cq.Compound.makeCompound([
+        cyl(3.15,depth,(x,y,z)).val() for x,y in PAN_FIXINGS]))
+
 @cached_shape
 def block(galleries=True):
     """Schematic casting, informed by the supplied BMP visual references."""
@@ -603,7 +613,7 @@ def block(galleries=True):
     for side in [-1,1]:
         b=b.union(box(length,52,14,(0,side*64,bottom+5)))
         b=b.union(box(c['rail_length'],12,c['rail_thickness'],(0,side*(c['rail_width']/2-6),rail_z)))
-    b=b.union(skirt)
+    b=pan_drillings(b.union(skirt),-98,10)
     # End and intermediate bearing webs, locally reinforced above the saddles.
     for x in MAIN_XS:
         b=b.union(main_saddle().translate((x,0,0)))
@@ -675,6 +685,8 @@ def block(galleries=True):
         if index==4:
             b=b.cut(cyl(5.1,9,(-186.5,y,z),'x'))
     b=b.union(filter_land())
+    for x,z in FILTER_FIXINGS:
+        b=b.cut(cyl(3.7,9,(x,-91.5,z),'y'))
     # Finish bores after adding every reinforcement.
     for x in XS:
         b=b.cut(cyl(S['bore']/2,D-bottom+20,(x,0,(D+bottom)/2)))
@@ -1740,7 +1752,32 @@ def oil_sump():
     q=q.union(cyl(LM['drain_head_diameter']/2+2,h,(x,y,bottom+h/2)))
     bore=(LM['drain_stem_diameter']+LM['drain_diametral_clearance'])/2
     q=q.cut(cyl(bore,h+2,(x,y,bottom+h/2)))
-    # Turbo oil return opens through the negative-Y wall into reservoir.
+    # Scalloped bolt wells backed by cast columns, leaving tool access
+    # from below. Extend each well through the ribs, up to the flange.
+    tools=[]
+    for bx,by in PAN_FIXINGS:
+        mid=(bx,by,bottom+lower_height/2)
+        q=q.union(cyl(11,lower_height,mid).intersect(lower))
+        tools.append(cyl(8,lower_height+1,(bx,by,mid[2]-.5)).val())
+    q=q.cut(cq.Compound.makeCompound(tools))
+    q=pan_drillings(q,top-flange/2,flange+2)
+    # Raised runners on the underside with cast radii and unequal ends.
+    for y0,lo,hi in [(-65,-160,162),(-47,-145,138),(-27,-163,14),
+                     (-9,-146,7),(9,-146,7),(27,-163,14),(47,-145,138),(65,-160,162)]:
+        rib=box(hi-lo,5,4,((lo+hi)/2,y0,bottom-1))
+        q=q.union(rib.edges('|Z').fillet(2).edges('<Z').fillet(1.2))
+    for side in [-1,1]:
+        for bx in (-151,-100,-47,50,100,151):
+            q=q.union(box(5,6,57,(bx,side*95,-137.5)).edges('|Z').fillet(2))
+    # G266 sensor pocket, three-point seat and dipstick socket.
+    q=q.union(cyl(35,7,(60,0,bottom+.5))).cut(cyl(16,14,(60,0,bottom)))
+    for bx,by in SENSOR_FEET:
+        q=q.cut(cyl(2.65,10,(bx,by,bottom)))
+    q=q.union(cyl(11,14,(0,-98,-139),'y')).cut(cyl(6.2,20,(0,-98,-139),'y'))
+    q=q.cut(cyl(9,3,(0,-104.5,-139),'y'))
+    # Recess for the drain crush washer.
+    q=q.cut(cyl(10.2,2,(x,y,bottom)))
+    # Turbo return through the positive-Y wall.
     q=q.cut(turbo_sump_return_void())
     # Schematic pump shaft exit through the negative-X pan wall.
     _,py,pz=pump_centers()[0]
@@ -1753,7 +1790,7 @@ def oil_sump_gasket():
     h=LM['gasket_thickness']
     b=LM['sump_flange_border']
     z=c['rail_bottom']-h/2
-    return box(l,w,h,(0,0,z)).cut(box(l-2*b,w-2*b,h+2,(0,0,z)))
+    return pan_drillings(box(l,w,h,(0,0,z)).cut(box(l-2*b,w-2*b,h+2,(0,0,z))),z,h+1)
 
 @cached_shape
 def oil_drain_plug():
@@ -1765,7 +1802,7 @@ def oil_drain_plug():
     stem=cyl(LM['drain_stem_diameter']/2,h,(x,y,z+h/2))
     hexhead=(cq.Workplane('XY').polygon(6,LM['drain_head_diameter'])
              .extrude(head).translate((x,y,z-head)))
-    return stem.union(hexhead)
+    return stem.union(hexhead.edges("<Z").chamfer(.6))
 
 def pickup_centerline():
     """Tangent vertical leg, quarter-circle bend, horizontal outlet."""
@@ -1866,6 +1903,11 @@ def oil_pump_housing():
     front=pump_front()
     for _,y,z in pump_centers():
         q=q.cut(cyl(LM['pump_shaft_bore_radius'],18,(front+9,y,z),'x'))
+    q=pump_registers(q)
+    for y in (-16,16):
+        q=q.cut(cyl(2.7,44,(-163,y,-135)))
+    q=q.cut(cyl(5.6,20,(-144,19,-143),'y'))
+    q=q.cut(cyl(10,2.5,(-130,0,-124),'x'))
     return q
 
 @cached_shape
@@ -1877,7 +1919,7 @@ def oil_pump_cover():
     q=box(t,w,h,(front-t/2,0,z))
     for _,y,z in pump_centers():
         q=q.cut(cyl(LM['pump_shaft_bore_radius'],t+2,(front-t/2,y,z),'x'))
-    return q
+    return pump_registers(q)
 
 @cached_shape
 def oil_pump_gear(drive=False):
@@ -1899,7 +1941,10 @@ def oil_pump_gear(drive=False):
     if drive:
         lo=LM['oil_drive_pump_extension_x'][0]-LM['pump_gear_x']
     hi=LM['pump_shaft_x_max']-LM['pump_gear_x']
-    return q.union(cyl(LM['pump_shaft_radius'],hi-lo,((hi+lo)/2,0,0),'x'))
+    q=q.union(cyl(LM['pump_shaft_radius'],hi-lo,((hi+lo)/2,0,0),'x'))
+    if drive:
+        q=q.cut(cyl(2.1,11,(lo+4.5,0,0),'x'))
+    return q
 
 def oil_drive_radius():
     return LM['oil_drive_crank_teeth']*LM['oil_drive_pitch']/(2*math.pi)
@@ -1975,7 +2020,8 @@ def oil_drive_phases():
     return phases
 
 def pump_shapes():
-    return {'oil_pump_drive_gear':oil_pump_gear(True),
+    return {'pump_sprocket_bolt':oil_screw(2,9).rotate((0,0,0),(0,1,0),90),
+            'oil_pump_drive_gear':oil_pump_gear(True),
             'oil_pump_driven_gear':oil_pump_gear(),
             'oil_drive_crank_sprocket':oil_drive_sprocket(LM['oil_drive_crank_extension_radius']+.05),
             'oil_drive_pump_sprocket':oil_drive_sprocket(LM['pump_shaft_radius']+.05)}
@@ -1988,6 +2034,7 @@ def pump_poses(deg):
     x=LM['oil_drive_x']
     yield 'oil_drive_crank_sprocket','oil_drive_crank_sprocket',(x,0,0),phases[0]-deg
     yield 'oil_drive_pump_sprocket','oil_drive_pump_sprocket',(x,a[1],a[2]),phases[1]-deg
+    yield 'pump_sprocket_bolt','pump_sprocket_bolt',(LM['oil_drive_pump_extension_x'][0],a[1],a[2]),-deg
 
 def filter_feed_void():
     x,y=LM['filter_xy']
@@ -2027,6 +2074,29 @@ def oil_filter_adapter():
     # planar contact core and cut both oil passages after the union.
     foot=box(62,35,46,(x,-112.5,40)).edges('|Y').fillet(2)
     q=q.union(foot)
+    # Cast saddle between the block, canister and cooler. Keep both
+    # galleries open and leave a tunnel around the turbo feed elbow.
+    q=q.union(box(87,11,72,(100,-102.5,56)).edges('|Y').fillet(9))
+    q=q.union(box(54,22,76,(100,-122,1)).edges('|Z').fillet(6))
+    q=q.union(box(68,36,7,(100,-129,-33.5)).edges('|Z').fillet(8))
+    for x0,z0 in FILTER_FIXINGS:
+        q=q.union(cyl(8,15,(x0,-102.5,z0),'y'))
+        q=q.cut(cyl(3.7,17,(x0,-102.5,z0),'y'))
+        q=q.cut(cyl(7.2,8,(x0,-114,z0),'y'))
+    for z0 in (28,108,161,175):
+        q=q.union(cyl(42,5,(x,y,z0)).edges('%Circle').fillet(1))
+    for a in range(0,360,60):
+        rib=box(5,6,138,(40,0,99)).edges('|Z').fillet(2)
+        q=q.union(rib.rotate((0,0,0),(0,0,1),a).translate((x,y,0)))
+    q=q.union(cyl(11,17,(56.5,y,55),'x'))
+    q=q.cut(cyl(5.1,21,(57,y,55),'x'))
+    q=q.cut(oil_ring(83,78,2.4,(x,y,z+h)))
+    for x0 in (76,100):
+        q=q.cut(oil_ring(18,15,3,(x0,-95,z),'y'))
+    for x0 in (82,118):
+        q=q.cut(cyl(5,59,(x0,-120,-8)))
+        q=q.cut(oil_ring(18,12,3,(x0,-120,-37)))
+    q=q.cut(cyl(6,21,(100,-120,-28)))
     q=q.cut(cyl(r-w,h-6+1,(x,y,z+6+(h-6+1)/2)))
     # Take clean oil from the center drilling through a bottom connection.
     q=q.union(cyl(9,15,(x,y,z-5)))
@@ -2053,14 +2123,184 @@ def oil_filter():
     q=cq.Workplane('XY').polyline(points).close().extrude(h).translate((x,y,z))
     return q.cut(cyl(ri,h+2,(x,y,z+h/2)))
 
+# Oil service hardware. Shapes with several occurrences are built once.
+SENSOR_FEET=[(60+27*math.cos(a),27*math.sin(a)) for a in (math.pi,math.pi/3,-math.pi/3)]
+
+def oil_ring(od,id_,h,loc,axis='z'):
+    return cyl(od/2,h,loc,axis).cut(cyl(id_/2,h+1,loc,axis))
+
+def oil_screw(r,length):
+    # Seating face at zero, shank along +Z.
+    h=r*1.55
+    shank=cyl(r,length,(0,0,length/2)).edges('>Z').chamfer(.4)
+    flange=cyl(2*r,1,(0,0,-.5))
+    head=cyl(1.65*r,h,(0,0,-h/2-.8)).edges('<Z').fillet(.5)
+    socket=cq.Workplane('XY').polygon(6,r*1.8).extrude(h*.8).translate((0,0,-h-1))
+    return shank.union(flange).union(head).cut(socket)
+
+@cached_shape
+def oil_level_sender():
+    q=cyl(21,5,(60,0,-175.5))
+    for x,y in SENSOR_FEET:
+        q=q.union(cyl(7,5,(x,y,-175.5))).cut(cyl(2.65,7,(x,y,-175.5)))
+    q=q.union(box(34,30,11,(63,0,-182)).edges('|Z').fillet(6))
+    q=q.union(box(30,22,10,(93,0,-184)).edges('|X').fillet(3))
+    q=q.cut(box(17,18,7,(101,0,-184)).edges('|X').fillet(2))
+    for y in (-5,0,5):
+        q=q.union(box(12,1,1,(98,y,-184)))
+    q=q.union(cyl(14,10,(60,0,-169))).union(cyl(9,38,(60,0,-146)))
+    for z in (-156,-149,-142,-135):
+        q=q.cut(box(22,9,3,(60,0,z)))
+    return q.cut(cyl(19,1.6,(60,0,-173))).union(cyl(14,6,(60,0,-173))).cut(cyl(5,36,(60,0,-144)))
+
+def dip_path(radius,tip,end):
+    path=rounded_oil_route([(0,tip,-139),(0,-156,-139),(0,-156,end)],28)
+    return cq.Workplane('XZ',origin=(0,tip,-139)).circle(radius).sweep(path)
+
+@cached_shape
+def dip_guide():
+    q=dip_path(6,-91,65).union(cyl(10,4,(0,-107,-139),'y'))
+    q=q.union(cyl(8,8,(0,-156,61)))
+    return q.cut(dip_path(4,-90,66))
+
+@cached_shape
+def dip_funnel():
+    q=cyl(8,74,(0,-156,102))
+    for z in (67,72,128,134):
+        q=q.union(cyl(10,3,(0,-156,z)).edges('%Circle').fillet(1))
+    return q.cut(cyl(4,78,(0,-156,102)))
+
+@cached_shape
+def oil_dipstick():
+    q=dip_path(1.6,-56,141)
+    q=q.union(cyl(9,13,(0,-156,145.5)).edges('>Z').fillet(2))
+    loop=cq.Solid.makeTorus(16,4,(0,-156,166),(0,1,0))
+    return q.union(loop)
+
+@cached_shape
+def oil_baffle():
+    q=box(344,144,2,(10,0,-111)).edges('|Z').fillet(12)
+    for x in (-120,-50,20,90,160):
+        for y in (-44,44):
+            q=q.cut(box(43,17,5,(x,y,-111)).edges('|Z').fillet(8))
+    for y in (-68,68):
+        q=q.union(box(332,3,5,(10,y,-109)))
+    for y in (-16,16):
+        q=q.union(cyl(6,8,(-163,y,-110))).cut(cyl(2.7,10,(-163,y,-110)))
+    for x in (-95,95):
+        for sign in (-1,1):
+            q=q.union(box(10,17,4,(x,sign*79,-111)))
+    return q
+
+def pump_registers(q):
+    for y in (-21,21):
+        q=q.cut(cyl(3.1,9,(-189,y,-149),'x'))
+    return q
+
+@cached_shape
+def oil_relief():
+    q=oil_ring(11,6,18,(-144,19,-143),'y')
+    q=q.union(cq.Workplane('XZ',origin=(-144,32,-143)).polygon(6,15).extrude(4))
+    return q.cut(cyl(2,16,(-144,14,-143),'x'))
+
+@cached_shape
+def tension_spring():
+    # Helical wire on the shoe pivot, behind the chain plane.
+    path=cq.Wire.makeHelix(3,18,7.25)
+    coil=cq.Workplane('XZ').center(7.25,0).circle(1).sweep(path,isFrenet=True)
+    for z in (0,18):
+        coil=coil.union(oil_ring(16.6,12,1.4,(0,0,z)))
+    return coil.rotate((0,0,0),(0,1,0),90)
+
+def sender_clip(upper):
+    # Folded flanges against the front pan wall, with open cable saddles.
+    z=-117 if upper else -158
+    tab=box(16,2,16,(111,-96,z)).edges('|Y').fillet(2)
+    eye=oil_ring(13,9,9,(111,-102,z),'x')
+    return tab.union(eye).cut(box(13,6,7,(111,-109,z)))
+
+
 @cached_shape
 def oil_filter_cap():
     x,y=LM['filter_xy']
     z=LM['filter_bottom']+LM['filter_housing_height']
-    h=LM['filter_cap_height']
-    r=LM['filter_housing_radius']
-    return cyl(r,h,(x,y,z+h/2)).union(
-        cq.Workplane('XY').polygon(6,36).extrude(5).translate((x,y,z+h)))
+    q=cyl(40,10,(x,y,z+5)).edges('>Z').fillet(5)
+    q=q.union(cyl(42,3,(x,y,z+1.5)).edges('%Circle').fillet(.6))
+    q=q.union(cq.Workplane('XY').polygon(6,36).extrude(9).edges('>Z').chamfer(1.3).translate((x,y,z+9)))
+    for i in range(16):
+        a=i*math.pi/8
+        q=q.union(cyl(2.3,6,(x+39*math.cos(a),y+39*math.sin(a),z+5)).edges('>Z').fillet(1))
+    return q.cut(oil_ring(83,78,2.4,(x,y,z)))
+
+@cached_shape
+def plate_cooler():
+    # Stamped plate envelope with rolled edges and two coolant necks.
+    q=box(81,78,40,(100,-153,-57)).edges('|Z').fillet(11)
+    for i in range(11):
+        plate=box(86,83,1.9,(100,-153,-75.5+3.6*i)).edges('|Z').fillet(13)
+        q=q.union(plate.edges('not |Z').fillet(.7))
+    for x in (77,123):
+        q=q.union(cyl(8,21,(x,-170,-27)))
+        q=q.union(cyl(9,3,(x,-170,-21)).edges('%Circle').fillet(.8))
+        q=q.cut(cyl(6,45,(x,-170,-36)))
+    for x in (82,118):
+        q=q.cut(cyl(5,37,(x,-120,-54)))
+    return q.cut(cyl(6,42,(100,-120,-57)))
+
+@cached_shape
+def pressure_switch():
+    q=oil_ring(10,3,11,(51.5,-145,55),'x')
+    q=q.union(cq.Workplane('YZ',origin=(37,-145,55)).polygon(6,20).extrude(10))
+    q=q.union(cyl(8,12,(32,-145,55),'x'))
+    q=q.union(box(15,13,11,(21,-145,55)).edges('|X').fillet(3))
+    q=q.cut(box(13,10,8,(19,-145,55)).edges('|X').fillet(2))
+    return q.union(box(9,4,1,(22,-145,55)))
+
+@cached_shape
+def filter_check_valve():
+    q=oil_ring(9.8,6,15,(76,-124,25),'y')
+    q=q.union(cyl(3.4,3,(76,-128,25),'y'))
+    return q.cut(cyl(2,12,(76,-120,25),'x'))
+
+def oil_hardware():
+    return dict(
+        drain_washer=oil_ring(20,14.2,1,(150,0,-169.5)),
+        pump_relief=oil_relief(), pickup_seal=oil_ring(19.8,14,1.25,(-130.625,0,-124),'x'),
+        pump_screw=oil_screw(2.5,49), pan_screw=oil_screw(3,15),
+        windage_tray=oil_baffle(), plate_cooler=plate_cooler(),
+        cooler_seal=oil_ring(17.8,12.2,1.5,(0,0,0)),
+        cap_seal=oil_ring(82.8,78.2,2.4,(100,-145,178)),
+        holder_seal=oil_ring(17.8,15.2,1.5,(0,0,0),'y'),
+        oil_dipstick=oil_dipstick(), dip_guide=dip_guide(),
+        dip_seal=oil_ring(17.8,12.2,2,(0,-104,-139),'y'),
+        pressure_switch=pressure_switch(), level_sender=oil_level_sender(),
+        sender_seal=oil_ring(37.8,28.2,.8,(60,0,-173.4)),
+        pump_dowel=oil_ring(6,3,8,(0,0,0),'x'),
+        tension_spring=tension_spring(), dip_funnel=dip_funnel(),
+        upper_clip=sender_clip(True),lower_clip=sender_clip(False),
+        filter_check=filter_check_valve(),switch_seal=oil_ring(16,10.1,1,(47.5,-145,55),'x'),
+        cooler_plug=oil_screw(5.8,54),holder_screw=oil_screw(3.5,22).rotate((0,0,0),(1,0,0),-90),
+        sender_screw=oil_screw(2.5,12))
+
+def oil_hardware_poses():
+    for k in ('drain_washer','pump_relief','pickup_seal','windage_tray','plate_cooler',
+              'cap_seal','oil_dipstick','dip_guide','dip_seal','pressure_switch',
+              'level_sender','sender_seal','dip_funnel','upper_clip','lower_clip',
+              'filter_check','switch_seal'):
+        yield k,k,(0,0,0)
+    yield 'tension_spring','tension_spring',(-221,oil_drive_layout()[1][2][0],-91)
+    yield 'cooler_plug','cooler_plug',(100,-120,-77)
+    for i,sign in enumerate((-1,1),1):
+        yield 'pump_screw',f'pump_screw_{i}',(-163,sign*16,-156)
+        yield 'pump_dowel',f'pump_dowel_{i}',(-189,sign*21,-149)
+        yield 'cooler_seal',f'cooler_seal_{i}',(100+18*sign,-120,-36.25)
+        yield 'holder_seal',f'holder_seal_{i}',(88+12*sign,-95.75,25)
+    for i,(x,y) in enumerate(PAN_FIXINGS,1):
+        yield 'pan_screw',f'pan_screw_{i}',(x,y,sump_top()-LM['sump_flange_thickness'])
+    for i,(x,z) in enumerate(FILTER_FIXINGS,1):
+        yield 'holder_screw',f'holder_screw_{i}',(x,-110,z)
+    for i,(x,y) in enumerate(SENSOR_FEET,1):
+        yield 'sender_screw',f'sender_screw_{i}',(x,y,-178)
 
 def lubrication_shapes():
     """Fixed physical solids in engine coordinates."""
@@ -3807,6 +4047,17 @@ def build():
     shapes.update(top_shapes())
     shapes.update(timing_shapes())
     shapes.update(lubrication_shapes())
+    shapes.update(oil_hardware())
+    colors.update(drain_washer='#bf804d', pump_relief='#9d8458', pickup_seal='#372b23',
+                  pump_screw='#767875',pan_screw='#696a67',windage_tray='#8b9090',
+                  plate_cooler='#b6b8b6',cooler_seal='#34302d',cap_seal='#282220',
+                  holder_seal='#413127',oil_dipstick='#ff9209',dip_guide='#938775',
+                  dip_seal='#282422',pressure_switch='#454c50',level_sender='#272b2e',
+                  sender_seal='#8d5033',pump_dowel='#9da09e',tension_spring='#706c64',
+                  dip_funnel='#f57903',upper_clip='#75777a',lower_clip='#75777a',
+                  filter_check='#9c8251',switch_seal='#b2744d',cooler_plug='#686969',
+                  holder_screw='#676b6c',sender_screw='#9b9a95',pump_sprocket_bolt='#72767a')
+
     shapes.update(exhaust_shapes())
     shapes.update(turbo_fixed_shapes())
     shapes.update(intake_shapes())
@@ -3831,10 +4082,10 @@ def build():
     shapes['turbo_rotor']=turbo_rotor()
     colors.update(turbo_center_housing='#78838c',turbo_compressor_housing='#a2afb9',turbo_rotor='#c6b18c',turbo_vnt_ring='#ad9370',turbo_vacuum_actuator='#737d85')
     colors.update(exhaust_manifold_turbine_housing='#88776b',exhaust_manifold_gasket='#b4a99c')
-    colors.update(oil_filter_adapter='#8999a7',oil_filter='#c6a65e',oil_filter_cap='#404952')
+    colors.update(oil_filter_adapter='#aaa9a3',oil_filter='#c6a65e',oil_filter_cap='#24272b')
     shapes.update(pump_shapes())
     colors.update(oil_pump_housing='#73818e',oil_pump_cover='#8594a0',oil_pump_drive_gear='#c2a773',oil_pump_driven_gear='#c2a773',oil_drive_crank_sprocket='#9fa9b2',oil_drive_pump_sprocket='#9fa9b2',oil_drive_chain='#545d66',oil_drive_chain_tensioner='#b19c75')
-    colors.update(oil_sump='#657382',oil_sump_gasket='#373a40',oil_drain_plug='#a4a9af',oil_pickup_tube='#b0a17e',oil_pickup_strainer='#a5b2bb')
+    colors.update(oil_sump='#898983',oil_sump_gasket='#373a40',oil_drain_plug='#a4a9af',oil_pickup_tube='#b0a17e',oil_pickup_strainer='#a5b2bb')
     colors.update(timing_crank_sprocket='#a2a9ae',timing_cam_sprocket='#a2a9ae',
                   timing_tensioner='#929da8',timing_idler='#929da8',
                   timing_water_pump='#8298aa',timing_belt='#30363b')
@@ -3856,6 +4107,7 @@ def build():
         scene.add_geometry(m,node_name=name,geom_name=name,transform=tf)
     add('block','block'); add('crankshaft','crankshaft')
     for k,name,loc in head_hardware_poses(): add(k,name,loc)
+    for k,name,loc in oil_hardware_poses(): add(k,name,loc)
     add('crank_encoder','crank_encoder')
     add('magnetic_track','magnetic_track')
     for key,name,angle in flywheel_poses(0):
@@ -3899,7 +4151,7 @@ def build():
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))
     ass.export(str(ROOT/'exports/bmm.step'))
-    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'valve_stations':[valve_stations(x) for x in XS],'head_hardware':list(head_hardware_poses()),'block_fittings':list(block_fitting_poses()),'flywheel_poses':list(flywheel_poses(0)),'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)},'oil_flow':oil_flow_graph(),'turbo_origin':turbine_center(),'gas_flow':gas_flow_graph()},separators=(',',':')))
+    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'oil_hardware':list(oil_hardware_poses()),'valve_stations':[valve_stations(x) for x in XS],'head_hardware':list(head_hardware_poses()),'block_fittings':list(block_fitting_poses()),'flywheel_poses':list(flywheel_poses(0)),'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)},'oil_flow':oil_flow_graph(),'turbo_origin':turbine_center(),'gas_flow':gas_flow_graph()},separators=(',',':')))
     # Use the same standalone page builder as Pages, including catalog and runtime.
     import runpy
     runpy.run_path(str(ROOT/'scripts/render_viewer.py'),run_name='__main__')

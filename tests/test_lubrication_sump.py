@@ -43,12 +43,13 @@ def test_drain_plug_fit():
 def test_sump_crank_clearance():
     pan=oil_sump()
     shaft=crank()
+    pan_top=pan.val().BoundingBox().zmax
     templates=[rod(),rod_cap(),rod_shell(True),rod_shell(False)]
     for deg in range(0,721,15):
         q=placed(shaft,(0,0,0),-deg)
-        assert q.val().BoundingBox().zmin-pan.val().BoundingBox().zmax>=.15
+        assert q.val().BoundingBox().zmin-pan_top>=.15
         for i,x in enumerate(XS):
             y,z,_,angle=pose(math.radians(deg),i)
             for template in templates:
                 q=placed(template,(x,y,z),angle)
-                assert q.val().BoundingBox().zmin-pan.val().BoundingBox().zmax>=.15
+                assert q.val().BoundingBox().zmin-pan_top>=.15
