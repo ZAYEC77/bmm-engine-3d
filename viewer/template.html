@@ -532,10 +532,10 @@ function updateOil(dt){
 }
 const exhaustHousing=add('exhaust_manifold_turbine_housing'),exhaustGasket=add('exhaust_manifold_gasket');
 const turboRotor=add('turbo_rotor');turboRotor.position.set(...data.turbo_origin);
-const turboCasings=[add('turbo_center_housing'),add('turbo_compressor_housing')],turboInternals=[turboRotor,add('turbo_vnt_ring'),add('turbo_vacuum_actuator')];
+const turboCasings=[add('turbo_center_housing'),add('turbo_compressor_housing'),add('turbo_shield_upper'),add('turbo_shield_lower')],turboInternals=[turboRotor,add('turbo_vnt_ring'),add('turbo_vacuum_actuator')];
 let turboPhase=0;
 function updateTurbo(dt){const rpm=Number($('turboSpeed').value);$('turboRpm').textContent=rpm;if(playing)turboPhase=(turboPhase+dt*rpm*.006)%360;turboRotor.rotation.x=turboPhase*Math.PI/180;}
-const turboService=['turbo_oil_feed_line','turbo_oil_return_line','turbo_support'].map(k=>add(k));
+const turboService=['turbo_oil_feed_line','turbo_oil_return_line','turbo_support','turbo_linkage','turbo_shield_support'].map(k=>add(k));
 // BEGIN air casing helpers
 function applyCasingMode(meshes,enabled,mode,opacity){
  for(const m of meshes){m.visible=enabled&&mode!=='hide';m.material.transparent=mode==='ghost';m.material.opacity=mode==='ghost'?opacity:1;m.material.depthWrite=mode!=='ghost';m.material.needsUpdate=true;}

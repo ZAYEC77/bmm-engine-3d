@@ -2777,8 +2777,8 @@ def compressor_voids():
     return [cyl(TM['turbo_compressor_cavity_radius'],hi-lo,((lo+hi)/2,0,0),'x'),
             cyl(TM['turbo_compressor_inlet_radius'],8,(98,0,0),'x'),
             cyl(TM['turbo_shaft_bore_radius'],6,(57,0,0),'x'),
-            # Outlet on the side away from the exhaust collector.
-            box(*TM['turbo_compressor_outlet_inner'],(x,-43,0))]
+            # Outlet clocked down to the lower charge hose.
+            box(*TM['turbo_compressor_outlet_inner'],(x,0,-43))]
 
 @cached_shape
 def turbo_compressor_housing():
@@ -2793,7 +2793,7 @@ def turbo_compressor_housing():
         pad=cyl(5.5,5,(x+20,dy,dz),'x').edges('>X').fillet(.8)
         q=q.union(pad).cut(cyl(2.6,4,(x+21,dy,dz),'x'))
     # Planar outlet transition avoids perpendicular cylinder intersection curves.
-    q=q.union(box(*TM['turbo_compressor_outlet_outer'],(x,-46,0)))
+    q=q.union(box(*TM['turbo_compressor_outlet_outer'],(x,0,-46)))
     for void in compressor_voids(): q=q.cut(void)
     return turbo_world(q)
 
@@ -2839,20 +2839,68 @@ def turbo_vnt_ring():
 
 @cached_shape
 def turbo_vacuum_actuator():
-    # Integrated canister and rod attached to lower CHRA surface.
+    # Estimated upper VNT capsule and folded saddle. Local -Y faces
+    # the firewall. The foot registers on the CHRA between both scrolls.
     x=TM['turbo_center_x']
-    r=TM['turbo_actuator_radius'];h=TM['turbo_actuator_length']
+    r,h=TM['turbo_actuator_radius'],TM['turbo_actuator_length']
     top=TM['turbo_actuator_top_offset']
-    # Drawn diaphragm can, crimp seam and stem guide.
-    q=cyl(r,h,(x,0,top-h/2)).edges('%Circle').fillet(7)
-    seam=cyl(r+2,4,(x,0,top-h*.55)).edges('%Circle').fillet(1)
-    q=q.union(seam)
-    q=q.union(cyl(6,7,(x+TM['turbo_actuator_rod_x_offset'],0,top+2)))
-    # Offset rod from the radial oil drain; keep canister below both casings.
-    rod_lo=top-1
-    rod_hi=-TM['turbo_center_radius']
-    q=q.union(cyl(3,rod_hi-rod_lo,(x+TM['turbo_actuator_rod_x_offset'],0,(rod_hi+rod_lo)/2)))
-    return turbo_world(q)
+    base=top-h
+    u=x+TM['turbo_actuator_rod_x_offset']
+    v=-TM['turbo_actuator_outboard']
+    q=cyl(r,h,(u,v,top-h/2)).edges('%Circle').fillet(7)
+    q=q.union(cyl(r+2,4,(u,v,top-h*.55)).edges('%Circle').fillet(1))
+    q=q.union(cyl(6,8,(u,v,base-3)))
+    q=q.union(cyl(3.5,9,(u,v,top+4)))
+    q=q.cut(cyl(1.8,10,(u,v,top+5)))
+    # Cant the diaphragm towards the turbine. The stem pivots at the lever.
+    q=q.rotate((u,v,0),(u,v+1,0),-10)
+    foot=box(26,17,18,(x,-30,0)).edges('|Y').fillet(3)
+    foot=foot.cut(cyl(TM['turbo_center_radius'],32,(x,0,0),'x'))
+    web=box(4,20,74,(x+8,v+3,37)).edges('|X').fillet(3)
+    for z in (22,47):
+        web=web.cut(cyl(5,8,(x+8,v+3,z),'x'))
+    shelf=box(39,20,4,(x-8,v+3,72)).edges('|Z').fillet(3)
+    shelf=shelf.cut(cyl(9,10,(u-12,v,72)))
+    return turbo_world(q.union(foot).union(web).union(shelf))
+
+
+@cached_shape
+def turbo_linkage():
+    u=TM['turbo_center_x']+TM['turbo_actuator_rod_x_offset']
+    v=-TM['turbo_actuator_outboard']
+    end=TM['turbo_actuator_top_offset']-TM['turbo_actuator_length']-7
+    rod=cyl(3,end-2,(u,v,(end+2)/2)).union(cyl(5,7,(u,v,19)))
+    rod=rod.rotate((u,v,0),(u,v+1,0),-10)
+    lever=box(11,14,9,(u,-45.5,0)).edges('|Y').fillet(2)
+    lever=lever.union(cyl(5,14,(u,v,0),'x'))
+    return turbo_world(lever.union(rod))
+
+
+def shield_sector(left,right,radius,thickness,start,sweep):
+    # Folded sheet around the turbine axis, in physical +Y coordinates.
+    profile=[(left,radius),(right,radius),(right,radius+thickness),(left,radius+thickness)]
+    q=cq.Workplane('XY').polyline(profile).close().revolve(sweep,(0,0),(1,0))
+    return q.rotate((0,0,0),(1,0,0),start).translate(turbine_center())
+
+
+@cached_shape
+def turbo_heat_shield(upper):
+    angle=1 if upper else -63
+    q=shield_sector(-17,13,56,1.5,angle,62)
+    for x in (-16,9):
+        q=q.union(shield_sector(x,x+3,57,2.5,angle+2,58))
+    return q
+
+
+@cached_shape
+def shield_support():
+    # Strap bears on the smooth central band, then steps over the edge bead.
+    land=shield_sector(-7,6,57.5,5,-11,22)
+    arm=shield_sector(4,42,60,2.5,-7,14)
+    x,y,z=turbine_center()
+    foot=box(4,23,12,(x+40,y+50,z)).edges('|Y').fillet(1)
+    return land.union(arm).union(foot)
+
 
 def turbo_fixed_shapes():
     return {'turbo_center_housing':turbo_center_housing(),
@@ -3118,7 +3166,7 @@ def egr_cooler():
     """Estimated shell-and-tube cooler with isolated gas and coolant cavities."""
     x,y,z=egr_cooler_center()
     l,r=TM['egr_cooler_length'],TM['egr_cooler_radius']
-    # Coolant jacket occupies central 80 mm. End plates separate gas headers.
+    # Coolant jacket leaves 10 mm headers at each end. End plates separate gas headers.
     q=cyl(r,l,(x,y,z),'x').cut(cyl(r-2,l-20,(x,y,z),'x'))
     for ty,tz,ro,ri in egr_cooler_tube_axes():
         q=q.union(cyl(ro,l-18,(x,ty,tz),'x'))
@@ -3165,8 +3213,9 @@ def egr_coolant_points(side):
     x,y,z=egr_cooler_center()
     start=y+TM['egr_cooler_radius']+TM['egr_coolant_spigot_length']
     # Provisional local hose ends; engine-side water circuit is not modeled.
-    return [(x+side*25,start,z),(x+side*25,start+22,z),
-            (x+side*25,start+22,z-25)]
+    px=x+side*25
+    low=z-48+side*8
+    return [(px,start,z),(px,start+22,z),(px,start+22,low),(px,101,low)]
 
 def egr_coolant_sweep(side,radius):
     pts=egr_coolant_points(side)
@@ -3176,8 +3225,11 @@ def egr_coolant_sweep(side,radius):
 
 @cached_shape
 def egr_coolant_hose(side):
-    return egr_coolant_sweep(side,TM['egr_coolant_od']/2).cut(
-        egr_coolant_sweep(side,TM['egr_coolant_id']/2))
+    q=egr_coolant_sweep(side,TM['egr_coolant_od']/2)
+    for pos,offset in ((0,5),(-1,6)):
+        x,y,z=egr_coolant_points(side)[pos]
+        q=q.union(cyl(6.3,5,(x,y+offset,z),'y').edges('%Circle').fillet(.6))
+    return q.cut(egr_coolant_sweep(side,TM['egr_coolant_id']/2))
 
 def egr_feed_points():
     start=egr_collector_takeoff_origin()
@@ -3219,15 +3271,10 @@ def egr_return_points():
     start=(x+TM['egr_cooler_length']/2+TM['egr_gas_spigot_length'],y,z)
     p=egr_centerline().positionAt(0)
     end=(p.x,-p.y+TM['egr_return_boss_end_offset'],p.z+TM['egr_return_inlet_height'])
-    # Drop below the CHRA oil drain before traversing X, then rise on
-    # the firewall side of the collector and approach the valve along -Y.
-    turn=TM['egr_return_turn_x']
-    low=z-TM['egr_return_drop']
+    # The longer core sits below the oil drain bend, allowing the
+    # return to rise directly inboard of the compressor inlet.
     rise_y=TM['egr_return_rise_y']
-    # Move toward the manifold below the compressor inlet duct, then
-    # rise with sufficient lateral clearance from its outer envelope.
-    return [start,(turn,y,z),(turn,y,low),(end[0],y,low),
-            (end[0],rise_y,low),(end[0],rise_y,end[2]),end]
+    return [start,(end[0],y,z),(end[0],rise_y,z),(end[0],rise_y,end[2]),end]
 
 def egr_return_wire():
     return rounded_oil_route(egr_return_points(),TM['egr_return_bend'])
@@ -3479,26 +3526,34 @@ def charge_route_points(hot):
     x=TM['turbo_compressor_x']
     y,z=intake_flap_axis()
     if hot:
-        return [(x,ty+115,tz),(x,390,tz),(380,390,tz),
-                (380,390,80),(380,-300,80),(315,-300,80)]
+        return [(x,ty,tz-60-TM['charge_hot_transition_length']),
+                (x,ty,96),(180,ty,53),(380,ty,53),
+                (380,-300,80),(315,-300,80)]
     # Follow the lower rail before rising at the gearbox end. Keep the
     # outside of the bend below the tank and away from the timing drive.
     return [(-315,-300,80),(-375,-300,80),(-375,-300,-112),
             (285,-300,-112),(285,-y,-112),(285,-y,z),(200,-y,z)]
 
-def charge_route(hot):
-    """Tangent quarter-circle bends on an orthogonal packaging route."""
-    vs=[cq.Vector(*p) for p in charge_route_points(hot)]
-    edges=[];prev=vs[0];r=TM['charge_bend_radius']
+def formed_hose(points,radius):
+    """Circular elbows tangent to consecutive legs, including inclined runs."""
+    vs=[cq.Vector(*p) for p in points]
+    edges=[]
+    prev=vs[0]
     for a,b,c in zip(vs,vs[1:],vs[2:]):
-        u=(a-b).normalized();v=(c-b).normalized()
-        assert abs(u.dot(v))<1e-8
-        p=b+u*r;q=b+v*r
-        m=b+(u+v)*(r*(1-1/math.sqrt(2)))
-        edges.extend([cq.Edge.makeLine(prev,p),cq.Edge.makeThreePointArc(p,m,q)])
+        u,v=(a-b).normalized(),(c-b).normalized()
+        half=math.acos(max(-1,min(1,u.dot(v))))/2
+        setback=radius/math.tan(half)
+        if setback >= (b-prev).Length or setback >= (c-b).Length:
+            raise ValueError("Insufficient straight hose between bends")
+        p,q=b+u*setback,b+v*setback
+        mid=b+(u+v).normalized()*(radius/math.sin(half)-radius)
+        edges.extend([cq.Edge.makeLine(prev,p),cq.Edge.makeThreePointArc(p,mid,q)])
         prev=q
     edges.append(cq.Edge.makeLine(prev,vs[-1]))
     return cq.Wire.assembleEdges(edges)
+
+def charge_route(hot):
+    return formed_hose(charge_route_points(hot),TM['charge_bend_radius'])
 
 def charge_sweep(hot,radius):
     a,b=map(cq.Vector,charge_route_points(hot)[:2])
@@ -3507,7 +3562,7 @@ def charge_sweep(hot,radius):
 def charge_transition(size,radius):
     _,y,z=turbine_center()
     x=TM['turbo_compressor_x']
-    plane=cq.Plane(origin=(x,y+60,z),xDir=(1,0,0),normal=(0,1,0))
+    plane=cq.Plane(origin=(x,y,z-60),xDir=(1,0,0),normal=(0,0,-1))
     return cq.Workplane(plane).rect(size,size).workplane(offset=TM['charge_hot_transition_length']).circle(radius).loft()
 
 @cached_shape
@@ -3515,6 +3570,12 @@ def charge_pipe(hot):
     r=TM['charge_duct_outer_radius'];ri=TM['charge_duct_inner_radius']
     q=charge_sweep(hot,r).cut(charge_sweep(hot,ri))
     if hot: q=q.union(charge_transition(42,r).cut(charge_transition(38,ri)))
+    if hot:
+        # Reinforced hose cuffs behind the compressor and on the lower run.
+        x,y,z=charge_route_points(True)[0]
+        q=q.union(oil_ring(2*r+5,2*ri+1,4,(x,y,z-2)))
+        for station in (208,223,238,253):
+            q=q.union(oil_ring(2*r+4,2*ri+1,6,(station,y,53),'x').edges('%Circle').fillet(1.2))
     # Integral coupling bands just behind the mating faces.
     points=charge_route_points(hot)
     for a,b in ((points[-1],points[-2]),) if hot else ((points[0],points[1]),(points[-1],points[-2])):
@@ -3550,10 +3611,10 @@ def turbo_oil_points(feed):
     x=TM['turbo_center_x']
     if feed:
         fx,fy=LM['filter_xy']
-        drop=TM['turbo_oil_feed_drop_y']
-        # Estimated gearbox-side route. The wire runs from CHRA to adapter.
-        return [(x,y,z+30),(x,y,z+65),(x,drop,z+65),
-                (225,drop,z+65),(225,drop,160),(225,-175,160),
+        # Follow the top of the cold scroll and tuck the descent
+        # behind the ribbed inlet instead of encircling the air duct.
+        return [(x,y,z+30),(x,y,z+64),(225,y,z+64),
+                (225,150,z+64),(225,150,160),(225,-175,160),
                 (225,-175,-18),(155,-175,-18),(155,fy,-18),
                 (fx,fy,-18),(fx,fy,LM['filter_bottom']-12.5)]
     return [(x,y,z-32),(x,y,z-43),(x,130,z-43),
@@ -3603,10 +3664,18 @@ def turbo_support():
     for height in (92,129,166,203):
         q=q.cut(box(6,12,24,(-110,108,height)).edges('|Y').fillet(2.8))
     q=q.union(upper)
-    return q
+    # Formed saddle from the support web to the coolant jacket.
+    x,y,cz=egr_cooler_center()
+    saddle=box(16,y-98,24,(-110,(y+118)/2,cz)).edges('|Y').fillet(3)
+    saddle=saddle.cut(cyl(TM['egr_cooler_radius'],20,(-110,y,cz),'x'))
+    return q.union(saddle)
 
 def turbo_service_shapes():
-    return {'turbo_oil_feed_line':turbo_oil_line(True),
+    return {'turbo_linkage':turbo_linkage(),
+            'turbo_shield_upper':turbo_heat_shield(True),
+            'turbo_shield_lower':turbo_heat_shield(False),
+            'turbo_shield_support':shield_support(),
+            'turbo_oil_feed_line':turbo_oil_line(True),
             'turbo_oil_return_line':turbo_oil_line(False),
             'turbo_support':turbo_support()}
 
@@ -3633,8 +3702,8 @@ def gas_flow_graph():
     edge('airbox_clean','duct_in',[(ax,ay,az),(left,ay,az)],'cold',True)
     route=air_filter_bend_points();path=samples(rounded_oil_route(route,AM['airbox_bend_radius']))
     edge('duct_in','compressor_in',[(left,ay,az),*reversed(path[1:-1]),route[0],(100,ty,tz)],'cold',True)
-    edge('compressor_in','compressor_out',[(100,ty,tz),(cx,ty,tz),(cx,ty+60,tz)],'hot')
-    edge('compressor_out','hot_start',[(cx,ty+60,tz),hot[0]],'hot',True)
+    edge('compressor_in','compressor_out',[(100,ty,tz),(cx,ty,tz),(cx,ty,tz-60)],'hot')
+    edge('compressor_out','hot_start',[(cx,ty,tz-60),hot[0]],'hot',True)
     edge('hot_start','cooler_in',hot,'hot',True)
     # All 15 core channels, with tank distribution represented schematically.
     for i,q in enumerate(charge_core_channels()):
@@ -4208,17 +4277,21 @@ def breather_points():
     x,y=AM['breather_cover_xy'];_,dy,dz=turbine_center()
     high=AM['breather_high_z'];endx=AM['breather_duct_x']
     return [(x,y,cover_roof_z()+AM['breather_neck_height']),
-            (x,y,high),(x,dy,high),(endx,dy,high),
+            (x,y,high),(72,110,high),(165,187,359),(endx,dy,338),
             (endx,dy,dz+AM['breather_duct_boss_height'])]
 
 def breather_sweep(radius):
     pts=breather_points();a,b=map(cq.Vector,pts[:2])
     return cq.Workplane(cq.Plane(origin=a,normal=b-a)).circle(radius).sweep(
-        rounded_oil_route(pts,AM['breather_bend']),isFrenet=False)
+        formed_hose(pts,AM['breather_bend']),isFrenet=False)
 
 @cached_shape
 def crankcase_breather_hose():
-    return breather_sweep(AM['breather_od']/2).cut(breather_sweep(AM['breather_id']/2))
+    q=breather_sweep(AM['breather_od']/2).cut(breather_sweep(AM['breather_id']/2))
+    x,y,z=breather_points()[-1]
+    for offset in (5,15,23,31,39,47):
+        q=q.union(oil_ring(28,20,5,(x,y,z+offset)).edges('%Circle').fillet(1))
+    return q
 
 def cover_shapes():
     return {'cover_gasket':cover_gasket(),'filler_seal':filler_seal(),
@@ -4448,6 +4521,8 @@ def build():
     colors.update(accessory_tensioner_arm='#87939b',accessory_tensioner_roller='#9aa5ae',accessory_belt='#303438')
     colors.update(accessory_mount_bracket='#87939b',alternator_housing='#a3adb5',alternator_rotor='#a78b61',alternator_pulley='#77848d',ac_compressor_housing='#a3adb5',ac_compressor_pulley='#77848d')
     colors.update(accessory_crank_damper_hub='#89939b',accessory_crank_damper_ring='#68747f',accessory_crank_damper_elastomer='#303438')
+    colors.update(turbo_linkage='#998975',turbo_shield_upper='#bcb6a9',
+                  turbo_shield_lower='#aaa593',turbo_shield_support='#858077')
     colors.update(turbo_oil_feed_line='#938875',turbo_oil_return_line='#938875',turbo_support='#747f88')
     colors.update(intercooler_core='#99a4aa',intercooler_inlet_tank='#343b40',intercooler_outlet_tank='#343b40',charge_pipe_hot='#404448',charge_pipe_cold='#454c50')
     colors.update(intake_manifold='#9b9c98',intake_manifold_gasket='#454d54',intake_mount_bolt_0='#87929e',intake_mount_bolt_1='#87929e',intake_mount_bolt_2='#87929e',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79',egr_poppet='#c5a56e',egr_cooler='#8e9ca5',egr_coolant_feed='#526b80',egr_coolant_return='#626a75',egr_feed_pipe='#a39789',egr_return_pipe='#a39789',egr_collector_gasket='#c4b9a3',egr_cooler_inlet_gasket='#c4b9a3',egr_cooler_outlet_gasket='#c4b9a3',egr_bypass_flap='#b3a17c',egr_bypass_lever='#9c927d',egr_bypass_actuator_housing='#78858d',egr_bypass_diaphragm='#41494e',egr_bypass_actuator_rod='#b4b8bc',egr_bypass_lever_pin='#b4b8bc',egr_bypass_link='#858f96',egr_motor_housing='#677780')

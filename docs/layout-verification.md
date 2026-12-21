@@ -165,3 +165,28 @@ dev.8d records implementation completion and final acceptance checklist in docs/
 ## v0.13.1 release decision
 
 The owner approved promotion after combined validation of dev.6c through dev.8d. See the [acceptance report](validation-v0.13.1.md) for the final evidence superseding the deferred checks above. v0.14 remains on hold.
+
+### BMM firewall-side packaging from owner photographs
+
+Views looking from +Y place the timing end (-X) on the right. The
+photographs constrain the relative positions of the upper diaphragm can,
+turbo bearing housing, transverse EGR cooler and downturned charge outlet.
+They do not provide a dimensioned section. All dimensions below are
+estimates in mm, not installation or service specifications.
+
+- Keep the common turbo shaft at Y=195 and the existing collector neck
+  and VNT envelope. Fit the inclined upper capsule and separate static
+  link against the CHRA. The two turbine shields share a formed strap.
+  The shield split and attachment geometry are provisional.
+- The 158 mm cooler spans X=-141 to +17 below the shaft, with a saddle
+  on the support web. The feed bend stays inboard of the timing cover's
+  outer face. The reduced return rises beside the compressor inlet.
+  Coolant hoses terminate at the engine boundary. A complete water
+  circuit and vacuum supply are not represented.
+- Clock the compressor discharge downward. Route the hot pipe along the
+  lower rail and sample the same route for the viewer. Preserve the air
+  box and intercooler connections. Vehicle-side clearances are unverified.
+- Run the oil feed over the scroll, inboard of the air inlet. The
+  crankcase vent crosses the cover diagonally to the inlet branch.
+  Check mounted contacts, through passages, STEP reimport, gas path
+  endpoints, rotor sweep and the full assembly collision report.

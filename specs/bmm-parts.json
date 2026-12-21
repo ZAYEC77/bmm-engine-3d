@@ -5011,8 +5011,9 @@
       "scope": "core",
       "name": "Turbo actuator linkage",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": ["turbo_linkage"],
+      "mapping_note": "Estimated inclined rod and pivot lever, static nominal VNT setting.",
       "parent_id": "assembly.turbo",
       "part_kind": "component",
       "applicability": {
@@ -5070,8 +5071,9 @@
       "scope": "core",
       "name": "Turbo heat shield",
       "quantity": 2,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": ["turbo_shield_upper", "turbo_shield_lower"],
+      "mapping_note": "Two estimated formed guards around the turbine. Individual factory outlines unverified.",
       "quantity_note": "Two shield positions 3 and 21 in BMM turbo overview.",
       "evidence": [
         {
@@ -5351,7 +5353,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Estimated shell-and-tube housing, isolated coolant jacket, four gas passages and end headers; no verified OEM dimensions, routing, bypass flap or actuator. Integral OD22/ID14 gas spigots; flow graph includes four physical tube segments; external gas connections conceptual."
+      "mapping_note": "Estimated 158 mm transverse shell below the turbo, four gas passages and an isolated coolant jacket. Inlet and reduced return connect to the gas graph. Coolant circuit incomplete."
     },
     {
       "id": "air_exhaust.026",
@@ -5660,8 +5662,9 @@
       "scope": "core",
       "name": "Turbo heat shield support",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": ["turbo_shield_support"],
+      "mapping_note": "Estimated retaining strap attached to the actuator saddle.",
       "evidence": [
         {
           "source_id": "bmm_turbo_service",
@@ -6949,7 +6952,7 @@
       "mesh_keys": [
         "charge_pipe_hot"
       ],
-      "mapping_note": "Integral connection bands at cooler inlet. Estimated geometry.",
+      "mapping_note": "Downward compressor outlet and low transverse run to the intercooler. Estimated geometry.",
       "parent_id": "assembly.charge_air",
       "part_kind": "component",
       "applicability": {
