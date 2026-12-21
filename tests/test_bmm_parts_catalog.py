@@ -101,7 +101,10 @@ def test_bmm_timing_catalog_reference():
     assert dims["teeth"] == 120 and dims["width_mm"] == 30
     assert abs(dims["teeth"] * dims["pitch_mm"] - dims["pitch_length_mm"]) < 1e-8
     assert set(dims["source_ids"]) <= source_ids
-    assert belt["status"] == "partial"
+    assert belt["status"] == "represented"
+    drive = json.loads((ROOT / "specs/bmm.json").read_text())["timing_drive_model"]
+    assert (drive["belt_teeth"], drive["belt_width"], drive["pitch"]) == (
+        dims["teeth"], dims["width_mm"], dims["pitch_mm"])
     assert belt["mesh_keys"] == ["timing_belt"]
     for part_id in ("timing.012", "timing.013", "timing.014", "timing.015",
                     "timing.022", "timing.023", "timing.024"):

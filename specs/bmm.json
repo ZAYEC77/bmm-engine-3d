@@ -358,15 +358,15 @@
     "cam_teeth": 44,
     "pump_teeth": 22,
     "pitch": 9.525,
-    "belt_width": 25,
+    "belt_width": 30,
     "backing_thickness": 2.5,
     "tooth_depth": 2.5,
-    "sprocket_face_width": 27,
+    "sprocket_face_width": 32,
     "crank_bore_radius": 20.05,
     "cam_bore_radius": 16.05,
     "tensioner_radius": 28,
     "idler_radius": 24,
-    "belt_x": -213,
+    "belt_x": -216,
     "pump_yz": [
       65,
       130
@@ -376,11 +376,11 @@
       270
     ],
     "tensioner_yz": [
-      -60,
-      150
+      -2,
+      104
     ],
-    "tensioner_travel": 15,
-    "belt_teeth": 104,
+    "tensioner_travel": 3,
+    "belt_teeth": 120,
     "cam_extension_radius": 16,
     "cam_extension_length": 26,
     "cam_extension_x": -210,

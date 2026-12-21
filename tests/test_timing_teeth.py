@@ -5,13 +5,13 @@ from models.timing_drive import tooth_offset,tooth_breakpoints,belt_travel
 from models.collision_audit import scan,volume,placed,overlap
 from models.audit_schedule import shard_angles
 
-def test_belt_has_104_teeth():
+def test_belt_has_120_teeth():
     path,_=timing_layout()
     pitch=TD['pitch']
-    assert TD['belt_teeth']==104
+    assert TD['belt_teeth']==120
     for deg in (0,15,720):
         travel=belt_travel(TD,deg)
-        for j in range(104):
+        for j in range(120):
             s=travel+j*pitch
             assert tooth_offset(TD,s,deg)==pytest.approx(TD['backing_thickness']/2+TD['belt_tooth_depth'])
             assert tooth_offset(TD,s+pitch/2,deg)==pytest.approx(TD['backing_thickness']/2)
@@ -73,10 +73,10 @@ def test_viewer_path_payload_matches_model():
     from models.timing_drive import viewer_path_payload,Arc
     path,_=timing_layout()
     payload=viewer_path_payload(path,TD)
-    assert payload['length']==pytest.approx(104*TD['pitch'])
+    assert payload['length']==pytest.approx(120*TD['pitch'])
     assert payload['travel_per_deg']*720==pytest.approx(-44*TD['pitch'])
     assert sum(s['length'] for s in payload['segments'])==pytest.approx(path.length)
-    assert payload['teeth']==104
+    assert payload['teeth']==120
     for segment,encoded in zip(path.segments,payload['segments']):
         for fraction in (0,.25,.5,.99):
             u=encoded['length']*fraction

@@ -2,7 +2,7 @@ import json
 import math
 from pathlib import Path
 import pytest
-from models.timing_drive import layout, solve_path, Arc
+from models.timing_drive import layout, solve_path, Arc, CONTACT_ORDER
 
 S=json.loads((Path(__file__).resolve().parents[1]/'specs/bmm.json').read_text())
 V=S['timing_drive_model']
@@ -15,9 +15,9 @@ def test_integer_pitch_and_ratio():
     assert abs(centers[-1][0]-V['tensioner_yz'][0])<=V['tensioner_travel']
     arcs=[s for s in path.segments if isinstance(s,Arc)]
     assert len(arcs)==5
-    assert arcs[2].radius==pytest.approx(2*arcs[0].radius)
-    assert all(a.radius>0 for a in arcs[:3])
-    assert all(a.radius<0 for a in arcs[3:])
+    assert arcs[3].radius==pytest.approx(2*arcs[0].radius)
+    assert [a.radius>0 for a in arcs]==[True,False,True,True,False]
+    assert [a.center for a in arcs]==[centers[i] for i in CONTACT_ORDER]
     assert all(abs(a.sweep)>math.radians(10) for a in arcs)
 
 def test_closed_tangent_continuous_path():
@@ -38,7 +38,7 @@ def test_sampled_path_clearance_and_no_crossing():
     arcs=[s for s in path.segments if isinstance(s,Arc)]
     # Dense polygon sampling is an additional check, not exact clearance proof.
     points=[path.sample_at_s(path.length*i/1000)[0] for i in range(1000)]
-    for c,a in zip(centers,arcs):
+    for c,a in zip((centers[i] for i in CONTACT_ORDER),arcs):
         assert min(math.dist(p,c) for p in points)>=abs(a.radius)-1e-7
     def cross(a,b,c):
         return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])

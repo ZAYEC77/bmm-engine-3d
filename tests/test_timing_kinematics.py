@@ -14,7 +14,7 @@ def test_pitch_phase_and_speed():
     distance=0
     for segment in path.segments:
         if isinstance(segment,Arc):
-            j=list(path.segments).index(segment)//2
+            j=(0,4,1,2,3)[list(path.segments).index(segment)//2]
             if j<3:
                 name=('timing_crank_sprocket','timing_water_pump','timing_cam_sprocket')[j]
                 phase,ratio=motion[name]
@@ -32,7 +32,7 @@ def test_pitch_phase_and_speed():
 def test_periodic_material_motion():
     path,_=timing_layout()
     count=TD['belt_teeth']
-    assert count==104
+    assert count==120
     assert belt_travel(TD,720)==pytest.approx(-44*TD['pitch'])
     initial=tooth_samples(path,TD,0)
     final=tooth_samples(path,TD,720)

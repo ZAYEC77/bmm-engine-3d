@@ -89,8 +89,12 @@ def solve_path(centers,radii):
         segments.extend((Arc(centers[i],r,a,sweep),outgoing))
     return Path(tuple(segments))
 
+# Keep stable mounting indices for the castings. The contact order runs
+# crank, backside tensioner, pump, cam and backside guide.
+CONTACT_ORDER = (0,4,1,2,3)
+
 def layout(spec,cam_z):
-    """Solve 104 pitch intervals by lateral tensioner adjustment.
+    """Solve the specified pitch intervals by lateral tensioner adjustment.
 
     Backing neutral line is provisionally halfway through its thickness.
     Smooth roller pitch radius = contact radius + half backing thickness.
@@ -105,7 +109,8 @@ def layout(spec,cam_z):
     target=v['belt_teeth']*v['pitch']
     def at(offset):
         centers=((0,0),tuple(v['pump_yz']),(0,cam_z),tuple(v['idler_yz']),(y+offset,z))
-        return solve_path(centers,radii),centers
+        return solve_path([centers[i] for i in CONTACT_ORDER],
+                          [radii[i] for i in CONTACT_ORDER]),centers
     # Find a continuous feasible bracket; invalid seed layouts are not accepted.
     bracket=None
     previous=None
@@ -154,7 +159,7 @@ def wheel_kinematics(path,spec):
     r_crank=spec['crank_teeth']*spec['pitch']/TAU
     for i,segment in enumerate(path.segments):
         if isinstance(segment,Arc):
-            j=i//2
+            j=CONTACT_ORDER[i//2]
             count=counts[j]
             if count is not None:
                 period=TAU/count

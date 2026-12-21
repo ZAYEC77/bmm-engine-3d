@@ -701,7 +701,8 @@ def block(galleries=True):
         seat=cyl(radius,8.5,(-185.75,y,z),'x').edges('<X').fillet(1)
         sign=1 if y>0 else -1
         bridge=box(12,12,26,(-182,sign*49,z)).edges('|X').fillet(2)
-        b=b.union(bridge).union(seat)
+        if index==1: b=b.union(bridge)
+        b=b.union(seat)
         if index==4:
             b=b.cut(cyl(5.1,9,(-186.5,y,z),'x'))
     b=timing_registers(b.union(filter_land()))
@@ -1595,6 +1596,9 @@ def timing_roller(radius):
     bore=TD['roller_bore_radius']
     q=cyl(r,width,axis='x').cut(cyl(bore+1.5+.05,width+2,axis='x'))
     q=pulley_face_recess(q,width,bore+2,r*.79,2.0)
+    # Concentric crimp and dust shield grooves, outside the inner sleeve.
+    for radius in (11.6,r*.79-1.6):
+        q=q.cut(oil_ring(2*radius+1,2*radius-1,1,(-width/2+2,0,0),'x'))
     # Shallow rear bearing-seat relief, away from the belt-running rim.
     return pulley_face_recess(q.rotate((0,0,0),(0,1,0),180),width,bore+2,r*.70,1.0).rotate((0,0,0),(0,1,0),180)
 
@@ -1686,9 +1690,12 @@ def timing_fastener(tensioner):
         for dz in (-12,12):
             disk=disk.cut(cyl(1.7,6,(-w-4,1.4,dz),'x'))
         disk=disk.cut(cq.Workplane('YZ').polygon(6,6.93).extrude(6).translate((-w-7,14,0)))
-        q=q.union(disk)
-        nut=cq.Workplane('YZ').polygon(6,18).extrude(7).translate((-w-13,0,0))
-        q=q.union(nut).union(cyl(5,3,(-w-14,0,0),'x').edges('<X').chamfer(.5))
+        pointer=cq.Workplane('YZ').polyline([(10,9),(10,14),(25,10)]).close().extrude(1.5)
+        q=q.union(disk.union(pointer.translate((-w-5,0,0))))
+        for u in range(3):
+            q=q.cut(box(1,.65,3,(-w-6,-4+u*2,16)))
+        nut=cq.Workplane('YZ').polygon(6,18).extrude(5).translate((-w-11,0,0))
+        q=q.union(nut).union(cyl(5,3,(-w-11.2,0,0),'x').edges('<X').chamfer(.5))
     else:
         head=cyl(9,7,(-w-5.5,0,0),'x').edges('<X').fillet(.8)
         tool=cq.Workplane('YZ').polygon(6,9.24).extrude(6).translate((-w-10,0,0))
@@ -1707,14 +1714,18 @@ def timing_pump_body():
         y,z=18*math.cos(math.radians(angle)),18*math.sin(math.radians(angle))
         q=q.union(cyl(4.8,seat-face,(.5*(seat+face),y,z),'x'))
         q=q.cut(cyl(2.1,seat-face+2,(.5*(seat+face),y,z),'x'))
-        q=q.cut(cyl(4.1,4,(19,y,z),'x'))
-    return q
+        q=q.cut(cyl(4.1,4,(seat-4,y,z),'x'))
+    # Scallops between the three mounting ears and machined seal land.
+    for a in (60,180,300):
+        scallop=cyl(14,seat-face+2,((seat+face)/2,31,0),'x')
+        q=q.cut(scallop.rotate((0,0,0),(1,0,0),a))
+    return q.cut(oil_ring(30,26,.8,(face,0,0),'x'))
 
 # Molded timing guards and service parts. Estimated external dimensions (mm).
 # Cover geometry is in engine coordinates, x increasing toward the block.
 GUARD_SEAMS=(96,236)
 CLIPS=((93,96),(-72,96),(83,236),(-90,236))
-GUARD_SCREWS=((0,114),(48,176),(15,254),(-22,251))
+GUARD_SCREWS=((0,151),(48,176),(15,254),(-22,251))
 GUARD_FRONT=-248
 
 def timing_outline(x, depth, inset=0):
@@ -1743,7 +1754,7 @@ def timing_shell():
     q=q.cut(box(53,78,30,(-217,0,-46)).edges('|X').fillet(6))
     q=q.cut(cyl(21,9,(-247,0,0),'x'))
     q=q.union(oil_ring(52,42,3,(-249,0,0),'x'))
-    q=q.cut(support_passage())
+    q=q.cut(support_passage()).cut(cyl(13,3,(-245,0,CAM_Z),'x'))
     # Recessed circular cam inspection panel and raised molding rim.
     ring=oil_ring(128,119,3.5,(-249,0,CAM_Z),'x').edges('<X').fillet(1)
     q=q.union(ring).union(cyl(42,3,(-249,0,CAM_Z),'x').edges('<X').fillet(2))
@@ -1816,12 +1827,12 @@ def timing_bolt(r,length):
 def cam_driver():
     # Central spigot registers against the shaft end. Three lands
     # support the face screws and expose the annular gear relief.
-    q=oil_ring(32,10.6,8.5,(-227.25,0,0),'x')
+    q=oil_ring(32,10.6,14,(-230,0,0),'x')
     for y,z in cam_fixings():
-        arm=box(5,23,14,(-229,17,0)).edges('|X').fillet(6)
+        arm=box(5,23,14,(-234.5,17,0)).edges('|X').fillet(6)
         q=q.union(arm.rotate((0,0,0),(1,0,0),math.degrees(math.atan2(z,y))))
-        q=q.cut(cyl(3.2,7,(-229,y,z),'x'))
-    return q.cut(cyl(5.3,11,(-227,0,0),'x'))
+        q=q.cut(cyl(3.2,7,(-234.5,y,z),'x'))
+    return q.cut(cyl(5.3,16,(-230,0,0),'x'))
 
 def cam_fixings():
     r=TD['cam_bore_radius']+7
@@ -1830,11 +1841,15 @@ def cam_fixings():
 @cached_shape
 def hall_rotor():
     q=oil_ring(89,32.2,1.8,(-198.6,0,0),'x')
-    for a,arc in ((0,12),(90,12),(180,12),(270,23)):
-        tooth=cq.Workplane('XY').polyline([(-199.5,43),(-199.5,52),(-197.7,52),(-197.7,43)]).close()
-        q=q.union(tooth.revolve(arc,(0,0),(1,0)).rotate((0,0,0),(1,0,0),a))
+    # VW SSP 209, fig. 209_54: seven pickup teeth. Angular offsets
+    # estimated for illustration, not an engine management timing map.
+    for a in (0,90,180,270):
         slot=box(4,12,18,(-198.6,32,0)).edges('|X').fillet(5)
         q=q.cut(slot.rotate((0,0,0),(1,0,0),a+45))
+    for a in (0,90,108,180,207,270,306):
+        arc=9
+        tooth=cq.Workplane('XY').polyline([(-199.5,43),(-199.5,52),(-197.7,52),(-197.7,43)]).close()
+        q=q.union(tooth.revolve(arc,(0,0),(1,0)).rotate((0,0,0),(1,0,0),a))
     return q
 
 @cached_shape
@@ -1849,14 +1864,21 @@ def pump_rotor():
         q=q.union(vane.rotate((0,0,0),(1,0,0),i*360/7))
     return q
 
+@cached_shape
+def pump_bearing():
+    race=oil_ring(16,9.8,29,(-205.5,0,0),'x')
+    for x in (-220,-191):
+        race=race.cut(oil_ring(14.6,11.4,2,(x,0,0),'x'))
+    return race
+
 def guard_shapes():
     return dict(timing_upper=guard_piece(2),timing_middle=guard_piece(1),
                 timing_lower=guard_piece(0),timing_back=rear_guard(),
                 guard_clip=guard_clip(),guard_screw=timing_bolt(2.5,56),
                 guard_grommet=guard_grommet(),timing_support=timing_support(),
                 support_bolt=timing_bolt(4,80),
-                water_bearing=oil_ring(16,9.8,29,(-205.5,0,0),'x'),
-                water_seal=oil_ring(16,9.8,1,(-190.5,0,0),'x'),
+                water_bearing=pump_bearing(),
+                water_seal=oil_ring(16,9.8,1,(-190.5,0,0),'x').edges('>X').chamfer(.25),
                 pump_o_ring=oil_ring(31.8,29.8,1,(-189.5,0,0),'x'),
                 water_bolt=timing_bolt(2,11))
 
@@ -1886,10 +1908,10 @@ def timing_service_motion():
     # screws orbit the cam axis together with the slotted driver.
     motion=wheel_kinematics(timing_layout()[0],TD)
     phase,ratio=motion['timing_cam_sprocket']
-    for k,x in [('cam_driver',0),('cam_center',-231.5),('hall_rotor',0)]:
+    for k,x in [('cam_driver',0),('cam_center',-237),('hall_rotor',0)]:
         yield k,k,(x,0,CAM_Z),phase,ratio
     for i,(y,z) in enumerate(cam_fixings(),1):
-        yield 'cam_screw',f'cam_screw_{i}',(-231.5,y,CAM_Z+z),phase,ratio
+        yield 'cam_screw',f'cam_screw_{i}',(-237,y,CAM_Z+z),phase,ratio
     yield 'crank_center','crank_center',(AM['damper_x']-AM['damper_width']/2,0,0),0,-1
     yield 'pump_rotor','pump_rotor',(0,*TIMING_SEATS[1]),*motion['timing_water_pump']
 

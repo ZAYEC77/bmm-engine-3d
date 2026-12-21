@@ -22,6 +22,6 @@ assert data['gas_flow']['edges'] and any(e['physical'] for e in data['gas_flow']
 assert any(not e['physical'] for e in data['gas_flow']['edges'])
 assert data['oil_flow']['edges'] and any(e['physical'] for e in data['oil_flow']['edges'])
 assert any(not e['physical'] for e in data['oil_flow']['edges'])
-assert data['timing_path']['teeth']==104
-assert abs(data['timing_path']['length']-104*data['timing_path']['pitch'])<.01
+assert data['timing_path']['teeth']==120 and data['timing_path']['width']==30
+assert abs(data['timing_path']['length']-120*data['timing_path']['pitch'])<.01
 print("STEP, GLB and geometry payload smoke checks passed")

@@ -2888,7 +2888,7 @@
       "scope": "core",
       "name": "Timing tensioner",
       "quantity": 1,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "timing_tensioner",
         "timing_tensioner_inner_sleeve"
@@ -2900,7 +2900,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Estimated stationary inner sleeve and rotating outer roller; rolling elements, seals and OEM bearing dimensions not represented. Eccentric adjustment and pointer not represented.",
+      "mapping_note": "Ролик із канавками захисного щитка, нерухомою втулкою та ексцентриком із покажчиком у складі кріплення.",
       "parent_id": "group.timing",
       "part_kind": "service_assembly",
       "applicability": {
@@ -2914,7 +2914,7 @@
       "scope": "core",
       "name": "Timing idler",
       "quantity": 1,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "timing_idler",
         "timing_idler_inner_sleeve"
@@ -2926,7 +2926,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Estimated stationary inner sleeve and rotating outer roller; rolling elements, seals and OEM bearing dimensions not represented.",
+      "mapping_note": "Обвідний ролик зі ступінчастою посадкою, канавками щитка та внутрішньою втулкою.",
       "parent_id": "group.timing",
       "part_kind": "component",
       "applicability": {
@@ -2958,7 +2958,7 @@
       "scope": "core",
       "name": "Timing belt",
       "quantity": 1,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "timing_belt"
       ],
@@ -2979,7 +2979,7 @@
           "claim": "oem_cross_reference"
         }
       ],
-      "mapping_note": "Model: 104 teeth, 25 mm width, 990.6 mm nominal pitch length. BMM-listed aftermarket belt: 120 teeth, 30 mm width, 1143 mm nominal pitch length. Do not change solver parameters without full geometry/kinematics validation.",
+      "mapping_note": "120 зубців, ширина 30 мм, крок 9,525 мм, довжина 1143 мм. Розташування роликів та профіль зубців оцінкові.",
       "reference_dimensions": {
         "teeth": 120,
         "width_mm": 30,
@@ -3112,9 +3112,9 @@
       "name": "Timing tensioner stud and nut",
       "quantity": null,
       "quantity_note": "1 set",
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": ["timing_tensioner_stud"],
-      "mapping_note": "Stationary stud, eccentric disk and nut shown as one estimated set. Adjustment travel is not animated.",
+      "mapping_note": "Шпилька, гайка, ексцентрик із покажчиком та мітками. Положення фіксоване.",
       "parent_id": "group.timing",
       "part_kind": "component_family",
       "applicability": {
@@ -3272,9 +3272,9 @@
       "scope": "core",
       "name": "Water pump body",
       "quantity": 1,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": ["timing_pump_body"],
-      "mapping_note": "Estimated mounting flange with separate shaft, bearing, seal and impeller. Internal coolant circuit omitted.",
+      "mapping_note": "Корпус помпи з трьома вушками, посадкою під підшипник і проточкою. Без внутрішньої гідравліки.",
       "evidence": [
         {
           "source_id": "bmm_timing_service",
@@ -3347,7 +3347,7 @@
       "name": "Water pump bearing and seal",
       "quantity": null,
       "quantity_note": "1 set",
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "water_bearing",
         "water_seal"
@@ -3358,7 +3358,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "mapping_note": "Втулка підшипника та торцеве ущільнення. Тіла кочення не деталізовані. Геометрія оцінкова."
+      "mapping_note": "Оцінкова геометрія підшипникового картриджа з торцевими проточками та ущільненням, без окремих тіл кочення."
     },
     {
       "id": "timing.020",
@@ -3447,7 +3447,7 @@
       "scope": "core",
       "name": "Hall sensor G40 trigger rotor",
       "quantity": 1,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "hall_rotor"
       ],
@@ -3458,7 +3458,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Задавальний диск G40 у складі вузла маточини. Кути секторів умовні. Геометрія оцінкова.",
+      "mapping_note": "Сім виступів за аналогією з VW SSP 209, рис. 209_54. Кутові положення оцінкові.",
       "parent_id": "assembly.cam_hub",
       "part_kind": "integrated_component",
       "applicability": {
