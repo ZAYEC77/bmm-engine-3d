@@ -277,7 +277,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Schematic casting with estimated deck reliefs, rounded barrel/web ribs and connecting gussets; no measured casting profile."
+      "mapping_note": "Estimated jacket walls, skirt pockets, rib junctions and mounting pads for the belt tensioner and water pump. No measured casting profile."
     },
     {
       "id": "block.002",
@@ -1031,6 +1031,7 @@
       "group": "head",
       "scope": "core",
       "name": "Cylinder head casting",
+      "mapping_note": "Estimated timing-end ear supports the stationary guide roller bolt.",
       "quantity": 1,
       "status": "represented",
       "mesh_keys": [
@@ -2954,8 +2955,9 @@
       "name": "Timing tensioner stud and nut",
       "quantity": null,
       "quantity_note": "1 set",
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": ["timing_tensioner_stud"],
+      "mapping_note": "Stationary stud, eccentric disk and nut shown as one estimated set. Adjustment travel is not animated.",
       "parent_id": "group.timing",
       "part_kind": "component_family",
       "applicability": {
@@ -2969,8 +2971,9 @@
       "scope": "core",
       "name": "Timing idler fastener",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": ["timing_idler_bolt"],
+      "mapping_note": "Estimated socket fastener and shoulder anchored to a cast ear on the head.",
       "parent_id": "group.timing",
       "part_kind": "component",
       "applicability": {
@@ -3096,8 +3099,9 @@
       "scope": "core",
       "name": "Water pump body",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": ["timing_pump_body"],
+      "mapping_note": "Estimated mounting flange and fixed bearing envelope behind the toothed hub. Impeller and internal coolant circuit omitted.",
       "evidence": [
         {
           "source_id": "bmm_timing_service",
@@ -3712,7 +3716,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Schematic tensioner shoe; separate spring absent. Spring is integral to service assembly.",
+      "mapping_note": "Stationary guide with estimated socket, offset arm and lower skirt attachment. Internal spring not shown.",
       "oem_references": [
         {
           "number": "038115130",

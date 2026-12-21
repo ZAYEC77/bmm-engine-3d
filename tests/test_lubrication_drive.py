@@ -58,3 +58,11 @@ def test_oil_chain_tensioner_clearance():
     assert len(shoe.solids().vals())==1
     assert overlap(chain,shoe)<=.001
     assert chain.val().distance(shoe.val())==pytest.approx(LM['oil_drive_shoe_clearance'],abs=1e-5)
+
+
+def test_chain_guide_bracket_contacts_lower_skirt():
+    from models.build import block
+    shoe=oil_drive_chain_tensioner()
+    skirt=block()
+    assert overlap(shoe,skirt)<=.001
+    assert shoe.val().distance(skirt.val())==pytest.approx(0,abs=1e-6)

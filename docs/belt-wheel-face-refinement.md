@@ -9,3 +9,11 @@ Three independent stationary annular sleeves occupy the previously solid roller 
 
 ## Inner sleeve machining detail
 Front inner and outer lead-in chamfers (estimated 0.35 mm) added by revolving a closed annular section. The stationary sleeve stays within its previous envelope; no new components or change to belt alignment. Separate seals and rolling elements remain pending.
+
+## Timing-side mounts
+
+The BMM overview above identifies the eccentric tensioner (9), coolant pump (19) and guide roller (21). These estimated interfaces use the solved belt positions. Both rollers have stationary shoulders fitted between the inner sleeves and casting seats at X = −190 mm. The guide bolt has a recessed socket. The tensioner uses one combined stud, nut and offset adjustment disk with two pin holes and a hex recess. The fixed water-pump flange carries a simplified journal inside the rotating hub. No impeller, seal internals or active eccentric adjustment is modeled.
+
+The oil chain guide now includes a fixed stepped arm and socket on the existing shoe. The rear foot lands at X = −199 mm below the crank opening. Its arm remains behind the chain. All dimensions and attachment details are estimates. The tooth profile, drive ratios, bearing sleeves, chain path and belt path are unchanged.
+
+The accessory tensioner arm includes an estimated fixed shoulder, washer and recessed hex drive clamping the stationary sleeve. Its pivot and spring remain schematic.

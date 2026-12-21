@@ -49,6 +49,10 @@ def test_accessory_tensioner_mount_and_clearance():
     roller=placed(accessory_unit_moving_shapes()['accessory_tensioner_roller'],loc)
     assert overlap(arm,bracket)<=.001
     assert arm.val().distance(bracket.val())==pytest.approx(0,abs=1e-6)
+    sleeve=placed(accessory_unit_moving_shapes()['accessory_tensioner_inner_sleeve'],loc)
+    assert overlap(arm,sleeve)<=.001
+    assert arm.val().distance(sleeve.val())==pytest.approx(0,abs=1e-6)
+    assert arm.val().distance(roller.val())>.2
     assert overlap(arm,roller)<=.001
     assert overlap(belt,roller)<=.001
     assert belt.val().distance(roller.val())==pytest.approx(.15,abs=1e-5)
@@ -56,7 +60,7 @@ def test_accessory_tensioner_mount_and_clearance():
 def test_accessory_belt_pulley_clearance_and_bom():
     fixed,templates,shaft=prepare()
     parts=moving(templates,shaft,0)
-    assert len(fixed)+len(parts)==279
+    assert len(fixed)+len(parts)==282
     belt=fixed['accessory_belt']
     for name in ['accessory_crank_damper_ring','alternator_pulley','ac_compressor_pulley']:
         q=parts[name]

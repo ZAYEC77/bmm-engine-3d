@@ -145,11 +145,11 @@ function catalogIllustration(id) {
  }
  case 'block.026':case 'head.008':case 'head.020':
  case 'pd.012':case 'pd.013':case 'pd.015':case 'pd.024':case 'pd.032':case 'pd.033':
- case 'timing.008':case 'timing.009':case 'timing.010':case 'timing.011':case 'timing.016':
+ case 'timing.008':case 'timing.009':case 'timing.016':
  case 'timing.021':case 'timing.022':case 'timing.025':case 'oil.020':case 'oil.021':
  case 'oil.034':case 'oil.042':case 'air_exhaust.015':case 'cooling.011':
  case 'accessory.019':case 'accessory.020':
-  bolt(1.7+index%4*.45,index===33?.29:.38,['timing.010','air_exhaust.015','pd.013'].includes(id));break;
+  bolt(1.7+index%4*.45,index===33?.29:.38,['air_exhaust.015','pd.013'].includes(id));break;
  case 'block.027':sleeve(1,.12,0);sleeve(1,.4,.21,steel,.92);break;
  case 'block.028':case 'block.033':case 'pd.017':case 'oil.041':bolt(.66,.51);coil(.72,.064,.01,0,1,brass);break;
  case 'block.029':case 'block.030':case 'oil.033':case 'head.016':case 'head.029':
@@ -245,10 +245,6 @@ function catalogIllustration(id) {
    for(const x of [-1.85,1.85])sleeve(.22,.12,0,steel,.1,x,sign*1.92);
   }
   break;
- case 'timing.017':
-  sleeve(1.15,1.33,0,alloy,.43);sleeve(1.57,.24,.27,steel,.36);
-  repeat(3,1.62,(x,y)=>sleeve(.34,.28,.27,alloy,.16,x,y));
-  sleeve(.39,2.15,0,steel);seal(.52);break;
  case 'timing.018':rotor(8,1.55,dark);sleeve(1.5,.13,-.21,dark,.2);break;
  case 'timing.019':case 'accessory.014':case 'air_exhaust.012':
   bearing();if(family!=='accessory')sleeve(.81,.09,.33,rubber,.52);break;

@@ -141,6 +141,16 @@ def block(galleries=True):
     skirt=box(c['rail_length'],c['skirt_outer_width'],skirt_h,(0,0,(skirt_top+c['rail_bottom'])/2))
     skirt=skirt.cut(box(c['rail_length']-2*c['skirt_end_thickness'],c['skirt_inner_width'],skirt_h+2,(0,0,(skirt_top+c['rail_bottom'])/2)))
     # Wide end apertures are schematic clearance envelopes, not measured seal housings.
+    # Shallow cast pockets leave cross ribs and continuous rails. The oil
+    # filter foot, accessory bracket and turbo support keep full seating faces.
+    for side,stations in ((1,XS),(-1,(-88,0,140))):
+        for x in stations:
+            for z in (-44,26):
+                if side<0 and x==140 and z>0: continue
+                pocket=box(68,4,59,(x,side*94,z)).edges('|Y').fillet(9)
+                pad=cyl(12,6,(x,side*94,z),'y')
+                skirt=skirt.cut(pocket.cut(pad))
+                skirt=skirt.cut(cyl(5,3,(x,side*94.5,z),'y'))
     skirt=skirt.cut(cyl(c['crank_end_aperture_radius'],c['rail_length']+2,axis='x'))
     # Bridges above the crank envelope connect barrels to the skirt.
     for side in [-1,1]:
@@ -192,6 +202,23 @@ def block(galleries=True):
     corner_height=deck-6
     envelope=box(length,width,corner_height,(0,0,D-deck/2))
     b=b.cut(envelope.cut(envelope.edges('|Z').fillet(3)))
+    # A continuous outer jacket joins the visible cylinder barrels. Keep
+    # the exposed horizontal lips, deck lands and gallery network.
+    for side in (-1,1):
+        height=D-deck-bottom
+        jacket=box(344,8,height+2,(0,side*46,bottom+height/2))
+        b=b.union(jacket.edges('|Z').fillet(3))
+    # Estimated cast bosses on the timing face, backed by the first web.
+    # Use the solved belt centers, including the tensioner travel correction.
+    centers=TIMING_SEATS
+    for index,radius in ((1,22),(4,16)):
+        y,z=centers[index]
+        seat=cyl(radius,8.5,(-185.75,y,z),'x').edges('<X').fillet(1)
+        sign=1 if y>0 else -1
+        bridge=box(12,12,26,(-182,sign*49,z)).edges('|X').fillet(2)
+        b=b.union(bridge).union(seat)
+        if index==4:
+            b=b.cut(cyl(5.1,9,(-186.5,y,z),'x'))
     # Finish bores after adding every reinforcement.
     for x in XS:
         b=b.cut(cyl(S['bore']/2,D-bottom+20,(x,0,(D+bottom)/2)))
@@ -468,6 +495,12 @@ def cylinder_head(galleries=True,exhaust=True,intake=True):
                 center,(center[0],center[1]+1,center[2]),90)
             q=q.cut(cq.Workplane('XY').newObject([v.mirror('XZ',(0,0,0))
                                                  for v in tool.vals()]))
+    # The guide roller projects beyond the head wall. Its cast ear
+    # overlaps the end web and accepts the stationary fastener pilot.
+    y,z=TIMING_SEATS[3]
+    face=-length/2
+    ear=cyl(15,17,(face+8.5,y,z),'x').edges('%Circle').fillet(1)
+    q=q.union(ear).cut(cyl(5.1,10,(face+4,y,z),'x'))
     # Cam tunnel: schematic clearance, not OEM bearing geometry.
     q=q.cut(cyl(17,length+2,(0,HM['cam_axis_y'],HEAD_Z+HM['cam_axis_height']),'x'))
     if galleries:
@@ -816,6 +849,9 @@ def timing_sprocket(teeth,bore):
 def timing_layout():
     return layout(TD,CAM_Z)
 
+# Castings depend on solved coordinates, independent of moving belt topology.
+TIMING_SEATS=tuple(timing_layout()[1])
+
 @cached_shape
 def roller_inner_sleeve(bore, width, wall):
     """Estimated stationary bearing inner sleeve, not rolling elements."""
@@ -908,6 +944,45 @@ def timing_belt(deg=0,*,backing_only=False):
         raise ValueError(f'invalid timing belt solid at {deg} degrees')
     return q
 
+@cached_shape
+def timing_fastener(tensioner):
+    """One estimated stationary fastening set per roller, local X axis."""
+    w=TD['sprocket_face_width']/2
+    seat=-HM['head_length']/2-TD['belt_x']
+    # Turned pilot, shoulder, rear spacer, and front washer seat against
+    # the sleeve only. The outer race has independent angular motion.
+    q=cyl(TD['roller_bore_radius']-.05,2*w,axis='x')
+    q=q.union(cyl(9.4,seat-w,((w+seat)/2,0,0),'x'))
+    q=q.union(cyl(5,6,(seat+3,0,0),'x'))
+    q=q.union(cyl(9.4,2,(-w-1,0,0),'x'))
+    if tensioner:
+        disk=cyl(18,4,(-w-4,1.4,0),'x').edges('%Circle').fillet(.6)
+        for dz in (-12,12):
+            disk=disk.cut(cyl(1.7,6,(-w-4,1.4,dz),'x'))
+        disk=disk.cut(cq.Workplane('YZ').polygon(6,6.93).extrude(6).translate((-w-7,14,0)))
+        q=q.union(disk)
+        nut=cq.Workplane('YZ').polygon(6,18).extrude(7).translate((-w-13,0,0))
+        q=q.union(nut).union(cyl(5,3,(-w-14,0,0),'x').edges('<X').chamfer(.5))
+    else:
+        head=cyl(9,7,(-w-5.5,0,0),'x').edges('<X').fillet(.8)
+        tool=cq.Workplane('YZ').polygon(6,9.24).extrude(6).translate((-w-10,0,0))
+        q=q.union(head).cut(tool)
+    return q
+
+@cached_shape
+def timing_pump_body():
+    """Estimated fixed flange and bearing support behind the toothed hub."""
+    w=TD['sprocket_face_width']/2
+    face=w+TD['pump_hub_length']+.3
+    seat=-HM['head_length']/2-TD['belt_x']
+    q=cyl(20,seat-face,((face+seat)/2,0,0),'x').edges('<X').fillet(.6)
+    q=q.union(cyl(TD['pump_bore_radius']-.05,w+face+1,((face+1-w)/2,0,0),'x'))
+    for angle in (0,120,240):
+        y,z=18*math.cos(math.radians(angle)),18*math.sin(math.radians(angle))
+        q=q.union(cyl(4.8,seat-face,(.5*(seat+face),y,z),'x'))
+        q=q.cut(cyl(2.1,seat-face+2,(.5*(seat+face),y,z),'x'))
+    return q
+
 def timing_shapes():
     return {'timing_crank_sprocket':timing_sprocket(TD['crank_teeth'],TD['crank_bore_radius']),
             'timing_cam_sprocket':timing_sprocket(TD['cam_teeth'],TD['cam_bore_radius']),
@@ -915,6 +990,9 @@ def timing_shapes():
             'timing_idler':timing_roller(TD['idler_radius']),
             'timing_tensioner_inner_sleeve':roller_inner_sleeve(TD['roller_bore_radius'],TD['sprocket_face_width'],1.5),
             'timing_idler_inner_sleeve':roller_inner_sleeve(TD['roller_bore_radius'],TD['sprocket_face_width'],1.5),
+            'timing_tensioner_stud':timing_fastener(True),
+            'timing_idler_bolt':timing_fastener(False),
+            'timing_pump_body':timing_pump_body(),
             'timing_water_pump':timing_pump(),
             'timing_belt':timing_belt()}
 
@@ -926,7 +1004,8 @@ def timing_poses(deg):
                 ('timing_tensioner',4),('timing_idler',3),('timing_water_pump',1)]:
         phase,ratio=motion[k]
         yield k,k,(x,*centers[i]),phase+ratio*deg
-    for name,i in [('timing_tensioner_inner_sleeve',4),('timing_idler_inner_sleeve',3)]:
+    for name,i in [('timing_tensioner_inner_sleeve',4),('timing_idler_inner_sleeve',3),
+                   ('timing_tensioner_stud',4),('timing_idler_bolt',3),('timing_pump_body',1)]:
         yield name,name,(x,*centers[i]),0
     yield 'timing_belt','timing_belt',(x,0,0),0
 
@@ -1175,12 +1254,19 @@ def oil_drive_chain():
 def oil_drive_chain_tensioner():
     _,centers=oil_drive_layout()
     r=LM['oil_drive_shoe_pitch_radius']-LM['oil_drive_thickness']/2-LM['oil_drive_shoe_clearance']
-    # Fixed circular guide shoe envelope with integral through-bore;
-    # bracket/spring and actual mounting remain outside this schematic.
+    # Fixed shoe with estimated end plate and support on the lower skirt.
     x=LM['oil_drive_x']
     y,z=centers[2]
     w=LM['oil_drive_width']
-    return cyl(r,w+2,(x,y,z),'x').cut(cyl(3,w+4,(x,y,z),'x'))
+    q=cyl(r,w+2,(x,y,z),'x')
+    # Keep the guide surface and chain clearance intact. The dogleg sits
+    # behind the chain and reaches the solid land below the crank opening.
+    foot=-S['cast_block_model']['rail_length']/2
+    q=q.union(cyl(6,8,(x+7,y,z),'x'))
+    q=q.union(box(7,12,34,(x+10,y,-79)).edges('|X').fillet(5))
+    q=q.union(cyl(6,foot-x-10,((x+10+foot)/2,y,-91),'x'))
+    q=q.union(cyl(5,3,(x-w/2-2,y,z),'x'))
+    return q.cut(cq.Workplane('YZ').polygon(6,5).extrude(6).translate((x-w/2-3.5,y,z)))
 
 def oil_drive_phases():
     path,_=oil_drive_layout()
@@ -2496,6 +2582,13 @@ def accessory_tensioner_arm():
     lo=AM['damper_x']-AM['tensioner_width']/2
     hi=-145
     q=cyl(AM['tensioner_axle_radius'],hi-lo,((lo+hi)/2,y,z),'x')
+    # Clamp only the stationary sleeve between shoulder and washer.
+    back=lo+AM['tensioner_width']
+    q=q.union(cyl(7.35,5,(back+2.5,y,z),'x'))
+    q=q.union(cyl(7.35,2,(lo-1,y,z),'x'))
+    head=cyl(8.5,7,(lo-5.5,y,z),'x').edges('<X').fillet(.8)
+    socket=cq.Workplane('YZ').polygon(6,9.24).extrude(6).translate((lo-10,y,z))
+    q=q.union(head).cut(socket)
     # Estimated rounded longitudinal edges of the support arm; retain
     # the original flat bracket seating core and axle support envelope.
     arm=box(12,10,z-74,(-150,y,(z+74)/2)).edges('|Z').fillet(1.5)
@@ -2983,6 +3076,7 @@ def build():
     colors.update(valve_cover='#39434b',oil_filler_cap='#34383c',crankcase_breather_hose='#40464c')
     colors.update(tandem_pump_housing='#9ca5ad',tandem_pump_drive='#8498a9',fuel_filter_housing='#8d969e',fuel_filter_lid='#78838b',fuel_filter_element='#c6a65e',fuel_filter_core='#697781',fuel_supply_line='#41474c',fuel_return_line='#364d62')
     colors.update(air_filter_box='#353d45',air_filter_lid='#424b54',air_filter_element='#c9ad74',air_filter_to_turbo_duct='#39434b')
+    colors.update(timing_idler_bolt='#687581',timing_tensioner_stud='#9f8f74',timing_pump_body='#84919b')
     colors.update(timing_tensioner_inner_sleeve='#c4cbd1',timing_idler_inner_sleeve='#c4cbd1',accessory_tensioner_inner_sleeve='#c4cbd1')
     colors.update(accessory_tensioner_arm='#87939b',accessory_tensioner_roller='#9aa5ae',accessory_belt='#303438')
     colors.update(accessory_mount_bracket='#87939b',alternator_housing='#a3adb5',alternator_rotor='#a78b61',alternator_pulley='#77848d',ac_compressor_housing='#a3adb5',ac_compressor_pulley='#77848d')
