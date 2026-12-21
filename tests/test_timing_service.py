@@ -49,3 +49,13 @@ def test_water_pump_bearing_fit():
         assert overlap(body, seat) <= .001
         assert seat.val().distance(body.val()) == pytest.approx(0, abs=1e-6)
         assert seat.val().distance(shaft.val()) >= .05
+
+
+def test_rear_guard_grommet_clearance():
+    from models.build import valve_cover
+    guards = guard_shapes()
+    grommet = next(placed(guards[k], loc) for k, _, loc in guard_poses()
+                   if k == 'guard_grommet')
+    assert grommet.val().distance(valve_cover().val()) >= .25
+    assert overlap(grommet, guards['timing_back']) <= .001
+    assert grommet.val().distance(guards['timing_back'].val()) < 1e-6

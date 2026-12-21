@@ -597,8 +597,9 @@ PUMP_BOLTS = tuple((18*math.cos(a),18*math.sin(a))
 def timing_registers(b):
     y,z=TIMING_SEATS[1]
     face=-HM['head_length']/2
-    boss=cyl(23.5,21,(face+10.5,y,z),'x').edges('<X').fillet(1)
-    b=b.union(boss).cut(cyl(14.5,16,(face+7,y,z),'x'))
+    # End the pad before the rounded flank of the first vertical rib.
+    boss=cyl(23.5,16.5,(face+8.25,y,z),'x').edges('<X').fillet(1)
+    b=b.union(boss).cut(cyl(14.5,13,(face+5.5,y,z),'x'))
     b=b.cut(oil_ring(32,29.6,2,(face,y,z),'x'))
     for dy,dz in PUMP_BOLTS:
         b=b.cut(cyl(2.1,12,(face+5,y+dy,z+dz),'x'))
@@ -1786,8 +1787,9 @@ def rear_guard():
 @cached_shape
 def guard_grommet():
     q=oil_ring(14,7,2,(0,0,0),'x')
-    for x in (-1.7,1.7):
-        q=q.union(oil_ring(19,7,1.4,(x,0,0),'x').edges('%Circle').fillet(.45))
+    # The head-facing lip fits the 1 mm gap behind the rear shield.
+    for x,width in ((-1.7,1.4),(1.35,.7)):
+        q=q.union(oil_ring(19,7,width,(x,0,0),'x').edges('%Circle').fillet(width*.32))
     return q
 
 @cached_shape
