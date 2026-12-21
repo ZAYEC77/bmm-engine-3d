@@ -3,6 +3,46 @@ import unittest
 from scripts.render_viewer import render
 
 class TestRenderViewer(unittest.TestCase):
+    def test_part_tree_translations_cover_current_catalog(self):
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        source = (root / 'viewer/template.html').read_text(encoding='utf-8')
+        catalog = json.loads((root / 'specs/bmm-parts.json').read_text(encoding='utf-8'))
+        titles, _ = json.JSONDecoder().raw_decode(source.split('const titles=', 1)[1])
+        self.assertEqual(set(titles), {p['id'] for p in catalog['nodes'] + catalog['parts']})
+        self.assertTrue(all(title.strip() for title in titles.values()))
+
+    def test_viewer_instance_state_preserves_hidden_parts_under_isolation(self):
+        import shutil
+        import subprocess
+        from pathlib import Path
+        node = shutil.which('node')
+        if not node:
+            self.skipTest('Node.js required')
+        source = (Path(__file__).resolve().parents[1] / 'viewer/template.html').read_text()
+        helper = source.split('// BEGIN instance state')[1].split('// END instance state')[0]
+        checks = """
+const assert=require('node:assert/strict');
+const pickableMeshes=[{visible:false,material:{opacity:.37}},{visible:true,material:{opacity:1}}];
+const catalogMeshes=new Map([['piston',pickableMeshes]]);
+const isolatedCatalogMeshes=new Set([pickableMeshes[0]]);
+function setAlpha(mesh,percent){mesh.material.opacity=1-percent/100}
+function updateActions(){}
+""" + helper + """
+const baseline=partState();
+assert.deepEqual(baseline,{'piston:0':[false,63],'piston:1':[true,0]});
+const preset=partState(true);
+assert.deepEqual(preset,{'piston:0':[true,63],'piston:1':[false,0]});
+assert.deepEqual(partState(),baseline);
+applyParts(preset);
+assert.deepEqual(partState(),preset);
+applyParts({'piston:0':[false,100],'piston:1':['yes',12]});
+assert.deepEqual(partState(),preset);
+applyParts(baseline);
+assert.deepEqual(partState(),baseline);
+"""
+        subprocess.run([node, '-e', checks], check=True)
+
     def test_viewer_embeds_three_without_network(self):
         from pathlib import Path
         root = Path(__file__).resolve().parents[1]

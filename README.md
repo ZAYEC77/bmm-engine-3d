@@ -27,6 +27,14 @@ Assembly overview: cranktrain, block, head and gasket, 12-lobe camshaft, eight v
 
 ## Roadmap
 
-v0.13.1 refines the BMM layout, mounting interfaces, sump and turbo assembly. The Viewer includes a searchable parts catalog with geometry highlighting. The proposed v0.14 exploded view awaits separate approval. See [AGENTS.md](AGENTS.md) for current priorities.
+v0.13.1 refines the BMM layout, mounting interfaces, sump and turbo assembly. The proposed v0.14 exploded view awaits separate approval. See [AGENTS.md](AGENTS.md) for current priorities.
 
 Parameter provenance is in `specs/bmm.json`.
+
+
+### Viewer controls
+
+- **Деталі** combines the assembly tree and catalog. Search by Ukrainian or English name, ID, OEM or supplier number. Select a group, part or individual instance to adjust transparency. Click the eye to switch visibility. Rows marked **3D окремо** open a separate illustration and have no geometry in the assembly.
+- Click the model to locate a part or right-click for actions. With a selection, **F** focuses, **I** isolates and **H** toggles visibility. **Esc** closes the menu, exits isolation or clears the selection.
+- **Симуляції** controls gas, oil and low-pressure fuel markers, turbo speed and EGR. Fuel markers illustrate feed and return between the filter and tandem pump. Flow markers are qualitative. Playback, crank angle and speed remain accessible below the model.
+- **Вигляд** controls lighting, background and fullscreen. Named views store the camera, appearance and visible parts locally in the browser.

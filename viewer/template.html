@@ -1,4 +1,76 @@
-<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BMM engine — v0.13.2-dev.2</title><style>body{margin:0;background:#161b22;color:#e6edf3;font:15px system-ui}header{padding:14px 20px;border-bottom:1px solid #444}h1{font-size:21px;margin:0 0 5px}small{color:#a7b0bd}#view{height:calc(100dvh - 165px);min-height:300px}canvas{display:block}footer{padding:12px 20px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}button,select{background:#30363d;color:white;border:1px solid #666;padding:7px;border-radius:5px}input{vertical-align:middle}#status{color:#b5c5d4}body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}header{flex:none} .workspace{display:flex;flex:1;min-height:0;position:relative}#view{height:auto;min-height:0;min-width:0;flex:1}#settingsDrawer{width:300px;flex:none;box-sizing:border-box;overflow:auto;border-left:1px solid #444;background:#1c2128;padding:12px}#settingsDrawer[hidden]{display:none}.drawer-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}details{border-bottom:1px solid #444;padding:10px 0}summary{cursor:pointer;font-weight:600}.settings-group{display:grid;gap:10px;padding:12px 0 4px}.settings-group label:has(select){display:grid;gap:5px}.settings-group select{width:100%}footer{flex:none;display:block;padding:8px 16px;border-top:1px solid #444}.playback,.statusbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.statusbar{margin-top:8px;font-size:12px;color:#a7b0bd;justify-content:space-between}button{cursor:pointer}@media(max-width:700px){#settingsDrawer{position:absolute;right:0;top:0;bottom:0;width:min(320px,90%);z-index:2;box-shadow:-8px 0 24px #0008}header{padding:8px 12px}h1{font-size:16px}.playback{gap:6px}footer{padding:8px}.playback input[type=range]{width:90px}}header{display:flex;align-items:center;justify-content:space-between;gap:12px}.header-info{min-width:0}.header-actions{display:flex;gap:8px;flex:none}.statusbar{justify-content:flex-start;gap:6px 16px;margin-top:4px}.playback{display:grid;grid-template-columns:76px minmax(160px,1fr) minmax(160px,1fr) minmax(180px,1.2fr);gap:12px;max-width:1100px;margin:auto}.playback label{min-width:0;align-items:center;display:grid;gap:8px;white-space:nowrap}.range-control{grid-template-columns:auto minmax(0,1fr) 5ch}.playback input[type=range]{width:100%;min-width:0;margin:0}.numeric{display:block;width:5ch;text-align:right;font-variant-numeric:tabular-nums;font-family:ui-monospace,monospace}.view-control{grid-template-columns:auto minmax(0,1fr)}.view-control select{min-width:0;width:100%;text-overflow:ellipsis}#play{width:100%;white-space:nowrap}#layoutNote:not([hidden]){display:block;margin-top:6px}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #58a6ff;outline-offset:2px}@media(max-width:850px){.playback{grid-template-columns:76px minmax(0,1fr) minmax(0,1fr)}.view-control{grid-column:2 / -1}}@media(max-width:540px){header{flex-wrap:wrap;gap:6px}.header-actions{width:100%;justify-content:flex-end}.playback{grid-template-columns:68px minmax(0,1fr);gap:6px 10px}.angle-control{grid-column:2}.speed-control,.view-control{grid-column:1 / -1}.statusbar{font-size:11px}.header-info>small{font-size:11px}}#catalogDrawer{width:340px;flex:none;box-sizing:border-box;overflow:auto;border-left:1px solid #444;background:#1c2128;padding:12px}#catalogDrawer[hidden]{display:none}.catalog-filters{display:grid;gap:8px;margin-bottom:12px}.catalog-filters input{min-width:0;background:#161b22;color:inherit;border:1px solid #666;border-radius:5px;padding:8px}.catalog-node{padding:5px 0;border:0}.catalog-node .catalog-node{margin-left:10px}.catalog-part{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:4px;padding:6px 8px;overflow-wrap:anywhere}.catalog-part:hover,.catalog-part[aria-pressed=true]{background:#303d50}.catalog-part small{display:block;font-size:11px}.catalog-detail{border-bottom:1px solid #444;padding:0 0 12px;margin-bottom:8px;overflow-wrap:anywhere}.catalog-detail a{color:#a7c9ed}.catalog-detail p{margin:6px 0}.catalog-detail[hidden]{display:none}@media(max-width:850px){#catalogDrawer{position:absolute;right:0;top:0;bottom:0;width:min(360px,94%);z-index:3;box-shadow:-8px 0 24px #0008}}.catalog-actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.catalog-actions button:disabled{opacity:.45;cursor:default}.opacity-control{display:grid;gap:4px;color:#a7b0bd;font-size:13px}.opacity-control[hidden]{display:none}.opacity-control span{display:flex;justify-content:space-between}.opacity-control output{font-variant-numeric:tabular-nums}.opacity-control input{width:100%;min-width:0;margin:0;accent-color:#58a6ff}</style><header><div class="header-info"><h1>2.0 TDI PD BMM · CAD v0.13.2-dev.2</h1><small>81 × 95,5 мм · 4 циліндри · реконструкція, не заводська CAD-модель · перед −Y / зад +Y · поршнева група та кріплення кришок підшипників</small><div class="statusbar"><span id="status">Завантаження 3D…</span><a style="color:#a7c9ed" href="downloads/collisions.json">Звіт колізій (JSON)</a></div></div><div class="header-actions"><button id="reset" title="Скинути ракурс камери">Камера</button><button id="settingsToggle" type="button" aria-controls="settingsDrawer" aria-expanded="true">Компоненти</button><button id="catalogToggle" type="button" aria-controls="catalogDrawer" aria-expanded="false">Каталог</button></div></header><main class="workspace"><div id="view" style="position:relative"><img id="preview" alt="Попередній вигляд двигуна BMM" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;background:#161b22" src="data:image/jpeg;base64,__PREVIEW__"></div><aside id="settingsDrawer" aria-label="Налаштування компонентів"><div class="drawer-header"><strong>Компоненти</strong><button id="settingsClose" type="button" aria-label="Закрити налаштування">×</button></div><details open><summary>Механіка двигуна</summary><div class="settings-group"><label>Блок <select id="block"><option value="hide">Прихований</option><option value="ghost">Прозорий</option><option value="solid" selected>Суцільний</option></select></label><label class="opacity-control" id="blockOpacityControl"><span>Прозорість <output id="blockOpacityValue" for="blockOpacity">82%</output></span><input id="blockOpacity" type="range" min="0" max="95" step="1" value="82" aria-label="Прозорість: Блок"></label><label><input type="checkbox" id="flywheel" checked> Двомасовий маховик і болти</label><label><input type="checkbox" id="oilJets" checked> Форсунки охолодження поршнів</label><label><input type="checkbox" id="bearings" checked> Корінні опори та болти</label><label><input type="checkbox" id="rodparts" checked> Втулки, вкладиші, кришки та болти шатунів</label><label><input type="checkbox" id="rings" checked> Поршневі та стопорні кільця</label></div></details><details open><summary>ГБЦ та ГРМ</summary><div class="settings-group"><label>ГБЦ <select id="head"><option value="solid" selected>Суцільна</option><option value="ghost">Прозора</option><option value="hide">Прихована</option></select></label><label class="opacity-control" id="headOpacityControl"><span>Прозорість <output id="headOpacityValue" for="headOpacity">78%</output></span><input id="headOpacity" type="range" min="0" max="95" step="1" value="78" aria-label="Прозорість: ГБЦ"></label><label>Клапанна кришка <select id="coverMode"><option value="solid" selected>Суцільна</option><option value="ghost">Прозора</option><option value="hide">Прихована</option></select></label><label class="opacity-control" id="coverModeOpacityControl"><span>Прозорість <output id="coverModeOpacityValue" for="coverModeOpacity">82%</output></span><input id="coverModeOpacity" type="range" min="0" max="95" step="1" value="82" aria-label="Прозорість: Клапанна кришка"></label><label><input type="checkbox" id="train" checked> Клапани та PD</label><label><input type="checkbox" id="timing" checked> ГРМ (рухомий ремінь)</label></div></details><details open><summary>Змащування</summary><div class="settings-group"><label><input type="checkbox" id="lubrication" checked> Змащування</label><label>Корпус масляного фільтра <select id="oilCanister"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label>Піддон <select id="sump"><option value="solid" selected>Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="sumpOpacityControl"><span>Прозорість <output id="sumpOpacityValue" for="sumpOpacity">76%</output></span><input id="sumpOpacity" type="range" min="0" max="95" step="1" value="76" aria-label="Прозорість: Піддон"></label><label><input type="checkbox" id="oilflow"> Потік мастила</label><small id="oilLegend" hidden>Блакитний — всмоктування; жовтий — подача; зелений — злив; пунктир — умовний маршрут (не CFD)</small></div></details><details open><summary>Впуск, випуск та наддув</summary><div class="settings-group"><label><input type="checkbox" id="exhaust" checked> Випуск / турбіна</label><label>Випускний колектор / турбінний корпус <select id="exhaustMode"><option value="solid" selected>Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="exhaustModeOpacityControl" hidden><span>Прозорість <output id="exhaustModeOpacityValue" for="exhaustModeOpacity">72%</output></span><input id="exhaustModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Випуск / турбіна"></label><label>Корпуси турбокомпресора <select id="turboMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="turboModeOpacityControl" hidden><span>Прозорість <output id="turboModeOpacityValue" for="turboModeOpacity">72%</output></span><input id="turboModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Корпуси турбокомпресора"></label><label>Турбіна (демо об/хв) <input id="turboSpeed" type="range" min="0" max="600" value="120"><span id="turboRpm">120</span></label><label><input type="checkbox" id="intake" checked> Впуск / EGR</label><label>Впускний колектор <select id="intakeMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label>Відкриття EGR (умовне, %) <input id="egrStroke" type="range" min="0" max="100" value="50" step="1"></label><label>Кут bypass EGR (демо, °) <input id="egrBypass" type="range" min="0" max="90" value="0" step="1"></label><label class="opacity-control" id="intakeModeOpacityControl" hidden><span>Прозорість <output id="intakeModeOpacityValue" for="intakeModeOpacity">72%</output></span><input id="intakeModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Впуск"></label><label>Клапан EGR <select id="egrValveMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="egrValveModeOpacityControl" hidden><span>Прозорість <output id="egrValveModeOpacityValue" for="egrValveModeOpacity">72%</output></span><input id="egrValveModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Клапан EGR"></label><label>Охолоджувач EGR <select id="egrCoolerMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="egrCoolerModeOpacityControl" hidden><span>Прозорість <output id="egrCoolerModeOpacityValue" for="egrCoolerModeOpacity">72%</output></span><input id="egrCoolerModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Охолоджувач EGR"></label><label><input type="checkbox" id="charge" checked> Інтеркулер / повітропроводи</label><button id="chargeCamera">Камера наддуву</button><label><input type="checkbox" id="gasflow"> Газові потоки</label><small id="gasLegend" hidden>Синій — впуск; помаранчевий — нагріте після компресора повітря; червоний — вихлоп; фіолетовий — EGR; жовтий — умовне згоряння. Потік у ГБЦ залежить від підйому клапанів; дрібні частинки в циліндрах — умовне наповнення та стиснення, не виміряна густина. Пунктир — умовний маршрут (не CFD).</small><label>Повітряний фільтр <select id="airboxMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="airboxModeOpacityControl" hidden><span>Прозорість <output id="airboxModeOpacityValue" for="airboxModeOpacity">82%</output></span><input id="airboxModeOpacity" type="range" min="0" max="95" step="1" value="82" aria-label="Прозорість: Повітряний фільтр"></label></div></details><details open><summary>Паливна система</summary><div class="settings-group"><label>Паливна система <select id="fuelMode"><option value="solid">Суцільна</option><option value="ghost">Прозора</option><option value="hide">Прихована</option></select></label><label class="opacity-control" id="fuelModeOpacityControl" hidden><span>Прозорість <output id="fuelModeOpacityValue" for="fuelModeOpacity">82%</output></span><input id="fuelModeOpacity" type="range" min="0" max="95" step="1" value="82" aria-label="Прозорість: Паливна система"></label></div></details><details open><summary>Навісне обладнання</summary><div class="settings-group"><label><input type="checkbox" id="accessories" checked> Навісне обладнання</label></div></details><small title="Передатне відношення 1:1 розрахункове; ланцюг показано суцільним контуром">Насос: ланцюговий привід (схема)</small></aside><aside id="catalogDrawer" hidden aria-label="Каталог деталей"><div class="drawer-header"><strong>Каталог деталей BMM</strong><button id="catalogClose" type="button" aria-label="Закрити каталог">×</button></div><div class="catalog-filters"><input id="catalogSearch" type="search" placeholder="Назва, ID, OEM…" aria-label="Пошук деталей"><select id="catalogFilter" aria-label="Статус геометрії"><option value="all">Усі деталі</option><option value="represented">Представлені</option><option value="partial">Часткові</option><option value="unmapped">Окремі ілюстрації</option></select><small id="catalogCount" aria-live="polite"></small></div><section id="catalogDetail" class="catalog-detail" hidden></section><div id="catalogTree"></div></aside></main><footer aria-label="Керування анімацією"><div class="playback"><button id="play">Пауза</button><label class="range-control angle-control"><span>Кут</span><input id="angle" type="range" min="0" max="720" step="1" value="0"><span id="deg" class="numeric">0°</span></label><label class="range-control speed-control"><span>Об/хв</span><input id="speed" type="range" min="1" max="120" value="30"><span id="speedValue" class="numeric">30</span></label><label class="view-control"><span>Ракурс</span><select id="layoutView"><option value="default">Перспектива</option><option value="engine">Двигун зблизька</option><option value="front">Перед автомобіля (−Y, інтеркулер)</option><option value="rear">Задня сторона (+Y, впуск / випуск)</option><option value="timing">Торець ГРМ (−X)</option><option value="gearbox">Торець КПП (+X)</option><option value="top">Зверху: сервісна схема S23-0220</option><option value="topRadiator">Зверху: протилежний ракурс</option></select></label></div><small id="layoutNote" hidden></small></footer>
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BMM engine — v0.13.2-dev.2</title><style>body{margin:0;background:#161b22;color:#e6edf3;font:15px system-ui}header{padding:14px 20px;border-bottom:1px solid #444}h1{font-size:21px;margin:0 0 5px}small{color:#a7b0bd}#view{height:calc(100dvh - 165px);min-height:300px}canvas{display:block}footer{padding:12px 20px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}button,select{background:#30363d;color:white;border:1px solid #666;padding:7px;border-radius:5px}input{vertical-align:middle}#status{color:#b5c5d4}body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}header{flex:none} .workspace{display:flex;flex:1;min-height:0;position:relative}#view{height:auto;min-height:0;min-width:0;flex:1}#settingsDrawer{width:300px;flex:none;box-sizing:border-box;overflow:auto;border-left:1px solid #444;background:#1c2128;padding:12px}#settingsDrawer[hidden]{display:none}.drawer-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}details{border-bottom:1px solid #444;padding:10px 0}summary{cursor:pointer;font-weight:600}.settings-group{display:grid;gap:10px;padding:12px 0 4px}.settings-group label:has(select){display:grid;gap:5px}.settings-group select{width:100%}footer{flex:none;display:block;padding:8px 16px;border-top:1px solid #444}.playback,.statusbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.statusbar{margin-top:8px;font-size:12px;color:#a7b0bd;justify-content:space-between}button{cursor:pointer}@media(max-width:700px){#settingsDrawer{position:absolute;right:0;top:0;bottom:0;width:min(320px,90%);z-index:2;box-shadow:-8px 0 24px #0008}header{padding:8px 12px}h1{font-size:16px}.playback{gap:6px}footer{padding:8px}.playback input[type=range]{width:90px}}header{display:flex;align-items:center;justify-content:space-between;gap:12px}.header-info{min-width:0}.header-actions{display:flex;gap:8px;flex:none}.statusbar{justify-content:flex-start;gap:6px 16px;margin-top:4px}.playback{display:grid;grid-template-columns:76px minmax(160px,1fr) minmax(160px,1fr) minmax(180px,1.2fr);gap:12px;max-width:1100px;margin:auto}.playback label{min-width:0;align-items:center;display:grid;gap:8px;white-space:nowrap}.range-control{grid-template-columns:auto minmax(0,1fr) 5ch}.playback input[type=range]{width:100%;min-width:0;margin:0}.numeric{display:block;width:5ch;text-align:right;font-variant-numeric:tabular-nums;font-family:ui-monospace,monospace}.view-control{grid-template-columns:auto minmax(0,1fr)}.view-control select{min-width:0;width:100%;text-overflow:ellipsis}#play{width:100%;white-space:nowrap}#layoutNote:not([hidden]){display:block;margin-top:6px}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #58a6ff;outline-offset:2px}@media(max-width:850px){.playback{grid-template-columns:76px minmax(0,1fr) minmax(0,1fr)}.view-control{grid-column:2 / -1}}@media(max-width:540px){header{flex-wrap:wrap;gap:6px}.header-actions{width:100%;justify-content:flex-end}.playback{grid-template-columns:68px minmax(0,1fr);gap:6px 10px}.angle-control{grid-column:2}.speed-control,.view-control{grid-column:1 / -1}.statusbar{font-size:11px}.header-info>small{font-size:11px}}#catalogDrawer{width:340px;flex:none;box-sizing:border-box;overflow:auto;border-left:1px solid #444;background:#1c2128;padding:12px}#catalogDrawer[hidden]{display:none}.catalog-filters{display:grid;gap:8px;margin-bottom:12px}.catalog-filters input{min-width:0;background:#161b22;color:inherit;border:1px solid #666;border-radius:5px;padding:8px}.catalog-node{padding:5px 0;border:0}.catalog-node .catalog-node{margin-left:10px}.catalog-part{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:4px;padding:6px 8px;overflow-wrap:anywhere}.catalog-part:hover,.catalog-part[aria-pressed=true]{background:#303d50}.catalog-part small{display:block;font-size:11px}.catalog-detail{border-bottom:1px solid #444;padding:0 0 12px;margin-bottom:8px;overflow-wrap:anywhere}.catalog-detail a{color:#a7c9ed}.catalog-detail p{margin:6px 0}.catalog-detail[hidden]{display:none}@media(max-width:850px){#catalogDrawer{position:absolute;right:0;top:0;bottom:0;width:min(360px,94%);z-index:3;box-shadow:-8px 0 24px #0008}}.catalog-actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.catalog-actions button:disabled{opacity:.45;cursor:default}.opacity-control{display:grid;gap:4px;color:#a7b0bd;font-size:13px}.opacity-control[hidden]{display:none}.opacity-control span{display:flex;justify-content:space-between}.opacity-control output{font-variant-numeric:tabular-nums}.opacity-control input{width:100%;min-width:0;margin:0;accent-color:#58a6ff}:root{color-scheme:dark;--line:#36424f;--accent:#83ceff;--surface:#1b222b}
+button,select,input[type=search],#presetName{font:inherit;font-size:13px;background:#242e39;border:1px solid #404e5e;border-radius:7px;color:#ecf3fa;padding:8px 10px;min-width:0}
+button:hover{background:#314154}button[aria-expanded=true],button[aria-pressed=true]{color:var(--accent);background:#203d53;border-color:#417da6}
+header{padding:11px 18px}h1{font-size:18px;margin:0}.header-info>small{font-size:12px}
+.header-actions button{font-weight:600;min-height:36px;padding-inline:15px}
+.workspace>aside{width:clamp(350px,29vw,420px)!important;box-sizing:border-box;border-left:1px solid var(--line)!important;background:var(--surface)!important;padding:14px!important;overflow:auto;flex:none}
+.drawer-header{font-size:17px;margin-bottom:10px}.drawer-header button,.dismiss{font-size:20px;line-height:20px;padding:4px 9px;background:transparent;border-color:transparent}
+#catalogDrawer:not([hidden]){display:flex;flex-direction:column;overflow:hidden}
+.catalog-filters{grid-template-columns:1fr auto;margin:0;gap:6px}.catalog-filters select{max-width:128px}
+#catalogCount{grid-column:1/-1;font-size:12px;align-self:center}
+.scene-tools{display:flex;gap:6px;margin:8px 0}.scene-tools button{flex:1;padding:6px 2px;font-size:12px}
+#catalogTree{overflow:auto;min-height:70px;flex:1;overscroll-behavior:contain;scrollbar-width:thin}
+.catalog-node{margin:0;padding:0}.catalog-node .catalog-node{margin:0 0 0 8px;padding-left:5px;border-left:1px solid var(--line)}
+.catalog-node summary{font-size:14px;padding:10px 5px;overflow-wrap:anywhere;flex:1}
+.catalog-node>summary{border-top:1px solid var(--line)}
+.catalog-node[open]>summary{color:var(--accent)}
+.catalog-node .catalog-node summary{font-size:13px;font-weight:500}
+.catalog-part{border:0;background:transparent;font-size:13px;padding:7px;min-width:0}
+.itemLine{display:flex;align-items:center;gap:4px}.itemLine .catalog-part{flex:1}
+.eye{background:transparent;padding:6px;display:grid;place-items:center;color:#b3c8dd;border-color:transparent;min-width:32px}
+.eye[data-state=hidden]{color:#77899b}.eye[data-state=mixed]{color:#fabf66}
+.eye svg{width:18px;height:18px}.groupOps{padding:3px 7px;display:flex;align-items:center;gap:6px}
+.groupOps button:first-child{flex:1;text-align:left;color:var(--accent)}
+.catalog-detail{flex:none;box-sizing:border-box;max-height:46%;overflow:auto;background:#121b24;border:1px solid #334755;border-radius:9px;padding:10px;margin:0 0 9px;font-size:13px;scrollbar-width:thin}
+.catalog-detail strong{font-size:15px}.catalog-detail details{border:0;padding:6px 0 0}.catalog-detail select{width:100%;margin-top:6px}
+.catalog-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.catalog-actions button{font-size:12px;padding:7px 2px}
+.opacity-row{display:flex;align-items:center;gap:8px}.opacity-row input{flex:1;width:60px}.opacity-row output{min-width:4ch;text-align:right}
+button:disabled{opacity:.5;cursor:default}
+.sim{padding:12px 0 18px;display:grid;gap:12px;font-size:14px;border-top:1px solid var(--line)}
+.sim h3{font-size:14px;color:var(--accent);margin:0}.sim label:has(input[type=range]){display:grid;gap:5px;grid-template-columns:1fr auto}
+.sim input[type=range]{grid-column:1/-1;grid-row:2;width:100%;margin:0}
+.sim input[type=checkbox]{width:17px;height:17px;margin-right:6px}input{accent-color:#65bafa}
+.sim label:has(select),#saveForm,#presets>div{display:flex;gap:6px;align-items:center}
+.sim select,#presetName,#presets button:first-child{flex:1;overflow-wrap:anywhere}#presets{display:grid;gap:6px}
+.sim small,.hint{font-size:12px;line-height:1.55;color:#a7bacb}
+#sceneMenu{position:fixed;z-index:8;padding:7px;box-shadow:0 10px 38px #0009;background:#1c2630;border-radius:10px;border:1px solid var(--line);width:min(220px,85vw);max-height:80dvh;overflow:auto}
+#sceneMenu button{width:100%;text-align:left;border:0;background:transparent}#sceneMenu button:hover{background:#354759}#sceneMenu strong{display:block;padding:8px;font-size:13px;overflow-wrap:anywhere}
+#exitSolo{position:absolute;left:10px;top:10px;z-index:1;color:var(--accent)}
+@media(max-width:850px){
+ .workspace>aside{position:absolute;right:0;top:0;bottom:0;width:min(367px,92vw)!important;z-index:3;box-shadow:-8px 0 28px #0008}
+ header{padding:8px 12px}.header-info>small{display:none}.header-actions button{padding-inline:10px}
+}
+@media(max-width:580px){.header-actions{width:100%}.header-actions button{flex:1}header{flex-wrap:wrap;gap:6px}h1{font-size:16px}.statusbar{font-size:11px}.workspace>aside{padding:10px!important}
+ .catalog-detail{max-height:49%}.eye{min-width:38px;min-height:38px}
+}
+@media(max-height:560px){.statusbar,.header-info>small{display:none}.workspace>aside{top:auto;height:94dvh;position:fixed;right:0;bottom:0;z-index:5}#catalogDrawer:not([hidden]){overflow:auto}#catalogTree{flex:none;overflow:visible}.catalog-detail{max-height:none}}
+.eye:not([data-state=hidden]) .slash{display:none}
+.dismiss{float:right}.catalog-detail>small{display:block}
+</style><header><div class="header-info"><h1>2.0 TDI PD BMM · CAD v0.13.2-dev.2</h1><small>Рядний дизель · 4 циліндри · 81 × 95,5 мм · навчальна реконструкція</small><div class="statusbar"><span id="status">Завантаження 3D…</span><a style="color:#a7c9ed" href="downloads/collisions.json">Звіт колізій (JSON)</a></div></div><div class="header-actions"><button id="catalogToggle" aria-controls="catalogDrawer" aria-expanded="false">Деталі</button>
+<button id="settingsToggle" aria-controls="settingsDrawer" aria-expanded="false">Симуляції</button>
+<button id="viewToggle" aria-controls="viewDrawer" aria-expanded="false">Вигляд</button></div></header><main class="workspace"><div id="view" style="position:relative"><img id="preview" alt="Попередній вигляд двигуна BMM" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;background:#161b22" src="data:image/jpeg;base64,__PREVIEW__"></div>
+<!-- Inert defaults for migrating previously saved component settings. -->
+<template id="legacyVisibility"><details open><summary>Механіка двигуна</summary><div class="settings-group"><label>Блок <select id="block"><option value="hide">Прихований</option><option value="ghost">Прозорий</option><option value="solid" selected>Суцільний</option></select></label><label class="opacity-control" id="blockOpacityControl"><span>Прозорість <output id="blockOpacityValue" for="blockOpacity">82%</output></span><input id="blockOpacity" type="range" min="0" max="95" step="1" value="82" aria-label="Прозорість: Блок"></label><label><input type="checkbox" id="flywheel" checked> Двомасовий маховик і болти</label><label><input type="checkbox" id="oilJets" checked> Форсунки охолодження поршнів</label><label><input type="checkbox" id="bearings" checked> Корінні опори та болти</label><label><input type="checkbox" id="rodparts" checked> Втулки, вкладиші, кришки та болти шатунів</label><label><input type="checkbox" id="rings" checked> Поршневі та стопорні кільця</label></div></details><details open><summary>ГБЦ та ГРМ</summary><div class="settings-group"><label>ГБЦ <select id="head"><option value="solid" selected>Суцільна</option><option value="ghost">Прозора</option><option value="hide">Прихована</option></select></label><label class="opacity-control" id="headOpacityControl"><span>Прозорість <output id="headOpacityValue" for="headOpacity">78%</output></span><input id="headOpacity" type="range" min="0" max="95" step="1" value="78" aria-label="Прозорість: ГБЦ"></label><label>Клапанна кришка <select id="coverMode"><option value="solid" selected>Суцільна</option><option value="ghost">Прозора</option><option value="hide">Прихована</option></select></label><label class="opacity-control" id="coverModeOpacityControl"><span>Прозорість <output id="coverModeOpacityValue" for="coverModeOpacity">82%</output></span><input id="coverModeOpacity" type="range" min="0" max="95" step="1" value="82" aria-label="Прозорість: Клапанна кришка"></label><label><input type="checkbox" id="train" checked> Клапани та PD</label><label><input type="checkbox" id="timing" checked> ГРМ (рухомий ремінь)</label></div></details><details open><summary>Змащування</summary><div class="settings-group"><label><input type="checkbox" id="lubrication" checked> Змащування</label><label>Корпус масляного фільтра <select id="oilCanister"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label>Піддон <select id="sump"><option value="solid" selected>Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="sumpOpacityControl"><span>Прозорість <output id="sumpOpacityValue" for="sumpOpacity">76%</output></span><input id="sumpOpacity" type="range" min="0" max="95" step="1" value="76" aria-label="Прозорість: Піддон"></label></div></details><details open><summary>Впуск, випуск та наддув</summary><div class="settings-group"><label><input type="checkbox" id="exhaust" checked> Випуск / турбіна</label><label>Випускний колектор / турбінний корпус <select id="exhaustMode"><option value="solid" selected>Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="exhaustModeOpacityControl" hidden><span>Прозорість <output id="exhaustModeOpacityValue" for="exhaustModeOpacity">72%</output></span><input id="exhaustModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Випуск / турбіна"></label><label>Корпуси турбокомпресора <select id="turboMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="turboModeOpacityControl" hidden><span>Прозорість <output id="turboModeOpacityValue" for="turboModeOpacity">72%</output></span><input id="turboModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Корпуси турбокомпресора"></label><label><input type="checkbox" id="intake" checked> Впуск / EGR</label><label>Впускний колектор <select id="intakeMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="intakeModeOpacityControl" hidden><span>Прозорість <output id="intakeModeOpacityValue" for="intakeModeOpacity">72%</output></span><input id="intakeModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Впуск"></label><label>Клапан EGR <select id="egrValveMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="egrValveModeOpacityControl" hidden><span>Прозорість <output id="egrValveModeOpacityValue" for="egrValveModeOpacity">72%</output></span><input id="egrValveModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Клапан EGR"></label><label>Охолоджувач EGR <select id="egrCoolerMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="egrCoolerModeOpacityControl" hidden><span>Прозорість <output id="egrCoolerModeOpacityValue" for="egrCoolerModeOpacity">72%</output></span><input id="egrCoolerModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Охолоджувач EGR"></label><label><input type="checkbox" id="charge" checked> Інтеркулер / повітропроводи</label><label>Повітряний фільтр <select id="airboxMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="airboxModeOpacityControl" hidden><span>Прозорість <output id="airboxModeOpacityValue" for="airboxModeOpacity">82%</output></span><input id="airboxModeOpacity" type="range" min="0" max="95" step="1" value="82" aria-label="Прозорість: Повітряний фільтр"></label></div></details><details open><summary>Паливна система</summary><div class="settings-group"><label>Паливна система <select id="fuelMode"><option value="solid">Суцільна</option><option value="ghost">Прозора</option><option value="hide">Прихована</option></select></label><label class="opacity-control" id="fuelModeOpacityControl" hidden><span>Прозорість <output id="fuelModeOpacityValue" for="fuelModeOpacity">82%</output></span><input id="fuelModeOpacity" type="range" min="0" max="95" step="1" value="82" aria-label="Прозорість: Паливна система"></label></div></details><details open><summary>Навісне обладнання</summary><div class="settings-group"><label><input type="checkbox" id="accessories" checked> Навісне обладнання</label></div></details><small title="Передатне відношення 1:1 розрахункове; ланцюг показано суцільним контуром">Насос: ланцюговий привід (схема)</small></template>
+<aside id="settingsDrawer" hidden aria-label="Симуляції">
+<div class="drawer-header"><strong>Симуляції</strong><button id="settingsClose" aria-label="Закрити симуляції">×</button></div>
+<section class="sim"><h3>Потоки</h3><label><input type="checkbox" id="gasflow"> Газові потоки</label><small id="gasLegend" hidden>Синій — впуск; помаранчевий — нагріте після компресора повітря; червоний — вихлоп; фіолетовий — EGR; жовтий — умовне згоряння. Потік у ГБЦ залежить від підйому клапанів; дрібні частинки в циліндрах — умовне наповнення та стиснення, не виміряна густина. Пунктир — умовний маршрут (не CFD).</small><label><input type="checkbox" id="oilflow"> Потік мастила</label><small id="oilLegend" hidden>Блакитний — всмоктування; жовтий — подача; зелений — злив; пунктир — умовний маршрут (не CFD)</small>
+<label><input type="checkbox" id="fuelFlow"> Потік палива</label>
+<small id="fuelLegend" hidden>Бірюзовий — подача від фільтра до тандемного насоса. Рожевий — повернення. Маркери показують напрямок крізь стінки трубок.</small></section>
+<section class="sim"><h3>Наддув та EGR</h3><label>Турбіна (демо об/хв) <input id="turboSpeed" type="range" min="0" max="600" value="120"><span id="turboRpm">120</span></label><label>Відкриття EGR <input id="egrStroke" type="range" min="0" max="100" value="50" step="1"></label><label>Байпас EGR <input id="egrBypass" type="range" min="0" max="90" value="0" step="1"></label><button id="chargeCamera">Камера наддуву</button></section>
+<p class="hint">Пуск, пауза, кут колінвала й оберти доступні внизу екрана. Потоки ілюструють напрямок руху середовища.</p>
+</aside>
+<aside id="viewDrawer" hidden aria-label="Вигляд">
+<div class="drawer-header"><strong>Вигляд</strong><button id="viewClose" aria-label="Закрити вигляд">×</button></div>
+<section class="sim"><h3>Сцена</h3><button id="reset">Початковий ракурс</button>
+<label>Фон <select id="backdrop"><option value="#161b22">Графіт</option><option value="#091018">Темний</option><option value="#c7d2dc">Світлий</option></select></label>
+<label>Освітлення <input id="lighting" type="range" min="30" max="180" value="100"></label>
+<button id="fullscreen">На весь екран</button></section>
+<section class="sim"><h3>Збережені вигляди</h3>
+<small>Ракурс, освітлення, видимість і прозорість деталей у цьому браузері.</small>
+<form id="saveForm"><input required maxlength="36" placeholder="Назва вигляду" id="presetName" aria-label="Назва вигляду"><button>Зберегти</button></form>
+<div id="presets"></div><small role="status" id="saveStatus"></small></section></aside>
+<aside id="catalogDrawer" hidden aria-label="Деталі"><div class="drawer-header"><strong>Деталі</strong><button id="catalogClose" type="button" aria-label="Закрити деталі">×</button></div><div class="catalog-filters"><input id="catalogSearch" type="search" placeholder="Назва, ID, OEM…" aria-label="Пошук деталей"><select id="catalogFilter" aria-label="Статус геометрії"><option value="all">Усі позиції</option><option value="linked">У збірці</option><option value="represented">Представлені</option><option value="partial">Часткові</option><option value="unmapped">Окремі ілюстрації</option></select><small id="catalogCount" aria-live="polite"></small></div><div class="scene-tools"><button id="showAll">Показати все</button><button id="solidAll">Зняти прозорість</button></div>
+<section id="catalogDetail" class="catalog-detail" hidden></section><div id="catalogTree"></div></aside><div id="sceneMenu" hidden role="group" aria-label="Дії з деталлю"></div></main><footer aria-label="Керування анімацією"><div class="playback"><button id="play">Пауза</button><label class="range-control angle-control"><span>Кут</span><input id="angle" type="range" min="0" max="720" step="1" value="0"><span id="deg" class="numeric">0°</span></label><label class="range-control speed-control"><span>Об/хв</span><input id="speed" type="range" min="1" max="120" value="30"><span id="speedValue" class="numeric">30</span></label><label class="view-control"><span>Ракурс</span><select id="layoutView"><option value="default">Перспектива</option><option value="engine">Двигун зблизька</option><option value="front">Перед автомобіля (−Y, інтеркулер)</option><option value="rear">Задня сторона (+Y, впуск / випуск)</option><option value="timing">Торець ГРМ (−X)</option><option value="gearbox">Торець КПП (+X)</option><option value="top">Зверху: сервісна схема S23-0220</option><option value="topRadiator">Зверху: протилежний ракурс</option></select></label></div><small id="layoutNote" hidden></small></footer>
 <script src="vendor/three.min.js"></script>
 <script id="geometry" type="application/json">__GEOMETRY__</script>
 <script id="partsCatalog" type="application/json">__PARTS_CATALOG__</script>
@@ -24,7 +96,9 @@ function createRenderer(){
   throw error;
  }
 }
-const $=id=>document.getElementById(id);
+// Old controls live only in an inert template for importing v1 preferences.
+const legacy=document.getElementById('legacyVisibility').content;
+const $=id=>document.getElementById(id)||legacy.getElementById(id);
 // BEGIN opacity controls
 function ghostOpacity(id){return (100-Number($(id+'Opacity').value))/100;}
 function bindOpacity(id,apply){
@@ -56,13 +130,21 @@ function captureVisibility(inputs){
  return Object.fromEntries([...inputs].map(el=>[el.id,el.type==='checkbox'?el.checked:el.tagName==='SELECT'?el.value:Number(el.value)]));
 }
 // END viewer persistence
-function setDrawer(open){if(open)setCatalogDrawer(false);$('settingsDrawer').hidden=!open;$('settingsToggle').setAttribute('aria-expanded',String(open))}
-function setCatalogDrawer(open){if(!open&&document.getElementById('catalogIsolate'))restoreCatalogIsolation();if(open){$('settingsDrawer').hidden=true;$('settingsToggle').setAttribute('aria-expanded','false')}$('catalogDrawer').hidden=!open;$('catalogToggle').setAttribute('aria-expanded',String(open))}
-$('catalogToggle').onclick=()=>{setCatalogDrawer($('catalogDrawer').hidden);if(!$('catalogDrawer').hidden)$('catalogSearch').focus()};
-$('catalogClose').onclick=()=>{setCatalogDrawer(false);$('catalogToggle').focus()};
-$('settingsToggle').onclick=()=>setDrawer($('settingsDrawer').hidden);
-$('settingsClose').onclick=()=>{$('settingsToggle').focus();setDrawer(false)};
-setDrawer(!matchMedia('(max-width:700px)').matches);
+const panels=['catalog','settings','view'];
+function openPanel(name){
+ for(const key of panels){
+  $(key+'Drawer').hidden=name!==key;
+  $(key+'Toggle').setAttribute('aria-expanded',String(name===key));
+ }
+}
+function setCatalogDrawer(open){openPanel(open?'catalog':null)}
+for(const key of panels){
+ const toggle=$(key+'Toggle');
+ toggle.onclick=()=>openPanel($(key+'Drawer').hidden?key:null);
+ $(key+'Close').onclick=()=>{openPanel(null);toggle.focus()};
+}
+const narrow=matchMedia('(max-width:850px)');
+openPanel(narrow.matches?null:'catalog');
 const  data=JSON.parse($('geometry').textContent),s=data.spec,R=s.stroke/2,L=s.rod_length;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x161b22);const camera=new THREE.PerspectiveCamera(40,1,1,4000);camera.up.set(0,0,1);const renderer=createRenderer();renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));$('view').appendChild(renderer.domElement);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
 // Fit the projected geometry only when choosing a preset. Long bent ducts
@@ -402,7 +484,7 @@ for(const edge of data.oil_flow.edges){
 }
 let oilDistance=0;
 function updateOil(dt){
- const visible=$('oilflow').checked&&$('lubrication').checked;
+ const visible=$('oilflow').checked;
  oilGroup.visible=visible;$('oilLegend').hidden=!visible;
  if(!visible)return;
  if(playing)oilDistance+=dt*Number($('speed').value)*.002;
@@ -484,7 +566,7 @@ $('egrBypass').oninput=()=>{
 };
 const chargeParts=['intercooler_core','intercooler_inlet_tank','intercooler_outlet_tank','charge_pipe_hot','charge_pipe_cold'].map(k=>add(k));
 $('charge').onchange=()=>{for(const m of chargeParts)m.visible=$('charge').checked};
-$('chargeCamera').onclick=()=>{controls.enabled=true;$('layoutView').value='default';$('layoutNote').hidden=true;camera.up.set(0,0,1);controls.target.set(0,0,140);camera.position.set(1050,-1050,850);controls.update()};
+$('chargeCamera').onclick=()=>{collapseMobile();controls.enabled=true;$('layoutView').value='default';$('layoutNote').hidden=true;camera.up.set(0,0,1);controls.target.set(0,0,140);camera.position.set(1050,-1050,850);controls.update()};
 const gasGroup=new THREE.Group();scene.add(gasGroup);gasGroup.visible=false;
 const gasColors={cold:0x64b5f6,hot:0xffa34d,exhaust:0xe66a55,egr:0xb58de2};
 const gasTracks=[],gasDummy=new THREE.Object3D(),gasPoint=new THREE.Vector3();
@@ -575,21 +657,78 @@ function updateGas(dt){
  }
 }
 // Catalog navigation is independent of visibility and animation controls.
+// Follow fuel_line_points() and its quarter-circle elbow in the two low-pressure lines.
+const fuelGroup=new THREE.Group(),fuelTracks=[];
+scene.add(fuelGroup);
+for(const feed of [true,false]){
+ const start=s.head_model.head_length/2+am.tandem_length,end=am.fuel_filter_x;
+ const y=(feed?1:-1)*am.tandem_fuel_port_y,z=cam.position.z+am.tandem_fuel_port_z_offset,r=am.fuel_line_bend;
+ const points=[new THREE.Vector3(start,y,z)];
+ for(let n=0;n<=16;n++){
+  const t=Math.PI*n/32;
+  points.push(new THREE.Vector3(end-r+r*Math.sin(t),y,z-r+r*Math.cos(t)));
+ }
+ points.push(new THREE.Vector3(end,y,am.fuel_filter_top));
+ if(feed)points.reverse();
+ const path=new THREE.CurvePath();
+ for(let n=1;n<points.length;n++)path.add(new THREE.LineCurve3(points[n-1],points[n]));
+ const material=new THREE.MeshBasicMaterial({color:feed?0x4ffad0:0xff8cae,depthTest:false,depthWrite:false,transparent:true});
+ const dots=new THREE.InstancedMesh(oilParticleGeometry,material,10);
+ dots.frustumCulled=false;dots.renderOrder=20;fuelGroup.add(dots);
+ fuelTracks.push({dots,path,length:path.getLength()});
+}
+let fuelDistance=0;
+function updateFuel(dt){
+ fuelGroup.visible=$('fuelFlow').checked;$('fuelLegend').hidden=!fuelGroup.visible;
+ if(!fuelGroup.visible)return;
+ if(playing)fuelDistance+=dt*Number($('speed').value)*.002;
+ for(const {dots,path,length} of fuelTracks){
+  for(let j=0;j<dots.count;j++){
+   oilDummy.position.copy(path.getPointAt((fuelDistance/length+j/dots.count)%1));
+   oilDummy.updateMatrix();dots.setMatrixAt(j,oilDummy.matrix);
+  }
+  dots.instanceMatrix.needsUpdate=true;
+ }
+}
+for(const id of ['egrStroke','egrBypass']){
+ const slider=$(id),out=document.createElement('output');
+ slider.after(out);
+ const refresh=()=>{out.textContent=slider.value+(id==='egrStroke'?'%':'°')};
+ slider.addEventListener('input',refresh);refresh();
+}
+
 const catalog=JSON.parse($('partsCatalog').textContent);
 const catalogSources=new Map(catalog.sources.map(s=>[s.id,s]));
 const catalogStatus={represented:'Представлено',partial:'Частково',unmapped:'3D окремо'};
 let selectedCatalogPart=null;
 let highlighted=[];
-let isolatedCatalogMeshes=null;
+let isolatedCatalogMeshes=null,preIsolationCamera=null;
+function captureCamera(){
+ return {mode:$('layoutView').value,position:camera.position.toArray(),target:controls.target.toArray()};
+}
+function applyCamera(state){
+ $('layoutView').value=[...$('layoutView').options].some(o=>o.value===state.mode)?state.mode:'default';
+ $('layoutView').onchange();
+ camera.position.set(...state.position);
+ controls.target.set(...state.target);
+ camera.lookAt(controls.target);
+ if(controls.enabled)controls.update();
+}
 // Isolation is a render-time override; baseline visibility remains owned by the controls.
 function restoreCatalogIsolation(){
  isolatedCatalogMeshes=null;
+ if(preIsolationCamera){
+  const previous=preIsolationCamera;preIsolationCamera=null;
+  applyCamera(previous);
+ }
+ $('exitSolo').hidden=true;
  const button=$('catalogIsolate');
  if(button){button.textContent='Ізолювати';button.setAttribute('aria-pressed','false')}
 }
 function toggleCatalogIsolation(matches){
  if(isolatedCatalogMeshes){restoreCatalogIsolation();return}
  if(!matches.size)return;
+ preIsolationCamera=captureCamera();
  isolatedCatalogMeshes=new Set(matches);
  const button=$('catalogIsolate');button.textContent='Відновити сцену';button.setAttribute('aria-pressed','true');
 }
@@ -614,7 +753,7 @@ function renderCatalogScene(){
   finally{for(const m of restore)m.visible=true}
   return;
  }
- withCatalogIsolation(pickableMeshes,[oilGroup,gasGroup],isolatedCatalogMeshes,()=>renderer.render(scene,camera));
+ withCatalogIsolation(pickableMeshes,[oilGroup,gasGroup,fuelGroup],isolatedCatalogMeshes,()=>renderer.render(scene,camera));
 }
 function focusCatalogMeshes(matches){
  if(!matches.size)return;
@@ -661,17 +800,477 @@ function catalogInstancesForPart(part,meshMap){
 }
 // END catalog instance helpers
 __CATALOG_ILLUSTRATIONS__
+const catalogOpenNodes=new Set(),rowActions=new Map();
+const meshSets=new Map(catalog.parts.map(p=>[p.id,catalogInstancesForPart(p,catalogMeshes)]));
+const nodeChildren=id=>catalog.nodes.filter(n=>n.parent_id===id);
+const nodeParts=id=>catalog.parts.filter(p=>p.parent_id===id);
+function groupMeshes(node){
+ if(!meshSets.has(node.id)){
+  const all=new Set(nodeParts(node.id).flatMap(p=>[...meshSets.get(p.id)]));
+  for(const child of nodeChildren(node.id))for(const m of groupMeshes(child))all.add(m);
+  meshSets.set(node.id,all);
+ }
+ return meshSets.get(node.id);
+}
+let selection=new Set();
+const titles={
+ "group.block": "Блок і кривошипний механізм",
+ "group.head": "Головка блока та клапани",
+ "group.pd": "Насос-форсунки й тандемний насос",
+ "group.timing": "Привід ГРМ",
+ "group.oil": "Система мащення",
+ "group.air_exhaust": "Впуск та випуск",
+ "group.cooling": "Система охолодження",
+ "group.accessory": "Навісне обладнання",
+ "group.remote": "Системи автомобіля",
+ "assembly.crankshaft": "Колінвал і корінні підшипники",
+ "assembly.piston": "Поршнева група",
+ "assembly.connecting_rod": "Шатунна група",
+ "assembly.oil_jets": "Форсунки охолодження поршнів",
+ "assembly.camshaft": "Розподільний вал і опори",
+ "assembly.valves": "Клапанний механізм",
+ "assembly.cover": "Кришка ГБЦ та вентиляція",
+ "assembly.injector": "Насос-форсунки",
+ "assembly.rocker": "Привід насос-форсунок",
+ "assembly.tandem": "Тандемний насос",
+ "assembly.water_pump": "Водяний насос",
+ "assembly.cam_hub": "Шків розподільного вала",
+ "assembly.covers": "Кожухи ГРМ",
+ "assembly.pump": "Масляний насос",
+ "assembly.drive": "Привід масляного насоса",
+ "assembly.pickup": "Маслоприймач",
+ "assembly.filter": "Масляний фільтр та охолоджувач",
+ "assembly.sump": "Піддон і датчик рівня",
+ "assembly.turbo": "Турбокомпресор і випускний колектор",
+ "assembly.intake": "Впускний колектор і заслінка",
+ "assembly.egr_valve": "Клапан EGR",
+ "assembly.egr_cooler": "Охолоджувач і трубки EGR",
+ "assembly.thermostat": "Термостат",
+ "assembly.flange": "Фланець і датчик",
+ "assembly.damper": "Демпфер колінвала",
+ "assembly.alternator": "Генератор",
+ "assembly.compressor": "Компресор кондиціонера",
+ "assembly.tensioner": "Натягувач ременя",
+ "assembly.airbox": "Повітряний фільтр",
+ "assembly.charge_air": "Система наддуву",
+ "assembly.fuel_supply": "Подача палива",
+ "assembly.radiator": "Радіатор і вентилятори",
+ "assembly.expansion": "Розширювальний бачок",
+ "assembly.dpf": "Очищення вихлопу",
+ "assembly.vacuum": "Вакуумна система",
+ "assembly.electronics": "Електрообладнання",
+ "block.001": "Блок циліндрів",
+ "block.002": "Колінчастий вал",
+ "block.003": "Кришки корінних підшипників",
+ "block.004": "Верхні корінні вкладиші",
+ "block.005": "Нижні корінні вкладиші",
+ "block.006": "Поршні (циліндри 1–2)",
+ "block.007": "Шатуни",
+ "block.008": "Кришки шатунів",
+ "block.009": "Верхні шатунні вкладиші",
+ "block.010": "Нижні шатунні вкладиші",
+ "block.011": "Поршневі пальці",
+ "block.012": "Перші компресійні кільця",
+ "block.013": "Другі компресійні кільця",
+ "block.014": "Маслознімні кільця",
+ "block.015": "Стопорні кільця пальців",
+ "block.016": "Втулки шатунів",
+ "block.017": "Упорні півкільця колінвала",
+ "block.018": "Болти корінних кришок",
+ "block.019": "Шатунні болти",
+ "block.020": "Передній сальник колінвала",
+ "block.021": "Задній сальник колінвала",
+ "block.022": "Передній фланець",
+ "block.023": "Задній фланець",
+ "block.024": "Імпульсне колесо колінвала",
+ "block.025": "Маховик або приводний диск",
+ "block.026": "Болти маховика",
+ "block.027": "Заглушки блока",
+ "block.028": "Заглушки масляних каналів",
+ "block.029": "Центрувальні втулки ГБЦ",
+ "block.030": "Центрувальні втулки КПП",
+ "block.031": "Форсунки охолодження поршнів",
+ "block.032": "Клапани масляних форсунок",
+ "block.033": "Зливна пробка блока",
+ "block.034": "Поршні (циліндри 3–4)",
+ "head.001": "Головка блока циліндрів",
+ "head.002": "Прокладка ГБЦ",
+ "head.003": "Болти ГБЦ",
+ "head.004": "Розподільний вал",
+ "head.005": "Кришки опор розподільного вала",
+ "head.006": "Вкладиші розподільного вала",
+ "head.007": "Сальник розподільного вала",
+ "head.008": "Болти кришок опор",
+ "head.009": "Впускні клапани",
+ "head.010": "Випускні клапани",
+ "head.011": "Гідрокомпенсатори",
+ "head.012": "Зовнішні пружини клапанів",
+ "head.013": "Тарілки пружин",
+ "head.014": "Сухарі клапанів",
+ "head.015": "Маслознімні ковпачки",
+ "head.016": "Напрямні клапанів",
+ "head.017": "Сідла клапанів",
+ "head.018": "Клапанна кришка",
+ "head.019": "Прокладка клапанної кришки",
+ "head.020": "Гвинти клапанної кришки",
+ "head.021": "Кришка маслозаливної горловини",
+ "head.022": "Ущільнення горловини",
+ "head.023": "Оливовідділювач",
+ "head.024": "Шланг вентиляції картера",
+ "head.025": "Регулятор тиску вентиляції",
+ "head.026": "Свічки розжарювання",
+ "head.027": "Внутрішні пружини клапанів",
+ "head.028": "Шайби болтів ГБЦ",
+ "head.029": "Змішувальна трубка",
+ "head.030": "Ущільнення трубки",
+ "head.031": "Опорні шайби пружин",
+ "pd.001": "Корпуси насос-форсунок",
+ "pd.002": "Плунжери",
+ "pd.003": "Коромисла насос-форсунок",
+ "pd.004": "Ролики коромисел",
+ "pd.005": "Вісь коромисел",
+ "pd.006": "Розпилювачі",
+ "pd.007": "Голки форсунок",
+ "pd.008": "Електромагнітні клапани",
+ "pd.009": "Пружини плунжерів",
+ "pd.010": "Верхнє кільце форсунки",
+ "pd.011": "Притиски форсунок",
+ "pd.012": "Болти притисків",
+ "pd.013": "Регулювальні гвинти",
+ "pd.014": "Контргайки",
+ "pd.015": "Кріплення осі коромисел",
+ "pd.016": "Проводка форсунок",
+ "pd.017": "Заглушки паливного каналу",
+ "pd.018": "Корпус тандемного насоса",
+ "pd.019": "Муфта тандемного насоса",
+ "pd.020": "Прокладка тандемного насоса",
+ "pd.021": "Паливна секція",
+ "pd.022": "Вакуумна секція",
+ "pd.023": "Зворотний клапан",
+ "pd.024": "Кріплення тандемного насоса",
+ "pd.025": "Паливопровід подачі",
+ "pd.026": "Зворотний паливопровід",
+ "pd.027": "Середнє кільце форсунки",
+ "pd.028": "Нижнє кільце форсунки",
+ "pd.029": "Теплозахисне ущільнення",
+ "pd.030": "Стопорне кільце ущільнення",
+ "pd.031": "Кульовий палець",
+ "pd.032": "Верхні гвинти M8",
+ "pd.033": "Нижні гвинти M6",
+ "timing.001": "Шестерня колінвала",
+ "timing.002": "Шестерня розподільного вала",
+ "timing.003": "Натягувач ГРМ",
+ "timing.004": "Обвідний ролик ГРМ",
+ "timing.005": "Зубчастий шків помпи",
+ "timing.006": "Ремінь ГРМ",
+ "timing.007": "Маточина розподільного вала",
+ "timing.008": "Болти шестерні",
+ "timing.009": "Центральний болт колінвала",
+ "timing.010": "Шпилька й гайка натягувача",
+ "timing.011": "Кріплення обвідного ролика",
+ "timing.012": "Верхній кожух",
+ "timing.013": "Середній кожух",
+ "timing.014": "Нижній кожух",
+ "timing.015": "Задній щиток",
+ "timing.016": "Кріплення кожухів",
+ "timing.017": "Корпус помпи",
+ "timing.018": "Крильчатка помпи",
+ "timing.019": "Підшипник і сальник помпи",
+ "timing.020": "Кільце помпи",
+ "timing.021": "Кріплення помпи",
+ "timing.022": "Болт маточини розподільного вала",
+ "timing.023": "Ротор датчика G40",
+ "timing.024": "Втулка заднього щитка",
+ "timing.025": "Болти опори двигуна",
+ "oil.001": "Масляний піддон",
+ "oil.002": "Герметик піддона",
+ "oil.003": "Зливна пробка",
+ "oil.004": "Ущільнення пробки",
+ "oil.005": "Трубка маслоприймача",
+ "oil.006": "Сітка маслоприймача",
+ "oil.007": "Корпус масляного насоса",
+ "oil.008": "Кришка масляного насоса",
+ "oil.009": "Ведуча шестерня",
+ "oil.010": "Ведена шестерня",
+ "oil.011": "Зірочка колінвала",
+ "oil.012": "Зірочка насоса",
+ "oil.013": "Ланцюг масляного насоса",
+ "oil.014": "Натягувач ланцюга",
+ "oil.015": "Корпус масляного фільтра",
+ "oil.016": "Елемент масляного фільтра",
+ "oil.017": "Кришка масляного фільтра",
+ "oil.018": "Редукційний клапан",
+ "oil.019": "Ущільнення насоса й маслоприймача",
+ "oil.020": "Кріплення насоса",
+ "oil.021": "Болти піддона",
+ "oil.022": "Масловідбивач",
+ "oil.023": "Масляний теплообмінник",
+ "oil.024": "Ущільнення теплообмінника",
+ "oil.025": "Кільце кришки фільтра",
+ "oil.026": "Прокладка корпусу фільтра",
+ "oil.027": "Масляний щуп",
+ "oil.028": "Трубка щупа",
+ "oil.029": "Ущільнення трубки щупа",
+ "oil.030": "Датчик тиску оливи",
+ "oil.031": "Датчик рівня й температури G266",
+ "oil.032": "Ущільнення датчика рівня",
+ "oil.033": "Втулки насоса",
+ "oil.034": "Болт зірочки насоса",
+ "oil.035": "Пружина натягувача",
+ "oil.036": "Лійка щупа",
+ "oil.037": "Верхній кронштейн G266",
+ "oil.038": "Нижній кронштейн G266",
+ "oil.039": "Утримувальний клапан фільтра",
+ "oil.040": "Кільце датчика тиску",
+ "oil.041": "Пробка теплообмінника",
+ "oil.042": "Болти тримача фільтра",
+ "air_exhaust.001": "Випускний колектор",
+ "air_exhaust.002": "Корпус турбіни",
+ "air_exhaust.003": "Прокладка випускного колектора",
+ "air_exhaust.004": "Центральний корпус турбіни",
+ "air_exhaust.005": "Корпус компресора",
+ "air_exhaust.006": "Вал і колеса турбокомпресора",
+ "air_exhaust.007": "Механізм VNT",
+ "air_exhaust.008": "Вакуумний привід турбіни",
+ "air_exhaust.009": "Подача оливи до турбіни",
+ "air_exhaust.010": "Злив оливи з турбіни",
+ "air_exhaust.011": "Кронштейн турбіни",
+ "air_exhaust.012": "Підшипники й ущільнення",
+ "air_exhaust.013": "Тяга приводу",
+ "air_exhaust.014": "Штуцери та ущільнення",
+ "air_exhaust.015": "Шпильки й гайки",
+ "air_exhaust.016": "Теплозахист турбіни",
+ "air_exhaust.017": "Впускний колектор",
+ "air_exhaust.018": "Прокладка впускного колектора",
+ "air_exhaust.019": "Корпус заслінки",
+ "air_exhaust.020": "Диск заслінки",
+ "air_exhaust.021": "Двигун заслінки V157",
+ "air_exhaust.022": "Клапан EGR N18",
+ "air_exhaust.023": "Трубка EGR",
+ "air_exhaust.024": "Датчик положення G212",
+ "air_exhaust.025": "Охолоджувач EGR",
+ "air_exhaust.026": "Обхідна заслінка EGR",
+ "air_exhaust.027": "Прокладки EGR",
+ "air_exhaust.028": "Шланги охолоджувача EGR",
+ "air_exhaust.029": "Прокладка виходу до DPF",
+ "air_exhaust.030": "Кріплення впуску та EGR",
+ "air_exhaust.031": "Опора впускного колектора",
+ "air_exhaust.032": "Ущільнення заслінки",
+ "air_exhaust.033": "Штовхач клапана EGR",
+ "air_exhaust.034": "Двигун клапана EGR V338",
+ "air_exhaust.035": "Кільце зливу оливи",
+ "air_exhaust.036": "Порожнистий болт",
+ "air_exhaust.037": "Опора всмоктувального шланга",
+ "air_exhaust.038": "Опора теплозахисту",
+ "air_exhaust.039": "Хомут DPF",
+ "air_exhaust.040": "Вакуумний привід охолоджувача EGR",
+ "cooling.001": "Фланець охолодження",
+ "cooling.002": "Термостат",
+ "cooling.003": "Корпус термостата",
+ "cooling.004": "Ущільнення термостата",
+ "cooling.005": "Датчик температури G62",
+ "cooling.006": "Кільце датчика G62",
+ "cooling.007": "Основна трубка охолодження",
+ "cooling.008": "Шланги охолодження",
+ "cooling.009": "Шланги теплообмінника",
+ "cooling.010": "Хомути та з’єднувачі",
+ "cooling.011": "Болти трубки",
+ "cooling.012": "Кільце фланця",
+ "cooling.013": "Фіксатор датчика G62",
+ "cooling.014": "Верхня трубка",
+ "cooling.015": "Розподільний штуцер",
+ "cooling.016": "Ущільнення трубки",
+ "cooling.017": "Датчик G83",
+ "cooling.018": "Трубки додаткового обігрівача",
+ "accessory.001": "Маточина демпфера",
+ "accessory.002": "Зовнішнє кільце демпфера",
+ "accessory.003": "Еластомер демпфера",
+ "accessory.004": "Кронштейн навісного обладнання",
+ "accessory.005": "Корпус генератора",
+ "accessory.006": "Ротор генератора",
+ "accessory.007": "Шків генератора",
+ "accessory.008": "Корпус компресора кондиціонера",
+ "accessory.009": "Шків компресора",
+ "accessory.010": "Важіль натягувача",
+ "accessory.011": "Ролик натягувача",
+ "accessory.012": "Поліклиновий ремінь",
+ "accessory.013": "Статор генератора",
+ "accessory.014": "Підшипники генератора",
+ "accessory.015": "Регулятор і випрямляч",
+ "accessory.016": "Механізм компресора",
+ "accessory.017": "Клапан компресора",
+ "accessory.018": "Пружина та вісь натягувача",
+ "accessory.019": "Кріплення обладнання",
+ "accessory.020": "Болти демпфера",
+ "accessory.021": "Вушка підйому",
+ "accessory.022": "Опора з боку ГРМ",
+ "accessory.023": "Опора з боку КПП",
+ "accessory.024": "Стартер",
+ "remote.001": "Корпус повітряного фільтра",
+ "remote.002": "Кришка повітряного фільтра",
+ "remote.003": "Елемент повітряного фільтра",
+ "remote.004": "Вихідний повітропровід",
+ "remote.005": "Витратомір G70",
+ "remote.006": "Вхідний повітропровід",
+ "remote.007": "Серцевина інтеркулера",
+ "remote.008": "Вхідний бачок інтеркулера",
+ "remote.009": "Вихідний бачок інтеркулера",
+ "remote.010": "Гарячий патрубок",
+ "remote.011": "Холодний патрубок",
+ "remote.012": "Ущільнення й фіксатори",
+ "remote.013": "Датчик наддуву G31/G42",
+ "remote.014": "Корпус паливного фільтра",
+ "remote.015": "Елемент паливного фільтра",
+ "remote.016": "Кришка паливного фільтра",
+ "remote.017": "Паливний насос у баку",
+ "remote.018": "Магістралі бака",
+ "remote.019": "Охолоджувач палива",
+ "remote.020": "Радіатор",
+ "remote.021": "Розширювальний бачок",
+ "remote.022": "Кожух вентилятора",
+ "remote.023": "Шланги обігрівача",
+ "remote.024": "Вакуумний резервуар",
+ "remote.025": "Клапан N75",
+ "remote.026": "Клапан N345",
+ "remote.027": "Вакуумні шланги",
+ "remote.028": "Шланг підсилювача гальм",
+ "remote.029": "Сажовий фільтр DPF",
+ "remote.030": "Приймальна труба",
+ "remote.031": "Датчик G235 / G507",
+ "remote.032": "Датчик тиску G450",
+ "remote.033": "Трубки DPF",
+ "remote.034": "Лямбда-зонд G39",
+ "remote.035": "Блок керування J248",
+ "remote.036": "Проводка двигуна",
+ "remote.037": "Датчик колінвала G28",
+ "remote.038": "Датчик розподільного вала G40",
+ "remote.039": "Блок свічок розжарювання J179",
+ "remote.040": "Проводка свічок",
+ "remote.041": "Опори двигуна",
+ "remote.042": "Магістралі кондиціонера",
+ "remote.043": "Вакуумний підсилювач",
+ "remote.044": "Зворотні вакуумні клапани",
+ "remote.045": "Кришка розширювального бачка",
+ "remote.046": "Вентилятор V7",
+ "remote.047": "Вентилятор V35",
+ "remote.048": "Блок вентиляторів J293",
+ "remote.049": "Верхній шланг радіатора",
+ "remote.050": "Нижній шланг радіатора",
+ "remote.051": "Кільця патрубків",
+ "remote.052": "Радіатор обігрівача",
+ "remote.053": "Охолоджувач ATF",
+ "remote.054": "Додатковий обігрівач",
+ "remote.055": "Датчик G448 / G506",
+ "remote.056": "Датчик G495 / G527",
+ "remote.057": "Нагрівач Z19",
+ "remote.058": "Датчик температури палива G81",
+ "remote.059": "Реле J17",
+ "remote.060": "Реле клеми 30 J317",
+ "remote.061": "Реле клеми 15 J329",
+ "remote.062": "Датчик педалі акселератора G79 / G185",
+ "remote.063": "Вимикачі педалі гальма F / F63",
+ "remote.064": "Датчик зчеплення G476",
+ "remote.065": "Індикатор K149",
+ "remote.066": "Блок реле й запобіжників",
+ "remote.067": "Тримач роз’ємів датчиків"
+};
+const titleOf=item=>titles[item.id]||item.name;
+const eyeIcon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3L21 21"/></svg>';
+function action(parent,label,fn){
+ const b=appendText(parent,'button',label);b.type='button';b.onclick=fn;return b;
+}
+function shown(meshes){return [...meshes].every(m=>m.visible)}
+function updateActions(){
+ for(const [b,{meshes,title}] of rowActions){
+  const state=shown(meshes)?'visible':[...meshes].some(m=>m.visible)?'mixed':'hidden';
+  b.dataset.state=state;
+  b.title=(state==='visible'?'Приховати ':'Показати ')+title;
+  b.setAttribute('aria-label',b.title);
+ }
+ if($('toggleSelection'))$('toggleSelection').textContent=shown(selection)?'Приховати':'Показати';
+ if($('partAlpha')){
+  const levels=new Set([...selection].map(m=>Math.round(100-100*m.material.opacity)));
+  $('partAlpha').value=[...levels][0];
+  $('alphaValue').textContent=levels.size===1?$('partAlpha').value+'%':'різна';
+ }
+}
+function setAlpha(m,percent){
+ const mat=m.material;
+ mat.opacity=1-percent/100;mat.transparent=percent>0;mat.depthWrite=!mat.transparent;
+ mat.needsUpdate=true;m.renderOrder=percent?2:0;
+}
+function showMeshes(meshes,value){
+ restoreCatalogIsolation();
+ for(const m of meshes)m.visible=value;
+ updateActions();scheduleViewerSave();
+}
+function toggleMeshes(meshes){showMeshes(meshes,!shown(meshes))}
+function addEye(parent,meshes,title){
+ if(!meshes.size)return;
+ const b=action(parent,'',()=>toggleMeshes(meshes));
+ b.className='eye';b.innerHTML=eyeIcon;rowActions.set(b,{meshes,title});
+}
+function collapseMobile(){if(narrow.matches)openPanel(null)}
+function focusSelection(){
+ if(!selection.size)return;
+ if(!isolatedCatalogMeshes)showMeshes(selection,true);
+ collapseMobile();focusCatalogMeshes(selection);
+}
+function isolateSelection(){
+ if(!selection.size)return;
+ toggleCatalogIsolation(selection);
+ $('exitSolo').hidden=!isolatedCatalogMeshes;
+ if(isolatedCatalogMeshes){collapseMobile();focusCatalogMeshes(selection)}
+}
 function selectCatalogPart(part,instance=null){
  restoreCatalogIsolation();clearCatalogHighlight();selectedCatalogPart=part;
- const detail=$('catalogDetail');detail.replaceChildren();detail.hidden=!part;
- if(!part){renderCatalog();return}
- appendText(detail,'strong',part.name);
+ const panel=$('catalogDetail');panel.replaceChildren();panel.hidden=!part;panel.scrollTop=0;
+ const all=meshSets.get(part?.id)||new Set();
+ selection=instance&&all.has(instance)?new Set([instance]):all;
+ for(const b of $('catalogTree').querySelectorAll('[data-part]'))b.setAttribute('aria-pressed',String(b.dataset.part===part?.id));
+ if(!part)return;
+ const close=action(panel,'×',()=>selectCatalogPart(null));close.className='dismiss';close.setAttribute('aria-label','Скинути виділення');
+ appendText(panel,'strong',titleOf(part));
  if(part.status==='unmapped'){
-  const inspect=appendText(detail,'button','Переглянути в 3D');
-  inspect.type='button';inspect.id='catalogIllustration';inspect.className='catalog-part';
-  inspect.onclick=()=>inspectIllustration(part);
+  const inspect=action(panel,'Переглянути в 3D',()=>inspectIllustration({...part,name:titleOf(part)}));
+  inspect.id='catalogIllustration';inspect.className='catalog-part';
  }
- appendText(detail,'p',part.id+' · '+catalogStatus[part.status]);
+ if(selection.size){
+  for(const m of selection){
+   highlighted.push([m,m.material.emissive.clone(),m.material.emissiveIntensity]);
+   m.material.emissive.setHex(0x287abc);m.material.emissiveIntensity=.42;
+  }
+  if(all.size>1&&part.mesh_keys){
+   const choose=document.createElement('select');choose.id='instanceSelect';choose.setAttribute('aria-label','Екземпляр');
+   choose.add(new Option('Усі екземпляри ('+all.size+')',''));
+   const items=[...all];
+   items.forEach((m,i)=>{
+    const {cylinder,valveType,catalogKey}=m.userData;
+    const suffix=valveType==='intake'?' · впуск':valveType==='exhaust'?' · випуск':'';
+    const label=cylinder?'Циліндр '+cylinder+suffix:'№ '+(i+1)+(part.mesh_keys.length>1?' · '+catalogKey.replaceAll('_',' '):'');
+    choose.add(new Option(label,i,false,m===instance));
+   });
+   choose.onchange=()=>selectCatalogPart(part,choose.value===''?null:items[Number(choose.value)]);
+   panel.append(choose);
+  }
+  const bar=appendText(panel,'div','');bar.className='catalog-actions';
+  action(bar,'Фокус',focusSelection).title='F';
+  const iso=action(bar,'Ізолювати',isolateSelection);iso.id='catalogIsolate';iso.title='I';iso.setAttribute('aria-pressed','false');
+  const toggle=action(bar,'Приховати',()=>toggleMeshes(selection));toggle.id='toggleSelection';toggle.title='H';
+  const row=appendText(panel,'label','Прозорість');row.className='opacity-row';
+  const slider=document.createElement('input');slider.type='range';slider.min=0;slider.max=95;slider.id='partAlpha';
+  row.append(slider);appendText(row,'output','').id='alphaValue';
+  slider.oninput=()=>{
+   for(const m of selection)setAlpha(m,Number(slider.value));
+   $('alphaValue').textContent=slider.value+'%';scheduleViewerSave();
+  };
+  updateActions();
+ }
+ const detail=appendText(panel,'details','');
+ appendText(detail,'summary',part.mesh_keys?'Інформація · '+part.id:'Тіл у збірці · '+all.size);
+ if(!part.mesh_keys){appendText(detail,'p',part.name);return}
+ appendText(detail,'p',part.name);
+ appendText(detail,'p',catalogStatus[part.status]+' · 3D: '+selection.size);
  appendText(detail,'p','Кількість: '+(part.quantity??'невідомо'));
  if(part.quantity_note)appendText(detail,'small',part.quantity_note);
  if(part.applicability?.condition)appendText(detail,'p',part.applicability.condition);
@@ -679,42 +1278,56 @@ function selectCatalogPart(part,instance=null){
  for(const ref of part.supplier_references||[])appendText(detail,'p',[ref.manufacturer,ref.number,ref.confidence].filter(Boolean).join(' · '));
  if(part.reference_dimensions){const dims=document.createElement('details');detail.append(dims);appendText(dims,'summary','Довідкові розміри');for(const [key,value] of Object.entries(part.reference_dimensions)){if(key!=='source_ids')appendText(dims,'p',key+': '+String(value))}}
  for(const ref of part.oem_references||[])appendText(detail,'p','OEM '+ref.number+' · '+ref.confidence+' · '+ref.scope);
- const matches=instance&&catalogPartMatchesMesh(part,instance)?new Set([instance]):catalogInstancesForPart(part,catalogMeshes);
- for(const m of matches){highlighted.push([m,m.material.emissive.clone(),m.material.emissiveIntensity]);m.material.emissive.setHex(0x358cff);m.material.emissiveIntensity=.8}
- appendText(detail,'p',matches.size?'3D: '+matches.size+' екземплярів; видимість визначають налаштування. Спільні ключі можуть виділяти кілька деталей.':'У збірці немає окремої геометрії.');
- if(instance?.userData.cylinder)appendText(detail,'p','Циліндр: '+instance.userData.cylinder);
- if(instance?.userData.valveType)appendText(detail,'p',instance.userData.valveType==='intake'?'Впускний клапан':'Випускний клапан');
- if(instance&&catalogInstancesForPart(part,catalogMeshes).size>1){const all=appendText(detail,'button','Усі екземпляри позиції');all.type='button';all.onclick=()=>selectCatalogPart(part)}
- const actions=document.createElement('div');actions.className='catalog-actions';detail.append(actions);
- const isolate=appendText(actions,'button','Ізолювати');isolate.id='catalogIsolate';isolate.type='button';isolate.disabled=!matches.size;isolate.setAttribute('aria-pressed','false');isolate.onclick=()=>toggleCatalogIsolation(matches);
- const focus=appendText(actions,'button','Фокус');focus.type='button';focus.disabled=!matches.size;focus.onclick=()=>focusCatalogMeshes(matches);
- if(!matches.size){isolate.hidden=true;focus.hidden=true}
- const clear=appendText(actions,'button','Скинути виділення');clear.type='button';clear.onclick=()=>selectCatalogPart(null);
  const sourceIds=new Set([...(part.evidence||[]).map(e=>e.source_id),...(part.oem_references||[]).map(e=>e.source_id),...(part.supplier_references||[]).map(e=>e.source_id),...(part.reference_dimensions?.source_ids||[])]);
  for(const id of sourceIds){const src=catalogSources.get(id);if(!src)continue;const p=document.createElement('p');detail.append(p);if(src.url&&/^https?:\/\//i.test(src.url)){const link=appendText(p,'a',id);link.href=src.url;link.target='_blank';link.rel='noopener noreferrer'}else appendText(p,'small',id)}
- for(const b of $('catalogTree').querySelectorAll('button[data-part]'))b.setAttribute('aria-pressed',String(b.dataset.part===part.id));
 }
-const catalogOpenNodes=new Set();
 function renderCatalog(){
- const term=$('catalogSearch').value.trim().toLowerCase(),status=$('catalogFilter').value;
- const matches=catalog.parts.filter(p=>(status==='all'||p.status===status)&&(!term||[p.name,p.id,...(p.oem_references||[]).map(r=>r.number),...(p.supplier_references||[]).map(r=>r.number)].some(v=>v.toLowerCase().includes(term))));
- $('catalogCount').textContent=matches.length+' / '+catalog.parts.length+' позицій';
- const tree=$('catalogTree');tree.replaceChildren();
- function branch(node){
-  const children=catalog.nodes.filter(n=>n.parent_id===node.id).map(branch).filter(Boolean);
-  const parts=matches.filter(p=>p.parent_id===node.id);
+ const norm=v=>v.toLowerCase().replace(/[\s–-]/g,'');
+ const term=norm($('catalogSearch').value),status=$('catalogFilter').value;
+ const tree=$('catalogTree');tree.replaceChildren();rowActions.clear();
+ let count=0;
+ function branch(node,inside=false){
+  const match=inside||[titleOf(node),node.name,node.id].some(v=>norm(v).includes(term));
+  const children=nodeChildren(node.id).map(n=>branch(n,match)).filter(Boolean);
+  const parts=nodeParts(node.id).filter(p=>
+   (status==='all'||p.status===status||(status==='linked'&&p.mesh_keys.length))&&
+   (match||[titleOf(p),p.name,p.id,...(p.oem_references||[]).map(r=>r.number),...(p.supplier_references||[]).map(r=>r.number)].some(v=>norm(v).includes(term))));
   if(!children.length&&!parts.length)return null;
-  const el=document.createElement('details');el.className='catalog-node';el.open=Boolean(term)||status!=='all'||catalogOpenNodes.has(node.id);
-  el.addEventListener('toggle',()=>{if(el.isConnected&&!$('catalogSearch').value.trim()&&$('catalogFilter').value==='all'){if(el.open)catalogOpenNodes.add(node.id);else catalogOpenNodes.delete(node.id)}});
-  appendText(el,'summary',node.name);
+  count+=parts.length;
+  const el=document.createElement('details');el.className='catalog-node';el.dataset.node=node.id;
+  el.open=Boolean(term)||status!=='all'||catalogOpenNodes.has(node.id);
+  el.ontoggle=()=>{
+   if(el.isConnected&&!term&&status==='all'){
+    if(el.open)catalogOpenNodes.add(node.id);else catalogOpenNodes.delete(node.id);
+   }
+  };
+  appendText(el,'summary',titleOf(node));
+  const set=groupMeshes(node);
+  if(set.size){
+   const ops=appendText(el,'div','');ops.className='groupOps';
+   const group=action(ops,'Уся група · '+set.size,()=>selectCatalogPart(node));
+   group.dataset.part=node.id;group.setAttribute('aria-pressed',String(selectedCatalogPart?.id===node.id));
+   addEye(ops,set,titleOf(node));
+  }
   for(const child of children)el.append(child);
-  for(const p of parts){const b=appendText(el,'button',p.name);b.type='button';b.className='catalog-part';b.dataset.part=p.id;b.setAttribute('aria-pressed',String(selectedCatalogPart?.id===p.id));appendText(b,'small',p.id+' · '+catalogStatus[p.status]);b.onclick=()=>selectCatalogPart(p)}
+  for(const p of parts){
+   const row=appendText(el,'div','');row.className='itemLine';
+   const b=action(row,titleOf(p),()=>selectCatalogPart(p));b.className='catalog-part';b.dataset.part=p.id;
+   b.setAttribute('aria-pressed',String(selectedCatalogPart?.id===p.id));
+   const meshes=meshSets.get(p.id);
+   appendText(b,'small',p.id+' · '+(meshes.size?(p.status==='partial'?'Частково · ':'')+'×'+meshes.size:'3D окремо'));
+   addEye(row,meshes,titleOf(p));
+  }
   return el;
  }
- for(const node of catalog.nodes.filter(n=>n.parent_id===null)){const el=branch(node);if(el)tree.append(el)}
- if(!matches.length)appendText(tree,'p','Нічого не знайдено');
+ for(const node of nodeChildren(null)){const el=branch(node);if(el)tree.append(el)}
+ if(!count)appendText(tree,'p','Нічого не знайдено');
+ $('catalogCount').textContent=count+' / '+catalog.parts.length+' позицій';
+ updateActions();
 }
-$('catalogSearch').addEventListener('input',renderCatalog);$('catalogFilter').addEventListener('change',renderCatalog);renderCatalog();
+for(const [key,event] of [['catalogSearch','input'],['catalogFilter','change']]){
+ $(key).addEventListener(event,()=>{selectCatalogPart(null);renderCatalog()});
+}
 // Reverse lookup: only registered, visible physical meshes, never flow overlays.
 const partsByMeshKey=new Map();
 for(const part of catalog.parts)for(const key of part.mesh_keys){
@@ -723,6 +1336,69 @@ for(const part of catalog.parts)for(const key of part.mesh_keys){
 }
 const catalogRaycaster=new THREE.Raycaster(),catalogPointer=new THREE.Vector2();
 const pickableMeshes=[...catalogMeshes.values()].flat();
+// BEGIN instance state
+const partKeys=new Map();
+for(const [key,items] of catalogMeshes)items.forEach((m,i)=>partKeys.set(m,key+':'+i));
+function partState(snapshot=false){
+ return Object.fromEntries(pickableMeshes.map(m=>[partKeys.get(m),[snapshot&&isolatedCatalogMeshes?isolatedCatalogMeshes.has(m):m.visible,Math.round((1-m.material.opacity)*100)]]));
+}
+function applyParts(state){
+ for(const m of pickableMeshes){
+  const pair=state?.[partKeys.get(m)];
+  if(!Array.isArray(pair)||typeof pair[0]!=='boolean'||!Number.isFinite(pair[1])||pair[1]<0||pair[1]>95)continue;
+  m.visible=pair[0];setAlpha(m,pair[1]);
+ }
+ updateActions();
+}
+// END instance state
+$('showAll').onclick=()=>showMeshes(pickableMeshes,true);
+$('solidAll').onclick=()=>{for(const m of pickableMeshes)setAlpha(m,0);updateActions();scheduleViewerSave()};
+const exitSolo=action($('view'),'Завершити ізоляцію ×',restoreCatalogIsolation);
+exitSolo.id='exitSolo';exitSolo.hidden=true;
+const lights=scene.children.filter(m=>m.isLight).map(m=>[m,m.intensity]);
+function setSceneLight(color){
+ if([...$('backdrop').options].some(o=>o.value===color))$('backdrop').value=color;
+ scene.background.set($('backdrop').value);
+ for(const [m,power] of lights)m.intensity=power*Number($('lighting').value)/100;
+}
+$('backdrop').onchange=()=>{setSceneLight();scheduleViewerSave()};
+$('lighting').oninput=()=>setSceneLight();
+$('fullscreen').hidden=!document.fullscreenEnabled;
+$('fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+document.onfullscreenchange=()=>{$('fullscreen').textContent=document.fullscreenElement?'Вийти з повного екрана':'На весь екран';resize()};
+const presetKey=viewerStorageKey+':presets';
+let presets=[];
+try{
+ const stored=JSON.parse(localStorage.getItem(presetKey));
+ if(Array.isArray(stored))presets=stored.filter(v=>typeof v?.name==='string'&&validCameraState(v.camera));
+}catch{}
+function renderPresets(){
+ const list=$('presets');list.replaceChildren();
+ for(const p of presets){
+  const row=appendText(list,'div','');
+  action(row,p.name,()=>{
+   selectCatalogPart(null);applyParts(p.parts);
+   $('lighting').value=p.light;setSceneLight(p.background);
+   applyCamera(p.camera);
+   scheduleViewerSave();collapseMobile();
+  });
+  action(row,'×',()=>writePresets(presets.filter(v=>v!==p))).setAttribute('aria-label','Видалити '+p.name);
+ }
+}
+function writePresets(next){
+ try{localStorage.setItem(presetKey,JSON.stringify(next));presets=next;renderPresets();$('saveStatus').textContent='Збережено'}
+ catch{$('saveStatus').textContent='Не вдалося зберегти вигляд у браузері'}
+}
+$('saveForm').onsubmit=e=>{
+ e.preventDefault();
+ const name=$('presetName').value.trim();if(!name)return;
+ if(presets.some(p=>p.name===name)){$('saveStatus').textContent='Виберіть іншу назву';return}
+ writePresets([...presets,{name,parts:partState(true),light:$('lighting').value,background:$('backdrop').value,
+  camera:captureCamera()}]);
+ $('presetName').value='';
+};
+renderPresets();
+
 let pickStart=null;
 const activePointers=new Set();
 const canvas=renderer.domElement;
@@ -732,9 +1408,9 @@ function revealCatalogPart(part,instance=null){
  while(parent){catalogOpenNodes.add(parent);parent=catalog.nodes.find(n=>n.id===parent)?.parent_id}
  selectCatalogPart(part,instance);renderCatalog();
  const row=[...$('catalogTree').querySelectorAll('button[data-part]')].find(b=>b.dataset.part===part.id);
- row?.scrollIntoView({block:'nearest'});
+ $('catalogTree').scrollTop+=row?row.getBoundingClientRect().top-$('catalogTree').getBoundingClientRect().top:0;
 }
-function pickCatalogAt(x,y){
+function pickCatalogAt(x,y,menu=false){
  const rect=canvas.getBoundingClientRect();
  if(!rect.width||!rect.height)return;
  catalogPointer.set((x-rect.left)/rect.width*2-1,-(y-rect.top)/rect.height*2+1);
@@ -746,13 +1422,14 @@ function pickCatalogAt(x,y){
  if(!hit)return;
  const parts=(partsByMeshKey.get(hit.object.userData.catalogKey)||[]).filter(p=>catalogPartMatchesMesh(p,hit.object));
  if(!parts.length)return;
+ if(menu){showMenu(x,y,parts,hit.object);return}
  setCatalogDrawer(true);
  if(parts.length===1){revealCatalogPart(parts[0],hit.object);return}
  selectCatalogPart(null);
  const detail=$('catalogDetail');detail.hidden=false;
  appendText(detail,'strong','Спільна геометрія');
  appendText(detail,'p','Виберіть позицію каталогу для цієї геометрії:');
- for(const p of parts){const b=appendText(detail,'button',p.name+' · '+p.id);b.type='button';b.className='catalog-part';b.onclick=()=>revealCatalogPart(p,hit.object)}
+ for(const p of parts){const b=appendText(detail,'button',titleOf(p)+' · '+p.id);b.type='button';b.className='catalog-part';b.onclick=()=>revealCatalogPart(p,hit.object)}
 }
 canvas.addEventListener('pointerdown',e=>{
  activePointers.add(e.pointerId);
@@ -769,12 +1446,42 @@ canvas.addEventListener('pointerup',e=>{
  const start=pickStart;activePointers.delete(e.pointerId);pickStart=null;
  if(start?.id===e.pointerId&&!activePointers.size&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<=5)pickCatalogAt(e.clientX,e.clientY);
 },true);
-window.addEventListener('blur',()=>{activePointers.clear();pickStart=null});
-function resize(){const v=$('view');renderer.setSize(v.clientWidth,v.clientHeight);camera.aspect=v.clientWidth/v.clientHeight;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe($('view'));resize();let firstFrame=true;function frame(now){if(inspectingPart){last=now;requestAnimationFrame(frame);return}const dt=Math.min(now-last,100);if(playing){driveAngle=advanceDriveAngle(driveAngle,dt,Number($('speed').value));a=cycleAngle(driveAngle);}last=now;pose();updateOil(dt);updateTurbo(dt);updateGas(dt);if(controls.enabled)controls.update();renderCatalogScene();
+const menu=$('sceneMenu');
+function showMenu(x,y,parts,mesh){
+ menu.replaceChildren();menu.hidden=false;
+ const part=parts[0];selectCatalogPart(part,mesh);
+ appendText(menu,'strong',titleOf(part));
+ for(const [label,fn] of [['Фокус · F',focusSelection],['Ізолювати · I',isolateSelection],['Приховати · H',()=>toggleMeshes(selection)]]){
+  action(menu,label,()=>{menu.hidden=true;fn()});
+ }
+ for(const p of parts)action(menu,parts.length===1?'Деталі та прозорість':titleOf(p),()=>{
+  menu.hidden=true;setCatalogDrawer(true);revealCatalogPart(p,mesh);
+ });
+ menu.style.left=Math.max(4,Math.min(x,innerWidth-menu.offsetWidth-6))+'px';
+ menu.style.top=Math.max(4,Math.min(y,innerHeight-menu.offsetHeight-6))+'px';
+}
+window.addEventListener('blur',()=>{activePointers.clear();pickStart=null;menu.hidden=true});
+document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))menu.hidden=true});
+canvas.addEventListener('contextmenu',e=>{e.preventDefault();pickCatalogAt(e.clientX,e.clientY,true)});
+document.addEventListener('keydown',e=>{
+ if(inspectingPart||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+ if(e.key==='Escape'){
+  if(!menu.hidden)menu.hidden=true;
+  else if(isolatedCatalogMeshes)restoreCatalogIsolation();
+  else if(selectedCatalogPart)selectCatalogPart(null);
+  else openPanel(null);
+  return;
+ }
+ if(!selection.size||e.target.closest('input,textarea,select,[contenteditable]'))return;
+ const fn={KeyF:focusSelection,KeyI:isolateSelection,KeyH:()=>toggleMeshes(selection)}[e.code];
+ if(fn){e.preventDefault();menu.hidden=true;fn()}
+});
+
+function resize(){const v=$('view');renderer.setSize(v.clientWidth,v.clientHeight);camera.aspect=v.clientWidth/v.clientHeight;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe($('view'));resize();let firstFrame=true;function frame(now){if(inspectingPart){last=now;requestAnimationFrame(frame);return}const dt=Math.min(now-last,100);if(playing){driveAngle=advanceDriveAngle(driveAngle,dt,Number($('speed').value));a=cycleAngle(driveAngle);}last=now;pose();updateOil(dt);updateFuel(dt);updateTurbo(dt);updateGas(dt);if(controls.enabled)controls.update();renderCatalogScene();
  if(firstFrame){
   firstFrame=false;
   $('preview').hidden=true;
-  $('status').textContent=pickableMeshes.length+' компоненти · миша: обертання / масштаб';
+  $('status').textContent=pickableMeshes.length+' тіл · виберіть деталь на моделі';
  }
  requestAnimationFrame(frame)
 }
@@ -784,30 +1491,27 @@ renderer.domElement.addEventListener('webglcontextlost',()=>{
 });
 renderer.domElement.addEventListener('webglcontextrestored',()=>{firstFrame=true});
 // Restore only after all component handlers and meshes are ready.
-const visibilityInputs=$('settingsDrawer').querySelectorAll('select,input[type=checkbox],input[id$=Opacity]');
+const visibilityInputs=[...legacy.querySelectorAll('select,input[type=checkbox],input[id$=Opacity]'),
+ ...$('settingsDrawer').querySelectorAll('input'),$('lighting')];
 const savedViewer=readViewerState();
 // Migrate shared casing settings once; explicit new settings take precedence.
 if(savedViewer.visibility){for(const [id,old] of Object.entries({turboMode:"exhaustMode",egrValveMode:"intakeMode",egrCoolerMode:"intakeMode"})){for(const suffix of ["","Opacity"]){const v=savedViewer.visibility;if(v[id+suffix]===undefined)v[id+suffix]=v[old+suffix];}}}
 restoreVisibility(visibilityInputs,savedViewer.visibility);
 for(const el of visibilityInputs)el.dispatchEvent(new Event('change'));
 for(const el of visibilityInputs)if(el.type==='range')el.dispatchEvent(new Event('input'));
+applyParts(savedViewer.parts);
+setSceneLight(savedViewer.background);
+renderCatalog();
 pose();
 const savedCamera=savedViewer.camera;
-if(validCameraState(savedCamera)){
- const mode=[...$('layoutView').options].some(o=>o.value===savedCamera.mode)?savedCamera.mode:'default';
- $('layoutView').value=mode;
- $('layoutView').onchange();
- camera.position.set(...savedCamera.position);
- controls.target.set(...savedCamera.target);
- camera.lookAt(controls.target);
- if(controls.enabled)controls.update();
-}else reset();
+if(validCameraState(savedCamera))applyCamera(savedCamera);
+else reset();
 let saveTimer=null;
 function saveViewerState(){
  if(saveTimer!==null){clearTimeout(saveTimer);saveTimer=null;}
  try{window.localStorage.setItem(viewerStorageKey,JSON.stringify({
-  visibility:captureVisibility(visibilityInputs),
-  camera:{mode:$('layoutView').value,position:camera.position.toArray(),target:controls.target.toArray()}
+  visibility:captureVisibility(visibilityInputs),parts:partState(),background:$('backdrop').value,
+  camera:preIsolationCamera||captureCamera()
  }));}catch{/* Storage may be unavailable; the viewer remains usable. */}
 }
 function scheduleViewerSave(){
