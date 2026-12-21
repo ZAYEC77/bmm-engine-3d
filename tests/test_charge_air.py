@@ -2,7 +2,7 @@ import pytest
 import cadquery as cq
 from itertools import combinations
 from models.build import (TM,charge_shapes,charge_core_channels,charge_tank_voids,
-    charge_sweep,charge_transition,turbo_compressor_housing,intake_flap_housing,
+    charge_sweep,cyl,turbo_compressor_housing,intake_flap_housing,
     charge_route,charge_route_points)
 from models.collision_audit import overlap,prepare,moving,bounds,boxes_overlap,volume
 
@@ -40,7 +40,10 @@ def test_charge_hollow_sweep_validity():
         assert overlap(p[name],charge_sweep(hot,19))<=.001
         assert charge_route(hot).Length()>0
         assert TM['charge_bend_radius']>=35
-    assert overlap(p['charge_pipe_hot'],charge_transition(38,19))<=.001
+    start=charge_route(True).startPoint()
+    length=TM['charge_hot_transition_length']
+    bore=cyl(19,length,(start.x,start.y,start.z-length/2))
+    assert overlap(p['charge_pipe_hot'],bore)<=.001
 
 @pytest.fixture(scope='module')
 def charge_audit_geometry():

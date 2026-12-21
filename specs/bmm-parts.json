@@ -4727,7 +4727,7 @@
           "claim": "oem_cross_reference"
         }
       ],
-      "mapping_note": "Combined turbo and exhaust manifold replaced as one service assembly; shared CAD casting key. Estimated external axial rim and neck corner radii; OEM volute and supplier variant not established.",
+      "mapping_note": "Combined turbo and exhaust manifold replaced as one service assembly; shared CAD casting key. Estimated tapered turbine entry and external rim radii; OEM volute and supplier variant not established.",
       "oem_references": [
         {
           "number": "03G253010",
@@ -4846,7 +4846,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Estimated eccentric compressor scroll, recessed inlet flange and mounting bosses. Outlet transition and internal cavity remain schematic."
+      "mapping_note": "Estimated eccentric scroll, recessed inlet and tapered heel with round beaded discharge. Wheel cavity remains schematic."
     },
     {
       "id": "air_exhaust.006",
@@ -5099,6 +5099,7 @@
       "mesh_keys": [
         "intake_manifold"
       ],
+      "mapping_note": "Estimated raised runner shoulders and crown ribs over the common plenum. Port and EGR seats retained.",
       "evidence": [
         {
           "source_id": "intake",
@@ -6952,7 +6953,7 @@
       "mesh_keys": [
         "charge_pipe_hot"
       ],
-      "mapping_note": "Downward compressor outlet and low transverse run to the intercooler. Estimated geometry.",
+      "mapping_note": "Estimated continuous round bore, reinforced cuff with integral clamp detail and low transverse run to the intercooler.",
       "parent_id": "assembly.charge_air",
       "part_kind": "component",
       "applicability": {

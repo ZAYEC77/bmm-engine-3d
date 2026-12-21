@@ -52,3 +52,30 @@ def test_downward_charge_route_matches_viewer():
     assert graph['nodes']['hot_start'] == pytest.approx(points[0])
     assert graph['nodes']['compressor_out'] == pytest.approx(
         (x, y, z+TM['charge_hot_transition_length']))
+
+
+def test_round_compressor_discharge_and_coupling():
+    from models.build import box, charge_pipe, charge_route, cyl, turbo_compressor_housing
+    x, y, z = charge_route(True).startPoint().toTuple()
+    assert gas_flow_graph()['nodes']['compressor_out'] == pytest.approx((x, y, z))
+    bore = cyl(19, 32, (x, y, z))
+    for part in (turbo_compressor_housing(), charge_pipe(True)):
+        assert overlap(part, bore) <= .001
+    housing = turbo_compressor_housing()
+    # Circular seat has a wall at R20, no square corners.
+    for dx, dy in ((20, 0), (-20, 0), (0, 20), (0, -20)):
+        assert overlap(housing, box(1, 1, 1, (x+dx, y+dy, z+.6))) > .99
+    assert overlap(housing, box(1, 1, 1, (x+19, y+19, z+.6))) <= .001
+
+
+def test_cast_runner_crowns_and_scroll_clearance():
+    from models.build import (box, intake_port_xs, intake_plenum_center,
+                              intake_manifold, exhaust_manifold_turbine_housing,
+                              turbo_compressor_housing)
+    intake = intake_manifold()
+    _, y, z = intake_plenum_center()
+    for x in intake_port_xs():
+        assert overlap(intake, box(2, 2, 1, (x+4, -y, z+26))) > 3.9
+    exhaust = exhaust_manifold_turbine_housing()
+    for a, b in combinations((intake, exhaust, turbo_compressor_housing()), 2):
+        assert overlap(a, b) <= .001

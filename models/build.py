@@ -2715,7 +2715,10 @@ def _legacy_exhaust_manifold_turbine_housing():
             collector=collector.union(boss).cut(cyl(3,9,(x,y-26,z+6),'y'))
     for x in exhaust_port_xs():
         q=q.union(exhaust_runner(x,TM['runner_outer_radius'])).union(exhaust_runner_cast_transition(x))
-    q=q.union(collector).union(turbine_neck())
+    # Bell the tangential entry into the hot scroll. The original neck
+    # remains the wall around the rectangular passage through the casting.
+    bell=cq.Solid.makeCone(22,16,43,(0,y-10,z-3),(0,-1,-.25))
+    q=q.union(collector).union(turbine_neck()).union(cq.Workplane(obj=bell))
     # Estimated stepped outlet flange: retain the original outlet face and
     # CHRA interface, relieve the exterior of the outlet-side housing only.
     housing=cyl(TM['turbine_outer_radius'],TM['turbine_axial_length'],_legacy_turbine_center(),'x')
@@ -2771,6 +2774,20 @@ def turbo_center_housing():
     q=q.cut(cyl(2.5,31,(x,0,15.5))).cut(cyl(4,33,(x,0,-16.5)))
     return turbo_world(q)
 
+def compressor_discharge():
+    """Estimated cast heel merging into a round, beaded hose spigot."""
+    x=TM['turbo_compressor_x']
+    r=TM['turbo_discharge_spigot_radius']
+    foot=-TM['turbo_discharge_drop']
+    # Bias the shoulder towards the outer wall of the scroll. Retain a
+    # concentric sleeve through it for a continuous minimum wall.
+    sections=[cq.Workplane('XY',origin=(x,y,z)).circle(radius).val()
+              for y,z,radius in ((0,foot+7,r-.5),(-6,-43,r),(-20,-24,18))]
+    heel=cq.Workplane(obj=cq.Solid.makeLoft(sections))
+    tube=cyl(r,36,(x,0,foot+18))
+    bead=cyl(r+1.4,3.5,(x,0,foot+3)).edges('%Circle').fillet(1)
+    return tube.union(bead).union(heel)
+
 def compressor_voids():
     lo,hi=TM['turbo_compressor_cavity_x']
     x=TM['turbo_compressor_x']
@@ -2778,7 +2795,7 @@ def compressor_voids():
             cyl(TM['turbo_compressor_inlet_radius'],8,(98,0,0),'x'),
             cyl(TM['turbo_shaft_bore_radius'],6,(57,0,0),'x'),
             # Outlet clocked down to the lower charge hose.
-            box(*TM['turbo_compressor_outlet_inner'],(x,0,-43))]
+            cyl(TM['turbo_compressor_outlet_radius'],TM['turbo_discharge_drop'],(x,0,-TM['turbo_discharge_drop']/2-2))]
 
 @cached_shape
 def turbo_compressor_housing():
@@ -2792,8 +2809,7 @@ def turbo_compressor_housing():
         dy,dz=mul_direction(34,a)
         pad=cyl(5.5,5,(x+20,dy,dz),'x').edges('>X').fillet(.8)
         q=q.union(pad).cut(cyl(2.6,4,(x+21,dy,dz),'x'))
-    # Planar outlet transition avoids perpendicular cylinder intersection curves.
-    q=q.union(box(*TM['turbo_compressor_outlet_outer'],(x,0,-46)))
+    q=q.union(compressor_discharge())
     for void in compressor_voids(): q=q.cut(void)
     return turbo_world(q)
 
@@ -3004,15 +3020,19 @@ def intake_cast_shell():
     _,y,z=intake_plenum_center()
     length,width,height=TM['intake_plenum_outer']
     q=box(length,width,height,(0,y,z)).edges('|X').fillet(16)
-    # Flared runner roots, raised wrap-around bands and a casting seam.
+    # The four runner shoulders climb over the roof of the plenum.
+    # Offset the broad end upward to keep the EGR land flat underneath.
     for x in intake_port_xs():
-        start=cq.Vector(x,-79,intake_port_z()+4)
-        end=cq.Vector(x,-119,z)
-        shoulder=cq.Solid.makeCone(12,17,(end-start).Length,start,(end-start).normalized())
-        q=q.union(cq.Workplane(obj=shoulder))
-        rib=box(5,width+4,height+4,(x,y,z)).edges('|X').fillet(18)
-        # Retain the lower flat EGR seat.
-        q=q.union(rib.edges('not |X').fillet(1).cut(box(12,60,8,(x,y,z-height/2-4))))
+        sections=[]
+        for station,rise,r in ((-76,intake_port_z()-z+3,12),
+                               (-99,-2,17),(-121,5,23),(-139,6,22)):
+            plane=cq.Plane(origin=(x,station,z+rise),xDir=(1,0,0),normal=(0,-1,0))
+            sections.append(cq.Workplane(plane).circle(r).val())
+        hood=cq.Workplane(obj=cq.Solid.makeLoft(sections))
+        q=q.union(hood.edges('<Y').fillet(6))
+        # Crown rib follows the inclined upper surface.
+        rib=cq.Workplane(obj=cq.Solid.makeCylinder(2.3,math.hypot(38,26),(x,-84,z+2),(0,-38,26)))
+        q=q.union(rib)
     q=q.union(box(length-6,4,4,(0,y-width/2,z)).edges('|X').fillet(1.6))
     # Cast flat for identification, flanked by blind shield mounts.
     pad=box(54,6,17,(0,y-width/2,z)).edges('|Y').fillet(4)
@@ -3526,7 +3546,7 @@ def charge_route_points(hot):
     x=TM['turbo_compressor_x']
     y,z=intake_flap_axis()
     if hot:
-        return [(x,ty,tz-60-TM['charge_hot_transition_length']),
+        return [(x,ty,tz-TM['turbo_discharge_drop']-TM['charge_hot_transition_length']),
                 (x,ty,96),(180,ty,53),(380,ty,53),
                 (380,-300,80),(315,-300,80)]
     # Follow the lower rail before rising at the gearbox end. Keep the
@@ -3552,27 +3572,32 @@ def formed_hose(points,radius):
     edges.append(cq.Edge.makeLine(prev,vs[-1]))
     return cq.Wire.assembleEdges(edges)
 
-def charge_route(hot):
-    return formed_hose(charge_route_points(hot),TM['charge_bend_radius'])
+def charge_route(hot,include_coupling=True):
+    points=charge_route_points(hot)
+    if hot and include_coupling:
+        # Sweep the round coupling and first leg as a single cylinder.
+        x,y,z=points[0]
+        points[0]=(x,y,z+TM['charge_hot_transition_length'])
+    return formed_hose(points,TM['charge_bend_radius'])
 
 def charge_sweep(hot,radius):
-    a,b=map(cq.Vector,charge_route_points(hot)[:2])
-    return cq.Workplane(cq.Plane(origin=a,normal=b-a)).circle(radius).sweep(charge_route(hot),isFrenet=False)
-
-def charge_transition(size,radius):
-    _,y,z=turbine_center()
-    x=TM['turbo_compressor_x']
-    plane=cq.Plane(origin=(x,y,z-60),xDir=(1,0,0),normal=(0,0,-1))
-    return cq.Workplane(plane).rect(size,size).workplane(offset=TM['charge_hot_transition_length']).circle(radius).loft()
+    path=charge_route(hot)
+    return cq.Workplane(cq.Plane(origin=path.startPoint(),normal=path.tangentAt(0))).circle(radius).sweep(path,isFrenet=False)
 
 @cached_shape
 def charge_pipe(hot):
     r=TM['charge_duct_outer_radius'];ri=TM['charge_duct_inner_radius']
     q=charge_sweep(hot,r).cut(charge_sweep(hot,ri))
-    if hot: q=q.union(charge_transition(42,r).cut(charge_transition(38,ri)))
     if hot:
-        # Reinforced hose cuffs behind the compressor and on the lower run.
         x,y,z=charge_route_points(True)[0]
+        top=z+TM['charge_hot_transition_length']
+        cuff=cyl(r+2,14,(x,y,top-7)).edges('%Circle').fillet(1.4)
+        clamp=cyl(r+3,7,(x,y,top-6)).edges('%Circle').fillet(.5)
+        lug=box(12,7,5.5,(x,y+r+4,top-6)).edges('|X').fillet(1.8)
+        screw=cyl(1.9,16,(x,y+r+5,top-6),'x')
+        fitting=cuff.union(clamp).union(lug).union(screw)
+        q=q.union(fitting.cut(cyl(ri+1,18,(x,y,top-7))))
+        # Reinforced hose cuffs behind the compressor and on the lower run.
         q=q.union(oil_ring(2*r+5,2*ri+1,4,(x,y,z-2)))
         for station in (208,223,238,253):
             q=q.union(oil_ring(2*r+4,2*ri+1,6,(station,y,53),'x').edges('%Circle').fillet(1.2))
@@ -3691,7 +3716,7 @@ def gas_flow_graph():
     def samples(w):
         return [w.positionAt(i/128).toTuple() for i in range(129)]
     _,ty,tz=turbine_center();cx=TM['turbo_compressor_x']
-    hot=samples(charge_route(True));cold=samples(charge_route(False))
+    hot=samples(charge_route(True,include_coupling=False));cold=samples(charge_route(False))
     hot[0]=charge_route_points(True)[0];hot[-1]=charge_route_points(True)[-1]
     cold[0]=charge_route_points(False)[0];cold[-1]=charge_route_points(False)[-1]
     ax,ay,az,seam=airbox_layout()
@@ -3702,8 +3727,8 @@ def gas_flow_graph():
     edge('airbox_clean','duct_in',[(ax,ay,az),(left,ay,az)],'cold',True)
     route=air_filter_bend_points();path=samples(rounded_oil_route(route,AM['airbox_bend_radius']))
     edge('duct_in','compressor_in',[(left,ay,az),*reversed(path[1:-1]),route[0],(100,ty,tz)],'cold',True)
-    edge('compressor_in','compressor_out',[(100,ty,tz),(cx,ty,tz),(cx,ty,tz-60)],'hot')
-    edge('compressor_out','hot_start',[(cx,ty,tz-60),hot[0]],'hot',True)
+    edge('compressor_in','compressor_out',[(100,ty,tz),(cx,ty,tz),(cx,ty,tz-TM['turbo_discharge_drop'])],'hot')
+    edge('compressor_out','hot_start',[(cx,ty,tz-TM['turbo_discharge_drop']),hot[0]],'hot',True)
     edge('hot_start','cooler_in',hot,'hot',True)
     # All 15 core channels, with tank distribution represented schematically.
     for i,q in enumerate(charge_core_channels()):

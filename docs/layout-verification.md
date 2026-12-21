@@ -190,3 +190,16 @@ estimates in mm, not installation or service specifications.
   crankcase vent crosses the cover diagonally to the inlet branch.
   Check mounted contacts, through passages, STEP reimport, gas path
   endpoints, rotor sweep and the full assembly collision report.
+
+### Firewall castings and compressor coupling (estimated)
+
+The owner photographs show raised intake runner shoulders, a broad
+turbine entry and a round lower compressor coupling. The four hood
+sections and the tapered hot-side entry are visual estimates around
+the existing ports. Retain the head flange, EGR seat and common shaft.
+The compressor heel sweeps towards the outer scroll and terminates at
+a 42 mm OD, 38 mm ID spigot 60 mm below the shaft. The hose and cuff
+share one continuous bore. The clamp detail belongs to the hose mesh.
+The viewer still samples the first 30 mm separately for the coupling.
+This models the exterior and connectivity only. The wheel chamber is
+schematic and the dimensions have not been measured on a BMM casting.
