@@ -125,6 +125,114 @@ def casting_relief(x, y, z, length, height, depth):
     return tool
 
 
+# Estimated crankcase interfaces in mm. X is positive towards the gearbox.
+END_FACE=S['cast_block_model']['rail_length']/2
+FLANGE_SEAT=END_FACE-6
+FLANGE_FIXINGS=((-73,-59),(73,-59),(-76,28),(76,28),(-35,70),(35,70))
+CORE_SEATS=tuple((x,50,171) for x in XS)
+HEAD_DOWELS=tuple((x,-S['head_model']['bolt_offset'],D) for x in (-P,P))
+
+def cover_blank(depth,x,gap=0):
+    return box(depth,170+2*gap,160+2*gap,(x,0,0)).edges('|X').fillet(24+gap)
+
+def block_registers(b):
+    for sign in (-1,1):
+        b=b.cut(cover_blank(7,sign*(FLANGE_SEAT+3.5),.2))
+        for y,z in FLANGE_FIXINGS:
+            b=b.cut(cyl(3.1,4,(sign*(FLANGE_SEAT-1),y,z),'x'))
+    for x,y,z in CORE_SEATS:
+        b=b.cut(cyl(14,7,(x,y-2,z),'y'))
+    for x,y,z in HEAD_DOWELS:
+        b=b.cut(cyl(7,9,(x,y,z-3.5)))
+    return b
+
+@cached_shape
+def core_plug():
+    # Pressed cup with a rounded base and rolled outer edge, open to +Y.
+    q=cyl(14,5,(0,-3,0),'y').edges('<Y').fillet(1.1)
+    tool=cyl(12.65,5,(0,-1.7,0),'y').edges('<Y').fillet(.8)
+    return q.cut(tool).edges('>Y').fillet(.28)
+
+@cached_shape
+def head_dowel():
+    return (cq.Workplane('XY').circle(7).circle(5.55).extrude(15)
+            .edges('%Circle').chamfer(.32).translate((0,0,-8)))
+
+@cached_shape
+def crank_seal(rear):
+    # Two flexible lips and a recessed face. Leave running clearance in
+    # place of radial elastomer interference in the rigid collision model.
+    r=S['crank_model']['flange_radius' if rear else 'nose_radius']
+    a=FLANGE_SEAT-.75
+    profile=[(0,.12),(.75,.12),(2.4,1.5),(4,.12),(4.5,.12),(6.4,1.5),
+             (6.4,2.4),(3.2,3),(3.2,4.7),(6.4,4.7),(6.4,6.7),(6.1,7),
+             (.3,7),(0,6.7)]
+    sign=1 if rear else -1
+    return cq.Workplane('XY').polyline([(sign*(a+x),r+y) for x,y in profile]).close().revolve(360,(0,0),(1,0))
+
+@cached_shape
+def sealing_flange(rear):
+    # Fully recessed cover clears the existing timing wheel at X=-199.5.
+    r=S['crank_model']['flange_radius' if rear else 'nose_radius']+7
+    q=cover_blank(6,END_FACE-3).edges('>X').fillet(1)
+    q=q.union(cyl(r+5,2,(FLANGE_SEAT,0,0),'x'))
+    # Open cast reliefs retain a perimeter rail, central boss and radial webs.
+    pad=cover_blank(3,END_FACE-.6)
+    pad=pad.intersect(box(4,159,149,(END_FACE,0,0)).edges('|X').fillet(21))
+    pad=pad.cut(cyl(r+5,6,(END_FACE,0,0),'x'))
+    for angle in (0,45,90,135):
+        pad=pad.cut(box(6,240,5,(END_FACE,0,0)).rotate((0,0,0),(1,0,0),angle))
+    for y,z in FLANGE_FIXINGS:
+        pad=pad.cut(cyl(10,6,(END_FACE,y,z),'x'))
+    if rear:
+        pad=pad.cut(box(6,34,32,(END_FACE,-69,0)))
+    q=q.cut(pad).cut(cyl(r,10,(END_FACE-3,0,0),'x'))
+    for y,z in FLANGE_FIXINGS:
+        # Integral representation of recessed heads and short locating shanks.
+        q=q.union(cyl(3,3,(FLANGE_SEAT-1.5,y,z),'x'))
+        q=q.cut(cyl(7,4,(END_FACE-1,y,z),'x'))
+        head=cyl(5.6,2.8,(END_FACE-1.6,y,z),'x').edges('>X').fillet(.5)
+        socket=cq.Workplane('YZ').polygon(6,6).extrude(3).translate((END_FACE-2.2,y,z))
+        q=q.union(head).cut(socket)
+    if rear:
+        return q.cut(cyl(2.6,5,(END_FACE-1.5,-68,10),'x'))
+    return q.mirror('YZ')
+
+@cached_shape
+def crank_encoder():
+    # Unpatterned magnetic track. No inferred tooth count or TDC indexing.
+    r=S['crank_model']['flange_radius']
+    profile=[(0,0),(4,0),(4,4),(2,4),(2,9),(4,9),(4,11),(0,11)]
+    q=cq.Workplane('XY').polyline([(END_FACE+.3+x,r+y) for x,y in profile]).close().revolve(360,(0,0),(1,0))
+    return q.cut(cyl(1.5,4,(END_FACE+1.5,51.5,0),'x'))
+
+@cached_shape
+def engine_speed_sender():
+    # Radial pickup, fixing lug and keyed connector on the gearbox end.
+    x=END_FACE+2.25
+    q=box(4.5,23,12,(x,-68.5,0)).edges('|Y').fillet(1)
+    q=q.union(cyl(6,4.5,(x,-68,10),'x')).union(box(4.5,12,6,(x,-68,6)))
+    q=q.union(cyl(2.5,3,(END_FACE-1.5,-68,10),'x'))
+    q=q.cut(cyl(3,2,(END_FACE+4,-68,10),'x'))
+    q=q.union(box(13,22,19,(END_FACE+6.5,-91,0)).edges('|Y').fillet(3))
+    q=q.cut(box(9,16,15,(END_FACE+6.5,-96,0)).edges('|Y').fillet(2))
+    for z in (-4,0,4):
+        q=q.union(box(1,10,1.4,(END_FACE+6.5,-93,z)))
+    return q.union(box(3,7,5,(END_FACE+13,-94,0)))
+
+def block_fittings():
+    return {'front_sealing_flange':sealing_flange(False),'rear_sealing_flange':sealing_flange(True),
+            'front_crank_seal':crank_seal(False),'rear_crank_seal':crank_seal(True),
+            'engine_speed_sender':engine_speed_sender(),'core_plug':core_plug(),'head_dowel':head_dowel()}
+
+def block_fitting_poses():
+    for key in ('front_sealing_flange','rear_sealing_flange','front_crank_seal','rear_crank_seal','engine_speed_sender'):
+        yield key,key,(0,0,0)
+    for key,seats in [('core_plug',CORE_SEATS),('head_dowel',HEAD_DOWELS)]:
+        for i,pos in enumerate(seats,1):
+            yield key,f'{key}_{i}',pos
+
+
 @cached_shape
 def block(galleries=True):
     """Schematic casting, informed by the supplied BMP visual references."""
@@ -139,8 +247,11 @@ def block(galleries=True):
     skirt_top=bottom+8
     skirt_h=skirt_top-c['rail_bottom']
     skirt=box(c['rail_length'],c['skirt_outer_width'],skirt_h,(0,0,(skirt_top+c['rail_bottom'])/2))
+    # The pan still seats on continuous rails. Round the exposed crankcase
+    # shoulders and four upright corners above that machined joint.
+    skirt=skirt.edges('|Z').fillet(9).edges('>Z').fillet(4)
     skirt=skirt.cut(box(c['rail_length']-2*c['skirt_end_thickness'],c['skirt_inner_width'],skirt_h+2,(0,0,(skirt_top+c['rail_bottom'])/2)))
-    # Wide end apertures are schematic clearance envelopes, not measured seal housings.
+    # End covers register in stepped recesses machined after casting.
     # Shallow cast pockets leave cross ribs and continuous rails. The oil
     # filter foot, accessory bracket and turbo support keep full seating faces.
     for side,stations in ((1,XS),(-1,(-88,0,140))):
@@ -208,6 +319,14 @@ def block(galleries=True):
         height=D-deck-bottom
         jacket=box(344,8,height+2,(0,side*46,bottom+height/2))
         b=b.union(jacket.edges('|Z').fillet(3))
+    # Sloping buttresses continue each main web into the wide skirt.
+    # Stay below the first free section of the vertical ribs and inside
+    # the filter and accessory seating planes.
+    for side in (-1,1):
+        for x in MAIN_XS:
+            contour=[(side*y,z) for y,z in ((54,87),(86,87),(86,92),(58,123),(54,123))]
+            gusset=cq.Workplane('YZ',origin=(x-3.5,0,0)).polyline(contour).close().extrude(7)
+            b=b.union(gusset.edges('|X').fillet(1.5))
     # Estimated cast bosses on the timing face, backed by the first web.
     # Use the solved belt centers, including the tensioner travel correction.
     centers=TIMING_SEATS
@@ -228,7 +347,7 @@ def block(galleries=True):
     if galleries:
         for q in gallery_block_voids(): b=b.cut(q)
         b=b.cut(gallery_drain_void())
-    return b
+    return block_registers(b)
 
 PM=S['piston_model']
 PISTON_R=(S['bore']-S['piston_clearance'])/2
@@ -447,6 +566,8 @@ def head_gasket(galleries=True):
     for x in MAIN_XS:
         for y in (-HM['bolt_offset'],HM['bolt_offset']):
             q=q.cut(cyl(HM['bolt_hole_diameter']/2,h+2,(x,y,D+h/2)))
+    for x,y,z in HEAD_DOWELS:
+        q=q.cut(cyl(7.2,h+2,(x,y,z+h/2)))
     return q.cut(gallery_drain_void()) if galleries else q
 
 @cached_shape
@@ -466,6 +587,8 @@ def cylinder_head(galleries=True,exhaust=True,intake=True):
     for x in MAIN_XS:
         for y in (-HM['bolt_offset'],HM['bolt_offset']):
             q=q.cut(cyl(HM['bolt_hole_diameter']/2,h+2,(x,y,HEAD_Z+h/2)))
+    for x,y,z in HEAD_DOWELS:
+        q=q.cut(cyl(7.05,10,(x,y,z+4)))
     # Round only the upper casting's four external vertical corners.
     # Keep 20 mm deck and top sealing lands intact. The tool is the
     # difference between rectangular and rounded envelopes, extended
@@ -3059,6 +3182,16 @@ def build():
     shapes.update(pin_clip_neg=pin_clip(-1),pin_clip_pos=pin_clip(1),rod_bush=rod_bush())
     colors.update(pin_clip_neg='#536578',pin_clip_pos='#536578',rod_bush='#be9053')
     shapes.update(head_bolt=head_bolt(),head_bolt_washer=head_bolt_washer())
+    shapes.update(block_fittings())
+    shapes.update(crank_encoder=crank_encoder())
+    colors.update(front_crank_seal='#38332f',
+                  rear_crank_seal='#433931',
+                  front_sealing_flange='#939da7',
+                  rear_sealing_flange='#737d86',
+                  crank_encoder='#505863',
+                  core_plug='#b1a78c',
+                  head_dowel='#adbbc4',
+                  engine_speed_sender='#303740')
     shapes.update(head_gasket=head_gasket(),cylinder_head=cylinder_head())
     colors.update(head_bolt='#647384',head_bolt_washer='#aeb6c0')
     colors.update(head_gasket='#262c33',cylinder_head='#939ba3')
@@ -3111,6 +3244,9 @@ def build():
         tf=trimesh.transformations.rotation_matrix(math.radians(angle),[1,0,0]); tf[:3,3]=loc
         scene.add_geometry(m,node_name=name,geom_name=name,transform=tf)
     add('block','block'); add('crankshaft','crankshaft')
+    add('crank_encoder','crank_encoder')
+    for key,name,loc in block_fitting_poses():
+        add(key,name,loc)
     for i,loc in head_fastener_positions():
         for k in ('head_bolt','head_bolt_washer'):
             add(k,f'{k}_{i}',loc)
@@ -3148,7 +3284,7 @@ def build():
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))
     ass.export(str(ROOT/'exports/bmm.step'))
-    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)},'oil_flow':oil_flow_graph(),'turbo_origin':turbine_center(),'gas_flow':gas_flow_graph()},separators=(',',':')))
+    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'block_fittings':list(block_fitting_poses()),'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)},'oil_flow':oil_flow_graph(),'turbo_origin':turbine_center(),'gas_flow':gas_flow_graph()},separators=(',',':')))
     # Use the same standalone page builder as Pages, including catalog and runtime.
     import runpy
     runpy.run_path(str(ROOT/'scripts/render_viewer.py'),run_name='__main__')

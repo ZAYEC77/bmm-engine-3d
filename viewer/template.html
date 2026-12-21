@@ -288,7 +288,21 @@ function lift(i,k){const phase=(a-vm.firing_offsets[i]+720)%720,c={intake:450,ex
 for(let i=0;i<4;i++){const x=(i-1.5)*s.pitch;for(const [k,dx] of [['intake',-s.head_model.valve_x_offset],['exhaust',s.head_model.valve_x_offset]]){for(const [name,z] of [['valve',vm.valve_closed_z],['tappet',vm.tappet_closed_z],['valve_spring_seat',vm.spring_seat_z],['valve_spring',vm.spring_seat_z+vm.spring_seat_thickness],['valve_spring_inner',vm.spring_seat_z+vm.spring_seat_thickness],['valve_spring_retainer',vm.tappet_closed_z-vm.spring_retainer_thickness],['valve_keeper_pos',vm.tappet_closed_z-vm.spring_retainer_thickness],['valve_keeper_neg',vm.tappet_closed_z-vm.spring_retainer_thickness]]){const m=add(name);m.userData.cylinder=i+1;m.userData.valveType=k;m.position.set(x+dx,0,hz+z);train.push(m);if(name==='valve_spring'||name==='valve_spring_inner'){m.geometry=springGeometry();springs.push([m,i,k,name==='valve_spring_inner'])}else if(name!=='valve_spring_seat')top.push([m,i,k,hz+z]);}}const inj=add('injector');inj.position.set(x,vm.injector_y,hz);const pl=add('injector_plunger'),rock=add('rocker'),roller=add('rocker_roller');train.push(inj,pl,rock,roller);pd.push({x,i,pl,rock,roller})}
 $('train').onchange=()=>{for(const m of train)m.visible=$('train').checked};
 const supports=[];for(let i=-2;i<=2;i++){for(const k of ['main_cap','main_shell_upper','main_shell_lower','main_bolt_neg','main_bolt_pos']){const m=add(k);m.position.x=i*s.pitch;supports.push(m)}}$('bearings').onchange=()=>{for(const m of supports)m.visible=$('bearings').checked};
-function blockMode(){const mode=$('block').value;block.visible=mode!=='hide';block.material.transparent=mode==='ghost';block.material.opacity=mode==='ghost'?ghostOpacity('block'):1;block.material.depthWrite=mode!=='ghost';block.material.needsUpdate=true;block.renderOrder=mode==='ghost'?2:0} bindOpacity('block',blockMode);
+const encoder=add('crank_encoder');
+const blockParts=[block];
+for(const [key,name,position] of data.block_fittings){
+ const m=add(key);m.name=name;m.position.set(...position);blockParts.push(m);
+}
+function blockMode(){
+ const mode=$('block').value;
+ for(const m of blockParts){
+  m.visible=mode!=='hide';m.material.transparent=mode==='ghost';
+  m.material.opacity=mode==='ghost'?ghostOpacity('block'):1;
+  m.material.depthWrite=mode!=='ghost';m.material.needsUpdate=true;
+  m.renderOrder=mode==='ghost'?2:0;
+ }
+}
+bindOpacity('block',blockMode);
 $('speed').addEventListener('input',()=>{$('speedValue').textContent=$('speed').value});
 // BEGIN drive clock
 function advanceDriveAngle(angle,dt,rpm){return angle+dt*rpm*.006;}
@@ -332,7 +346,7 @@ bindOpacity('fuelMode',()=>{const mode=$('fuelMode').value;for(const [i,m] of fu
 const coverParts=['valve_cover','oil_filler_cap','crankcase_breather_hose'].map(k=>add(k));
 function coverVisibility(){const mode=$('coverMode').value;for(const [i,m] of coverParts.entries()){m.visible=mode!=='hide';m.material.transparent=mode==='ghost'&&i===0;m.material.opacity=m.material.transparent?ghostOpacity('coverMode'):1;m.material.depthWrite=!m.material.transparent;}}
 bindOpacity('coverMode',coverVisibility);
-function pose(){tandemDrive.rotation.x=-a*Math.PI/360;for(const [m,ratio] of unitMovers)m.rotation.x=(-ratio*driveAngle%360)*Math.PI/180;for(const m of accessoryParts)m.rotation.x=-a*Math.PI/180;for(const [m,phase,ratio] of pumpGears)m.rotation.x=(phase+ratio*a)*Math.PI/180;updateBelt(driveAngle);for(const [m,i,k,inner] of springs)updateSpring(m,vm.spring_height-lift(i,k),inner);for(const item of pd)pdPose(item);const t=a*Math.PI/180;crank.rotation.x=-t;cam.rotation.x=-t/2;for(const [k,m] of Object.entries(timingWheels)){const [phase,ratio]=data.timing_motion[k];m.rotation.x=((phase+ratio*driveAngle)%360)*Math.PI/180;}for(const [m,i,k,z] of top)m.position.z=z-lift(i,k);for(let i=0;i<4;i++){const phi=t+([0,Math.PI,Math.PI,0][i]),y=R*Math.sin(phi),z=R*Math.cos(phi),pin=z+Math.sqrt(L*L-y*y),x=(i-1.5)*s.pitch;rods[i].position.set(x,y,z);rods[i].rotation.x=Math.atan2(y,pin-z);for(const m of rodParts[i]){m.position.copy(rods[i].position);m.rotation.copy(rods[i].rotation)}pistons[i].position.set(x,0,pin);pins[i].position.copy(pistons[i].position);for(const m of rings[i])m.position.copy(pistons[i].position)}$('angle').value=a;$('deg').textContent=Math.round(a)+'°'}
+function pose(){tandemDrive.rotation.x=-a*Math.PI/360;for(const [m,ratio] of unitMovers)m.rotation.x=(-ratio*driveAngle%360)*Math.PI/180;for(const m of accessoryParts)m.rotation.x=-a*Math.PI/180;for(const [m,phase,ratio] of pumpGears)m.rotation.x=(phase+ratio*a)*Math.PI/180;updateBelt(driveAngle);for(const [m,i,k,inner] of springs)updateSpring(m,vm.spring_height-lift(i,k),inner);for(const item of pd)pdPose(item);const t=a*Math.PI/180;crank.rotation.x=-t;encoder.rotation.x=-t;cam.rotation.x=-t/2;for(const [k,m] of Object.entries(timingWheels)){const [phase,ratio]=data.timing_motion[k];m.rotation.x=((phase+ratio*driveAngle)%360)*Math.PI/180;}for(const [m,i,k,z] of top)m.position.z=z-lift(i,k);for(let i=0;i<4;i++){const phi=t+([0,Math.PI,Math.PI,0][i]),y=R*Math.sin(phi),z=R*Math.cos(phi),pin=z+Math.sqrt(L*L-y*y),x=(i-1.5)*s.pitch;rods[i].position.set(x,y,z);rods[i].rotation.x=Math.atan2(y,pin-z);for(const m of rodParts[i]){m.position.copy(rods[i].position);m.rotation.copy(rods[i].rotation)}pistons[i].position.set(x,0,pin);pins[i].position.copy(pistons[i].position);for(const m of rings[i])m.position.copy(pistons[i].position)}$('angle').value=a;$('deg').textContent=Math.round(a)+'°'}
 // Visual overlays are not mechanical meshes and never enter STEP/GLB.
 const oilGroup=new THREE.Group();scene.add(oilGroup);oilGroup.visible=false;
 const oilColors={suction:0x64b5f6,pressure:0xffc44d,return:0x71d5a0};

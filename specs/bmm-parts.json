@@ -251,6 +251,11 @@
       "url": "https://lakinet.ee/tecdoc/articles/en/p/5/4955/19967/100885/",
       "kind": "supplier_cross_reference",
       "note": "Audi A3 quattro BMM vehicle application; multiple 46-link aftermarket products. Not Octavia VIN confirmation."
+    },
+    {
+      "id": "pd20_crank_ends",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/enginecrankshaft_group_pistons/removing_and_installing_sealing_flange_and_flywheel/",
+      "note": "PD 2.0 shared service diagram. Item 8 includes the gearbox-side seal and rotor. Positions and sizes estimated."
     }
   ],
   "parts": [
@@ -730,12 +735,19 @@
       "scope": "core",
       "name": "Front crankshaft seal",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "front_crank_seal"
+      ],
       "evidence": [
         {
           "source_id": "pd20_lubrication_service",
           "locator": "Position 24: referenced crankshaft seal replacement procedure",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "pd20_crank_ends",
+          "locator": "Sealing flange and flywheel, item 1",
           "claim": "component_presence"
         }
       ],
@@ -752,14 +764,23 @@
       "scope": "core",
       "name": "Rear crankshaft seal",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "rear_crank_seal"
+      ],
       "parent_id": "assembly.crankshaft",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "evidence": [
+        {
+          "source_id": "pd20_crank_ends",
+          "locator": "Sealing flange and flywheel, item 8",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "block.022",
@@ -767,12 +788,19 @@
       "scope": "core",
       "name": "Front sealing flange",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "front_sealing_flange"
+      ],
       "evidence": [
         {
           "source_id": "pd20_lubrication_service",
           "locator": "Position 24: timing-side sealing flange",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "pd20_crank_ends",
+          "locator": "Sealing flange and flywheel, item 2",
           "claim": "component_presence"
         }
       ],
@@ -789,14 +817,23 @@
       "scope": "core",
       "name": "Rear sealing flange",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "rear_sealing_flange"
+      ],
       "parent_id": "assembly.crankshaft",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "evidence": [
+        {
+          "source_id": "pd20_crank_ends",
+          "locator": "Sealing flange and flywheel, item 8",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "block.024",
@@ -804,14 +841,23 @@
       "scope": "core",
       "name": "Crankshaft trigger wheel",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "crank_encoder"
+      ],
       "parent_id": "assembly.crankshaft",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "evidence": [
+        {
+          "source_id": "pd20_crank_ends",
+          "locator": "Sealing flange and flywheel, item 8",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "block.025",
@@ -852,8 +898,10 @@
       "scope": "core",
       "name": "Block core plugs",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "core_plug"
+      ],
       "parent_id": "group.block",
       "part_kind": "component",
       "applicability": {
@@ -884,8 +932,10 @@
       "scope": "core",
       "name": "Head locating dowels",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "head_dowel"
+      ],
       "parent_id": "group.block",
       "part_kind": "component",
       "applicability": {
@@ -7260,12 +7310,19 @@
       "scope": "vehicle",
       "name": "Crank position sensor G28",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "engine_speed_sender"
+      ],
       "evidence": [
         {
           "source_id": "electrical",
           "locator": "BMM fitting locations 17",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "pd20_crank_ends",
+          "locator": "Sealing flange and flywheel, item 9",
           "claim": "component_presence"
         }
       ],

@@ -11,6 +11,7 @@ from pathlib import Path
 from models.audit_schedule import shard_angles
 from models.intersection_cache import open_cache, shape_digest
 from models.build import (
+    block_fittings, block_fitting_poses, crank_encoder,
     head_bolt, head_bolt_washer, head_fastener_positions,
     ROOT, S, XS, MAIN_XS, pose, block, crank, piston, piston_ring, piston_pin, pin_clip, rod_bush, cap_bolt,
     rod, rod_cap, rod_shell, main_cap, main_shell, cyl, head_gasket, cylinder_head, top_shapes, top_poses, spring, spring_height_for_name, timing_shapes, timing_poses, timing_belt, lubrication_shapes, pump_shapes, pump_poses, exhaust_shapes, turbo_fixed_shapes, turbo_rotor, turbo_pose, intake_shapes, charge_shapes, turbo_service_shapes, accessory_shapes, accessory_poses, accessory_fixed_shapes, accessory_unit_moving_shapes,
@@ -36,6 +37,9 @@ def placed(q,xyz,angle=0):
 
 def prepare():
     fixed={'block':block(),'head_gasket':head_gasket(),'cylinder_head':cylinder_head()}
+    fittings=block_fittings()
+    for key,name,loc in block_fitting_poses():
+        fixed[name]=placed(fittings[key],loc)
     for i,loc in head_fastener_positions():
         fixed[f'head_bolt_{i}']=placed(head_bolt(),loc)
         fixed[f'head_bolt_washer_{i}']=placed(head_bolt_washer(),loc)
@@ -61,6 +65,7 @@ def prepare():
     templates.update({'top:'+k:q for k,q in top_shapes().items()})
     templates.update({'timing:'+k:q for k,q in timing_shapes().items()})
     templates.update({'pump:'+k:q for k,q in pump_shapes().items()})
+    templates['crank:encoder']=crank_encoder()
     templates['turbo:rotor']=turbo_rotor()
     templates.update({'accessory:'+k:q for k,q in {**accessory_shapes(),**accessory_unit_moving_shapes()}.items()})
     return fixed,templates,crank()
@@ -69,10 +74,11 @@ def moving_poses(templates,deg):
     # The cranktrain is periodic after 360 degrees; upper events are not.
     lower=deg%360
     yield 'crankshaft','crankshaft',(0,0,0),-lower
+    yield 'crank:encoder','crank_encoder',(0,0,0),-lower
     for i,x in enumerate(XS):
         y,z,pin,angle=pose(math.radians(lower),i)
         for k in templates:
-            if k.startswith(('top:','timing:','pump:','turbo:','accessory:')): continue
+            if k.startswith(('crank:','top:','timing:','pump:','turbo:','accessory:')): continue
             is_rod=k.startswith('rod')
             yield k,f'{k}_{i+1}',(x,y,z) if is_rod else (x,0,pin),angle if is_rod else 0
     for k,name,loc,angle in top_poses(deg):

@@ -131,13 +131,9 @@ function catalogIllustration(id) {
    const a=(i+.5)*Math.PI/48;
    box(index===17?.44:.09,.084,index===17?.14:.85,alloy,Math.cos(a),Math.sin(a)).rotation.z=a;
   }break;
- case 'block.020':case 'block.021':case 'head.007':seal(index===21?1.45:1);break;
- case 'block.022':case 'block.023':
-  sleeve(1.62,.42,0,alloy,.98);seal();
-  repeat(6,1.67,(x,y)=>sleeve(.31,.42,0,alloy,.14,x,y));
-  box(3.5,.4,.47,steel,0,-1.52);break;
- case 'block.024':case 'timing.023':case 'block.025':{
-  const fly=index===25,n=fly?112:family==='block'?60:8;
+ case 'head.007':seal(1);break;
+ case 'timing.023':case 'block.025':{
+  const fly=index===25,n=fly?112:8;
   sleeve(2,fly?.75:.16,0,steel,1.38);sleeve(1.45,.15,0,alloy,.43);
   if(fly){sleeve(1.92,.1,.4,alloy,1.18);sleeve(.67,.5,0,steel,.32)}
   repeat(n,2.03,(x,y,a,i)=>{if(fly||i<n-2)box(.19,fly?.07:6/n,fly?.28:.38,steel,x,y).rotation.z=a});
@@ -150,9 +146,8 @@ function catalogIllustration(id) {
  case 'oil.034':case 'oil.042':case 'air_exhaust.015':case 'cooling.011':
  case 'accessory.019':case 'accessory.020':
   bolt(1.7+index%4*.45,index===33?.29:.38,['air_exhaust.015','pd.013'].includes(id));break;
- case 'block.027':sleeve(1,.12,0);sleeve(1,.4,.21,steel,.92);break;
  case 'block.028':case 'block.033':case 'pd.017':case 'oil.041':bolt(.66,.51);coil(.72,.064,.01,0,1,brass);break;
- case 'block.029':case 'block.030':case 'oil.033':case 'head.016':case 'head.029':
+ case 'block.030':case 'oil.033':case 'head.016':case 'head.029':
   sleeve(.5,index===29?3.4:2.25,0,alloy,.31);if(family==='head')sleeve(.58,.17,.62,brass,.31);break;
  case 'block.031':
   sleeve(.45,.45,0,brass,.24);
@@ -299,7 +294,7 @@ function catalogIllustration(id) {
   sleeve(.61,1.53,0,dark);sleeve(.67,.24,-.53,steel);connector(0,0,1);
   sleeve(.21,.83,-1.09,brass,.11);if(family==='remote')for(const s of [-1,1])sleeve(.13,.9,-.35,dark,.08,s*.91).rotation.y=Math.PI/2;break;
  case 'remote.006':box(2.5,1.62,.72,dark);box(2.28,.08,.51,0x101214,0,-.82);sleeve(.54,2,0,rubber,.44,0,1.47).rotation.x=Math.PI/2;break;
- case 'remote.013':case 'remote.032':case 'remote.037':case 'remote.038':case 'remote.063':case 'remote.064':
+ case 'remote.013':case 'remote.032':case 'remote.038':case 'remote.063':case 'remote.064':
   box(1.1,.8,.78,dark);connector(0,0,.65);sleeve(.26,1.2,-.8,rubber);
   sleeve(.36,.22,0,dark,.17,.74);
   if(index===32)for(const s of [-1,1])sleeve(.123,1,-.77,steel,.075,.41*s);break;

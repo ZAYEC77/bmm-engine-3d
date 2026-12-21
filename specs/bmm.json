@@ -132,7 +132,7 @@
     "head_bolt_hole_diameter": 12,
     "head_bolt_lateral_offset": 49,
     "head_bolt_depth": 30,
-    "crank_end_aperture_radius": 84
+    "crank_end_aperture_radius": 72
   },
   "crank_model": {
     "main_width": 32,
