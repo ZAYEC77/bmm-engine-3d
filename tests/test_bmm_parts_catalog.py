@@ -107,7 +107,7 @@ def test_bmm_timing_catalog_reference():
                     "timing.022", "timing.023", "timing.024"):
         p = parts[part_id]
         assert p["quantity"] == 1
-        assert p["status"] == "unmapped"
+        assert p["mesh_keys"] and p["status"] != "unmapped"
         assert any(e["source_id"] == "bmm_timing_service" for e in p["evidence"])
 
 

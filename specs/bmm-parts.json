@@ -3030,8 +3030,10 @@
       "scope": "core",
       "name": "Cam sprocket hub",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "cam_driver"
+      ],
       "evidence": [
         {
           "source_id": "bmm_head_service",
@@ -3049,7 +3051,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Трипроменева маточина з посадковим буртом під передній торець вала. Геометрія оцінкова."
     },
     {
       "id": "timing.008",
@@ -3057,8 +3060,10 @@
       "scope": "core",
       "name": "Cam sprocket bolts",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "cam_screw"
+      ],
       "evidence": [
         {
           "source_id": "bmm_timing_service",
@@ -3072,7 +3077,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Три болти маточини з внутрішнім шестигранником. Геометрія оцінкова."
     },
     {
       "id": "timing.009",
@@ -3080,8 +3086,10 @@
       "scope": "core",
       "name": "Crank sprocket central bolt",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "crank_center"
+      ],
       "evidence": [
         {
           "source_id": "bmm_timing_service",
@@ -3094,7 +3102,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Осьовий болт проходить крізь демпфер у носок колінвала. Геометрія оцінкова."
     },
     {
       "id": "timing.010",
@@ -3135,8 +3144,10 @@
       "scope": "core",
       "name": "Upper timing cover",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "timing_upper"
+      ],
       "evidence": [
         {
           "source_id": "bmm_timing_service",
@@ -3149,7 +3160,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Верхня знімна секція з круглим рельєфом над шестернею. Геометрія оцінкова."
     },
     {
       "id": "timing.013",
@@ -3157,8 +3169,10 @@
       "scope": "core",
       "name": "Middle timing cover",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "timing_middle"
+      ],
       "evidence": [
         {
           "source_id": "bmm_timing_service",
@@ -3171,7 +3185,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Середня секція з вирізом під опору та ребрами. Геометрія оцінкова."
     },
     {
       "id": "timing.014",
@@ -3179,8 +3194,10 @@
       "scope": "core",
       "name": "Lower timing cover",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "timing_lower"
+      ],
       "evidence": [
         {
           "source_id": "bmm_timing_service",
@@ -3193,7 +3210,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Нижня секція з буртом навколо носка колінвала та проходом ланцюга. Геометрія оцінкова."
     },
     {
       "id": "timing.015",
@@ -3201,8 +3219,10 @@
       "scope": "core",
       "name": "Rear timing shield",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "timing_back"
+      ],
       "evidence": [
         {
           "source_id": "bmm_timing_service",
@@ -3216,7 +3236,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Задній щиток з отворами під вал, ролики, помпу та опору. Геометрія оцінкова."
     },
     {
       "id": "timing.016",
@@ -3224,8 +3245,11 @@
       "scope": "core",
       "name": "Timing cover clips and bolts",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "guard_clip",
+        "guard_screw"
+      ],
       "evidence": [
         {
           "source_id": "bmm_timing_service",
@@ -3239,7 +3263,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Чотири пружні скоби та чотири гвинти. Кількість припущена. Геометрія оцінкова."
     },
     {
       "id": "timing.017",
@@ -3249,7 +3274,7 @@
       "quantity": 1,
       "status": "partial",
       "mesh_keys": ["timing_pump_body"],
-      "mapping_note": "Estimated mounting flange and fixed bearing envelope behind the toothed hub. Impeller and internal coolant circuit omitted.",
+      "mapping_note": "Estimated mounting flange with separate shaft, bearing, seal and impeller. Internal coolant circuit omitted.",
       "evidence": [
         {
           "source_id": "bmm_timing_service",
@@ -3303,14 +3328,17 @@
       "scope": "core",
       "name": "Water pump impeller",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "pump_rotor"
+      ],
       "parent_id": "assembly.water_pump",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Сім вигнутих лопаток та вал із синхронним приводом від шківа. Гідравліку не змодельовано. Геометрія оцінкова."
     },
     {
       "id": "timing.019",
@@ -3319,14 +3347,18 @@
       "name": "Water pump bearing and seal",
       "quantity": null,
       "quantity_note": "1 set",
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "water_bearing",
+        "water_seal"
+      ],
       "parent_id": "assembly.water_pump",
       "part_kind": "component_family",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "unresolved"
+      "quantity_basis": "unresolved",
+      "mapping_note": "Втулка підшипника та торцеве ущільнення. Тіла кочення не деталізовані. Геометрія оцінкова."
     },
     {
       "id": "timing.020",
@@ -3334,8 +3366,10 @@
       "scope": "core",
       "name": "Water pump O-ring",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "pump_o_ring"
+      ],
       "evidence": [
         {
           "source_id": "bmm_timing_service",
@@ -3353,7 +3387,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Ущільнення у виточці опорної площини помпи. Геометрія оцінкова."
     },
     {
       "id": "timing.021",
@@ -3361,8 +3396,10 @@
       "scope": "core",
       "name": "Water pump fasteners",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "water_bolt"
+      ],
       "evidence": [
         {
           "source_id": "bmm_water_pump_service",
@@ -3376,7 +3413,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Три гвинти з заглибленими головками на фланці помпи. Геометрія оцінкова."
     },
     {
       "id": "timing.022",
@@ -3384,8 +3422,10 @@
       "scope": "core",
       "name": "Camshaft hub central bolt",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "cam_center"
+      ],
       "evidence": [
         {
           "source_id": "bmm_timing_service",
@@ -3398,7 +3438,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Осьовий болт маточини розподільного вала. Геометрія оцінкова."
     },
     {
       "id": "timing.023",
@@ -3406,8 +3447,10 @@
       "scope": "core",
       "name": "Hall sensor G40 trigger rotor",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "hall_rotor"
+      ],
       "evidence": [
         {
           "source_id": "bmm_timing_service",
@@ -3415,7 +3458,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Rotor is part of hub assembly; not an additional independent service part.",
+      "mapping_note": "Задавальний диск G40 у складі вузла маточини. Кути секторів умовні. Геометрія оцінкова.",
       "parent_id": "assembly.cam_hub",
       "part_kind": "integrated_component",
       "applicability": {
@@ -3429,8 +3472,10 @@
       "scope": "core",
       "name": "Rear timing guard rubber grommet",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "guard_grommet"
+      ],
       "evidence": [
         {
           "source_id": "bmm_timing_service",
@@ -3443,7 +3488,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Двобортна гумова втулка в отворі заднього щитка. Геометрія оцінкова."
     },
     {
       "id": "timing.025",
@@ -3451,8 +3497,10 @@
       "scope": "core",
       "name": "Timing-side engine support fixing bolts",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "support_bolt"
+      ],
       "evidence": [
         {
           "source_id": "bmm_timing_service",
@@ -3467,7 +3515,8 @@
         "status": "conditional",
         "condition": "production date and mounting bracket variant"
       },
-      "quantity_basis": "unresolved"
+      "quantity_basis": "unresolved",
+      "mapping_note": "Три болти для варіанта опори з березня 2007 року. Потрібна звірка за VIN. Геометрія оцінкова."
     },
     {
       "id": "oil.001",
@@ -6649,8 +6698,10 @@
       "scope": "attached",
       "name": "Engine mount bracket timing side",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "timing_support"
+      ],
       "evidence": [
         {
           "source_id": "bmm_timing_service",
@@ -6664,7 +6715,8 @@
         "status": "variant_unresolved",
         "condition": "Exact production date, equipment or supplier variant requires confirmation."
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Литий кронштейн із двома монтажними отворами. Прийнято триболтовий варіант. Геометрія оцінкова."
     },
     {
       "id": "accessory.023",

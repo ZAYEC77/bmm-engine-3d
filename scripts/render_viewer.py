@@ -46,9 +46,6 @@ def render(template: str, geometry: str, catalog: str | None = None) -> str:
         raise ValueError("Missing geometry meshes")
     if 'id="geometry"' in template and all('vertices' in m and 'faces' in m for m in payload['meshes'].values()):
         geometry = json.dumps(pack_geometry(payload), separators=(',', ':'))
-    if '__PREVIEW__' in template:
-        preview = (ROOT / 'viewer/preview.jpg.b64').read_text().strip()
-        template = template.replace('__PREVIEW__', preview, 1)
     if '__CATALOG_ILLUSTRATIONS__' in template:
         illustrations = (ROOT / 'viewer/catalog-parts.js').read_text(encoding='utf-8')
         if '</script' in illustrations.lower():

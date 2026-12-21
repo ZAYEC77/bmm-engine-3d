@@ -588,6 +588,25 @@ def pan_drillings(q, z, depth):
     return q.cut(cq.Compound.makeCompound([
         cyl(3.15,depth,(x,y,z)).val() for x,y in PAN_FIXINGS]))
 
+# Estimated timing-side casting. Keep the three support bores out of
+# cylinder 1, the water jacket drillings and the head bolt row.
+SUPPORT_YZ = ((-13,193),(16,193),(0,218))
+PUMP_BOLTS = tuple((18*math.cos(a),18*math.sin(a))
+                   for a in (0,2*math.pi/3,4*math.pi/3))
+
+def timing_registers(b):
+    y,z=TIMING_SEATS[1]
+    face=-HM['head_length']/2
+    boss=cyl(23.5,21,(face+10.5,y,z),'x').edges('<X').fillet(1)
+    b=b.union(boss).cut(cyl(14.5,16,(face+7,y,z),'x'))
+    b=b.cut(oil_ring(32,29.6,2,(face,y,z),'x'))
+    for dy,dz in PUMP_BOLTS:
+        b=b.cut(cyl(2.1,12,(face+5,y+dy,z+dz),'x'))
+    b=b.union(box(15,51,46,(face+7.5,1.5,205)).edges('|X').fillet(9))
+    for sy,sz in SUPPORT_YZ:
+        b=b.cut(cyl(4.2,11,(face+4.5,sy,sz),'x'))
+    return b
+
 @cached_shape
 def block(galleries=True):
     """Schematic casting, informed by the supplied BMP visual references."""
@@ -684,7 +703,7 @@ def block(galleries=True):
         b=b.union(bridge).union(seat)
         if index==4:
             b=b.cut(cyl(5.1,9,(-186.5,y,z),'x'))
-    b=b.union(filter_land())
+    b=timing_registers(b.union(filter_land()))
     for x,z in FILTER_FIXINGS:
         b=b.cut(cyl(3.7,9,(x,-91.5,z),'y'))
     # Finish bores after adding every reinforcement.
@@ -892,6 +911,7 @@ def crank():
     q=q.union(cyl(lm['oil_drive_crank_extension_radius'],hi-lo,((lo+hi)/2,0,0),'x'))
     am=S['accessory_model']; lo,hi=am['damper_extension_x']
     q=q.union(cyl(am['damper_extension_radius'],hi-lo,((lo+hi)/2,0,0),'x'))
+    q=q.cut(cyl(7.2,36,(am['damper_x']+17,0,0),'x'))
     # Illustrative radial oil outlets. Internal intersecting drillings are not reconstructed.
     for i,x in enumerate(XS):
         sign=1 if i in (0,3) else -1
@@ -1304,7 +1324,7 @@ def camshaft():
     if td['cam_extension_radius']!=radius:
         q=q.union(cyl(td['cam_extension_radius'],td['cam_extension_length'],
                       (td['cam_extension_x'],0,0),'x'))
-    return q
+    return q.cut(cyl(5.2,24,(extension_start+11,0,0),'x'))
 
 @cached_shape
 def valve(kind='intake'):
@@ -1537,15 +1557,14 @@ def timing_sprocket(teeth,bore):
     q=q.cut(cyl(bore,width+2,axis='x'))
     root=teeth*TD['pitch']/(2*math.pi)-TD['profile_root_depth']
     if teeth==TD['cam_teeth']:
-        # Three shallow mounting-sector pockets: retain a continuous web.
-        # Separate OEM hub/fasteners are not yet represented.
+        # Three blind threaded seats, estimated socket depth.
         hub=bore+5
         q=pulley_face_recess(q,width,hub+7,root*.79,2.2)
         for i in range(3):
             a=2*math.pi*i/3
             r=hub+2
             y,z=r*math.cos(a),r*math.sin(a)
-            q=q.cut(cyl(3.2,2.5,(-width/2+.25,y,z),'x'))
+            q=q.cut(cyl(3.2,12,(-width/2+5,y,z),'x'))
             # Estimated concentric fastener seating relief, not an OEM bolt pattern.
             # Keep the outer annular relief separate and retain the blind floor.
             q=q.cut(cyl(4.5,1.6,(-width/2,y,z),'x'))
@@ -1580,7 +1599,7 @@ def timing_roller(radius):
 
 @cached_shape
 def timing_pump():
-    """Schematic toothed pump pulley with integral rear hub; no impeller."""
+    """Toothed pulley with rear hub and through bore for the rotor."""
     w=TD['sprocket_face_width']
     h=TD['pump_hub_length']
     bore=TD['pump_bore_radius']
@@ -1682,12 +1701,204 @@ def timing_pump_body():
     face=w+TD['pump_hub_length']+.3
     seat=-HM['head_length']/2-TD['belt_x']
     q=cyl(20,seat-face,((face+seat)/2,0,0),'x').edges('<X').fillet(.6)
-    q=q.union(cyl(TD['pump_bore_radius']-.05,w+face+1,((face+1-w)/2,0,0),'x'))
+    q=q.cut(cyl(8,seat-face+2,((face+seat)/2,0,0),'x'))
     for angle in (0,120,240):
         y,z=18*math.cos(math.radians(angle)),18*math.sin(math.radians(angle))
         q=q.union(cyl(4.8,seat-face,(.5*(seat+face),y,z),'x'))
         q=q.cut(cyl(2.1,seat-face+2,(.5*(seat+face),y,z),'x'))
+        q=q.cut(cyl(4.1,4,(19,y,z),'x'))
     return q
+
+# Molded timing guards and service parts. Estimated external dimensions (mm).
+# Cover geometry is in engine coordinates, x increasing toward the block.
+GUARD_SEAMS=(96,236)
+CLIPS=((93,96),(-72,96),(83,236),(-90,236))
+GUARD_SCREWS=((0,114),(48,176),(15,254),(-22,251))
+GUARD_FRONT=-248
+
+def timing_outline(x, depth, inset=0):
+    d=inset
+    # Crown follows the cam wheel. The dogleg on the radiator side
+    # includes the idler, leaving room below for the alternator.
+    pts=[(-51+d,-48+d),(51-d,-48+d),(51-d,9),(105-d,116),
+         (105-d,157),(80-d,310),(80-d,CAM_Z)]
+    sketch=cq.Workplane('YZ',origin=(x,0,0)).polyline(pts)
+    sketch=sketch.threePointArc((0,CAM_Z+80-d),(-80+d,CAM_Z))
+    for yz in [(-105+d,286),(-105+d,252),(-88+d,162),(-88+d,129),
+               (-51+d,44)]:
+        sketch=sketch.lineTo(*yz)
+    return sketch.close().extrude(depth).edges('|X').fillet(9-d)
+
+def support_passage():
+    return box(90,56,49,(-218,1.5,205)).edges('|X').fillet(10)
+
+@cached_shape
+def timing_shell():
+    q=timing_outline(GUARD_FRONT,52).edges('<X').fillet(5)
+    q=q.cut(timing_outline(GUARD_FRONT+3,53,3).edges('<X').fillet(2))
+    # Set back the lower rim from the crank sealing flange. Open a
+    # channel below the crank for the independent pump chain.
+    q=q.cut(box(12,240,154,(-194,0,12)))
+    q=q.cut(box(53,78,30,(-217,0,-46)).edges('|X').fillet(6))
+    q=q.cut(cyl(21,9,(-247,0,0),'x'))
+    q=q.union(oil_ring(52,42,3,(-249,0,0),'x'))
+    q=q.cut(support_passage())
+    # Recessed circular cam inspection panel and raised molding rim.
+    ring=oil_ring(128,119,3.5,(-249,0,CAM_Z),'x').edges('<X').fillet(1)
+    q=q.union(ring).union(cyl(42,3,(-249,0,CAM_Z),'x').edges('<X').fillet(2))
+    for y,z in GUARD_SCREWS:
+        q=q.union(cyl(8,5,(-247,y,z),'x').edges('<X').fillet(1))
+        q=q.cut(cyl(2.65,8,(-247,y,z),'x'))
+    # Raised external webs. Remain inside the outline where panels narrow.
+    for y,z,h in ((-58,159,88),(58,158,86),(-32,50,57),(32,50,57)):
+        rib=box(3,4,h,(-249,y,z)).edges('|X').fillet(1.8)
+        q=q.union(rib.edges('<X').fillet(1))
+    return q
+
+@cached_shape
+def guard_piece(index):
+    lo=(-55,96.25,236.25)[index]
+    hi=(95.75,235.75,410)[index]
+    q=timing_shell().intersect(box(100,230,hi-lo,(-220,0,(hi+lo)/2)))
+    for y,z in CLIPS:
+        if lo-1<z<hi+1:
+            dz=5 if lo>z else -5
+            q=q.union(box(4,12,7,(-249,y,z+dz)).edges('|X').fillet(1))
+    return q
+
+@cached_shape
+def guard_clip():
+    # Spring steel strap wraps the two molded lugs.
+    q=box(5,9,20).edges('|Y').fillet(1.4)
+    return q.cut(box(5,11,17,(1,0,0)))
+
+@cached_shape
+def rear_guard():
+    q=timing_outline(-193,2).intersect(box(6,230,322,(-192,0,253)))
+    q=q.cut(support_passage())
+    for index,r in ((1,24),(2,20),(3,11),(4,11)):
+        q=q.cut(cyl(r,5,(-192,*TIMING_SEATS[index]),'x'))
+    for y,z in GUARD_SCREWS:
+        q=q.union(cyl(5,12,(-196,y,z),'x'))
+        q=q.cut(cyl(2.65,14,(-196,y,z),'x'))
+    return q.cut(cyl(7,4,(-192,45,354),'x'))
+
+@cached_shape
+def guard_grommet():
+    q=oil_ring(14,7,2,(0,0,0),'x')
+    for x in (-1.7,1.7):
+        q=q.union(oil_ring(19,7,1.4,(x,0,0),'x').edges('%Circle').fillet(.45))
+    return q
+
+@cached_shape
+def timing_support():
+    # Three long bolts reach the register through the hollow support.
+    q=box(66,51,45,(-223,1.5,205)).edges('|X').fillet(9)
+    q=q.cut(box(71,20,12,(-223,1.5,204)).edges('|X').fillet(5))
+    for y,z in SUPPORT_YZ:
+        q=q.union(cyl(9,7,(-258,y,z),'x'))
+        q=q.cut(cyl(4.2,76,(-226,y,z),'x'))
+    # Twin machined mounting eyes and a web under the vehicle-side lip.
+    pad=box(34,83,16,(-288,1.5,221)).edges('|Z').fillet(10)
+    web=box(38,11,17,(-273,1.5,200)).edges("|Y").fillet(2).union(box(20,11,14,(-283,1.5,212)))
+    q=q.union(web).union(pad)
+    for y in (-24,27):
+        q=q.cut(cyl(6,19,(-287,y,221)))
+        q=q.cut(cyl(10,4,(-287,y,229)))
+    return q
+
+def timing_bolt(r,length):
+    return oil_screw(r,length).rotate((0,0,0),(0,1,0),90)
+
+@cached_shape
+def cam_driver():
+    # Central spigot registers against the shaft end. Three lands
+    # support the face screws and expose the annular gear relief.
+    q=oil_ring(32,10.6,8.5,(-227.25,0,0),'x')
+    for y,z in cam_fixings():
+        arm=box(5,23,14,(-229,17,0)).edges('|X').fillet(6)
+        q=q.union(arm.rotate((0,0,0),(1,0,0),math.degrees(math.atan2(z,y))))
+        q=q.cut(cyl(3.2,7,(-229,y,z),'x'))
+    return q.cut(cyl(5.3,11,(-227,0,0),'x'))
+
+def cam_fixings():
+    r=TD['cam_bore_radius']+7
+    return [(r*math.cos(a),r*math.sin(a)) for a in (0,2*math.pi/3,4*math.pi/3)]
+
+@cached_shape
+def hall_rotor():
+    q=oil_ring(89,32.2,1.8,(-198.6,0,0),'x')
+    for a,arc in ((0,12),(90,12),(180,12),(270,23)):
+        tooth=cq.Workplane('XY').polyline([(-199.5,43),(-199.5,52),(-197.7,52),(-197.7,43)]).close()
+        q=q.union(tooth.revolve(arc,(0,0),(1,0)).rotate((0,0,0),(1,0,0),a))
+        slot=box(4,12,18,(-198.6,32,0)).edges('|X').fillet(5)
+        q=q.cut(slot.rotate((0,0,0),(1,0,0),a+45))
+    return q
+
+@cached_shape
+def pump_rotor():
+    # Shaft and swept-back vanes share the water wheel phase.
+    q=cyl(4.8,43,(-205,0,0),"x").union(cyl(8.05,6,(-223.5,0,0),"x"))
+    q=q.union(cyl(13.5,2,(-188,0,0),'x')).union(cyl(6,10,(-184,0,0),'x'))
+    for i in range(7):
+        vane=(cq.Workplane('YZ',origin=(-187.5,0,0)).moveTo(4,0)
+              .threePointArc((9,-.7),(12,-4)).lineTo(12.8,-3.2)
+              .threePointArc((9,.8),(4,1.3)).close().extrude(8))
+        q=q.union(vane.rotate((0,0,0),(1,0,0),i*360/7))
+    return q
+
+def guard_shapes():
+    return dict(timing_upper=guard_piece(2),timing_middle=guard_piece(1),
+                timing_lower=guard_piece(0),timing_back=rear_guard(),
+                guard_clip=guard_clip(),guard_screw=timing_bolt(2.5,56),
+                guard_grommet=guard_grommet(),timing_support=timing_support(),
+                support_bolt=timing_bolt(4,80),
+                water_bearing=oil_ring(16,9.8,29,(-205.5,0,0),'x'),
+                water_seal=oil_ring(16,9.8,1,(-190.5,0,0),'x'),
+                pump_o_ring=oil_ring(31.8,29.8,1,(-189.5,0,0),'x'),
+                water_bolt=timing_bolt(2,11))
+
+def guard_poses():
+    for k in ('timing_upper','timing_middle','timing_lower','timing_back','timing_support'):
+        yield k,k,(0,0,0)
+    for i,(y,z) in enumerate(CLIPS,1):
+        yield 'guard_clip',f'guard_clip_{i}',(-250.5,y,z)
+    for i,(y,z) in enumerate(GUARD_SCREWS,1):
+        yield 'guard_screw',f'guard_screw_{i}',(-249.5,y,z)
+    yield 'guard_grommet','guard_grommet',(-192,45,354)
+    for i,(y,z) in enumerate(SUPPORT_YZ,1):
+        yield 'support_bolt',f'support_bolt_{i}',(-261.5,y,z)
+    for k in ('water_bearing','water_seal','pump_o_ring'):
+        yield k,k,(0,*TIMING_SEATS[1])
+    y,z=TIMING_SEATS[1]
+    for i,(dy,dz) in enumerate(PUMP_BOLTS,1):
+        yield 'water_bolt',f'water_bolt_{i}',(-192,y+dy,z+dz)
+
+def timing_service_shapes():
+    return dict(cam_driver=cam_driver(),cam_screw=timing_bolt(3,15),
+                crank_center=timing_bolt(7,44),cam_center=timing_bolt(5,28),
+                hall_rotor=hall_rotor(),pump_rotor=pump_rotor())
+
+def timing_service_motion():
+    # Initial position, local phase, speed relative to crank. Offset
+    # screws orbit the cam axis together with the slotted driver.
+    motion=wheel_kinematics(timing_layout()[0],TD)
+    phase,ratio=motion['timing_cam_sprocket']
+    for k,x in [('cam_driver',0),('cam_center',-231.5),('hall_rotor',0)]:
+        yield k,k,(x,0,CAM_Z),phase,ratio
+    for i,(y,z) in enumerate(cam_fixings(),1):
+        yield 'cam_screw',f'cam_screw_{i}',(-231.5,y,CAM_Z+z),phase,ratio
+    yield 'crank_center','crank_center',(AM['damper_x']-AM['damper_width']/2,0,0),0,-1
+    yield 'pump_rotor','pump_rotor',(0,*TIMING_SEATS[1]),*motion['timing_water_pump']
+
+def timing_service_poses(deg):
+    for key,name,(x,y,z),phase,ratio in timing_service_motion():
+        angle=phase+deg*ratio
+        if key=='cam_screw':
+            a=math.radians(angle)
+            y,z=y*math.cos(a)-(z-CAM_Z)*math.sin(a),CAM_Z+y*math.sin(a)+(z-CAM_Z)*math.cos(a)
+        yield key,name,(x,y,z),angle
+
 
 def timing_shapes():
     return {'timing_crank_sprocket':timing_sprocket(TD['crank_teeth'],TD['crank_bore_radius']),
@@ -3368,6 +3579,7 @@ def accessory_crank_damper_hub():
     q=cyl(AM['damper_hub_radius'],w,axis='x')
     # Blind bore opens toward engine; flat bottom seats against crank extension.
     q=q.cut(cyl(AM['damper_bore_radius'],w/2+1,(w/4+.5,0,0),'x'))
+    q=q.cut(cyl(7.3,w+2,axis='x'))
     # Four blind fastener-seat impressions, not through-holes or loose bolts.
     for i in range(4):
         a=math.pi/4+i*math.pi/2
@@ -4047,6 +4259,27 @@ def build():
                   seat_exhaust='#686f74',exhaust_valve='#b2a695')
     shapes.update(top_shapes())
     shapes.update(timing_shapes())
+    shapes.update(guard_shapes())
+    shapes.update(timing_service_shapes())
+    colors.update(cam_driver='#797f82',
+                  cam_screw='#b8b9b8',
+                  crank_center='#929493',
+                  timing_upper='#212429',
+                  timing_middle='#272a2d',
+                  timing_lower='#232529',
+                  timing_back='#393d3f',
+                  guard_clip='#999999',
+                  guard_screw='#919598',
+                  pump_rotor='#756d5e',
+                  water_bearing='#8c9093',
+                  water_seal='#242220',
+                  pump_o_ring='#363334',
+                  water_bolt='#989fa2',
+                  cam_center='#b6b9bd',
+                  hall_rotor='#8c8c88',
+                  guard_grommet='#222528',
+                  support_bolt='#717779',
+                  timing_support='#a0a2a2')
     shapes.update(lubrication_shapes())
     shapes.update(oil_hardware())
     colors.update(drain_washer='#bf804d', pump_relief='#9d8458', pickup_seal='#372b23',
@@ -4134,6 +4367,10 @@ def build():
             add(k,f'{k}_cyl_{i+1}',(x,0,pin))
     for k,name,loc,angle in top_poses(0):
         add(k,name,loc,angle,top_shape_at(shapes,k,name,0) if k in ('valve_spring','valve_spring_inner') else None)
+    for k,name,loc in guard_poses():
+        add(k,name,loc)
+    for k,name,loc,angle in timing_service_poses(0):
+        add(k,name,loc,angle)
     for k,name,loc,angle in timing_poses(0):
         add(k,name,loc,angle)
     for k in lubrication_shapes():
@@ -4152,7 +4389,7 @@ def build():
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))
     ass.export(str(ROOT/'exports/bmm.step'))
-    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'oil_hardware':list(oil_hardware_poses()),'valve_stations':[valve_stations(x) for x in XS],'head_hardware':list(head_hardware_poses()),'block_fittings':list(block_fitting_poses()),'flywheel_poses':list(flywheel_poses(0)),'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)},'oil_flow':oil_flow_graph(),'turbo_origin':turbine_center(),'gas_flow':gas_flow_graph()},separators=(',',':')))
+    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'guard_poses':list(guard_poses()),'service_motion':list(timing_service_motion()),'oil_hardware':list(oil_hardware_poses()),'valve_stations':[valve_stations(x) for x in XS],'head_hardware':list(head_hardware_poses()),'block_fittings':list(block_fitting_poses()),'flywheel_poses':list(flywheel_poses(0)),'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)},'oil_flow':oil_flow_graph(),'turbo_origin':turbine_center(),'gas_flow':gas_flow_graph()},separators=(',',':')))
     # Use the same standalone page builder as Pages, including catalog and runtime.
     import runpy
     runpy.run_path(str(ROOT/'scripts/render_viewer.py'),run_name='__main__')

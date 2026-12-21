@@ -81,7 +81,8 @@ def test_cam_sprocket_fastener_seating_relief(i):
     assert overlap(q,probe(.4,4))<.001
     assert overlap(q,probe(1.1,4))>.024
     assert overlap(q,probe(1.1,0))<.001
-    assert overlap(q,probe(1.8,0))>.024
+    assert overlap(q,probe(10.5,0))<.001
+    assert overlap(q,probe(11.5,0))>.024
     assert overlap(q,probe(.4,5))>.024
     assert overlap(q,probe(w-.4,0))>.024
 

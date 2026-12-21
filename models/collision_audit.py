@@ -11,6 +11,7 @@ from pathlib import Path
 from models.audit_schedule import shard_angles
 from models.intersection_cache import open_cache, shape_digest
 from models.build import (
+    guard_shapes, guard_poses, timing_service_shapes, timing_service_poses,
     oil_hardware, oil_hardware_poses, head_hardware, head_hardware_poses, block_fittings, block_fitting_poses, crank_encoder, magnetic_track, flywheel_shapes, flywheel_poses,
     head_bolt, head_bolt_washer, head_fastener_positions,
     ROOT, S, XS, MAIN_XS, pose, block, crank, piston, piston_ring, piston_pin, pin_clip, rod_bush, cap_bolt,
@@ -37,6 +38,9 @@ def placed(q,xyz,angle=0):
 
 def prepare():
     fixed={'block':block(),'head_gasket':head_gasket(),'cylinder_head':cylinder_head()}
+    guards=guard_shapes()
+    for key,name,loc in guard_poses():
+        fixed[name]=placed(guards[key],loc)
     hardware=head_hardware()
     for key,name,loc in head_hardware_poses():
         fixed[name]=placed(hardware[key],loc)
@@ -70,6 +74,7 @@ def prepare():
         templates[f'ring{j+1}']=piston_ring(j)
     templates.update({'top:'+k:q for k,q in top_shapes().items()})
     templates.update({'timing:'+k:q for k,q in timing_shapes().items()})
+    templates.update({'timing:'+k:q for k,q in timing_service_shapes().items()})
     templates.update({'pump:'+k:q for k,q in pump_shapes().items()})
     templates['crank:encoder']=crank_encoder()
     templates['crank:track']=magnetic_track()
@@ -98,6 +103,8 @@ def moving_poses(templates,deg):
     for k,name,loc,angle in top_poses(deg):
         yield 'top:'+k,name,tuple(loc),angle
     for k,name,loc,angle in timing_poses(deg):
+        yield 'timing:'+k,name,tuple(loc),angle
+    for k,name,loc,angle in timing_service_poses(deg):
         yield 'timing:'+k,name,tuple(loc),angle
     for k,name,loc,angle in pump_poses(deg):
         yield 'pump:'+k,name,tuple(loc),angle

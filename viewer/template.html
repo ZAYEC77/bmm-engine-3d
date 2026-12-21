@@ -46,9 +46,13 @@ button:disabled{opacity:.5;cursor:default}
 @media(max-height:560px){.statusbar,.header-info>small{display:none}.workspace>aside{top:auto;height:94dvh;position:fixed;right:0;bottom:0;z-index:5}#catalogDrawer:not([hidden]){overflow:auto}#catalogTree{flex:none;overflow:visible}.catalog-detail{max-height:none}}
 .eye:not([data-state=hidden]) .slash{display:none}
 .dismiss{float:right}.catalog-detail>small{display:block}
+#sceneLoading:not([hidden]){position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:#161b22;z-index:2}
+#sceneLoading::before{content:"";width:36px;height:36px;border:3px solid #354859;border-top-color:var(--accent);border-radius:50%;animation:loadingRing .85s linear infinite}
+@keyframes loadingRing{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#sceneLoading::before{animation:none}}
 </style><header><div class="header-info"><h1>2.0 TDI PD BMM · CAD v0.13.2-dev.2</h1><small>Рядний дизель · 4 циліндри · 81 × 95,5 мм · навчальна реконструкція</small><div class="statusbar"><span id="status">Завантаження 3D…</span><a style="color:#a7c9ed" href="downloads/collisions.json">Звіт колізій (JSON)</a></div></div><div class="header-actions"><button id="catalogToggle" aria-controls="catalogDrawer" aria-expanded="false">Деталі</button>
 <button id="settingsToggle" aria-controls="settingsDrawer" aria-expanded="false">Симуляції</button>
-<button id="viewToggle" aria-controls="viewDrawer" aria-expanded="false">Вигляд</button></div></header><main class="workspace"><div id="view" style="position:relative"><img id="preview" alt="Попередній вигляд двигуна BMM" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;background:#161b22" src="data:image/jpeg;base64,__PREVIEW__"></div>
+<button id="viewToggle" aria-controls="viewDrawer" aria-expanded="false">Вигляд</button></div></header><main class="workspace"><div id="view" style="position:relative"><div id="sceneLoading" role="status" aria-label="Завантаження 3D-моделі"></div></div>
 <!-- Inert defaults for migrating previously saved component settings. -->
 <template id="legacyVisibility"><details open><summary>Механіка двигуна</summary><div class="settings-group"><label>Блок <select id="block"><option value="hide">Прихований</option><option value="ghost">Прозорий</option><option value="solid" selected>Суцільний</option></select></label><label class="opacity-control" id="blockOpacityControl"><span>Прозорість <output id="blockOpacityValue" for="blockOpacity">82%</output></span><input id="blockOpacity" type="range" min="0" max="95" step="1" value="82" aria-label="Прозорість: Блок"></label><label><input type="checkbox" id="flywheel" checked> Двомасовий маховик і болти</label><label><input type="checkbox" id="oilJets" checked> Форсунки охолодження поршнів</label><label><input type="checkbox" id="bearings" checked> Корінні опори та болти</label><label><input type="checkbox" id="rodparts" checked> Втулки, вкладиші, кришки та болти шатунів</label><label><input type="checkbox" id="rings" checked> Поршневі та стопорні кільця</label></div></details><details open><summary>ГБЦ та ГРМ</summary><div class="settings-group"><label>ГБЦ <select id="head"><option value="solid" selected>Суцільна</option><option value="ghost">Прозора</option><option value="hide">Прихована</option></select></label><label class="opacity-control" id="headOpacityControl"><span>Прозорість <output id="headOpacityValue" for="headOpacity">78%</output></span><input id="headOpacity" type="range" min="0" max="95" step="1" value="78" aria-label="Прозорість: ГБЦ"></label><label>Клапанна кришка <select id="coverMode"><option value="solid" selected>Суцільна</option><option value="ghost">Прозора</option><option value="hide">Прихована</option></select></label><label class="opacity-control" id="coverModeOpacityControl"><span>Прозорість <output id="coverModeOpacityValue" for="coverModeOpacity">82%</output></span><input id="coverModeOpacity" type="range" min="0" max="95" step="1" value="82" aria-label="Прозорість: Клапанна кришка"></label><label><input type="checkbox" id="train" checked> Клапани та PD</label><label><input type="checkbox" id="timing" checked> ГРМ (рухомий ремінь)</label></div></details><details open><summary>Змащування</summary><div class="settings-group"><label><input type="checkbox" id="lubrication" checked> Змащування</label><label>Корпус масляного фільтра <select id="oilCanister"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label>Піддон <select id="sump"><option value="solid" selected>Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="sumpOpacityControl"><span>Прозорість <output id="sumpOpacityValue" for="sumpOpacity">76%</output></span><input id="sumpOpacity" type="range" min="0" max="95" step="1" value="76" aria-label="Прозорість: Піддон"></label></div></details><details open><summary>Впуск, випуск та наддув</summary><div class="settings-group"><label><input type="checkbox" id="exhaust" checked> Випуск / турбіна</label><label>Випускний колектор / турбінний корпус <select id="exhaustMode"><option value="solid" selected>Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="exhaustModeOpacityControl" hidden><span>Прозорість <output id="exhaustModeOpacityValue" for="exhaustModeOpacity">72%</output></span><input id="exhaustModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Випуск / турбіна"></label><label>Корпуси турбокомпресора <select id="turboMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="turboModeOpacityControl" hidden><span>Прозорість <output id="turboModeOpacityValue" for="turboModeOpacity">72%</output></span><input id="turboModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Корпуси турбокомпресора"></label><label><input type="checkbox" id="intake" checked> Впуск / EGR</label><label>Впускний колектор <select id="intakeMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="intakeModeOpacityControl" hidden><span>Прозорість <output id="intakeModeOpacityValue" for="intakeModeOpacity">72%</output></span><input id="intakeModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Впуск"></label><label>Клапан EGR <select id="egrValveMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="egrValveModeOpacityControl" hidden><span>Прозорість <output id="egrValveModeOpacityValue" for="egrValveModeOpacity">72%</output></span><input id="egrValveModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Клапан EGR"></label><label>Охолоджувач EGR <select id="egrCoolerMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="egrCoolerModeOpacityControl" hidden><span>Прозорість <output id="egrCoolerModeOpacityValue" for="egrCoolerModeOpacity">72%</output></span><input id="egrCoolerModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Охолоджувач EGR"></label><label><input type="checkbox" id="charge" checked> Інтеркулер / повітропроводи</label><label>Повітряний фільтр <select id="airboxMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="airboxModeOpacityControl" hidden><span>Прозорість <output id="airboxModeOpacityValue" for="airboxModeOpacity">82%</output></span><input id="airboxModeOpacity" type="range" min="0" max="95" step="1" value="82" aria-label="Прозорість: Повітряний фільтр"></label></div></details><details open><summary>Паливна система</summary><div class="settings-group"><label>Паливна система <select id="fuelMode"><option value="solid">Суцільна</option><option value="ghost">Прозора</option><option value="hide">Прихована</option></select></label><label class="opacity-control" id="fuelModeOpacityControl" hidden><span>Прозорість <output id="fuelModeOpacityValue" for="fuelModeOpacity">82%</output></span><input id="fuelModeOpacity" type="range" min="0" max="95" step="1" value="82" aria-label="Прозорість: Паливна система"></label></div></details><details open><summary>Навісне обладнання</summary><div class="settings-group"><label><input type="checkbox" id="accessories" checked> Навісне обладнання</label></div></details><small title="Передатне відношення 1:1 розрахункове; ланцюг показано суцільним контуром">Насос: ланцюговий привід (схема)</small></template>
 <aside id="settingsDrawer" hidden aria-label="Симуляції">
@@ -76,6 +80,7 @@ button:disabled{opacity:.5;cursor:default}
 <script id="partsCatalog" type="application/json">__PARTS_CATALOG__</script>
 <script type="module">
 function sceneError(message){
+ document.getElementById('sceneLoading').hidden=true;
  const notice=document.createElement('p');
  notice.role='alert';
  notice.style.cssText='position:absolute;bottom:0;left:0;right:0;background:#161b22ee;padding:1em;margin:0;text-align:center';
@@ -234,7 +239,7 @@ for(const [k,m] of Object.entries(await decodeMeshes(data))){
 delete data.buffers;
 const catalogMeshes=new Map();
 function engineFinish(k){
- const rubber=/belt|seal|gasket|hose|duct|charge_pipe|elastomer|filter_cap|valve_cover|level_sender|dip_funnel|oil_dipstick/.test(k);
+ const rubber=/timing_upper|timing_middle|timing_lower|timing_back|grommet|belt|seal|gasket|hose|duct|charge_pipe|elastomer|filter_cap|valve_cover|level_sender|dip_funnel|oil_dipstick/.test(k);
  const cast=/housing|adapter|block|cylinder_head|sump|manifold|bracket|support/.test(k);
  const polished=/shaft|bolt|screw|plate_cooler|washer|bearing|pulley|valve$/.test(k);
  const [metalness,roughness]=rubber?[.04,.62]:cast?[.48,.52]:polished?[.58,.32]:[.35,.43];
@@ -274,6 +279,25 @@ const td=s.timing_drive_model,tc=add('timing_crank_sprocket'),tm=add('timing_cam
 // Material-space belt mesh. Allocate topology once, update positions only.
 // The CAD profile is a raised cosine with chordal flanks; rendering samples
 // the continuous profile more densely, so this is a visualization approximation.
+const serviceMotion=[];
+for(const [key,name,loc] of data.guard_poses){
+ const m=add(key);m.name=name;m.position.set(...loc);timingParts.push(m);
+}
+for(const [key,name,loc,phase,ratio] of data.service_motion){
+ const m=add(key);m.name=name;m.position.set(...loc);timingParts.push(m);
+ serviceMotion.push({m,phase,ratio,loc,orbit:key==='cam_screw'});
+}
+function poseTimingHardware(degrees){
+ for(const {m,phase,ratio,loc,orbit} of serviceMotion){
+  const angle=(phase+ratio*degrees)*Math.PI/180;
+  m.rotation.x=angle;
+  if(orbit){
+   const y=loc[1],z=loc[2]-cam.position.z;
+   m.position.y=y*Math.cos(angle)-z*Math.sin(angle);
+   m.position.z=cam.position.z+y*Math.sin(angle)+z*Math.cos(angle);
+  }
+ }
+}
 const bp=data.timing_path,beltMesh=timingParts.find(m=>m.userData.catalogKey==='timing_belt');
 const beltSamplesPerPitch=64,beltN=bp.teeth*beltSamplesPerPitch;
 const beltGeometry=new THREE.BufferGeometry();
@@ -473,7 +497,7 @@ const coverParts=['valve_cover','oil_filler_cap','crankcase_breather_hose',
  'cover_gasket','filler_seal','oil_separator','vent_regulator'].map(k=>add(k)).concat(coverScrews);
 function coverVisibility(){const mode=$('coverMode').value;for(const [i,m] of coverParts.entries()){m.visible=mode!=='hide';m.material.transparent=mode==='ghost'&&i===0;m.material.opacity=m.material.transparent?ghostOpacity('coverMode'):1;m.material.depthWrite=!m.material.transparent;}}
 bindOpacity('coverMode',coverVisibility);
-function pose(){tandemDrive.rotation.x=-a*Math.PI/360;for(const [m,ratio] of unitMovers)m.rotation.x=(-ratio*driveAngle%360)*Math.PI/180;for(const m of accessoryParts)m.rotation.x=-a*Math.PI/180;for(const [m,phase,ratio] of pumpGears)m.rotation.x=(phase+ratio*a)*Math.PI/180;updateBelt(driveAngle);for(const [m,i,k,inner] of springs)updateSpring(m,vm.spring_height-lift(i,k),inner);for(const item of pd)pdPose(item);const t=a*Math.PI/180;crank.rotation.x=-t;encoder.rotation.x=encoderTrack.rotation.x=-t;for(const [m,phase] of flywheelParts)m.rotation.x=phase-t;cam.rotation.x=-t/2;for(const [k,m] of Object.entries(timingWheels)){const [phase,ratio]=data.timing_motion[k];m.rotation.x=((phase+ratio*driveAngle)%360)*Math.PI/180;}for(const [m,i,k,z] of top)m.position.z=z-lift(i,k);for(let i=0;i<4;i++){const phi=t+([0,Math.PI,Math.PI,0][i]),y=R*Math.sin(phi),z=R*Math.cos(phi),pin=z+Math.sqrt(L*L-y*y),x=(i-1.5)*s.pitch;rods[i].position.set(x,y,z);rods[i].rotation.x=Math.atan2(y,pin-z);for(const m of rodParts[i]){m.position.copy(rods[i].position);m.rotation.copy(rods[i].rotation)}pistons[i].position.set(x,0,pin);pins[i].position.copy(pistons[i].position);for(const m of rings[i])m.position.copy(pistons[i].position)}$('angle').value=a;$('deg').textContent=Math.round(a)+'°'}
+function pose(){poseTimingHardware(driveAngle);tandemDrive.rotation.x=-a*Math.PI/360;for(const [m,ratio] of unitMovers)m.rotation.x=(-ratio*driveAngle%360)*Math.PI/180;for(const m of accessoryParts)m.rotation.x=-a*Math.PI/180;for(const [m,phase,ratio] of pumpGears)m.rotation.x=(phase+ratio*a)*Math.PI/180;updateBelt(driveAngle);for(const [m,i,k,inner] of springs)updateSpring(m,vm.spring_height-lift(i,k),inner);for(const item of pd)pdPose(item);const t=a*Math.PI/180;crank.rotation.x=-t;encoder.rotation.x=encoderTrack.rotation.x=-t;for(const [m,phase] of flywheelParts)m.rotation.x=phase-t;cam.rotation.x=-t/2;for(const [k,m] of Object.entries(timingWheels)){const [phase,ratio]=data.timing_motion[k];m.rotation.x=((phase+ratio*driveAngle)%360)*Math.PI/180;}for(const [m,i,k,z] of top)m.position.z=z-lift(i,k);for(let i=0;i<4;i++){const phi=t+([0,Math.PI,Math.PI,0][i]),y=R*Math.sin(phi),z=R*Math.cos(phi),pin=z+Math.sqrt(L*L-y*y),x=(i-1.5)*s.pitch;rods[i].position.set(x,y,z);rods[i].rotation.x=Math.atan2(y,pin-z);for(const m of rodParts[i]){m.position.copy(rods[i].position);m.rotation.copy(rods[i].rotation)}pistons[i].position.set(x,0,pin);pins[i].position.copy(pistons[i].position);for(const m of rings[i])m.position.copy(pistons[i].position)}$('angle').value=a;$('deg').textContent=Math.round(a)+'°'}
 // Visual overlays are not mechanical meshes and never enter STEP/GLB.
 const oilGroup=new THREE.Group();scene.add(oilGroup);oilGroup.visible=false;
 const oilColors={suction:0x64b5f6,pressure:0xffc44d,return:0x71d5a0};
@@ -810,6 +834,7 @@ function catalogInstancesForPart(part,meshMap){
 }
 // END catalog instance helpers
 __CATALOG_ILLUSTRATIONS__
+const frontGuards=new Set(['timing_upper','timing_middle','timing_lower','guard_clip','guard_screw'].flatMap(k=>catalogMeshes.get(k)));
 const catalogOpenNodes=new Set(),rowActions=new Map();
 const meshSets=new Map(catalog.parts.map(p=>[p.id,catalogInstancesForPart(p,catalogMeshes)]));
 const nodeChildren=id=>catalog.nodes.filter(n=>n.parent_id===id);
@@ -1197,6 +1222,8 @@ function updateActions(){
   b.title=(state==='visible'?'Приховати ':'Показати ')+title;
   b.setAttribute('aria-label',b.title);
  }
+ const guardButton=$('toggleFrontGuards');
+ if(guardButton)guardButton.textContent=shown(frontGuards)?'Зняти передні кожухи':'Повернути передні кожухи';
  if($('toggleSelection'))$('toggleSelection').textContent=shown(selection)?'Приховати':'Показати';
  if($('partAlpha')){
   const levels=new Set([...selection].map(m=>Math.round(100-100*m.material.opacity)));
@@ -1318,6 +1345,10 @@ function renderCatalog(){
    const group=action(ops,'Уся група · '+set.size,()=>selectCatalogPart(node));
    group.dataset.part=node.id;group.setAttribute('aria-pressed',String(selectedCatalogPart?.id===node.id));
    addEye(ops,set,titleOf(node));
+  }
+  if(node.id==='assembly.covers'){
+   const button=action(el,'',()=>toggleMeshes(frontGuards));
+   button.id='toggleFrontGuards';
   }
   for(const child of children)el.append(child);
   for(const p of parts){
@@ -1490,13 +1521,13 @@ document.addEventListener('keydown',e=>{
 function resize(){const v=$('view');renderer.setSize(v.clientWidth,v.clientHeight);camera.aspect=v.clientWidth/v.clientHeight;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe($('view'));resize();let firstFrame=true;function frame(now){if(inspectingPart){last=now;requestAnimationFrame(frame);return}const dt=Math.min(now-last,100);if(playing){driveAngle=advanceDriveAngle(driveAngle,dt,Number($('speed').value));a=cycleAngle(driveAngle);}last=now;pose();updateOil(dt);updateFuel(dt);updateTurbo(dt);updateGas(dt);if(controls.enabled)controls.update();renderCatalogScene();
  if(firstFrame){
   firstFrame=false;
-  $('preview').hidden=true;
+  $('sceneLoading').hidden=true;
   $('status').textContent=pickableMeshes.length+' тіл · виберіть деталь на моделі';
  }
  requestAnimationFrame(frame)
 }
 renderer.domElement.addEventListener('webglcontextlost',()=>{
- $('preview').hidden=false;
+ $('sceneLoading').hidden=false;
  $('status').textContent='Відновлення 3D…';
 });
 renderer.domElement.addEventListener('webglcontextrestored',()=>{firstFrame=true});
