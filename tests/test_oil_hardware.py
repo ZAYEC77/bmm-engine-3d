@@ -46,3 +46,13 @@ def test_sprocket_fastener_tracks_shaft():
         shaft, drive_phase = poses['oil_pump_drive_gear']
         assert bolt[1:] == shaft[1:]
         assert phase == drive_phase
+
+
+def test_pickup_seal_seats_between_pump_and_tube(hardware):
+    from models.build import oil_pickup_tube, oil_pump_housing, pump_suction_void
+    from models.collision_audit import overlap
+    seal = hardware['pickup_seal']
+    for part in (oil_pickup_tube(), oil_pump_housing()):
+        assert overlap(part, seal) <= .001
+        assert part.val().distance(seal.val()) == pytest.approx(0, abs=1e-6)
+    assert overlap(pump_suction_void(), seal) <= .001

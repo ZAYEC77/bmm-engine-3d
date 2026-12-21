@@ -1907,7 +1907,8 @@ def oil_pump_housing():
     for y in (-16,16):
         q=q.cut(cyl(2.7,44,(-163,y,-135)))
     q=q.cut(cyl(5.6,20,(-144,19,-143),'y'))
-    q=q.cut(cyl(10,2.5,(-130,0,-124),'x'))
+    # Preserve inner and outer metal lands under the 14/18 mm tube end.
+    q=q.cut(oil_ring(17.4,15.4,2.5,LM['pickup_outlet_xyz'],'x'))
     return q
 
 @cached_shape
@@ -2265,7 +2266,7 @@ def filter_check_valve():
 def oil_hardware():
     return dict(
         drain_washer=oil_ring(20,14.2,1,(150,0,-169.5)),
-        pump_relief=oil_relief(), pickup_seal=oil_ring(19.8,14,1.25,(-130.625,0,-124),'x'),
+        pump_relief=oil_relief(), pickup_seal=oil_ring(17.4,15.4,1.25,LM['pickup_outlet_xyz'],'x').translate((-.625,0,0)),
         pump_screw=oil_screw(2.5,49), pan_screw=oil_screw(3,15),
         windage_tray=oil_baffle(), plate_cooler=plate_cooler(),
         cooler_seal=oil_ring(17.8,12.2,1.5,(0,0,0)),
