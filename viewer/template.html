@@ -147,11 +147,25 @@ for(const [k,m] of Object.entries(await decodeMeshes(data))){
  g.setAttribute('position',new THREE.BufferAttribute(m.vertices,3));
  g.setIndex(new THREE.BufferAttribute(m.indices,1));
  g.computeVertexNormals();
+ if(k==='block'){
+  // Face-local CAD vertices keep the machined planes distinct from the casting.
+  g.computeBoundingBox();
+  const {position,normal}=g.attributes,deck=g.boundingBox.max.z;
+  const iron=new THREE.Color(data.colors.block),steel=new THREE.Color('#adb2b7');
+  const colors=new Float32Array(position.count*3);
+  for(let i=0;i<position.count;i++){
+   const x=position.getX(i),y=position.getY(i),z=position.getZ(i);
+   const top=z>deck-.03&&normal.getZ(i)>.99;
+   const filter=x>=51&&x<=150&&z>-7&&z<101&&Math.abs(y+95)<.03&&normal.getY(i)<-.99;
+   (top||filter?steel:iron).toArray(colors,3*i);
+  }
+  g.setAttribute('color',new THREE.BufferAttribute(colors,3));
+ }
  geometries[k]=g;
 }
 delete data.buffers;
 const catalogMeshes=new Map();
-function add(k){const m=new THREE.Mesh(geometries[k],new THREE.MeshStandardMaterial({color:data.colors[k],metalness:.35,roughness:.43}));m.userData.catalogKey=k;if(!catalogMeshes.has(k))catalogMeshes.set(k,[]);catalogMeshes.get(k).push(m);scene.add(m);return m}const block=add('block'),crank=add('crankshaft');const pistons=[],rods=[],pins=[],rodParts=[],rings=[];for(let i=0;i<4;i++){const piston=add('piston');piston.userData.cylinder=i+1;pistons.push(piston);rods.push(add('rod'));pins.push(add('pin'));rings.push([...[1,2,3].map(j=>add('piston_ring_'+j)),add('pin_clip_neg'),add('pin_clip_pos')]);rodParts.push(['rod_cap','rod_shell_upper','rod_shell_lower','rod_bush','rod_bolt_neg','rod_bolt_pos'].map(add))} $('rodparts').onchange=()=>{for(const parts of rodParts)for(const m of parts)m.visible=$('rodparts').checked};
+function add(k){const m=new THREE.Mesh(geometries[k],new THREE.MeshStandardMaterial({color:k==='block'?0xffffff:data.colors[k],vertexColors:k==='block',metalness:.35,roughness:k==='block' ? .58 : .43}));m.userData.catalogKey=k;if(!catalogMeshes.has(k))catalogMeshes.set(k,[]);catalogMeshes.get(k).push(m);scene.add(m);return m}const block=add('block'),crank=add('crankshaft');const pistons=[],rods=[],pins=[],rodParts=[],rings=[];for(let i=0;i<4;i++){const piston=add(i<2?'piston':'piston_34');piston.userData.cylinder=i+1;pistons.push(piston);rods.push(add('rod'));pins.push(add('pin'));rings.push([...[1,2,3].map(j=>add('piston_ring_'+j)),add('pin_clip_neg'),add('pin_clip_pos')]);rodParts.push(['rod_cap','rod_shell_upper','rod_shell_lower','rod_bush','rod_bolt_neg','rod_bolt_pos'].map(add))} $('rodparts').onchange=()=>{for(const parts of rodParts)for(const m of parts)m.visible=$('rodparts').checked};
 $('rings').onchange=()=>{for(const parts of rings)for(const m of parts)m.visible=$('rings').checked};
 const headParts=['head_gasket','cylinder_head'].map(add);
 for(let i=-2;i<=2;i++)for(const side of [-1,1])for(const key of ['head_bolt','head_bolt_washer']){
@@ -288,7 +302,7 @@ function lift(i,k){const phase=(a-vm.firing_offsets[i]+720)%720,c={intake:450,ex
 for(let i=0;i<4;i++){const x=(i-1.5)*s.pitch;for(const [k,dx] of [['intake',-s.head_model.valve_x_offset],['exhaust',s.head_model.valve_x_offset]]){for(const [name,z] of [['valve',vm.valve_closed_z],['tappet',vm.tappet_closed_z],['valve_spring_seat',vm.spring_seat_z],['valve_spring',vm.spring_seat_z+vm.spring_seat_thickness],['valve_spring_inner',vm.spring_seat_z+vm.spring_seat_thickness],['valve_spring_retainer',vm.tappet_closed_z-vm.spring_retainer_thickness],['valve_keeper_pos',vm.tappet_closed_z-vm.spring_retainer_thickness],['valve_keeper_neg',vm.tappet_closed_z-vm.spring_retainer_thickness]]){const m=add(name);m.userData.cylinder=i+1;m.userData.valveType=k;m.position.set(x+dx,0,hz+z);train.push(m);if(name==='valve_spring'||name==='valve_spring_inner'){m.geometry=springGeometry();springs.push([m,i,k,name==='valve_spring_inner'])}else if(name!=='valve_spring_seat')top.push([m,i,k,hz+z]);}}const inj=add('injector');inj.position.set(x,vm.injector_y,hz);const pl=add('injector_plunger'),rock=add('rocker'),roller=add('rocker_roller');train.push(inj,pl,rock,roller);pd.push({x,i,pl,rock,roller})}
 $('train').onchange=()=>{for(const m of train)m.visible=$('train').checked};
 const supports=[];for(let i=-2;i<=2;i++){for(const k of ['main_cap','main_shell_upper','main_shell_lower','main_bolt_neg','main_bolt_pos']){const m=add(k);m.position.x=i*s.pitch;supports.push(m)}}$('bearings').onchange=()=>{for(const m of supports)m.visible=$('bearings').checked};
-const encoder=add('crank_encoder');
+const encoder=add('crank_encoder'),encoderTrack=add('magnetic_track');
 const flywheelParts=data.flywheel_poses.map(([key,name,angle])=>{
  const m=add(key);m.name=name;return [m,angle*Math.PI/180];
 });
@@ -298,7 +312,7 @@ $('oilJets').onchange=()=>{for(const m of oilJets)m.visible=$('oilJets').checked
 for(const [key,name,position] of data.block_fittings){
  const m=add(key);m.name=name;m.position.set(...position);
  if(key.startsWith('thrust_'))supports.push(m);
- else if(key==='piston_jet'||key==='jet_pressure_valve')oilJets.push(m);
+ else if(key==='piston_jet'||key.startsWith('jet_'))oilJets.push(m);
  else blockParts.push(m);
 }
 function blockMode(){
@@ -354,7 +368,7 @@ bindOpacity('fuelMode',()=>{const mode=$('fuelMode').value;for(const [i,m] of fu
 const coverParts=['valve_cover','oil_filler_cap','crankcase_breather_hose'].map(k=>add(k));
 function coverVisibility(){const mode=$('coverMode').value;for(const [i,m] of coverParts.entries()){m.visible=mode!=='hide';m.material.transparent=mode==='ghost'&&i===0;m.material.opacity=m.material.transparent?ghostOpacity('coverMode'):1;m.material.depthWrite=!m.material.transparent;}}
 bindOpacity('coverMode',coverVisibility);
-function pose(){tandemDrive.rotation.x=-a*Math.PI/360;for(const [m,ratio] of unitMovers)m.rotation.x=(-ratio*driveAngle%360)*Math.PI/180;for(const m of accessoryParts)m.rotation.x=-a*Math.PI/180;for(const [m,phase,ratio] of pumpGears)m.rotation.x=(phase+ratio*a)*Math.PI/180;updateBelt(driveAngle);for(const [m,i,k,inner] of springs)updateSpring(m,vm.spring_height-lift(i,k),inner);for(const item of pd)pdPose(item);const t=a*Math.PI/180;crank.rotation.x=-t;encoder.rotation.x=-t;for(const [m,phase] of flywheelParts)m.rotation.x=phase-t;cam.rotation.x=-t/2;for(const [k,m] of Object.entries(timingWheels)){const [phase,ratio]=data.timing_motion[k];m.rotation.x=((phase+ratio*driveAngle)%360)*Math.PI/180;}for(const [m,i,k,z] of top)m.position.z=z-lift(i,k);for(let i=0;i<4;i++){const phi=t+([0,Math.PI,Math.PI,0][i]),y=R*Math.sin(phi),z=R*Math.cos(phi),pin=z+Math.sqrt(L*L-y*y),x=(i-1.5)*s.pitch;rods[i].position.set(x,y,z);rods[i].rotation.x=Math.atan2(y,pin-z);for(const m of rodParts[i]){m.position.copy(rods[i].position);m.rotation.copy(rods[i].rotation)}pistons[i].position.set(x,0,pin);pins[i].position.copy(pistons[i].position);for(const m of rings[i])m.position.copy(pistons[i].position)}$('angle').value=a;$('deg').textContent=Math.round(a)+'°'}
+function pose(){tandemDrive.rotation.x=-a*Math.PI/360;for(const [m,ratio] of unitMovers)m.rotation.x=(-ratio*driveAngle%360)*Math.PI/180;for(const m of accessoryParts)m.rotation.x=-a*Math.PI/180;for(const [m,phase,ratio] of pumpGears)m.rotation.x=(phase+ratio*a)*Math.PI/180;updateBelt(driveAngle);for(const [m,i,k,inner] of springs)updateSpring(m,vm.spring_height-lift(i,k),inner);for(const item of pd)pdPose(item);const t=a*Math.PI/180;crank.rotation.x=-t;encoder.rotation.x=encoderTrack.rotation.x=-t;for(const [m,phase] of flywheelParts)m.rotation.x=phase-t;cam.rotation.x=-t/2;for(const [k,m] of Object.entries(timingWheels)){const [phase,ratio]=data.timing_motion[k];m.rotation.x=((phase+ratio*driveAngle)%360)*Math.PI/180;}for(const [m,i,k,z] of top)m.position.z=z-lift(i,k);for(let i=0;i<4;i++){const phi=t+([0,Math.PI,Math.PI,0][i]),y=R*Math.sin(phi),z=R*Math.cos(phi),pin=z+Math.sqrt(L*L-y*y),x=(i-1.5)*s.pitch;rods[i].position.set(x,y,z);rods[i].rotation.x=Math.atan2(y,pin-z);for(const m of rodParts[i]){m.position.copy(rods[i].position);m.rotation.copy(rods[i].rotation)}pistons[i].position.set(x,0,pin);pins[i].position.copy(pistons[i].position);for(const m of rings[i])m.position.copy(pistons[i].position)}$('angle').value=a;$('deg').textContent=Math.round(a)+'°'}
 // Visual overlays are not mechanical meshes and never enter STEP/GLB.
 const oilGroup=new THREE.Group();scene.add(oilGroup);oilGroup.visible=false;
 const oilColors={suction:0x64b5f6,pressure:0xffc44d,return:0x71d5a0};
@@ -619,7 +633,7 @@ function appendText(parent,tag,text){const el=document.createElement(tag);el.tex
 function catalogPartMatchesMesh(part,mesh){
  const {catalogKey,cylinder,valveType}=mesh.userData;
  if(!part.mesh_keys.includes(catalogKey))return false;
- if(catalogKey==='piston'){
+ if(catalogKey==='piston'||catalogKey==='piston_34'){
   if(part.id==='block.006')return cylinder===1||cylinder===2;
   if(part.id==='block.034')return cylinder===3||cylinder===4;
  }

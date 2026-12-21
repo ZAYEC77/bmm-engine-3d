@@ -3,7 +3,7 @@ import cadquery as cq
 import pytest
 
 from models.build import (block, block_fittings, block_fitting_poses, crank,
-                          crank_encoder, cylinder_head, head_gasket, head_bolt,
+                          crank_encoder, magnetic_track, cylinder_head, head_gasket, head_bolt,
                           CORE_SEATS, HEAD_DOWELS, core_plug, head_dowel)
 from models.collision_audit import moving_poses, overlap, placed
 
@@ -26,16 +26,17 @@ def test_end_stack():
     wheel = crank_encoder()
     fit(sender, parts['rear_sealing_flange'])
     fit(wheel, shaft)
-    fit(wheel, sender, 1)
+    fit(wheel, magnetic_track())
+    fit(magnetic_track(), sender, 1)
     fit(wheel, parts['rear_sealing_flange'], .3)
 
 
 def test_block_instances_and_drive():
     poses = list(block_fitting_poses())
-    assert len({name for _, name, _ in poses}) == len(poses) == 28
+    assert len({name for _, name, _ in poses}) == len(poses) == 36
     for angle in (0, 47, 360, 719):
         transforms = {name:(pos, rot) for _, name, pos, rot in moving_poses({}, angle)}
-        assert transforms['crank_encoder'] == transforms['crankshaft']
+        assert transforms['magnetic_track'] == transforms['crank_encoder'] == transforms['crankshaft']
 
 
 def test_plugs_and_dowels():
@@ -51,9 +52,26 @@ def test_plugs_and_dowels():
 
 
 def test_fittings_step_roundtrip(tmp_path):
-    for key, part in dict(block_fittings(), crank_encoder=crank_encoder()).items():
+    for key, part in dict(block_fittings(), crank_encoder=crank_encoder(), magnetic_track=magnetic_track()).items():
         path = str(tmp_path / (key+'.step'))
         cq.exporters.export(part, path)
         restored = cq.importers.importStep(path)
         assert len(restored.solids().vals()) == 1 and restored.val().isValid(), key
         assert restored.val().Volume(tol=1e-9) == pytest.approx(part.val().Volume(tol=1e-9), rel=1e-6), key
+
+
+def test_open_jet_valve_stack():
+    parts = block_fittings()
+    spring, ball, body = (parts[k] for k in ('jet_spring', 'jet_ball', 'jet_pressure_valve'))
+    fit(spring, body)
+    fit(spring, ball)
+    assert .15 < body.val().distance(ball.val()) < .61
+
+
+def test_block_inventory_complete():
+    import json
+    from models.build import ROOT
+    inventory = json.loads((ROOT / 'specs/bmm-parts.json').read_text())['parts']
+    rows = [p for p in inventory if p['group'] == 'block']
+    assert len(rows) == 34
+    assert all(p['status'] == 'represented' and p['mesh_keys'] for p in rows)

@@ -11,7 +11,7 @@ from pathlib import Path
 from models.audit_schedule import shard_angles
 from models.intersection_cache import open_cache, shape_digest
 from models.build import (
-    block_fittings, block_fitting_poses, crank_encoder, flywheel_shapes, flywheel_poses,
+    block_fittings, block_fitting_poses, crank_encoder, magnetic_track, flywheel_shapes, flywheel_poses,
     head_bolt, head_bolt_washer, head_fastener_positions,
     ROOT, S, XS, MAIN_XS, pose, block, crank, piston, piston_ring, piston_pin, pin_clip, rod_bush, cap_bolt,
     rod, rod_cap, rod_shell, main_cap, main_shell, cyl, head_gasket, cylinder_head, top_shapes, top_poses, spring, spring_height_for_name, timing_shapes, timing_poses, timing_belt, lubrication_shapes, pump_shapes, pump_poses, exhaust_shapes, turbo_fixed_shapes, turbo_rotor, turbo_pose, intake_shapes, charge_shapes, turbo_service_shapes, accessory_shapes, accessory_poses, accessory_fixed_shapes, accessory_unit_moving_shapes,
@@ -66,6 +66,8 @@ def prepare():
     templates.update({'timing:'+k:q for k,q in timing_shapes().items()})
     templates.update({'pump:'+k:q for k,q in pump_shapes().items()})
     templates['crank:encoder']=crank_encoder()
+    templates['crank:track']=magnetic_track()
+    templates['piston_34']=piston(True)
     templates.update({'crank:'+k:q for k,q in flywheel_shapes().items()})
     templates['turbo:rotor']=turbo_rotor()
     templates.update({'accessory:'+k:q for k,q in {**accessory_shapes(),**accessory_unit_moving_shapes()}.items()})
@@ -76,14 +78,17 @@ def moving_poses(templates,deg):
     lower=deg%360
     yield 'crankshaft','crankshaft',(0,0,0),-lower
     yield 'crank:encoder','crank_encoder',(0,0,0),-lower
+    yield 'crank:track','magnetic_track',(0,0,0),-lower
     for k,name,angle in flywheel_poses(lower):
         yield 'crank:'+k,name,(0,0,0),angle
     for i,x in enumerate(XS):
         y,z,pin,angle=pose(math.radians(lower),i)
         for k in templates:
             if k.startswith(('crank:','top:','timing:','pump:','turbo:','accessory:')): continue
+            if k==('piston' if i>=2 else 'piston_34'): continue
+            instance='piston' if k=='piston_34' else k
             is_rod=k.startswith('rod')
-            yield k,f'{k}_{i+1}',(x,y,z) if is_rod else (x,0,pin),angle if is_rod else 0
+            yield k,f'{instance}_{i+1}',(x,y,z) if is_rod else (x,0,pin),angle if is_rod else 0
     for k,name,loc,angle in top_poses(deg):
         yield 'top:'+k,name,tuple(loc),angle
     for k,name,loc,angle in timing_poses(deg):

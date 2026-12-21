@@ -358,11 +358,11 @@
       "scope": "core",
       "name": "Pistons (cylinders 1–2)",
       "quantity": 2,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "piston"
       ],
-      "mapping_note": "Original piston ID retained for cylinders 1–2. Shared schematic mesh; cylinder-specific differences unresolved. Internal cooling gallery and oil-jet cut-out not verified in model.",
+      "mapping_note": "Циліндри 1–2. Більша клапанна виїмка з боку маховика. Є кільцевий канал охолодження, два свердління та виріз під форсунку. Розміри окремих елементів оцінкові.",
       "evidence": [
         {
           "source_id": "bmm_piston_mahle_set",
@@ -388,7 +388,7 @@
         "source_ids": [
           "bmm_piston_mahle_set"
         ],
-        "note": "Replacement catalogue dimensions; 81.01 mm is listed as bore, not measured piston diameter. Internal cooling duct and oil jet cut-out listed; exact geometry unresolved."
+        "note": "81.01 mm denotes the listed bore. Cooling duct, skirt notch and valve pocket dimensions are estimated."
       },
       "oem_references": [
         {
@@ -847,9 +847,10 @@
       "scope": "core",
       "name": "Crankshaft trigger wheel",
       "quantity": 1,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
-        "crank_encoder"
+        "crank_encoder",
+        "magnetic_track"
       ],
       "parent_id": "assembly.crankshaft",
       "part_kind": "component",
@@ -863,7 +864,8 @@
           "locator": "Sealing flange and flywheel, item 8",
           "claim": "component_presence"
         }
-      ]
+      ],
+      "mapping_note": "Носій із монтажним отвором та гладка магнітна доріжка G28 обертаються разом із колінвалом. Намагнічення не моделюється. Розміри окремих елементів оцінкові."
     },
     {
       "id": "block.025",
@@ -871,13 +873,13 @@
       "scope": "core",
       "name": "Flywheel or drive plate",
       "quantity": 1,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "flywheel_primary",
         "starter_ring",
         "flywheel_secondary"
       ],
-      "mapping_note": "Варіант для механічної КПП. Обидві маси обертаються разом, пружне скручування не моделюється. Розміри оцінкові.",
+      "mapping_note": "Для механічної КПП. Дві маси, вінець стартера, посадкові поверхні та три установні штифти. Обидві маси обертаються разом без моделювання пружного скручування. Розміри окремих елементів оцінкові.",
       "evidence": [
         {
           "source_id": "pd20_crank_ends",
@@ -926,7 +928,7 @@
       "scope": "core",
       "name": "Block core plugs",
       "quantity": null,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "core_plug"
       ],
@@ -936,7 +938,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Чашкові заглушки з формованим дном і кільцевим буртом. Кількість і розташування припущені. Розміри окремих елементів оцінкові."
     },
     {
       "id": "block.028",
@@ -944,11 +947,11 @@
       "scope": "core",
       "name": "Oil gallery plugs",
       "quantity": null,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "oil_gallery_plug"
       ],
-      "mapping_note": "Дві заглушки технологічних свердлінь масляних каналів. Розміри оцінкові.",
+      "mapping_note": "Дві заглушки масляних каналів із внутрішнім шестигранником, фаскою та проточкою. Розміри окремих елементів оцінкові.",
       "parent_id": "group.block",
       "part_kind": "component",
       "applicability": {
@@ -963,7 +966,7 @@
       "scope": "core",
       "name": "Head locating dowels",
       "quantity": null,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "head_dowel"
       ],
@@ -973,7 +976,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Розрізні центрувальні втулки з фасками в отворах болтів ГБЦ. Розміри окремих елементів оцінкові."
     },
     {
       "id": "block.030",
@@ -1025,11 +1029,13 @@
       "scope": "core",
       "name": "Piston oil jet pressure-relief valves / retaining hardware",
       "quantity": null,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
-        "jet_pressure_valve"
+        "jet_pressure_valve",
+        "jet_ball",
+        "jet_spring"
       ],
-      "mapping_note": "По одному порожнистому болту з клапаном на форсунку. Внутрішній механізм клапана спрощено. Розміри оцінкові.",
+      "mapping_note": "Кожна з чотирьох форсунок має порожнистий болт із поперечним каналом, кульку та пружину. Показано відкрите положення без розрахунку тиску. Розміри окремих елементів оцінкові.",
       "evidence": [
         {
           "source_id": "pd20_lubrication_service",
@@ -1061,11 +1067,11 @@
       "scope": "core",
       "name": "Block coolant drain or plugs",
       "quantity": null,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "coolant_plug"
       ],
-      "mapping_note": "Оцінкове місце заглушки сорочки охолодження. Повний водяний контур не відтворено. Розміри оцінкові.",
+      "mapping_note": "Зливна пробка з буртом і шестигранною головкою в бічному каналі сорочки охолодження. Розташування припущене. Розміри окремих елементів оцінкові.",
       "parent_id": "group.block",
       "part_kind": "component",
       "applicability": {
@@ -1080,11 +1086,11 @@
       "scope": "core",
       "name": "Pistons (cylinders 3–4)",
       "quantity": 2,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
-        "piston"
+        "piston_34"
       ],
-      "mapping_note": "Same schematic mesh as cylinders 1–2; not a distinct CAD solid type. Internal cooling gallery and oil-jet cut-out not verified in model.",
+      "mapping_note": "Циліндри 3–4. Більша клапанна виїмка з боку шківа. Є кільцевий канал охолодження, два свердління та виріз під форсунку. Розміри окремих елементів оцінкові.",
       "evidence": [
         {
           "source_id": "bmm_piston_mahle_set",
@@ -1110,7 +1116,7 @@
         "source_ids": [
           "bmm_piston_mahle_set"
         ],
-        "note": "Replacement catalogue dimensions; 81.01 mm is listed as bore, not measured piston diameter. Internal cooling duct and oil jet cut-out listed; exact geometry unresolved."
+        "note": "81.01 mm denotes the listed bore. Cooling duct, skirt notch and valve pocket dimensions are estimated."
       },
       "parent_id": "assembly.piston",
       "part_kind": "component",

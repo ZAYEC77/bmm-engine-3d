@@ -132,8 +132,8 @@ def test_cranktrain_piston_variants_and_supplier_evidence():
     assert sum(p["quantity"] for p in variants) == 4
     for p, number in zip(variants, ("0280600", "0280700")):
         assert p["quantity"] == 2
-        assert p["status"] == "partial"
-        assert p["mesh_keys"] == ["piston"]
+        assert p["status"] == "represented"
+        assert p["mesh_keys"] == ["piston" if number == "0280600" else "piston_34"]
         assert p["supplier_references"][0]["number"] == number
         assert p["reference_dimensions"]["compression_height_mm"] == 45.8
     assert parts["block.031"]["quantity"] == 4

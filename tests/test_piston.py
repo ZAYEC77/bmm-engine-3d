@@ -20,3 +20,28 @@ class TestPiston(unittest.TestCase):
                 self.assertLess(q.val().BoundingBox().xlen,S['bore'])
                 self.assertLess(q.val().BoundingBox().ylen,S['bore'])
                 self.assertAlmostEqual(q.val().BoundingBox().zlen,g['width']-PM['ring_axial_clearance'],places=5)
+
+
+def test_crown_orientation_and_cooling(tmp_path):
+    import cadquery as cq
+    import pytest
+    from models.collision_audit import moving_poses
+    templates = {'piston': piston(), 'piston_34': piston(True)}
+    poses = [(k, name) for k, name, *_ in moving_poses(templates, 90) if k in templates]
+    assert poses == [('piston', 'piston_1'), ('piston', 'piston_2'),
+                     ('piston_34', 'piston_3'), ('piston_34', 'piston_4')]
+    for key, sign in [('piston', 1), ('piston_34', -1)]:
+        body = templates[key]
+        assert body.val().isValid() and len(body.solids().vals()) == 1
+        inside = body.solids().val().isInside
+        assert not inside((36*sign, 0, S['compression_height']-.5))
+        assert inside((-36*sign, 0, S['compression_height']-.5))
+        assert not inside((29, 0, 32))
+        assert inside((29, 0, 37))
+        for y in (-27.4, 27.4):
+            assert not inside((9.5, y, 23))
+        path = str(tmp_path / (key+'.step'))
+        cq.exporters.export(body, path)
+        restored = cq.importers.importStep(path)
+        assert restored.val().isValid() and len(restored.solids().vals()) == 1
+        assert restored.val().Volume() == pytest.approx(body.val().Volume(), rel=1e-6)
