@@ -2650,6 +2650,10 @@ def turbine_center():
     x,y,z=_legacy_turbine_center()
     return x,-y,z
 
+def mul_direction(radius,angle_deg):
+    a=math.radians(angle_deg)
+    return radius*math.cos(a),radius*math.sin(a)
+
 def turbine_neck(inner=False):
     center=_legacy_turbine_center()
     offset=TM['turbine_neck_offset']
@@ -2698,6 +2702,17 @@ def _legacy_exhaust_manifold_turbine_housing():
     f=TM['exhaust_flange_thickness']
     q=box(TM['exhaust_flange_length'],f,TM['exhaust_flange_height'],(0,-67-f/2,z))
     collector=exhaust_collector_casting_blank()
+    # Taper the firewall side into the turbine neck. Stay above the
+    # support pad and inside the return pipe at the outer runner.
+    y=TM['collector_y']
+    for sign in (-1,1):
+        axis=cq.Vector(sign,0,0)
+        flare=cq.Solid.makeCone(25,17,132,cq.Vector(0,y-5,z),axis)
+        collector=collector.union(cq.Workplane(obj=flare))
+        for station in (55,112):
+            x=sign*station
+            boss=cyl(6,13,(x,y-23,z+6),'y').edges('<Y').fillet(1)
+            collector=collector.union(boss).cut(cyl(3,9,(x,y-26,z+6),'y'))
     for x in exhaust_port_xs():
         q=q.union(exhaust_runner(x,TM['runner_outer_radius'])).union(exhaust_runner_cast_transition(x))
     q=q.union(collector).union(turbine_neck())
@@ -2711,7 +2726,17 @@ def _legacy_exhaust_manifold_turbine_housing():
     relief_x=x-TM['turbine_axial_length']/2+TM['turbine_outlet_flange_width']+TM['turbine_outlet_relief_width']/2
     relief=cyl(TM['turbine_outer_radius']+1,TM['turbine_outlet_relief_width'],(relief_x,y,tz),'x').cut(
         cyl(TM['turbine_outlet_relief_radius'],TM['turbine_outlet_relief_width']+2,(relief_x,y,tz),'x'))
-    q=q.union(housing.cut(relief))
+    # Eccentric scroll swells towards the tangential inlet. Keep the
+    # machined axial rims, VNT cavity and outlet centre unchanged.
+    scroll=cq.Solid.makeTorus(38,12,(x+5,y-3,tz+4),(1,0,0))
+    housing=housing.cut(relief).union(cq.Workplane(obj=scroll))
+    lip=oil_ring(56,40,6,(x-22,y,tz),'x').edges('<X').chamfer(1)
+    housing=housing.union(lip)
+    for a in (25,115,205,295):
+        dy,dz=mul_direction(36,a)
+        boss=cyl(6,9,(x-20,y+dy,tz+dz),'x').edges('<X').fillet(1)
+        housing=housing.union(boss).cut(cyl(3.2,9,(x-21,y+dy,tz+dz),'x'))
+    q=q.union(housing)
     for void in exhaust_gas_voids(): q=q.cut(void)
     # Former roof takeoff is closed; EGR now feeds through the cooler.
     # P5a: dedicated cooler-feed takeoff through the negative-X collector
@@ -2759,6 +2784,14 @@ def compressor_voids():
 def turbo_compressor_housing():
     x=TM['turbo_compressor_x']
     q=cyl(TM['turbo_compressor_radius'],TM['turbo_compressor_length'],(x,0,0),'x').edges('%CIRCLE').fillet(1)
+    # Cast volute with an offset crown and a recessed inlet flange.
+    scroll=cq.Solid.makeTorus(39,13,(x,-4,4),(1,0,0))
+    q=q.union(cq.Workplane(obj=scroll))
+    q=q.cut(oil_ring(82,55,6,(x+22,0,0),'x'))
+    for a in range(0,360,60):
+        dy,dz=mul_direction(34,a)
+        pad=cyl(5.5,5,(x+20,dy,dz),'x').edges('>X').fillet(.8)
+        q=q.union(pad).cut(cyl(2.6,4,(x+21,dy,dz),'x'))
     # Planar outlet transition avoids perpendicular cylinder intersection curves.
     q=q.union(box(*TM['turbo_compressor_outlet_outer'],(x,-46,0)))
     for void in compressor_voids(): q=q.cut(void)
@@ -2810,7 +2843,11 @@ def turbo_vacuum_actuator():
     x=TM['turbo_center_x']
     r=TM['turbo_actuator_radius'];h=TM['turbo_actuator_length']
     top=TM['turbo_actuator_top_offset']
-    q=cyl(r,h,(x,0,top-h/2))
+    # Drawn diaphragm can, crimp seam and stem guide.
+    q=cyl(r,h,(x,0,top-h/2)).edges('%Circle').fillet(7)
+    seam=cyl(r+2,4,(x,0,top-h*.55)).edges('%Circle').fillet(1)
+    q=q.union(seam)
+    q=q.union(cyl(6,7,(x+TM['turbo_actuator_rod_x_offset'],0,top+2)))
     # Offset rod from the radial oil drain; keep canister below both casings.
     rod_lo=top-1
     rod_hi=-TM['turbo_center_radius']
@@ -2911,14 +2948,41 @@ def intake_egr_port():
 
 def intake_voids():
     return [intake_runner(x,TM['intake_runner_inner']) for x in intake_port_xs()]+[
-        box(*TM['intake_plenum_inner'],intake_plenum_center()),intake_flap_port(),intake_egr_port()]
+        box(*TM['intake_plenum_inner'],intake_plenum_center()).edges('|X').fillet(12),intake_flap_port(),intake_egr_port()]
+
+@cached_shape
+def intake_cast_shell():
+    # Matched R16 / R12 outer and inner corners maintain a 4 mm wall.
+    _,y,z=intake_plenum_center()
+    length,width,height=TM['intake_plenum_outer']
+    q=box(length,width,height,(0,y,z)).edges('|X').fillet(16)
+    # Flared runner roots, raised wrap-around bands and a casting seam.
+    for x in intake_port_xs():
+        start=cq.Vector(x,-79,intake_port_z()+4)
+        end=cq.Vector(x,-119,z)
+        shoulder=cq.Solid.makeCone(12,17,(end-start).Length,start,(end-start).normalized())
+        q=q.union(cq.Workplane(obj=shoulder))
+        rib=box(5,width+4,height+4,(x,y,z)).edges('|X').fillet(18)
+        # Retain the lower flat EGR seat.
+        q=q.union(rib.edges('not |X').fillet(1).cut(box(12,60,8,(x,y,z-height/2-4))))
+    q=q.union(box(length-6,4,4,(0,y-width/2,z)).edges('|X').fillet(1.6))
+    # Cast flat for identification, flanked by blind shield mounts.
+    pad=box(54,6,17,(0,y-width/2,z)).edges('|Y').fillet(4)
+    q=q.union(pad)
+    for x in (-102,-57,57,102):
+        socket=cyl(6,11,(x,y-width/2-2,z),'y').edges('<Y').fillet(1)
+        q=q.union(socket).cut(cyl(3,7,(x,y-width/2-5,z),'y'))
+    seat=cyl(17,8,(TM['egr_x'],TM['egr_route_y'],z-height/2+4))
+    q=q.union(seat)
+    # Round mouth at the shutoff valve. The port is drilled after union.
+    return q.union(cyl(27,7,(length/2-3.5,y,z),'x').edges('<X').fillet(2))
 
 @cached_shape
 def _legacy_intake_manifold():
     q=box(*TM['intake_flange'],(0,-71,intake_port_z()))
     # Runner profile starts at flange plane; extend the port to the flat face.
     for x in intake_port_xs(): q=q.union(intake_runner(x,TM['intake_runner_outer']))
-    q=q.union(box(*TM['intake_plenum_outer'],intake_plenum_center()))
+    q=q.union(intake_cast_shell())
     for void in intake_voids(): q=q.cut(void)
     for x in intake_port_xs(): q=q.cut(cyl(TM['intake_port_radius'],10,(x,-71,intake_port_z()),'y'))
     for x in intake_mount_xs():
@@ -2938,8 +3002,25 @@ def _legacy_intake_manifold_gasket():
 def _legacy_intake_flap_housing():
     x=TM['intake_flap_x']; y,z=intake_flap_axis()
     h=TM['intake_flap_length']
-    q=cyl(TM['intake_flap_radius'],h,(x,y,z),'x')
-    q=q.union(box(24,22,22,(x,y,z+34)))
+    r=TM['intake_flap_radius']
+    q=cyl(r-3,h,(x,y,z),'x')
+    for side in (-1,1):
+        face=x+side*(h/2-3)
+        q=q.union(cyl(r,6,(face,y,z),'x').edges('%Circle').fillet(.8))
+        for a in (45,135,225,315):
+            dy,dz=mul_direction(r,a)
+            q=q.union(cyl(5,6,(face,y+dy,z+dz),'x'))
+            q=q.cut(cyl(2.6,8,(face,y+dy,z+dz),'x'))
+    q=q.union(box(24,22,22,(x,y,z+34)).edges('|Z').fillet(4))
+    q=q.union(box(27,25,4,(x,y,z+44)).edges('|Z').fillet(5))
+    # Gear cover, molded connector socket and paired fixing ears.
+    cap=box(32,37,10,(x,y-5,z+48)).edges('|Z').fillet(7)
+    q=q.union(cap).union(cyl(12,4,(x,y-7,z+54)).edges('>Z').fillet(1))
+    plug=box(17,15,10,(x,y-29,z+48)).edges('|Y').fillet(2)
+    q=q.union(plug.cut(box(13,12,6,(x,y-32,z+48))))
+    for dx in (-12,12):
+        q=q.union(cyl(3.5,3,(x+dx,y+8,z+54)))
+        q=q.cut(cyl(1.6,4,(x+dx,y+8,z+55)))
     q=q.cut(cyl(TM['intake_flap_bore'],h+2,(x,y,z),'x'))
     q=q.cut(cyl(TM['intake_flap_shaft_radius']+.2,61,(x,y,z)))
     return q
@@ -3063,6 +3144,9 @@ def egr_cooler():
                 (x+side*(l/2+(extension-3)/2),y,z),'x'))
     for ty,tz,ro,ri in egr_cooler_tube_axes():
         q=q.cut(cyl(ri,l-9,(x,ty,tz),'x'))
+    for side in (-1,1):
+        bead=oil_ring(2*r+4,2*r-2,4,(x+side*(l/2-2.5),y,z),'x')
+        q=q.union(bead.edges('%Circle').fillet(.8))
     # Integral flat-ended coolant spigots extend out of the curved shell.
     for side in (-1,1):
         px=x+side*25
@@ -3115,7 +3199,17 @@ def egr_feed_sweep(radius):
 
 @cached_shape
 def egr_feed_pipe():
-    q=egr_feed_sweep(TM['egr_outer']).cut(egr_feed_sweep(TM['egr_inner']))
+    q=egr_feed_sweep(TM['egr_outer'])
+    start,_,upper,lower,end=egr_feed_points()
+    # Rolled bellows on the straight vertical leg, clear of both bends.
+    x,y,z=lower
+    mid=(z+upper[2])/2
+    for i in range(-3,4):
+        fold=cyl(14,3,(x,y,mid+i*4)).edges('%Circle').fillet(1.35)
+        q=q.union(fold)
+    for px,py,pz in (start,end):
+        q=q.union(cyl(15,5,(px-5,py,pz),'x').edges('%Circle').fillet(1))
+    q=q.cut(egr_feed_sweep(TM['egr_inner']))
     for side in (0,-1):
         q=q.cut(egr_gasket_blank(side))
     return q
@@ -3481,8 +3575,16 @@ def turbo_sump_return_void():
 @cached_shape
 def turbo_oil_line(feed):
     prefix='turbo_oil_feed' if feed else 'turbo_oil_return'
-    return turbo_oil_sweep(feed,TM[prefix+'_od']/2).cut(
-        turbo_oil_sweep(feed,TM[prefix+'_id']/2))
+    q=turbo_oil_sweep(feed,TM[prefix+'_od']/2)
+    if feed:
+        x,y,z=turbo_oil_points(True)[0]
+        union=cq.Workplane('XY').polygon(6,14).extrude(8).translate((x,y,z+1))
+        q=q.union(union).union(cyl(5,6,(x,y,z+11)))
+    else:
+        x,y,z=turbo_oil_points(False)[3]
+        for i in range(5):
+            q=q.union(cyl(11,3,(x,y,z+33+i*5)).edges('%Circle').fillet(1))
+    return q.cut(turbo_oil_sweep(feed,TM[prefix+'_id']/2))
 
 @cached_shape
 def turbo_support():
@@ -3496,6 +3598,10 @@ def turbo_support():
     lower=box(12,14,10,(-110,102,65)).edges('|Y').fillet(1)
     upper=box(12,17,5,(-110,113.5,z-2.5)).edges('|Z').fillet(1)
     q=lower.union(box(12,5,z-64,(-110,107.5,(z+64)/2)))
+    for dx in (-5,5):
+        q=q.union(box(2,7,z-78,(-110+dx,111,(z+68)/2)).edges('|Z').fillet(.7))
+    for height in (92,129,166,203):
+        q=q.cut(box(6,12,24,(-110,108,height)).edges('|Y').fillet(2.8))
     q=q.union(upper)
     return q
 
@@ -3867,6 +3973,14 @@ def air_filter_to_turbo_duct():
     # Flat integrated branch seat; rectangular lumen avoids intersecting
     # orthogonal cylindrical STEP surfaces. Preserve the main axial lumen.
     outer=air_filter_duct_profile().union(box(26,26,h-25,(x,y,z+(h+25)/2)))
+    # Molded flexible section between the reducer and breather branch.
+    a,b=AM['airbox_maf_x']
+    for i in range(10):
+        station=a+3+(b-a-6)*i/9
+        bead=cyl(AM['airbox_maf_od']/2+2,3,(station,y,z),'x').edges('%Circle').fillet(1.4)
+        outer=outer.union(bead)
+    for station in (155,171,272,281):
+        outer=outer.union(cyl(35,5,(station,y,z),'x').edges('%Circle').fillet(1))
     return outer.cut(air_filter_duct_profile(True)).cut(box(18,18,h-20+2,(x,y,z+(h+20)/2)))
 
 def air_filter_shapes():
@@ -4334,12 +4448,12 @@ def build():
     colors.update(accessory_tensioner_arm='#87939b',accessory_tensioner_roller='#9aa5ae',accessory_belt='#303438')
     colors.update(accessory_mount_bracket='#87939b',alternator_housing='#a3adb5',alternator_rotor='#a78b61',alternator_pulley='#77848d',ac_compressor_housing='#a3adb5',ac_compressor_pulley='#77848d')
     colors.update(accessory_crank_damper_hub='#89939b',accessory_crank_damper_ring='#68747f',accessory_crank_damper_elastomer='#303438')
-    colors.update(turbo_oil_feed_line='#b9a46e',turbo_oil_return_line='#b9a46e',turbo_support='#747f88')
+    colors.update(turbo_oil_feed_line='#938875',turbo_oil_return_line='#938875',turbo_support='#747f88')
     colors.update(intercooler_core='#99a4aa',intercooler_inlet_tank='#343b40',intercooler_outlet_tank='#343b40',charge_pipe_hot='#404448',charge_pipe_cold='#454c50')
-    colors.update(intake_manifold='#899ca9',intake_manifold_gasket='#454d54',intake_mount_bolt_0='#87929e',intake_mount_bolt_1='#87929e',intake_mount_bolt_2='#87929e',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79',egr_poppet='#c5a56e',egr_cooler='#8e9ca5',egr_coolant_feed='#526b80',egr_coolant_return='#626a75',egr_feed_pipe='#a39789',egr_return_pipe='#a39789',egr_collector_gasket='#c4b9a3',egr_cooler_inlet_gasket='#c4b9a3',egr_cooler_outlet_gasket='#c4b9a3',egr_bypass_flap='#b3a17c',egr_bypass_lever='#9c927d',egr_bypass_actuator_housing='#78858d',egr_bypass_diaphragm='#41494e',egr_bypass_actuator_rod='#b4b8bc',egr_bypass_lever_pin='#b4b8bc',egr_bypass_link='#858f96',egr_motor_housing='#677780')
+    colors.update(intake_manifold='#9b9c98',intake_manifold_gasket='#454d54',intake_mount_bolt_0='#87929e',intake_mount_bolt_1='#87929e',intake_mount_bolt_2='#87929e',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79',egr_poppet='#c5a56e',egr_cooler='#8e9ca5',egr_coolant_feed='#526b80',egr_coolant_return='#626a75',egr_feed_pipe='#a39789',egr_return_pipe='#a39789',egr_collector_gasket='#c4b9a3',egr_cooler_inlet_gasket='#c4b9a3',egr_cooler_outlet_gasket='#c4b9a3',egr_bypass_flap='#b3a17c',egr_bypass_lever='#9c927d',egr_bypass_actuator_housing='#78858d',egr_bypass_diaphragm='#41494e',egr_bypass_actuator_rod='#b4b8bc',egr_bypass_lever_pin='#b4b8bc',egr_bypass_link='#858f96',egr_motor_housing='#677780')
     shapes['turbo_rotor']=turbo_rotor()
-    colors.update(turbo_center_housing='#78838c',turbo_compressor_housing='#a2afb9',turbo_rotor='#c6b18c',turbo_vnt_ring='#ad9370',turbo_vacuum_actuator='#737d85')
-    colors.update(exhaust_manifold_turbine_housing='#88776b',exhaust_manifold_gasket='#b4a99c')
+    colors.update(turbo_center_housing='#78838c',turbo_compressor_housing='#999a95',turbo_rotor='#c6b18c',turbo_vnt_ring='#ad9370',turbo_vacuum_actuator='#737d85')
+    colors.update(exhaust_manifold_turbine_housing='#64534a',exhaust_manifold_gasket='#b4a99c')
     colors.update(oil_filter_adapter='#aaa9a3',oil_filter='#c6a65e',oil_filter_cap='#24272b')
     shapes.update(pump_shapes())
     colors.update(oil_pump_housing='#73818e',oil_pump_cover='#8594a0',oil_pump_drive_gear='#c2a773',oil_pump_driven_gear='#c2a773',oil_drive_crank_sprocket='#9fa9b2',oil_drive_pump_sprocket='#9fa9b2',oil_drive_chain='#545d66',oil_drive_chain_tensioner='#b19c75')

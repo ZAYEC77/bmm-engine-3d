@@ -4846,7 +4846,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Estimated axial rim radii; simplified cylindrical body and square outlet, not a measured volute."
+      "mapping_note": "Estimated eccentric compressor scroll, recessed inlet flange and mounting bosses. Outlet transition and internal cavity remain schematic."
     },
     {
       "id": "air_exhaust.006",
