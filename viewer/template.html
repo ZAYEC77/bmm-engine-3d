@@ -147,25 +147,32 @@ for(const [k,m] of Object.entries(await decodeMeshes(data))){
  g.setAttribute('position',new THREE.BufferAttribute(m.vertices,3));
  g.setIndex(new THREE.BufferAttribute(m.indices,1));
  g.computeVertexNormals();
- if(k==='block'){
-  // Face-local CAD vertices keep the machined planes distinct from the casting.
-  g.computeBoundingBox();
-  const {position,normal}=g.attributes,deck=g.boundingBox.max.z;
-  const iron=new THREE.Color(data.colors.block),steel=new THREE.Color('#adb2b7');
-  const colors=new Float32Array(position.count*3);
-  for(let i=0;i<position.count;i++){
-   const x=position.getX(i),y=position.getY(i),z=position.getZ(i);
-   const top=z>deck-.03&&normal.getZ(i)>.99;
-   const filter=x>=51&&x<=150&&z>-7&&z<101&&Math.abs(y+95)<.03&&normal.getY(i)<-.99;
-   (top||filter?steel:iron).toArray(colors,3*i);
-  }
-  g.setAttribute('color',new THREE.BufferAttribute(colors,3));
- }
  geometries[k]=g;
 }
 delete data.buffers;
 const catalogMeshes=new Map();
-function add(k){const m=new THREE.Mesh(geometries[k],new THREE.MeshStandardMaterial({color:k==='block'?0xffffff:data.colors[k],vertexColors:k==='block',metalness:.35,roughness:k==='block' ? .58 : .43}));m.userData.catalogKey=k;if(!catalogMeshes.has(k))catalogMeshes.set(k,[]);catalogMeshes.get(k).push(m);scene.add(m);return m}const block=add('block'),crank=add('crankshaft');const pistons=[],rods=[],pins=[],rodParts=[],rings=[];for(let i=0;i<4;i++){const piston=add(i<2?'piston':'piston_34');piston.userData.cylinder=i+1;pistons.push(piston);rods.push(add('rod'));pins.push(add('pin'));rings.push([...[1,2,3].map(j=>add('piston_ring_'+j)),add('pin_clip_neg'),add('pin_clip_pos')]);rodParts.push(['rod_cap','rod_shell_upper','rod_shell_lower','rod_bush','rod_bolt_neg','rod_bolt_pos'].map(add))} $('rodparts').onchange=()=>{for(const parts of rodParts)for(const m of parts)m.visible=$('rodparts').checked};
+function add(k){const m=new THREE.Mesh(geometries[k],new THREE.MeshStandardMaterial({color:data.colors[k],metalness:.35,roughness:.43}));m.userData.catalogKey=k;if(!catalogMeshes.has(k))catalogMeshes.set(k,[]);catalogMeshes.get(k).push(m);scene.add(m);return m}const block=add('block'),crank=add('crankshaft');
+// The filter pad and skirt share triangles on Y=-95. Evaluate the outline
+// per fragment in CAD coordinates to avoid tinting the adjacent casting.
+block.geometry.computeBoundingBox();
+block.material.roughness=.58;
+block.material.onBeforeCompile=shader=>{
+ shader.uniforms.deckZ={value:block.geometry.boundingBox.max.z};
+ shader.uniforms.machined={value:new THREE.Color('#adb2b7')};
+ shader.vertexShader='varying vec3 blockPoint;\n'+shader.vertexShader.replace(
+  '#include <begin_vertex>', '#include <begin_vertex>\nblockPoint=position;');
+ shader.fragmentShader='varying vec3 blockPoint; uniform float deckZ; uniform vec3 machined;\n'+
+  shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   float bx=blockPoint.x, bz=blockPoint.z;
+   // Lower edge and sloping sides from filter_land() in models/build.py.
+   bool pad=abs(blockPoint.y+95.0)<0.03 && bz<100.0 &&
+     bx>=55.0-(bz-14.0)*3.0/83.0 && bx<=149.0 &&
+     bz>=14.0-(bx-55.0)*20.0/38.0 && bz>=-6.0+(bx-93.0)*8.0/26.0 &&
+     bz>=2.0+(bx-119.0)*23.0/30.0;
+   if(bz>deckZ-0.03 || pad)diffuseColor.rgb=machined;
+  `);
+};
+const pistons=[],rods=[],pins=[],rodParts=[],rings=[];for(let i=0;i<4;i++){const piston=add(i<2?'piston':'piston_34');piston.userData.cylinder=i+1;pistons.push(piston);rods.push(add('rod'));pins.push(add('pin'));rings.push([...[1,2,3].map(j=>add('piston_ring_'+j)),add('pin_clip_neg'),add('pin_clip_pos')]);rodParts.push(['rod_cap','rod_shell_upper','rod_shell_lower','rod_bush','rod_bolt_neg','rod_bolt_pos'].map(add))} $('rodparts').onchange=()=>{for(const parts of rodParts)for(const m of parts)m.visible=$('rodparts').checked};
 $('rings').onchange=()=>{for(const parts of rings)for(const m of parts)m.visible=$('rings').checked};
 const headParts=['head_gasket','cylinder_head'].map(add);
 for(let i=-2;i<=2;i++)for(const side of [-1,1])for(const key of ['head_bolt','head_bolt_washer']){
