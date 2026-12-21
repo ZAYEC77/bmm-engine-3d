@@ -1225,7 +1225,7 @@ def filter_return_drills():
     a=cyl(r,abs(y+95)+1,(x,(y-95)/2,level),'y')
     top=LM['filter_element_bottom']+6
     low=level-r
-    b=cyl(r,top-low,(x,y,(low+top)/2))
+    b=cyl(r+.2,top-low,(x,y,(low+top)/2))  # Avoid tangency with transverse drilling.
     return a,b
 
 
@@ -1248,6 +1248,9 @@ def oil_filter_adapter():
     foot=box(62,35,46,(x,-112.5,40)).edges('|Y').fillet(2)
     q=q.union(foot)
     q=q.cut(cyl(r-w,h-6+1,(x,y,z+6+(h-6+1)/2)))
+    # Take clean oil from the center drilling through a bottom connection.
+    q=q.union(cyl(9,15,(x,y,z-5)))
+    q=q.cut(cyl(TM['turbo_oil_feed_id']/2,17,(x,y,z-6)))
     q=q.cut(filter_feed_void())
     for drill in filter_return_drills():
         q=q.cut(drill)
@@ -1317,6 +1320,16 @@ def oil_flow_graph():
     edge('filter_in','filter_dirty',[(fx,-95,z),(fx,-145,z)],'pressure',True)
     edge('filter_dirty','filter_clean',[(fx,-145,z),(x+36,-145,60),(x,-145,60)],'pressure')
     edge('filter_clean','filter_out',[(x,-145,60),(x,-145,z),(x,-95,z)],'pressure')
+    feed=turbo_oil_wire(True)
+    drain=turbo_oil_wire(False)
+    for source,target,wire,forward,kind in (
+            ('filter_clean','turbo_in',feed,False,'pressure'),
+            ('turbo_out','turbo_sump',drain,True,'return')):
+        pts=[wire.positionAt(i/160).toTuple() for i in range(161)]
+        if not forward: pts=[(x,-145,60),*reversed(pts)]
+        edge(source,target,pts,kind,True)
+    edge('turbo_in','turbo_out',[nodes['turbo_in'],nodes['turbo_out']],'return')
+    edge('turbo_sump','sump',[nodes['turbo_sump'],sump],'return')
     edge('filter_out','main_start',[(x,-95,z),(x,y,z),(x,y,cz),(start,y,cz)],'pressure',True)
     edge('main_start','head_start',[(start,y,cz),(-160,y,110),(-he,hy,hz)],'pressure')
     edge('head_start','head_end',[(-he,hy,hz),(he,hy,hz)],'pressure',True)
@@ -2179,10 +2192,13 @@ def turbo_oil_points(feed):
     _,y,z=turbine_center()
     x=TM['turbo_center_x']
     if feed:
-        # Upstream open boundary is provisional, on the exhaust side.
-        return [(x,y,z+30),(x,y,z+65),(x,165,z+65),
-                (-175,165,z+65),(-175,TM['turbo_oil_feed_drop_y'],z+65),
-                (-175,TM['turbo_oil_feed_drop_y'],45)]
+        fx,fy=LM['filter_xy']
+        drop=TM['turbo_oil_feed_drop_y']
+        # Estimated gearbox-side route. The wire runs from CHRA to adapter.
+        return [(x,y,z+30),(x,y,z+65),(x,drop,z+65),
+                (225,drop,z+65),(225,drop,145),(225,124,145),
+                (225,124,48),(225,fy,48),(225,fy,-18),
+                (fx,fy,-18),(fx,fy,LM['filter_bottom']-12.5)]
     return [(x,y,z-32),(x,y,z-43),(x,130,z-43),
             (x,130,TM['turbo_oil_return_z']),(x,95,TM['turbo_oil_return_z'])]
 
@@ -2595,9 +2611,28 @@ def tandem_drive_origin():
 @cached_shape
 def tandem_pump_housing():
     x=tandem_mount_x();l=AM['tandem_length']
-    # Estimated cast housing corner radii; preserve axial mounting planes,
-    # existing port axes and the integral head-side flange.
-    q=box(l,AM['tandem_width'],AM['tandem_height'],(x+l/2,0,CAM_Z)).edges('|X').fillet(6)
+    # Estimated cast waist, parting flange, vacuum cover and lower fuel pod.
+    # Keep the original coupling, seat planes and three independent bores.
+    face=x+l
+    q=box(7,AM['tandem_width'],AM['tandem_height'],(x+28,0,CAM_Z)).edges('|X').fillet(6)
+    q=q.union(cyl(40,36,(x+19,0,CAM_Z+11),'x'))
+    q=q.union(box(34,78,51,(x+19,0,CAM_Z-23)).edges('|X').fillet(15))
+    q=q.union(cyl(37,19,(face-10,0,CAM_Z+12),'x').edges('%Circle').fillet(2))
+    q=q.union(box(22,81,43,(face-11,0,CAM_Z-24)).edges('|X').fillet(14))
+    q=q.union(cyl(32,3,(face-.5,0,CAM_Z+12),'x'))
+    # Raised rim around the domed cover and lands for the ports.
+    q=q.union(cyl(35,4,(face,0,CAM_Z+12),'x').cut(cyl(32,6,(face,0,CAM_Z+12),'x')))
+    q=q.union(cyl(13.5,6,(face-3,0,CAM_Z+30),'x'))
+    for side in (-1,1):
+        q=q.union(cyl(13,7,(face-3.5,side*AM['tandem_fuel_port_y'],
+                              CAM_Z+AM['tandem_fuel_port_z_offset']),'x'))
+    # Cast cover lugs with recessed sockets; not separate fastener instances.
+    for dy,dz in [(-25,36),(25,36),(-36,9),(36,9),(-21,-40),(21,-40)]:
+        center=(face-9,dy,CAM_Z+dz)
+        q=q.union(cyl(6,25,center,'x'))
+        q=q.cut(cq.Workplane('YZ').polygon(6,5).extrude(5).translate((face,dy,CAM_Z+dz)))
+    # Preserve the original port counterbore depths on the common datum.
+    q=q.cut(cyl(13,4,(face+2,0,CAM_Z+30),'x'))
     # Integrated mounting flange contacts the existing head side walls.
     q=q.union(box(6,HM['head_width'],30,(x+3,0,HEAD_Z+70)))
     # Blind coaxial chamber clears the existing cam end and coupling.
@@ -2615,7 +2650,12 @@ def tandem_pump_housing():
     # Vacuum connection has its own wider integral boss, not a modeled hose.
     recess=cyl(12,3,(x+l-.5,0,CAM_Z+30),'x').cut(
         cyl(8,5,(x+l-.5,0,CAM_Z+30),'x'))
-    return q.cut(recess)
+    q=q.cut(recess)
+    # Barbed vacuum take-off toward the brake servo, with an open ID10.
+    q=q.union(cyl(7,18,(face+8,0,CAM_Z+30),'x'))
+    for d in (7,14):
+        q=q.union(cyl(7.9,2,(face+d,0,CAM_Z+30),'x'))
+    return q.cut(cyl(5,23,(face+9,0,CAM_Z+30),'x'))
 
 @cached_shape
 def tandem_pump_drive():
@@ -2648,11 +2688,28 @@ def fuel_filter_lid():
     x,y,z=fuel_filter_center()
     t=AM['fuel_filter_wall'];r=AM['fuel_filter_diameter']/2
     q=cyl(r,t,(x,y,AM['fuel_filter_top']-t/2))
+    # Pressed lid, annular bead and five captive socket reliefs.
+    top=AM['fuel_filter_top']
+    q=q.union(cyl(r,2,(x,y,top+.5)).cut(cyl(r-3,4,(x,y,top+.5))))
+    q=q.union(cyl(20,4,(x-13,y,top+1)).edges('>Z').fillet(2))
+    for i in range(5):
+        a=math.radians(180+72*i)
+        px,py=x+42*math.cos(a),y+42*math.sin(a)
+        q=q.union(cyl(4.8,4,(px,py,top+1.5)).edges('>Z').fillet(.65))
+        q=q.cut(cq.Workplane('XY').polygon(6,4.4).extrude(4).translate((px,py,top+1)))
+    # Keep the original engine-side hose seats and add the tank-side nipples.
+    for sign in (-1,1):
+        py=y+sign*AM['tandem_fuel_port_y']
+        q=q.union(cyl(8,2,(x,py,top+.5)).cut(cyl(5.3,4,(x,py,top+.5))))
+        q=q.union(cyl(7,5,(x+22,py,top+2)))
+        q=q.union(cyl(5,16,(x+22,py,top+9)))
+        for dz in (10,15):
+            q=q.union(cyl(5.8,1.5,(x+22,py,top+dz)))
     # Two upper pump connections and two open vehicle-side interfaces.
     for dx in (0,22):
         for side in (-1,1):
-            q=q.cut(cyl(AM['fuel_line_id']/2,2*t+2,
-                (x+dx,y+side*AM['tandem_fuel_port_y'],AM['fuel_filter_top']-t/2)))
+            q=q.cut(cyl(AM['fuel_line_id']/2,26,
+                (x+dx,y+side*AM['tandem_fuel_port_y'],top+8)))
     return q
 
 @cached_shape
@@ -2924,7 +2981,7 @@ def build():
     shapes.update(accessory_fixed_shapes())
     shapes.update(accessory_unit_moving_shapes())
     colors.update(valve_cover='#39434b',oil_filler_cap='#34383c',crankcase_breather_hose='#40464c')
-    colors.update(tandem_pump_housing='#9ca5ad',tandem_pump_drive='#8498a9',fuel_filter_housing='#8d969e',fuel_filter_lid='#aab4bd',fuel_filter_element='#c6a65e',fuel_filter_core='#697781',fuel_supply_line='#d0bc8b',fuel_return_line='#6386a5')
+    colors.update(tandem_pump_housing='#9ca5ad',tandem_pump_drive='#8498a9',fuel_filter_housing='#8d969e',fuel_filter_lid='#78838b',fuel_filter_element='#c6a65e',fuel_filter_core='#697781',fuel_supply_line='#41474c',fuel_return_line='#364d62')
     colors.update(air_filter_box='#353d45',air_filter_lid='#424b54',air_filter_element='#c9ad74',air_filter_to_turbo_duct='#39434b')
     colors.update(timing_tensioner_inner_sleeve='#c4cbd1',timing_idler_inner_sleeve='#c4cbd1',accessory_tensioner_inner_sleeve='#c4cbd1')
     colors.update(accessory_tensioner_arm='#87939b',accessory_tensioner_roller='#9aa5ae',accessory_belt='#303438')

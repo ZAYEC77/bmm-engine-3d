@@ -2302,7 +2302,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Schematic housing, not complete fuel/vacuum pump; internal parts unverified; manual prohibits disassembly.",
+      "mapping_note": "Estimated stepped casting, cover lugs and open brake-servo barb. Internal pumping elements and servo hose are omitted.",
       "oem_references": [
         {
           "number": "038145209Q",
@@ -3747,7 +3747,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Schematic filter holder lacks integrated oil retaining valve and separate cooler. Estimated mounting-foot corner radii and independent return drill cuts; circuit not hydraulically validated.",
+      "mapping_note": "Schematic filter holder lacks integrated oil retaining valve and separate cooler. Estimated mounting foot, clean oil drilling and lower take-off to turbo; circuit not hydraulically validated.",
       "parent_id": "assembly.filter",
       "part_kind": "component",
       "applicability": {
@@ -4642,6 +4642,7 @@
       "mesh_keys": [
         "turbo_oil_feed_line"
       ],
+      "mapping_note": "Estimated gearbox-side route from oil filter holder to turbo center housing. Bore and interfaces modeled, pressure and flow rate unverified.",
       "evidence": [
         {
           "source_id": "pd20_oil_filter_service",
@@ -6791,7 +6792,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "mapping_note": "Separate schematic lid with four existing port bores; seal not represented."
+      "mapping_note": "Estimated formed rim and five socket details, two pump seats and two open vehicle-side barbs. Seal omitted."
     },
     {
       "id": "remote.017",

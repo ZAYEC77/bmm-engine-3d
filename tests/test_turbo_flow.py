@@ -562,3 +562,20 @@ def test_egr_sealing_ring_interfaces(side):
     for v in (pipe,housing):
         assert overlap(q,v)<=.001
         assert q.val().distance(v.val())==pytest.approx(0,abs=1e-6)
+
+
+def test_turbo_feed_meets_clean_filter_port_and_flow_direction():
+    from models.build import oil_filter_adapter, oil_flow_graph, cyl, LM
+    adapter = oil_filter_adapter()
+    pipe = turbo_service_shapes()['turbo_oil_feed_line']
+    assert overlap(adapter, pipe) < .001
+    assert adapter.val().distance(pipe.val()) == pytest.approx(0, abs=1e-6)
+    x,y,z = turbo_oil_points(True)[-1]
+    assert (x,y) == tuple(LM['filter_xy'])
+    assert overlap(adapter, cyl(1.95, 20, (x,y,z+9))) < .001
+    graph = oil_flow_graph()
+    edge = next(e for e in graph['edges'] if e['target']=='turbo_in')
+    assert edge['source']=='filter_clean' and edge['physical']
+    assert edge['points'][1] == pytest.approx((x,y,z))
+    assert graph['nodes']['turbo_in'] == pytest.approx(turbo_oil_points(True)[0])
+    assert graph['nodes']['turbo_sump'] == pytest.approx(turbo_oil_points(False)[-1])

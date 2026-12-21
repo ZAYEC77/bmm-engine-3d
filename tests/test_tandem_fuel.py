@@ -166,3 +166,16 @@ def test_fuel_line_integral_end_collars(feed):
     assert overlap(q,fuel_line_sweep(feed,inner))<=.001
     assert q.val().isValid()
     assert len(q.solids().vals())==1
+
+
+def test_tandem_vacuum_barb_and_open_filter_nipples():
+    from models.build import tandem_pump_housing, fuel_filter_lid
+    pump = tandem_pump_housing()
+    port = (tandem_mount_x()+AM['tandem_length']+9, 0, CAM_Z+30)
+    assert overlap(pump, cyl(4.95, 19, port, 'x')) < .001
+    assert overlap(pump, cyl(6.9, 12, port, 'x')) > 800
+    lid = fuel_filter_lid()
+    for side in (-1, 1):
+        port = (AM['fuel_filter_x']+22, side*AM['tandem_fuel_port_y'], AM['fuel_filter_top']+8)
+        assert overlap(lid, cyl(2.95, 22, port)) < .001
+        assert overlap(lid, cyl(4.9, 12, port)) > 500
