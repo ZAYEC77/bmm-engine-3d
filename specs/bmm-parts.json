@@ -7118,7 +7118,7 @@
       "mesh_keys": [
         "charge_pipe_hot"
       ],
-      "mapping_note": "Photo-based moulded duct with three reinforced eyes, a two-hole flange, a wire-locked socket and a beaded outlet. Estimated route below the transmission, mount locations and bore.",
+      "mapping_note": "Photo-based moulded duct with three reinforced eyes, a two-hole flange, a rigid riser and two beaded ends. Estimated route below the transmission, mount locations and bore.",
       "parent_id": "assembly.charge_air",
       "part_kind": "component",
       "applicability": {
@@ -7144,9 +7144,10 @@
       "quantity": 1,
       "status": "represented",
       "mesh_keys": [
-        "compressor_hose"
+        "compressor_hose",
+        "compressor_ferrule"
       ],
-      "mapping_note": "Flexible compressor elbow. Estimated clamp, cuff and reinforcement.",
+      "mapping_note": "Short red elbow with metal push-fit insert at the compressor and a clamped cuff on the rigid riser. Estimated dimensions from photos.",
       "parent_id": "assembly.charge_air",
       "part_kind": "component",
       "applicability": {
@@ -7249,7 +7250,7 @@
       },
       "quantity_basis": "unresolved",
       "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
-      "mapping_note": "Two cold-side bands and two estimated face seals at the rigid pipe joints. Estimated spring clips and radial seals at the cooler outlet and V157. Estimated inlet clip, radial seal, compressor clamp, rear pipe lock with radial seal and front spring band. Total count remains unverified."
+      "mapping_note": "Two cold-side bands and two estimated face seals at the rigid pipe joints. Estimated spring clips and radial seals at the cooler outlet and V157. Estimated inlet clip, radial seal, compressor lock with radial seal, rear pipe clamp and front spring band. Total count remains unverified."
     },
     {
       "id": "remote.013",

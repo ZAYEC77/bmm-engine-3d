@@ -2982,22 +2982,50 @@ def turbo_center_housing():
     q=q.cut(cyl(2.5,31,(x,0,15.5))).cut(cyl(4,33,(x,0,-16.5)))
     return turbo_world(q)
 
-def discharge_bead(x,y,z):
-    return cyl(TM['turbo_discharge_spigot_radius']+1.4,3.5,(x,y,z+3)).edges('%Circle').fillet(1)
+# 3C0 145 828 K. Estimated photo landmarks in the engine frame. The male
+# end engages the compressor, the opposite cuff overlaps the rigid pipe.
+def outlet_landmarks():
+    _,y,z=turbine_center()
+    x=TM['turbo_compressor_x']
+    face=(x+30,y+22,z-TM['turbo_discharge_drop'])
+    knee=(x+74,y,face[2]-42)
+    pipe=cq.Vector(*knee)+riser_direction()*38
+    return face,knee,pipe.toTuple()
+
+def riser_direction():
+    # Lean towards the block before crossing the right-hand axle height.
+    return cq.Vector(0,-3,-5).normalized()
+
+def riser_fit(q):
+    x,y,z=outlet_landmarks()[2]
+    d=riser_direction()
+    return q.rotate((x,y,z),(x+1,y,z),math.degrees(math.atan2(d.y,-d.z)))
+
+def outlet_axis():
+    face,knee,_=outlet_landmarks()
+    return (cq.Vector(*knee)-cq.Vector(*face)).normalized()
+
+def outlet_frame(q):
+    # Local X follows discharge. The clip, groove and seal share this datum.
+    face=outlet_landmarks()[0]
+    d=outlet_axis()
+    plane=cq.Plane(origin=face,xDir=d,normal=d.cross(cq.Vector(0,1,0)))
+    return cq.Workplane(obj=q.val().moved(plane.location))
+
+def discharge_points():
+    face=outlet_landmarks()[0]
+    _,y,z=turbine_center()
+    return [(TM['turbo_compressor_x'],y,z),
+            (cq.Vector(*face)-outlet_axis()*45).toTuple(),face]
+
+def local_discharge(radius):
+    # Convert the installed path back to the pre-reflection scroll frame.
+    _,ty,tz=turbine_center()
+    return service_sweep([(x,ty-y,z-tz) for x,y,z in discharge_points()],radius,30)
 
 def compressor_discharge():
-    """Estimated cast heel merging into a round, beaded hose spigot."""
-    x=TM['turbo_compressor_x']
-    r=TM['turbo_discharge_spigot_radius']
-    foot=-TM['turbo_discharge_drop']
-    # Bias the shoulder towards the outer wall of the scroll. Retain a
-    # concentric sleeve through it for a continuous minimum wall.
-    sections=[cq.Workplane('XY',origin=(x,y,z)).circle(radius).val()
-              for y,z,radius in ((0,foot+12,r-.5),(-6,-43,r),(-20,-24,18))]
-    heel=cq.Workplane(obj=cq.Solid.makeLoft(sections))
-    tube=cyl(r,36,(x,0,foot+18))
-    bead=discharge_bead(x,0,foot)
-    return tube.union(bead).union(heel)
+    # Casting wall around the swept passage.
+    return local_discharge(TM['turbo_discharge_neck_radius'])
 
 def compressor_voids():
     lo,hi=TM['turbo_compressor_cavity_x']
@@ -3005,8 +3033,7 @@ def compressor_voids():
     return [cyl(TM['turbo_compressor_cavity_radius'],hi-lo,((lo+hi)/2,0,0),'x'),
             cyl(TM['turbo_compressor_inlet_radius'],8,(98,0,0),'x'),
             cyl(TM['turbo_shaft_bore_radius'],6,(57,0,0),'x'),
-            # Outlet clocked down to the lower charge hose.
-            cyl(TM['turbo_compressor_outlet_radius'],TM['turbo_discharge_drop'],(x,0,-TM['turbo_discharge_drop']/2-2))]
+            local_discharge(TM['turbo_compressor_outlet_radius'])]
 
 @cached_shape
 def turbo_compressor_housing():
@@ -3022,7 +3049,10 @@ def turbo_compressor_housing():
         q=q.union(pad).cut(cyl(2.6,4,(x+21,dy,dz),'x'))
     q=q.union(compressor_discharge())
     for void in compressor_voids(): q=q.cut(void)
-    return turbo_world(q)
+    # Counterbore for the push-fit ferrule and cast clip windows.
+    housing=turbo_world(q).cut(outlet_frame(cyl(24,19,(-7.5,0,0),'x')))
+    land=outlet_frame(oil_ring(54,38,5,(-19.5,0,0),'x'))
+    return housing.union(land).union(charge_socket('rear'))
 
 def turbo_wheel(x,r,n):
     """Estimated swept-back planar blades integral with backplate/hub."""
@@ -3791,12 +3821,13 @@ def intercooler_tank(sign):
     return q
 
 def charge_route_points(hot):
-    _,ty,tz=turbine_center()
-    x=TM['turbo_compressor_x']
     y,z=intake_flap_axis()
     if hot:
-        return [(x,ty,tz-TM['turbo_discharge_drop']-TM['charge_hot_transition_length']),
-                (x,ty,-154),(278,ty,-154),(278,100,-211),
+        face,knee,_=outlet_landmarks()
+        start=cq.Vector(*face)+outlet_axis()*TM['charge_hot_transition_length']
+        turn=(cq.Vector(*knee)+riser_direction()*111).toTuple()
+        return [start.toTuple(),knee,turn,(turn[0],turn[1],-170),
+                (278,knee[1],-154),(278,100,-211),
                 (278,-65,-211),(317,-208,-147),(448,-208,-147),
                 (448,-300,80),(315,-300,80)]
     # The open V157 mouth faces the timing belt in the BMM photos.
@@ -3826,9 +3857,7 @@ def formed_hose(points,radius):
 def charge_route(hot,include_coupling=True):
     points=charge_route_points(hot)
     if hot and include_coupling:
-        # Sweep the round coupling and first leg as a single cylinder.
-        x,y,z=points[0]
-        points[0]=(x,y,z+TM['charge_hot_transition_length'])
+        points[0]=outlet_landmarks()[0]
     return formed_hose(points,TM['charge_bend_radius'])
 
 def charge_sweep(hot,radius):
@@ -3837,23 +3866,26 @@ def charge_sweep(hot,radius):
 
 @cached_shape
 def compressor_band():
-    x,y,z=charge_route(True).startPoint().toTuple()
-    seat=z+7.75
-    band=oil_ring(53,50,5.5,(x,y,seat)).edges('%Circle').fillet(.35)
-    saddle=box(16,6,6,(x,y+28,seat)).edges('|X').fillet(2)
-    screw=cyl(1.9,21,(x,y+28,seat),'x')
-    head=cq.Workplane('YZ',origin=(x+10,y+28,seat)).polygon(6,6).extrude(4)
-    slot=box(2,7,1,(x+14,y+28,seat))
-    return band.union(saddle).union(screw).union(head.cut(slot))
+    x,y,z=outlet_landmarks()[2]
+    seat=z-12
+    band=oil_ring(62,59,10,(x,y,seat)).edges('%Circle').fillet(.4)
+    # Shallow worm-drive impressions, retaining a continuous inner strap.
+    notch=box(1.55,2,6,(x,y+31.4,seat)).edges('|Y').fillet(.5)
+    for angle in range(-75,76,7):
+        if abs(angle)>21:
+            band=band.cut(notch.rotate((x,y,0),(x,y,1),angle))
+    saddle=box(19,7,8,(x,y+32,seat)).edges('|X').fillet(2)
+    screw=cyl(2.6,25,(x,y+32,seat),'x')
+    head=cq.Workplane('YZ',origin=(x+12,y+32,seat)).polygon(6,7).extrude(4)
+    slot=box(2,7,1,(x+16,y+32,seat))
+    clamp=band.union(saddle).union(screw).union(head.cut(slot))
+    return riser_fit(clamp.cut(cyl(29.5,14,(x,y,seat))))
 
 def hot_sections():
-    # The pipe crosses below the flywheel. Both hose joints sit on the
-    # straight sections between bends, facing in opposite X directions.
-    a,b,c,d,e,f,g,h,i=charge_route_points(True)
-    start=(a[0],a[1],a[2]+TM['charge_hot_transition_length'])
-    rear=(205,b[1],b[2])
+    _,knee,turn,low,c,d,e,f,g,h,i=charge_route_points(True)
+    face,_,pipe=outlet_landmarks()
     front=(382,f[1],f[2])
-    return ([start,b,rear],[rear,c,d,e,f,front],[front,g,h,i])
+    return ([face,knee,pipe],[pipe,turn,low,c,d,e,f,front],[front,g,h,i])
 
 def hot_joint(q):
     return cq.Workplane(obj=q.val().moved(cq.Plane(
@@ -3921,38 +3953,44 @@ def hot_section(index):
     pts=hot_sections()[index]
     r=TM['charge_duct_outer_radius'];ri=TM['charge_duct_inner_radius']
     bend=TM['charge_bend_radius']
+    if index==0:
+        x,y,z=pts[-1]
+        # The rubber starts behind the crimp and wraps the pipe for 24 mm.
+        pts[0]=(cq.Vector(*pts[0])+outlet_axis()*12).toTuple()
+        q=service_sweep(pts,25,bend).cut(service_sweep(pts,ri,bend))
+        profile=[(21,-24),(29.5,-24),(29.5,1),(24.9,19),(21,19)]
+        cuff=(cq.Workplane('XZ').polyline(profile).close().revolve(360,(0,0),(0,1))
+              .edges('<Z').fillet(.8).translate((x,y,z)).cut(pipe_nose()))
+        return q.union(riser_fit(cuff))
     q=service_sweep(pts,r,bend)
     if index==1:
         spigot=cyl(21,20,(0,0,10)).union(hot_bead())
         shoulder=cyl(24,5,(0,0,-3)).edges('%Circle').fillet(.8)
         q=q.union(hot_joint(spigot)).union(hot_joint(shoulder))
         q=q.cut(hot_joint(cyl(ri,24,(0,0,11))))
-        x,y,z=pts[0]
-        q=q.union(cyl(26,5,(x+2.5,y,z),'x').edges('>X').fillet(1))
-        q=q.union(charge_socket('rear'))
+        q=q.union(riser_fit(pipe_nose()))
         q=hot_pipe_mounts(q)
     elif index==2:
         cuff=cyl(25,24,(0,0,12)).edges('%Circle').fillet(.8)
         seat=cyl(21,21,(0,0,9.5)).union(hot_bead())
         q=q.union(hot_joint(cuff)).cut(hot_joint(seat))
         q=charge_spigot(q,'inlet')
-    else:
-        q=charge_spigot(q,'rear')
-    q=q.cut(service_sweep(pts,ri,bend))
-    if index!=0:
-        return q
-    x,y,top=pts[0]
-    z=top-TM['charge_hot_transition_length']
-    # Rubber cuff seated over the cast bead, with a straight clamp land.
-    cuff=cyl(25,25,(x,y,top-1)).edges('%Circle').fillet(.8)
-    cuff=cuff.cut(cyl(ri+1,28,(x,y,top-1)))
-    cuff=cuff.cut(cyl(TM['turbo_discharge_spigot_radius'],13,(x,y,top+6.5)))
-    q=q.union(cuff.cut(discharge_bead(x,y,top)))
-    # Reinforced hose cuffs behind the compressor and on the lower run.
-    q=q.union(oil_ring(2*r+5,2*ri+1,4,(x,y,z-2)))
-    for station in (132,147,162):
-        q=q.union(oil_ring(2*r+4,2*ri+1,6,(station,y,pts[-1][2]),'x').edges('%Circle').fillet(1.2))
-    return q
+    return q.cut(service_sweep(pts,ri,bend))
+
+def pipe_nose():
+    x,y,z=outlet_landmarks()[2]
+    return (cyl(25,27,(x,y,z-13.5))
+            .union(cyl(26.3,4,(x,y,z-4)).edges('%Circle').fillet(1))
+            .union(cyl(29,4,(x,y,z-26)).edges('%Circle').fillet(.8)))
+
+@cached_shape
+def compressor_ferrule():
+    male=cyl(23.3,17,(-8.5,0,0),'x').edges('<X').fillet(.7)
+    for d,w in [(4,2.4),(11,2.6)]:
+        male=male.cut(oil_ring(50,43,w,(-d,0,0),'x'))
+    male=male.union(cyl(24,12,(6,0,0),'x'))
+    male=male.union(cyl(26,8,(8,0,0),'x').edges('%Circle').fillet(.8))
+    return outlet_frame(male.cut(cyl(19,32,(-2,0,0),'x')))
 
 # BMM charge-air plate, positions 10–12. Keep the same tangent spans
 # either side of each joint so flow samples follow the assembled bore.
@@ -3969,34 +4007,36 @@ def map_seat():
 
 def charge_end(end):
     if end=='rear':
-        return hot_sections()[1][0]
+        return outlet_landmarks()[0]
     if end=='inlet':
         return charge_route_points(True)[-1]
     return charge_route_points(False)[{'cooler':0,'flap':-1}[end]]
 
 @cached_shape
 def charge_socket(end):
-    x,y,z=charge_end(end)
+    x,y,z=(0,0,0) if end=='rear' else charge_end(end)
     sign=1 if end=='inlet' else -1
     q=oil_ring(53,47,17,(x+sign*8.5,y,z),'x').edges('>X' if sign>0 else '<X').fillet(.6)
     for side in (-1,1):
         window=box(2.5,8,32,(x+sign*11,y+side*25,z)).edges('|Y').fillet(.6)
         q=q.cut(window)
-    return q
+    return outlet_frame(q) if end=='rear' else q
 
 @cached_shape
 def charge_lock(end):
-    x,y,z=charge_end(end)
+    x,y,z=(0,0,0) if end=='rear' else charge_end(end)
     sign=1 if end=='inlet' else -1
     # Spring legs pass through the windows and behind the spigot shoulder.
     path=[(-27,-22),(-23,-17),(-23,19),(-12,29),(12,29),(23,19),(23,-17),(27,-22)]
-    return service_sweep([(x+sign*11,y+a,z+b) for a,b in path],1,3)
+    q=service_sweep([(x+sign*11,y+a,z+b) for a,b in path],1,3)
+    return outlet_frame(q) if end=='rear' else q
 
 @cached_shape
 def charge_end_seal(end):
-    x,y,z=charge_end(end)
+    x,y,z=(0,0,0) if end=='rear' else charge_end(end)
     sign=1 if end=='inlet' else -1
-    return oil_ring(47,43,2.4,(x+sign*4,y,z),'x').edges('%Circle').fillet(.85)
+    q=oil_ring(47,43,2.4,(x+sign*4,y,z),'x').edges('%Circle').fillet(.85)
+    return outlet_frame(q) if end=='rear' else q
 
 def charge_spigot(q,end):
     x,y,z=charge_end(end)
@@ -4081,7 +4121,7 @@ def charge_shapes():
     return {'intercooler_core':intercooler_core(),
             'intercooler_inlet_tank':intercooler_tank(1),
             'intercooler_outlet_tank':intercooler_tank(-1),
-            'compressor_hose':hot_section(0),'charge_pipe_hot':hot_section(1),
+            'compressor_ferrule':compressor_ferrule(),'compressor_hose':hot_section(0),'charge_pipe_hot':hot_section(1),
             'inlet_hose':hot_section(2),'hot_rear_lock':charge_lock('rear'),
             'hot_rear_seal':charge_end_seal('rear'),
             'hot_front_band':hot_band(),'charge_pipe_cold':cold_section(1),
@@ -4483,8 +4523,10 @@ def gas_flow_graph():
     edge('airbox_clean','duct_in',[(ax,ay,az),(left,ay,az)],'cold',True)
     route=air_filter_bend_points();path=samples(rounded_oil_route(route,AM['airbox_bend_radius']))
     edge('duct_in','compressor_in',[(left,ay,az),*reversed(path[1:-1]),route[0],(100,ty,tz)],'cold',True)
-    edge('compressor_in','compressor_out',[(100,ty,tz),(cx,ty,tz),(cx,ty,tz-TM['turbo_discharge_drop'])],'hot')
-    edge('compressor_out','hot_start',[(cx,ty,tz-TM['turbo_discharge_drop']),hot[0]],'hot',True)
+    discharge=samples(formed_hose(discharge_points(),30))
+    discharge[-1]=outlet_landmarks()[0]
+    edge('compressor_in','compressor_out',[(100,ty,tz),*discharge],'hot')
+    edge('compressor_out','hot_start',[discharge[-1],hot[0]],'hot',True)
     edge('hot_start','cooler_in',hot,'hot',True)
     # All 15 core channels, with tank distribution represented schematically.
     for i,q in enumerate(charge_core_channels()):
@@ -5339,8 +5381,8 @@ def build():
     colors.update(turbo_oil_feed_line='#938875',turbo_oil_return_line='#938875',turbo_support='#747f88')
     colors.update(cooler_hose='#26292d',flap_hose='#26292d',boost_sender='#202327',
                   boost_seal='#87513d',cooler_face_seal='#87513d',flap_seal='#87513d',
-                  compressor_hose='#292d30',inlet_hose='#292d30',
-                  hot_front_band='#b7bab8',hot_rear_lock='#c2c7cb',hot_rear_seal='#87513d',
+                  compressor_ferrule='#c5af86',compressor_hose='#af492b',inlet_hose='#292d30',
+                  hot_front_band='#b7bab8',hot_rear_lock='#c2c7cb',hot_rear_seal='#65764a',
                   compressor_band='#b7bab8',inlet_lock='#c2c7cb',inlet_end_seal='#87513d',
                   cooler_lock='#c2c7cb',flap_lock='#c2c7cb',
                   cooler_end_seal='#87513d',flap_end_seal='#87513d',

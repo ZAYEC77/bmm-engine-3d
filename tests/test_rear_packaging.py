@@ -45,27 +45,30 @@ def test_transverse_cooler_and_routes():
 
 def test_downward_charge_route_matches_viewer():
     points = charge_route_points(True)
-    x, y, z = points[0]
-    assert max(p[1] for p in points) == turbine_center()[1]
-    assert points[1][:2] == (x, y) and points[1][2] < z
+    from models.build import outlet_axis, outlet_landmarks
+    face, knee, _ = outlet_landmarks()
+    assert points[1] == knee and knee[0] > face[0] and knee[2] < face[2]
+    assert points[2][0] == knee[0] and points[2][1] < knee[1] and points[2][2] < knee[2]
     graph = gas_flow_graph()
     assert graph['nodes']['hot_start'] == pytest.approx(points[0])
-    assert graph['nodes']['compressor_out'] == pytest.approx(
-        (x, y, z+TM['charge_hot_transition_length']))
+    assert graph['nodes']['compressor_out'] == pytest.approx(face)
+    assert points[0] == pytest.approx(tuple(x+d*TM['charge_hot_transition_length']
+                                             for x, d in zip(face, outlet_axis().toTuple())))
 
 
 def test_round_compressor_discharge_and_coupling():
-    from models.build import box, hot_section, charge_route, cyl, turbo_compressor_housing
-    x, y, z = charge_route(True).startPoint().toTuple()
-    assert gas_flow_graph()['nodes']['compressor_out'] == pytest.approx((x, y, z))
-    bore = cyl(19, 32, (x, y, z))
-    for part in (turbo_compressor_housing(), hot_section(0)):
-        assert overlap(part, bore) <= .001
+    from models.build import (box, hot_section, charge_route, cyl, turbo_compressor_housing,
+                              compressor_ferrule, outlet_frame)
+    face = charge_route(True).startPoint().toTuple()
+    assert gas_flow_graph()['nodes']['compressor_out'] == pytest.approx(face)
+    bore = outlet_frame(cyl(19, 32, (0, 0, 0), 'x'))
     housing = turbo_compressor_housing()
-    # Circular seat has a wall at R20, no square corners.
-    for dx, dy in ((20, 0), (-20, 0), (0, 20), (0, -20)):
-        assert overlap(housing, box(1, 1, 1, (x+dx, y+dy, z+.6))) > .99
-    assert overlap(housing, box(1, 1, 1, (x+19, y+19, z+.6))) <= .001
+    for part in (housing, compressor_ferrule(), hot_section(0)):
+        assert overlap(part, bore) <= .001
+    # Check the machined socket lip in the plane normal to the angled outlet.
+    for y, z in ((25, 0), (-25, 0), (0, 25), (0, -25)):
+        assert overlap(housing, outlet_frame(box(1, 1, 1, (-2, y, z)))) > .99
+    assert overlap(housing, outlet_frame(box(1, 1, 1, (-2, 20, 20)))) <= .001
 
 
 def test_cast_runner_crowns_and_scroll_clearance():

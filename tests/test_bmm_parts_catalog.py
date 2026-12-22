@@ -352,5 +352,5 @@ def test_hot_charge_catalog_identifies_three_separate_parts():
     ]:
         part = parts[part_id]
         assert part['parent_id'] == 'assembly.charge_air'
-        assert part['mesh_keys'] == [mesh]
+        assert part['mesh_keys'] == ([mesh, 'compressor_ferrule'] if part_id == 'remote.068' else [mesh])
         assert number in {ref['number'] for ref in part['oem_references']}

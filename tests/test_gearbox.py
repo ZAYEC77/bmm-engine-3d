@@ -39,3 +39,12 @@ def test_swept_flywheel_and_service_clearance(parts):
     for name, other in [('bell', pipe), ('case', pipe), ('bell', turbo_oil_line(True)),
                         ('selector', air_filter_to_turbo_duct())]:
         assert parts['q02_'+name].val().distance(other.val()) >= 5, name
+
+
+def test_hot_riser_reserves_right_axle_corridor():
+    # Static layout gauge only, not a CV housing or a suspension sweep.
+    from models.build import compressor_band
+    gauge = cyl(30, 380, (END_FACE-190, *Q_AXLE), 'x')
+    for part in (hot_section(0), compressor_band(), hot_section(1)):
+        assert overlap(gauge, part) <= .001
+        assert gauge.val().distance(part.val()) >= 5

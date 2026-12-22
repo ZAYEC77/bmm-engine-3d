@@ -239,7 +239,7 @@ for(const [k,m] of Object.entries(await decodeMeshes(data))){
 delete data.buffers;
 const catalogMeshes=new Map();
 function engineFinish(k){
- const rubber=/^q02_cap$|^vac_(pump|supply|vnt|bypass|vent|booster|reservoir)$|timing_upper|timing_middle|timing_lower|timing_back|grommet|belt|seal|gasket|hose|duct|charge_pipe|elastomer|filter_cap|valve_cover|level_sender|dip_funnel|oil_dipstick/.test(k);
+ const rubber=/^compressor_hose$|^q02_cap$|^vac_(pump|supply|vnt|bypass|vent|booster|reservoir)$|timing_upper|timing_middle|timing_lower|timing_back|grommet|belt|seal|gasket|hose|duct|charge_pipe|elastomer|filter_cap|valve_cover|level_sender|dip_funnel|oil_dipstick/.test(k);
  const cast=/^q02_(bell|case|cover|mount)$|housing|adapter|block|cylinder_head|sump|manifold|bracket|support/.test(k);
  const polished=/shaft|bolt|screw|plate_cooler|washer|bearing|pulley|valve$/.test(k);
  const [metalness,roughness]=rubber?[.04,.62]:cast?[.48,.52]:polished?[.58,.32]:[.35,.43];
@@ -601,7 +601,7 @@ $('egrBypass').oninput=()=>{
  egrBypassLink.rotation.z=Math.atan2(-dy,dx);
  egrBypassLink.position.copy(tip).sub(base.clone().applyEuler(egrBypassLink.rotation));
 };
-const chargeParts=['intercooler_core','intercooler_inlet_tank','intercooler_outlet_tank','charge_pipe_hot', 'compressor_hose', 'inlet_hose', 'hot_rear_lock','hot_rear_seal', 'hot_front_band','charge_pipe_cold','cooler_hose', 'flap_hose', 'boost_sender', 'boost_seal', 'cooler_band', 'flap_band', 'cooler_face_seal', 'flap_seal', 'cooler_lock', 'flap_lock', 'cooler_end_seal', 'flap_end_seal', 'compressor_band', 'inlet_lock', 'inlet_end_seal'].map(k=>add(k));
+const chargeParts=['intercooler_core','intercooler_inlet_tank','intercooler_outlet_tank','charge_pipe_hot', 'compressor_hose', 'compressor_ferrule', 'inlet_hose', 'hot_rear_lock','hot_rear_seal', 'hot_front_band','charge_pipe_cold','cooler_hose', 'flap_hose', 'boost_sender', 'boost_seal', 'cooler_band', 'flap_band', 'cooler_face_seal', 'flap_seal', 'cooler_lock', 'flap_lock', 'cooler_end_seal', 'flap_end_seal', 'compressor_band', 'inlet_lock', 'inlet_end_seal'].map(k=>add(k));
 $('charge').onchange=()=>{for(const m of chargeParts)m.visible=$('charge').checked};
 $('chargeCamera').onclick=()=>{collapseMobile();controls.enabled=true;$('layoutView').value='default';$('layoutNote').hidden=true;camera.up.set(0,0,1);controls.target.set(0,0,140);camera.position.set(1050,-1050,850);controls.update()};
 const gasGroup=new THREE.Group();scene.add(gasGroup);gasGroup.visible=false;

@@ -615,8 +615,8 @@
       41.5,
       24
     ],
-    "turbo_discharge_drop": 60,
-    "turbo_discharge_spigot_radius": 21,
+    "turbo_discharge_drop": 88,
+    "turbo_discharge_neck_radius": 21.75,
     "turbo_actuator_top_offset": 108,
     "turbo_actuator_outboard": 45,
     "turbo_actuator_rod_x_offset": -7,

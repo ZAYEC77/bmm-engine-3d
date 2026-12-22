@@ -280,31 +280,42 @@ that parts diagram, independently of the workshop illustration.
 
 | Position | Reference | Model |
 | --- | --- | --- |
-| 7 | 3C0 145 828 K | Compressor hose, `compressor_hose` |
+| 7 | 3C0 145 828 K | Compressor hose, `compressor_hose` and `compressor_ferrule` |
 | 6 | 3C0 145 840 C | Rigid duct, `charge_pipe_hot` |
 | 4 | 3C0 145 832 D | Inlet elbow, `inlet_hose` |
 
 The [pressure pipe listing](https://cbdily.cz/produkt/trubka-tlakova-3c0145840c-skoda-original-11092927)
 and [Volkswagen hose listing](https://www.volkswagen-classic-parts.com/catalog/en_global/part/3C0145832D)
 support BMM applicability. The references are engine-code matches.
-### 3C0 145 840 C and the future transmission
+
+### Compressor elbow and rigid riser, Octavia II 2009 BMM 4×4
+
+[Škoda Parts](https://www.skoda-parts.com/spare-part/3c0145828k-pressure-hose-germany-21511.html)
+lists 3C0 145 828 K for the 103 kW BMM 4×4 from November 2008 to May 2010.
+The [BMM workshop overview](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/exhaust_turbocharger_g-charger/charge-air_system_with_exhaust_gas_turbocharger_part_2/removing_and_installing_parts_of_the_charge_air_cooling_for_engine_with_engine_identification_characters_bmm/navigation-snack.php)
+identifies the hose from the turbocharger as item 14. The owner's three
+photographs show a short red elbow with a metal insert, a clamped rubber
+end and a descending, angled compressor socket. These supersede the
+previous assumption of a vertical nipple and a clip below the gearbox.
+The references do not locate the shaft in engine coordinates. Keep the
+existing rotor, exhaust flange and oil connections in place.
+
+The casting sweeps to a face at (107.5, 217, 126.05) mm. The wire lock
+and radial seal use the same inclined axis as the removable metal insert.
+The distance along the curved bore from the socket face to the rigid
+pipe mouth is 101.38 mm, previously 420.53 mm. Neither figure includes
+the overlap of the fittings. The 17 mm insert and 24 mm cuff overlap
+give about 142 mm overall along the centreline. These are reconstructed
+dimensions, not production measurements. The minimum bore remains 38 mm.
 
 The [oblique OE view](https://i.ebayimg.com/images/g/yTgAAOSwc-dkFITb/s-l1200.jpg)
 and [opposite view](https://i.ebayimg.com/images/g/-xwAAOSw7yVhFhlN/s-l1200.jpg)
-show a dogleg, a locally widened body, turned ends, three projecting
-mounting eyes with ribs, a two-hole tab and a wire-retained socket
-opposite a beaded neck. Modelled as one moulding with an independent
-clip and radial seal. The socket is assigned to the compressor hose
-and the beaded end to the cooler hose. Their installed clocking, the
-38 mm bore, bend stations, bracket offsets and hole sizes are estimates.
-The images establish neither scale nor the location of gearbox bosses.
-The mating support faces and bolts await the transmission model.
-
-The previous cross-run at X=380 passed through the proposed gear case.
-The new path descends at the compressor, turns below the flywheel and
-rises at the cooler. Both flexible hoses and the particle path use
-the same tangents. The compressor cuff wraps over the existing bead.
-The cooler inlet retains its estimated clip and radial seal.
+guide the widened body, projecting eyes and two-hole tab of 3C0 145 840 C.
+The upper rigid riser meets the cuff at X=151.5, Y=175.45, Z=51.47.
+It leans towards the block before passing the axle height at Y=137.89.
+The lower dogleg, mounting eyes, front hose and cooler retain
+their 02Q layout. Exact pipe routing, joint details and supports are
+estimated. The particle path follows the same bends as the CAD bores.
 
 `test_hot_run_reserves_estimated_transmission_space` uses three provisional
 cylinders along +X, measured from the engine end face at X=199 mm.
@@ -319,9 +330,7 @@ They are layout checks only and are excluded from the exported assembly.
 The check requires at least 5 mm from each volume to the three hot
 sections and their retainers. Other circuits, ground clearance, driveline
 motion, driveshafts and vehicle-specific fit are outside this check.
-The rigid duct including the eyes clears the three gauges by 14.1,
-53.5 and 11.1 mm respectively. The closest hot-side part is the
-rear spring clip, 7.9 mm from the differential gauge.
+The compressor clip and seal now sit above the gearbox centreline.
 
 The original gauge-only pass identified potential conflicts with both
 filters and the oil feed. Retain these cylinders as routing regression
@@ -358,3 +367,32 @@ starter pocket by 6 mm. The airbox moves by (+60, −12, 0) and the
 fuel canister by (+112, 0, 0) with their connected lines. The selector
 clears the inlet duct by 7.50 mm. These are nominal model clearances,
 without mount travel, manufacturing tolerances or bodywork.
+
+### Underbody evidence and limits of the current layout
+
+The additional underbody photograph has no verified engine or driveline
+identifier. Its central flex joint and threaded probe belong to the exhaust.
+The image does not locate the two charge pipes relative to the 02Q.
+Treat the route below the transmission as provisional. The rigid pipe
+reaches Z=−234 mm, about 61 mm below the modelled sump casting. No
+subframe, engine installation tilt, undertray or ground plane has been
+registered. Do not infer ground clearance from these model coordinates.
+
+The [BMM turbo removal procedure](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/exhaust_turbocharger_g-charger/charge-air_system_with_exhaust_gas_turbocharger_part_2/removing_and_installing_exhaust_gas_turbocharger_for_engine_with_engine_identification_characters_bmm/)
+distinguishes the right flange shaft of the angle gearbox on 4×4 cars.
+A vertical pipe at Y=195 crossed the projected axle centreline at
+Y=200, Z=−32. A separate test now reserves a radius of 30 mm from
+X=−181 to X=199. This is an estimated static corridor. It cannot validate
+the bevel drive, CV joints, steering or suspension travel.
+
+Before using these envelopes to place new assemblies, verify the following
+against measured BMM and 02Q references in a common coordinate frame.
+
+* Locate the gearbox mating plane independently of the sump rail length.
+  The current X=199 is half the estimated 398 mm rail length. The gearbox
+  dowel centres and their offsets from the crank axis are also estimates.
+* Check crank-to-deck height, cylinder pitch, sump contour and axle offset.
+  The casting profile originally used related BMP images for visual cues.
+* Register the installed angle drive, subframe and exhaust, then locate the
+  pipe mounting eyes and both cooler ports. A view from below alone cannot
+  distinguish a pipe above the gearbox from one hidden behind it.
