@@ -239,7 +239,7 @@ for(const [k,m] of Object.entries(await decodeMeshes(data))){
 delete data.buffers;
 const catalogMeshes=new Map();
 function engineFinish(k){
- const rubber=/timing_upper|timing_middle|timing_lower|timing_back|grommet|belt|seal|gasket|hose|duct|charge_pipe|elastomer|filter_cap|valve_cover|level_sender|dip_funnel|oil_dipstick/.test(k);
+ const rubber=/^vac_(pump|supply|vnt|bypass|vent|booster|reservoir)$|timing_upper|timing_middle|timing_lower|timing_back|grommet|belt|seal|gasket|hose|duct|charge_pipe|elastomer|filter_cap|valve_cover|level_sender|dip_funnel|oil_dipstick/.test(k);
  const cast=/housing|adapter|block|cylinder_head|sump|manifold|bracket|support/.test(k);
  const polished=/shaft|bolt|screw|plate_cooler|washer|bearing|pulley|valve$/.test(k);
  const [metalness,roughness]=rubber?[.04,.62]:cast?[.48,.52]:polished?[.58,.32]:[.35,.43];
@@ -535,6 +535,7 @@ const turboRotor=add('turbo_rotor');turboRotor.position.set(...data.turbo_origin
 const turboCasings=[add('turbo_center_housing'),add('turbo_compressor_housing'),add('turbo_shield_upper'),add('turbo_shield_lower')],turboInternals=[turboRotor,add('turbo_vnt_ring'),add('turbo_vacuum_actuator')];
 let turboPhase=0;
 function updateTurbo(dt){const rpm=Number($('turboSpeed').value);$('turboRpm').textContent=rpm;if(playing)turboPhase=(turboPhase+dt*rpm*.006)%360;turboRotor.rotation.x=turboPhase*Math.PI/180;}
+const vacuumParts=['vac_reservoir', 'vac_n75', 'vac_bracket', 'vac_n345', 'vac_pump', 'vac_supply', 'vac_vnt', 'vac_bypass', 'vac_vent', 'vac_booster', 'vac_check', 'vac_servo_check'].map(k=>add(k));
 const turboService=['turbo_oil_feed_line','turbo_oil_return_line','turbo_support','turbo_linkage','turbo_shield_support'].map(k=>add(k));
 // BEGIN air casing helpers
 function applyCasingMode(meshes,enabled,mode,opacity){
@@ -568,7 +569,7 @@ const intakeCasingGroups={
  egrCoolerMode:['egr_cooler','egr_feed_pipe','egr_return_pipe','egr_bypass_actuator_housing']
 };
 for(const id of Object.keys(intakeCasingGroups))intakeCasingGroups[id]=intakeCasingGroups[id].map(k=>add(k));
-const intakeInternals=['intake_manifold_gasket','intake_mount_bolt_0','intake_mount_bolt_1','intake_mount_bolt_2','egr_collector_gasket','egr_cooler_inlet_gasket','egr_cooler_outlet_gasket','intake_flap_disc','egr_poppet','egr_coolant_feed','egr_coolant_return','egr_bypass_flap'].map(k=>add(k));
+const intakeInternals=['intake_manifold_gasket','intake_mount_bolt_0','intake_mount_bolt_1','intake_mount_bolt_2','egr_collector_gasket','egr_cooler_inlet_gasket','egr_cooler_outlet_gasket','intake_flap_disc','egr_poppet','egr_coolant_feed','egr_coolant_return','water_feed','water_return','egr_bypass_flap'].map(k=>add(k));
 const egrBypass=airPart(intakeInternals,'egr_bypass_flap');
 const egrBypassLever=add('egr_bypass_lever'),egrBypassPin=add('egr_bypass_lever_pin');
 const egrBypassMembrane=add('egr_bypass_diaphragm'),egrBypassRod=add('egr_bypass_actuator_rod'),egrBypassLink=add('egr_bypass_link');
@@ -1165,8 +1166,8 @@ const titles={
  "remote.022": "Кожух вентилятора",
  "remote.023": "Шланги обігрівача",
  "remote.024": "Вакуумний резервуар",
- "remote.025": "Клапан N75",
- "remote.026": "Клапан N345",
+ "remote.025": "Клапан керування наддувом N75",
+ "remote.026": "Клапан байпаса охолоджувача EGR N345",
  "remote.027": "Вакуумні шланги",
  "remote.028": "Шланг підсилювача гальм",
  "remote.029": "Сажовий фільтр DPF",

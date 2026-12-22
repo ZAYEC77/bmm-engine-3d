@@ -5441,7 +5441,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Two estimated hollow local hoses mating to integral cooler spigots; open engine-side boundaries, no verified vehicle routing or hydraulic calibration."
+      "mapping_note": "Two hollow hoses from the cooler to the water jacket via estimated formed pipes. No calibrated hydraulic circuit."
     },
     {
       "id": "air_exhaust.029",
@@ -5728,7 +5728,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Estimated vacuum capsule, membrane, axial plunger, ball-ended lever stud and rigid link with open spherical seats; coupled 0–20 degree demonstration, retention, full OEM stroke, membrane deformation, fasteners and vacuum hose unresolved.",
+      "mapping_note": "Estimated vacuum capsule, membrane, axial plunger, ball-ended lever stud and rigid link with open spherical seats; coupled 0–20 degree demonstration, connected to N345. Retention, full OEM stroke, membrane deformation and fasteners unresolved.",
       "parent_id": "assembly.egr_cooler",
       "part_kind": "integrated_component",
       "applicability": {
@@ -6001,8 +6001,11 @@
       "scope": "core",
       "name": "Engine coolant hoses",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "water_feed",
+        "water_return"
+      ],
       "evidence": [
         {
           "source_id": "bmm_head_service",
@@ -6021,7 +6024,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Estimated engine-side coolant connections to two jacket drillings. Only the EGR branch is modeled."
     },
     {
       "id": "cooling.009",
@@ -7239,8 +7243,10 @@
       "scope": "vehicle",
       "name": "Vacuum reservoir",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "vac_reservoir"
+      ],
       "evidence": [
         {
           "source_id": "bmm_vacuum_service",
@@ -7253,7 +7259,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated hollow vacuum reservoir on the firewall carrier."
     },
     {
       "id": "remote.025",
@@ -7261,8 +7268,11 @@
       "scope": "vehicle",
       "name": "Turbo control solenoid N75",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "vac_n75",
+        "vac_bracket"
+      ],
       "evidence": [
         {
           "source_id": "bmm_vacuum_service",
@@ -7280,7 +7290,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Three-port charge pressure control valve and shared estimated vehicle carrier. Static ports, no electrical simulation."
     },
     {
       "id": "remote.026",
@@ -7288,8 +7299,10 @@
       "scope": "vehicle",
       "name": "EGR cooler changeover solenoid N345",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "vac_n345"
+      ],
       "evidence": [
         {
           "source_id": "bmm_vacuum_service",
@@ -7312,7 +7325,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Three-port EGR cooler bypass solenoid on shared carrier. The main N18 EGR valve is electric."
     },
     {
       "id": "remote.027",
@@ -7320,9 +7334,15 @@
       "scope": "vehicle",
       "name": "Vacuum lines and hoses",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
-      "mapping_note": "Non-return valves split into remote.044.",
+      "status": "partial",
+      "mesh_keys": [
+        "vac_pump",
+        "vac_supply",
+        "vac_vnt",
+        "vac_bypass",
+        "vac_vent"
+      ],
+      "mapping_note": "Estimated supply, two control lines and filtered vent. Check valves listed under remote.044.",
       "evidence": [
         {
           "source_id": "bmm_turbo_service",
@@ -7349,8 +7369,10 @@
       "scope": "vehicle",
       "name": "Brake booster vacuum hose",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "vac_booster"
+      ],
       "evidence": [
         {
           "source_id": "bmm_head_service",
@@ -7363,7 +7385,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Partial servo hose ending at the vehicle boundary. Booster omitted."
     },
     {
       "id": "remote.029",
@@ -7690,8 +7713,11 @@
       "scope": "vehicle",
       "name": "Vacuum non-return valves",
       "quantity": 2,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "vac_check",
+        "vac_servo_check"
+      ],
       "evidence": [
         {
           "source_id": "bmm_vacuum_service",
@@ -7704,7 +7730,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Control supply and servo non-return valves. Static open passage for visualization."
     },
     {
       "id": "remote.045",

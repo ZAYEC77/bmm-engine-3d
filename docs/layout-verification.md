@@ -181,8 +181,8 @@ estimates in mm, not installation or service specifications.
 - The 158 mm cooler spans X=-141 to +17 below the shaft, with a saddle
   on the support web. The feed bend stays inboard of the timing cover's
   outer face. The reduced return rises beside the compressor inlet.
-  Coolant hoses terminate at the engine boundary. A complete water
-  circuit and vacuum supply are not represented.
+  At this stage the hoses ended at the engine boundary. A complete water
+  circuit and vacuum supply were pending. See the later BMM connections below.
 - Clock the compressor discharge downward. Route the hot pipe along the
   lower rail and sample the same route for the viewer. Preserve the air
   box and intercooler connections. Vehicle-side clearances are unverified.
@@ -203,3 +203,25 @@ share one continuous bore. The clamp detail belongs to the hose mesh.
 The viewer still samples the first 30 mm separately for the coupling.
 This models the exterior and connectivity only. The wheel chamber is
 schematic and the dimensions have not been measured on a BMM casting.
+
+### BMM vacuum controls and EGR water connections
+
+See the [BMM vacuum diagram](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/exhaust_turbocharger_g-charger/charge-air_system_with_exhaust_gas_turbocharger_part_1/connection_diagram_for_vacuum_hoses_for_engine_with_engine_identification_characters_bmm/)
+(positions 4, 6, 8, 9, 12, 14–17) and catalog sources
+`bmm_vacuum_service` and `bmm_egr_cooling`.
+
+- The tandem takeoff splits into an ID10 servo branch and a smaller
+  control branch, each with a check valve. The servo hose stops at the
+  vehicle boundary. The control branch feeds a reservoir, N75 and N345.
+- N75 connects to the inclined VNT capsule. N345 connects to the cooler
+  bypass diaphragm. The N18/V338 gas valve retains its electric drive.
+  The reference-air hoses join at the clean air duct. The common carrier,
+  tee locations, branch layout, port clocking and ID3.2 control hoses are
+  estimates. Static valve shells show separate ports. No pressure,
+  switching dynamics, wiring harness or brake servo is simulated.
+- Both cooler hoses mate to formed pipes with 6 mm bores. Two estimated
+  side ports at Z190 meet the existing water cores at Y44. This is an
+  educational shortcut to the block water jacket. The actual vehicle
+  heater, thermostat, pump and radiator routing is not reproduced.
+  The pipe ends, inferred flow direction and carrier are unsuitable as
+  service or fabrication references.

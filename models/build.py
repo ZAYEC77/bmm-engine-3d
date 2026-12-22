@@ -236,6 +236,10 @@ def jacket_bands(b):
     b=b.union(stem).cut(cyl(7,37,(130,-67,176),'y'))
     return b
 
+def jacket_takeoff(side):
+    # Estimated service connection to the existing vertical deck drilling.
+    return (CORE_SEATS[0 if side<0 else 1][0]+18,67,190)
+
 def local_water_cores(b):
     # Open pockets behind the pressed plugs and the drain. Each rises
     # to an actual slot in the top face. Maintain a dry cylinder wall.
@@ -243,6 +247,10 @@ def local_water_cores(b):
         b=b.cut(cyl(3.4,4,(x,44,z),'y'))
         b=b.cut(gallery_drill((x,44,z),(x+18,44,z),2.25))
         b=b.cut(gallery_drill((x+18,44,z),(x+18,44,D-6),2.25))
+    for side in (-1,1):
+        x,y,z=jacket_takeoff(side)
+        neck=cyl(7,20,(x,y-10,z),'y').edges('>Y').fillet(.8)
+        b=b.union(neck).cut(gallery_drill((x,44,z),(x,y+1,z),3))
     x,_,z=DRAIN_SEAT
     b=b.cut(gallery_drill((x,-44,z),(x+18,-44,z),2))
     b=b.cut(gallery_drill((x+18,-44,z),(x+18,-44,D-6),2))
@@ -3232,10 +3240,10 @@ def egr_cooler():
 def egr_coolant_points(side):
     x,y,z=egr_cooler_center()
     start=y+TM['egr_cooler_radius']+TM['egr_coolant_spigot_length']
-    # Provisional local hose ends; engine-side water circuit is not modeled.
+    # Hose ends meet the formed jacket pipes ahead of the skirt.
     px=x+side*25
     low=z-48+side*8
-    return [(px,start,z),(px,start+22,z),(px,start+22,low),(px,101,low)]
+    return [(px,start,z),(px,start+22,z),(px,start+22,low),(px,142,low)]
 
 def egr_coolant_sweep(side,radius):
     pts=egr_coolant_points(side)
@@ -3250,6 +3258,25 @@ def egr_coolant_hose(side):
         x,y,z=egr_coolant_points(side)[pos]
         q=q.union(cyl(6.3,5,(x,y+offset,z),'y').edges('%Circle').fillet(.6))
     return q.cut(egr_coolant_sweep(side,TM['egr_coolant_id']/2))
+
+def jacket_pipe_points(side):
+    x,y,z=egr_coolant_points(side)[-1]
+    a,b,c=jacket_takeoff(side)
+    return [(x,y,z),(x,119,z),(x,119,120),(x,83,120),(a,83,c),(a,b,c)]
+
+def service_sweep(points,radius,bend):
+    path=formed_hose(points,bend)
+    plane=cq.Plane(origin=points[0],normal=cq.Vector(*points[1])-cq.Vector(*points[0]))
+    return cq.Workplane(plane).circle(radius).sweep(path,isFrenet=False)
+
+@cached_shape
+def jacket_pipe(side):
+    pts=jacket_pipe_points(side)
+    q=service_sweep(pts,5,10)
+    for p,d in ((pts[0],-5),(pts[-1],5)):
+        x,y,z=p
+        q=q.union(cyl(6.5,5,(x,y+d,z),'y').edges('%Circle').fillet(.75))
+    return q.cut(service_sweep(pts,3,10))
 
 def egr_feed_points():
     start=egr_collector_takeoff_origin()
@@ -3695,6 +3722,137 @@ def turbo_support():
     saddle=saddle.cut(cyl(TM['egr_cooler_radius'],20,(-110,y,cz),'x'))
     return q.union(saddle)
 
+# Estimated firewall carrier. Each solenoid has separate supply, switched
+# outlet and filtered vent ports. No fixed through-bore across the spool.
+VAC_Y=286
+VAC_Z=290
+VAC_X=(90,150)
+
+def vacuum_takeoff():
+    return tandem_mount_x()+AM['tandem_length']+17,0,CAM_Z+30
+
+def vnt_nipple(extension=0):
+    x,y,z=turbine_center()
+    h=TM['turbo_actuator_top_offset']+8.5+extension
+    a=math.radians(-10)
+    return (x+TM['turbo_center_x']+TM['turbo_actuator_rod_x_offset']+h*math.sin(a),
+            y+TM['turbo_actuator_outboard'],z+h*math.cos(a))
+
+def vacuum_routes():
+    x,_,z=vacuum_takeoff()
+    a,b=VAC_X
+    y=VAC_Y
+    ex,ey,ez=egr_bypass_actuator_center()
+    ex+=TM['egr_bypass_actuator_length']/2+3
+    tip=vnt_nipple(19)
+    # Points at the check valve and tee faces are shared by both hose ends.
+    return {
+        'vac_pump':[(x,0,z),(285,0,z),(285,72,z)],
+        'vac_supply':[(285,96,z),(285,y,z),(a,y,z),(a,y,VAC_Z+32)],
+        'vac_vnt':[vnt_nipple(),tip,(tip[0],y,tip[2]),(52,y,tip[2]),(52,y,238),(a,y,238),(a,y,VAC_Z-32)],
+        'vac_bypass':[(ex,ey,ez),(0,ey,ez),(0,y,ez),(b,y,ez),(b,y,VAC_Z-32)],
+        'vac_vent':[(a,258,VAC_Z),(a,244,VAC_Z),(163,244,VAC_Z),
+                    (163,244,turbine_center()[2]),(163,237,turbine_center()[2])],
+    }
+
+def vacuum_branches(name):
+    # Straight tee legs inside a single molded hose, from the trunk axis.
+    if name=='vac_supply':
+        z=vacuum_takeoff()[2]
+        return [('z',(x,VAC_Y,(z+end)/2),z-end)
+                for x,end in ((VAC_X[1],VAC_Z+32),(222,338))]
+    if name=='vac_vent':
+        return [('y',(VAC_X[1],251,VAC_Z),14)]
+    return []
+
+@cached_shape
+def vacuum_hose(name):
+    pts=vacuum_routes()[name]
+    bend=5 if name=='vac_vent' else 9
+    def sweep(inner):
+        r=1.6 if inner else 3
+        if name=='vac_pump':
+            # ID10 servo trunk with a smaller control takeoff.
+            x,_,z=pts[0]
+            end=306
+            q=cyl(5 if inner else 7,end-x,((x+end)/2,0,z),'x')
+            return q.union(cyl(r,72,(285,36,z),'y'))
+        q=service_sweep(pts,r,bend)
+        for axis,mid,length in vacuum_branches(name):
+            q=q.union(cyl(r,length,mid,axis))
+        return q
+    return sweep(False).cut(sweep(True))
+
+@cached_shape
+def vacuum_check(servo):
+    # Pump side at negative X / negative Y. Raised ring on consumer side.
+    r=7 if servo else 3
+    q=cyl(r,24).union(cyl(r+5,12).edges('%Circle').fillet(2))
+    q=q.union(cyl(r+6,2,(0,0,3))).cut(cyl(5 if servo else 1.6,26))
+    z=vacuum_takeoff()[2]
+    if servo:
+        return q.rotate((0,0,0),(0,1,0),90).translate((318,0,z))
+    return q.rotate((0,0,0),(1,0,0),-90).translate((285,84,z))
+
+@cached_shape
+def booster_stub():
+    # Boundary at the vehicle-side hose, outside the modeled engine.
+    z=vacuum_takeoff()[2]
+    pts=[(330,0,z),(369,0,z),(369,78,z)]
+    return service_sweep(pts,7,23).cut(service_sweep(pts,5,23))
+
+@cached_shape
+def vacuum_valve(n75):
+    r=15 if n75 else 13
+    q=cyl(r,41).edges('%Circle').fillet(3)
+    for side in (-1,1):
+        q=q.union(cyl(r+1,4,(0,0,side*15)).edges('%Circle').fillet(.8))
+        q=q.union(cyl(5,8,(0,0,side*23)))
+        q=q.union(cyl(3,9,(0,0,side*27.5)))
+        q=q.cut(cyl(1.6,17,(0,0,side*24)))
+    q=q.union(cyl(3,18,(0,-19,0),'y')).cut(cyl(1.6,21,(0,-18,0),'y'))
+    # Keyed two-pin socket and slotted mounting foot.
+    plug=box(23,15,16,(21,0,0)).edges('|X').fillet(3)
+    plug=plug.cut(box(14,11,12,(27,0,0)).edges('|X').fillet(2))
+    for dz in (-3,3):
+        plug=plug.union(box(10,3,1,(24,0,dz)))
+    foot=box(12,18,24,(0,19,0)).union(box(42,4,26,(0,26,0)).edges('|Y').fillet(4))
+    for dx in (-15,15):
+        foot=foot.cut(cyl(2.6,8,(dx,26,0),'y'))
+    return q.union(plug).union(foot).translate((VAC_X[0 if n75 else 1],VAC_Y,VAC_Z))
+
+@cached_shape
+def vacuum_reservoir():
+    q=cyl(26,76).edges('%Circle').fillet(20)
+    q=q.union(cyl(27.5,4).edges('%Circle').fillet(1))
+    q=q.union(box(20,10,36,(0,23,0))).union(cyl(3,14,(0,0,41)))
+    q=q.cut(cyl(23,70).edges('%Circle').fillet(17)).cut(cyl(1.6,18,(0,0,41)))
+    return q.translate((222,VAC_Y,VAC_Z))
+
+@cached_shape
+def vacuum_carrier():
+    q=box(191,3,16,(155,315.5,VAC_Z)).edges('|Y').fillet(5)
+    for x in VAC_X:
+        for dx in (-15,15):
+            # Captive hardware belongs to the carrier. Spindles enter
+            # the pre-drilled valve feet with 0.2 mm radial clearance.
+            u=x+dx
+            q=q.cut(cyl(2.6,7,(u,315,VAC_Z),'y'))
+            washer=cyl(5,1.2,(u,317.6,VAC_Z),'y')
+            head=cq.Workplane('XZ',origin=(u,321,VAC_Z)).polygon(6,8).extrude(3)
+            q=q.union(washer).union(head).union(cyl(2.4,8,(u,314,VAC_Z),'y'))
+    for x in (120,185,241):
+        q=q.cut(box(14,6,7,(x,315,VAC_Z)).edges('|Y').fillet(3))
+    return q
+
+def auxiliary_shapes():
+    return dict(vac_n75=vacuum_valve(True),vac_n345=vacuum_valve(False),
+                vac_reservoir=vacuum_reservoir(),vac_bracket=vacuum_carrier(),
+                vac_check=vacuum_check(False),vac_servo_check=vacuum_check(True),
+                vac_booster=booster_stub(),water_feed=jacket_pipe(-1),water_return=jacket_pipe(1),
+                **{name:vacuum_hose(name) for name in vacuum_routes()})
+
+
 def turbo_service_shapes():
     return {'turbo_linkage':turbo_linkage(),
             'turbo_shield_upper':turbo_heat_shield(True),
@@ -4075,6 +4233,9 @@ def air_filter_to_turbo_duct():
         outer=outer.union(bead)
     for station in (155,171,272,281):
         outer=outer.union(cyl(35,5,(station,y,z),'x').edges('%Circle').fillet(1))
+    # Clean-side reference air for the two vacuum solenoids.
+    outer=outer.union(cyl(4,16,(163,y+34,z),'y'))
+    outer=outer.cut(cyl(1.6,20,(163,y+34,z),'y'))
     return outer.cut(air_filter_duct_profile(True)).cut(box(18,18,h-20+2,(x,y,z+(h+20)/2)))
 
 def air_filter_shapes():
@@ -4533,6 +4694,12 @@ def build():
     shapes.update(intake_shapes())
     shapes.update(charge_shapes())
     shapes.update(turbo_service_shapes())
+    aux=auxiliary_shapes()
+    shapes.update(aux)
+    colors.update(vac_reservoir='#292b2e',vac_pump='#343437',vac_supply='#343437',
+                  vac_vnt='#333538',vac_bypass='#38393a',vac_vent='#303337',vac_booster='#313337')
+    colors.update(vac_bracket='#919494',vac_check='#d7cfb6',vac_servo_check='#777673',
+                  vac_n75='#55585c',vac_n345='#464950',water_feed='#838587',water_return='#838587')
     shapes.update(accessory_shapes())
     shapes.update(accessory_fixed_shapes())
     shapes.update(accessory_unit_moving_shapes())
@@ -4620,6 +4787,7 @@ def build():
     for k in intake_shapes(): add(k,k)
     for k in charge_shapes(): add(k,k)
     for k in turbo_service_shapes(): add(k,k)
+    for k in aux: add(k,k)
     add('turbo_rotor','turbo_rotor',*turbo_pose())
     for k in accessory_fixed_shapes(): add(k,k)
     for k,name,loc,angle in accessory_poses(0): add(k,name,loc,angle)
