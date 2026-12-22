@@ -3615,8 +3615,9 @@ def charge_route_points(hot):
     y,z=intake_flap_axis()
     if hot:
         return [(x,ty,tz-TM['turbo_discharge_drop']-TM['charge_hot_transition_length']),
-                (x,ty,96),(180,ty,53),(380,ty,53),
-                (380,-300,80),(315,-300,80)]
+                (x,ty,-154),(278,ty,-154),(278,100,-211),
+                (278,-65,-211),(317,-208,-147),(448,-208,-147),
+                (448,-300,80),(315,-300,80)]
     # The open V157 mouth faces the timing belt in the BMM photos.
     # Stay outside the accessory belt instead of crossing under the engine.
     mouth=TM['intake_flap_x']-TM['intake_flap_length']/2
@@ -3665,34 +3666,74 @@ def compressor_band():
     return band.union(saddle).union(screw).union(head.cut(slot))
 
 def hot_sections():
-    # BMM catalogue 7 -> 6 -> 4. Split on straight tangents so the
-    # original swept centreline also drives the viewer's flow samples.
-    a,b,c,d,e,f=charge_route_points(True)
+    # The pipe crosses below the flywheel. Both hose joints sit on the
+    # straight sections between bends, facing in opposite X directions.
+    a,b,c,d,e,f,g,h,i=charge_route_points(True)
     start=(a[0],a[1],a[2]+TM['charge_hot_transition_length'])
-    rear=(277,c[1],c[2])
-    front=tuple(u+.72*(v-u) for u,v in zip(d,e))
-    return ([start,b,c,rear],[rear,d,front],[front,e,f])
+    rear=(205,b[1],b[2])
+    front=(382,f[1],f[2])
+    return ([start,b,rear],[rear,c,d,e,f,front],[front,g,h,i])
 
-def hot_joint(front,q):
-    # Local +Z points from the rigid pipe into the hose, including rake.
-    pts=hot_sections()[1]
-    origin=pts[-1 if front else 0]
-    axis=cq.Vector(*origin)-cq.Vector(*pts[1])
-    plane=cq.Plane(origin=origin,xDir=(0,0,1),normal=axis)
-    return cq.Workplane(obj=q.val().moved(plane.location))
+def hot_joint(q):
+    return cq.Workplane(obj=q.val().moved(cq.Plane(
+        origin=hot_sections()[1][-1],xDir=(0,0,1),normal=(1,0,0)).location))
 
 def hot_bead():
     return cyl(22.2,4,(0,0,15)).edges('%Circle').fillet(.9)
 
 @cached_shape
-def hot_band(front):
+def hot_band():
     # Estimated spring band with opposed tool ears.
     band=oil_ring(53,50,10,(0,0,7)).edges('%Circle').fillet(.35)
     band=band.cut(box(5,1.6,12,(26,0,7)))
     for side in (-1,1):
         ear=box(7,2,8,(29,side*1.8,7)).edges('|Y').fillet(1)
         band=band.union(ear.cut(box(3,4,4,(30,side*1.8,7))))
-    return hot_joint(front,band)
+    return hot_joint(band)
+
+# Estimated eye centres, projected from the two OE photo views.
+HOT_EYES=((278,232,-121),(237,-35,-194),(309,-175,-110))
+
+def hot_pipe_mounts(q):
+    # Widen the moulded belly on the lower straight, retaining the
+    # circular flow envelope inside the softened oval shoulders.
+    sections=[cq.Workplane('XZ',origin=(278,y,-211)).ellipse(rx,rz).val()
+              for y,rx,rz in ((-53,21,21),(-27,25,22.5),(24,27,23),
+                              (67,25,22.5),(86,21,21))]
+    q=q.union(cq.Workplane(obj=cq.Solid.makeLoft(sections)))
+    # Two ribbed uprights with through eyes and concentric bush lips.
+    for (x,y,z),base,tilt in ((HOT_EYES[0],-214,-53),(HOT_EYES[2],-162,0)):
+        height=z-base
+        web=box(6,24,height,(x,y,base+height/2)).edges('|Z').fillet(2)
+        for side in (-1,1):
+            gusset=(cq.Workplane('XZ',origin=(x,y+side*10+1.5,base))
+                    .polyline([(-15,0),(15,0),(7,height),(-7,height)])
+                    .close().extrude(3))
+            web=web.union(gusset)
+        boss=cyl(13,17,(x,y,z),'x').edges('%Circle').fillet(1)
+        lip=cyl(10,20,(x,y,z),'x').edges('%Circle').fillet(.6)
+        eye=web.union(boss).union(lip).cut(cyl(4.5,26,(x,y,z),'x'))
+        for side in (-1,1):
+            eye=eye.cut(oil_ring(16,13,2,(x+side*10,y,z),'x'))
+        if tilt:
+            eye=eye.rotate((x,y,z),(x+1,y,z),tilt)
+        q=q.union(eye)
+    # Offset transverse eye and the small two-hole attachment flange.
+    x,y,z=HOT_EYES[1]
+    arm=box(43,22,7,(x+21,y,z-3)).edges('|Z').fillet(3)
+    for side in (-1,1):
+        arm=arm.union(cq.Workplane('XZ',origin=(x,y+side*9+1.5,z))
+                      .polyline([(0,-4),(40,-4),(40,-23),(0,-9)]).close().extrude(3))
+    arm=arm.union(cyl(13,14,(x,y,z-3)).edges('%Circle').fillet(1))
+    arm=arm.union(cyl(9,17,(x,y,z-3))).cut(cyl(4.5,24,(x,y,z-3)))
+    q=q.union(arm)
+    tab=box(34,46,4,(307,48,-211)).edges('|Z').fillet(3)
+    for yy in (34,62):
+        tab=tab.cut(cyl(3,8,(316,yy,-211)))
+    for yy in (27,48,69):
+        tab=tab.union(cq.Workplane('XZ',origin=(0,yy+1,-211))
+                      .polyline([(292,1),(322,1),(292,14)]).close().extrude(2))
+    return q.union(tab)
 
 @cached_shape
 def hot_section(index):
@@ -3701,18 +3742,21 @@ def hot_section(index):
     bend=TM['charge_bend_radius']
     q=service_sweep(pts,r,bend)
     if index==1:
-        for front in (False,True):
-            spigot=cyl(21,20,(0,0,10)).union(hot_bead())
-            shoulder=cyl(24,5,(0,0,-3)).edges('%Circle').fillet(.8)
-            q=q.union(hot_joint(front,spigot)).union(hot_joint(front,shoulder))
-            q=q.cut(hot_joint(front,cyl(ri,24,(0,0,11))))
-    else:
-        front=index==2
+        spigot=cyl(21,20,(0,0,10)).union(hot_bead())
+        shoulder=cyl(24,5,(0,0,-3)).edges('%Circle').fillet(.8)
+        q=q.union(hot_joint(spigot)).union(hot_joint(shoulder))
+        q=q.cut(hot_joint(cyl(ri,24,(0,0,11))))
+        x,y,z=pts[0]
+        q=q.union(cyl(26,5,(x+2.5,y,z),'x').edges('>X').fillet(1))
+        q=q.union(charge_socket('rear'))
+        q=hot_pipe_mounts(q)
+    elif index==2:
         cuff=cyl(25,24,(0,0,12)).edges('%Circle').fillet(.8)
         seat=cyl(21,21,(0,0,9.5)).union(hot_bead())
-        q=q.union(hot_joint(front,cuff)).cut(hot_joint(front,seat))
-        if front:
-            q=charge_spigot(q,'inlet')
+        q=q.union(hot_joint(cuff)).cut(hot_joint(seat))
+        q=charge_spigot(q,'inlet')
+    else:
+        q=charge_spigot(q,'rear')
     q=q.cut(service_sweep(pts,ri,bend))
     if index!=0:
         return q
@@ -3725,8 +3769,8 @@ def hot_section(index):
     q=q.union(cuff.cut(discharge_bead(x,y,top)))
     # Reinforced hose cuffs behind the compressor and on the lower run.
     q=q.union(oil_ring(2*r+5,2*ri+1,4,(x,y,z-2)))
-    for station in (208,223,238,253):
-        q=q.union(oil_ring(2*r+4,2*ri+1,6,(station,y,53),'x').edges('%Circle').fillet(1.2))
+    for station in (132,147,162):
+        q=q.union(oil_ring(2*r+4,2*ri+1,6,(station,y,pts[-1][2]),'x').edges('%Circle').fillet(1.2))
     return q
 
 # BMM charge-air plate, positions 10–12. Keep the same tangent spans
@@ -3743,6 +3787,8 @@ def map_seat():
     return x-30,12,z
 
 def charge_end(end):
+    if end=='rear':
+        return hot_sections()[1][0]
     if end=='inlet':
         return charge_route_points(True)[-1]
     return charge_route_points(False)[{'cooler':0,'flap':-1}[end]]
@@ -3855,8 +3901,9 @@ def charge_shapes():
             'intercooler_inlet_tank':intercooler_tank(1),
             'intercooler_outlet_tank':intercooler_tank(-1),
             'compressor_hose':hot_section(0),'charge_pipe_hot':hot_section(1),
-            'inlet_hose':hot_section(2),'hot_rear_band':hot_band(False),
-            'hot_front_band':hot_band(True),'charge_pipe_cold':cold_section(1),
+            'inlet_hose':hot_section(2),'hot_rear_lock':charge_lock('rear'),
+            'hot_rear_seal':charge_end_seal('rear'),
+            'hot_front_band':hot_band(),'charge_pipe_cold':cold_section(1),
             'cooler_hose':cold_section(0),'flap_hose':cold_section(2),
             'boost_sender':charge_sender(),'boost_seal':oil_ring(16,11,2,(x+1,y,z),'x'),
             'compressor_band':compressor_band(),'inlet_lock':charge_lock('inlet'),
@@ -5107,7 +5154,7 @@ def build():
     colors.update(cooler_hose='#26292d',flap_hose='#26292d',boost_sender='#202327',
                   boost_seal='#87513d',cooler_face_seal='#87513d',flap_seal='#87513d',
                   compressor_hose='#292d30',inlet_hose='#292d30',
-                  hot_front_band='#b7bab8',hot_rear_band='#b7bab8',
+                  hot_front_band='#b7bab8',hot_rear_lock='#c2c7cb',hot_rear_seal='#87513d',
                   compressor_band='#b7bab8',inlet_lock='#c2c7cb',inlet_end_seal='#87513d',
                   cooler_lock='#c2c7cb',flap_lock='#c2c7cb',
                   cooler_end_seal='#87513d',flap_end_seal='#87513d',

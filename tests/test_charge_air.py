@@ -72,7 +72,7 @@ def test_charge_static_clearance(charge_audit_geometry):
 def test_charge_clearance_and_bom(charge_audit_geometry,deg):
     fixed,templates,shaft,parts,bb=charge_audit_geometry
     movers=moving(templates,shaft,deg)
-    assert len(fixed)+len(movers)==538
+    assert len(fixed)+len(movers)==539
     moving_bb={name:bounds(q) for name,q in movers.items()}
     for name,q in parts.items():
         for other,v in movers.items():
@@ -81,7 +81,7 @@ def test_charge_clearance_and_bom(charge_audit_geometry,deg):
 
 @pytest.mark.parametrize('name',[
     'intercooler_core','intercooler_inlet_tank','intercooler_outlet_tank',
-    'charge_pipe_hot','compressor_hose','inlet_hose','hot_rear_band','hot_front_band',
+    'charge_pipe_hot','compressor_hose','inlet_hose','hot_rear_lock','hot_rear_seal','hot_front_band',
     'charge_pipe_cold','cooler_hose', 'flap_hose', 'boost_sender', 'boost_seal', 'cooler_band', 'flap_band', 'cooler_face_seal', 'flap_seal', 'cooler_lock', 'flap_lock', 'cooler_end_seal', 'flap_end_seal', 'compressor_band', 'inlet_lock', 'inlet_end_seal'])
 def test_charge_step_roundtrip(tmp_path,name):
     q=charge_shapes()[name]
@@ -189,14 +189,56 @@ def test_oil_and_charge_mesh_keys_are_disjoint():
     assert not set(charge_shapes()).intersection(k for k, _, _ in oil_hardware_poses())
 
 
-@pytest.mark.parametrize('hose,band', [('compressor_hose','hot_rear_band'),
-                                       ('inlet_hose','hot_front_band')])
-def test_hot_pipe_hose_seats(hose, band):
+def test_hot_pipe_front_band():
     parts = charge_shapes()
-    pipe, rubber, clamp = (parts[k] for k in ('charge_pipe_hot', hose, band))
+    pipe, rubber, clamp = (parts[k] for k in ('charge_pipe_hot', 'inlet_hose', 'hot_front_band'))
     for a, b in combinations((pipe, rubber, clamp), 2):
         assert overlap(a, b) <= .001
     assert pipe.val().distance(rubber.val()) < 1e-6
     assert rubber.val().distance(clamp.val()) < 1e-6
     assert clamp.val().distance(pipe.val()) > 1
     assert overlap(rubber, charge_sweep(True, TM['charge_duct_inner_radius'])) <= .001
+
+
+def test_hot_pipe_rear_clip_and_seal():
+    p = charge_shapes()
+    pipe, hose, clip, seal = (p[k] for k in (
+        'charge_pipe_hot', 'compressor_hose', 'hot_rear_lock', 'hot_rear_seal'))
+    for a, b in combinations((pipe, hose, clip, seal), 2):
+        assert overlap(a, b) <= .001
+    for mate in (pipe, hose):
+        assert seal.val().distance(mate.val()) < 1e-6
+    assert pipe.val().distance(hose.val()) < 1e-6
+    assert overlap(hose.translate((-2, 0, 0)), clip) > 1
+    for travel in (2, 9, 18):
+        for part in (hose, seal):
+            assert overlap(part.translate((-travel, 0, 0)), pipe) <= .001
+    assert overlap(hose, charge_sweep(True, TM['charge_duct_inner_radius'])) <= .001
+
+
+def test_hot_pipe_through_eyes_and_flange():
+    from models.build import HOT_EYES, hot_section, oil_ring
+    pipe = hot_section(1)
+    for index, center in enumerate(HOT_EYES):
+        axis = 'z' if index == 1 else 'x'
+        assert overlap(pipe, cyl(4.4, 36, center, axis)) <= .001
+        assert overlap(pipe, oil_ring(12, 10, 6, center, axis)) > 190
+    for y in (34, 62):
+        center = (316, y, -211)
+        assert overlap(pipe, cyl(2.9, 22, center)) <= .001
+        assert overlap(pipe, oil_ring(10, 7, 3, center)) > 110
+
+
+def test_hot_run_reserves_estimated_transmission_space():
+    from models.build import END_FACE
+    # Layout gauges only. Neither real gearbox surfaces nor export bodies.
+    gauges = {
+        'bellhousing': cyl(174, 150, (END_FACE+75, 0, 0), 'x'),
+        'gear_case': cyl(151, 200, (END_FACE+250, 0, 0), 'x'),
+        'differential': cyl(100, 245, (END_FACE+122.5, 115, -42), 'x'),
+    }
+    parts = charge_shapes()
+    for key in ('compressor_hose', 'charge_pipe_hot', 'inlet_hose', 'hot_rear_lock',
+                'hot_rear_seal', 'hot_front_band', 'compressor_band', 'inlet_lock', 'inlet_end_seal'):
+        for name, gauge in gauges.items():
+            assert parts[key].val().distance(gauge.val()) >= 5, (key, name)

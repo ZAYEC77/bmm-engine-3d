@@ -287,17 +287,47 @@ that parts diagram, independently of the workshop illustration.
 The [pressure pipe listing](https://cbdily.cz/produkt/trubka-tlakova-3c0145840c-skoda-original-11092927)
 and [Volkswagen hose listing](https://www.volkswagen-classic-parts.com/catalog/en_global/part/3C0145832D)
 support BMM applicability. The references are engine-code matches.
-VIN fitment, centreline, diameters, mounting ears, clamp types and actual
-joint stations remain unverified. Two estimated spring bands seat over
-the straight lands behind the beads. The front socket follows the slope
-of the lower run. All three sections keep the original estimated 38 mm
-through bore and particle path. The
-compressor cuff wraps over the existing bead. The heel starts 12 mm
-above the outlet face to leave room for the separate screw band on the
-straight land. The cooler inlet uses the same estimated socket, seal
-and wire clip as the outlet, opening towards +X. These are estimated
-interfaces. The pull tests check geometric retention without simulating
-rubber deformation.
+### 3C0 145 840 C and the future transmission
+
+The [oblique OE view](https://i.ebayimg.com/images/g/yTgAAOSwc-dkFITb/s-l1200.jpg)
+and [opposite view](https://i.ebayimg.com/images/g/-xwAAOSw7yVhFhlN/s-l1200.jpg)
+show a dogleg, a locally widened body, turned ends, three projecting
+mounting eyes with ribs, a two-hole tab and a wire-retained socket
+opposite a beaded neck. Modelled as one moulding with an independent
+clip and radial seal. The socket is assigned to the compressor hose
+and the beaded end to the cooler hose. Their installed clocking, the
+38 mm bore, bend stations, bracket offsets and hole sizes are estimates.
+The images establish neither scale nor the location of gearbox bosses.
+The mating support faces and bolts await the transmission model.
+
+The previous cross-run at X=380 passed through the proposed gear case.
+The new path descends at the compressor, turns below the flywheel and
+rises at the cooler. Both flexible hoses and the particle path use
+the same tangents. The compressor cuff wraps over the existing bead.
+The cooler inlet retains its estimated clip and radial seal.
+
+`test_hot_run_reserves_estimated_transmission_space` uses three provisional
+cylinders along +X, measured from the engine end face at X=199 mm.
+They are layout checks only and are excluded from the exported assembly.
+
+| Volume | X span (mm) | Centre Y, Z (mm) | Radius (mm) |
+| --- | --- | --- | --- |
+| Bellhousing around the 144 mm radius ring gear | 199–349 | 0, 0 | 174 |
+| Gear case | 349–549 | 0, 0 | 151 |
+| Differential | 199–444 | 115, −42 | 100 |
+
+The check requires at least 5 mm from each volume to the three hot
+sections and their retainers. Other circuits, ground clearance, driveline
+motion, driveshafts and vehicle-specific fit are outside this check.
+The rigid duct including the eyes clears the three gauges by 14.1,
+53.5 and 11.1 mm respectively. The closest hot-side part is the
+rear spring clip, 7.9 mm from the differential gauge.
+
+A separate solid intersection check found the oil feed to the turbo
+inside the bellhousing gauge and the fuel filter housing and airbox
+inside the gear case gauge. The complete bay is not yet cleared.
+Check those items against real casting contours before moving them.
+Replace the gauges with measured surfaces once a gearbox is selected.
 
 The two oil cooler seals use a local template named `cooler_seal`.
 The pressure pipe face seal uses `cooler_face_seal` in assembly
