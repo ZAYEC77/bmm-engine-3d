@@ -3,17 +3,20 @@ import json, math
 from pathlib import Path
 import cadquery as cq
 if __package__:
+    from models.datums import EngineFrame
     from models.geometry_cache import cached_shape
     from models.timing_drive import layout, Arc, wheel_kinematics, tooth_offset, tooth_breakpoints, viewer_path_payload, solve_path
 else:
+    from datums import EngineFrame
     from geometry_cache import cached_shape
     from timing_drive import layout, Arc, wheel_kinematics, tooth_offset, tooth_breakpoints, viewer_path_payload, solve_path
 import numpy as np
 import trimesh
 ROOT=Path(__file__).resolve().parents[1]
 S=json.loads((ROOT/'specs/bmm.json').read_text())
-R=S['stroke']/2; L=S['rod_length']; P=S['pitch']; D=R+L+S['compression_height']+S['deck_clearance']
-XS=[(i-1.5)*P for i in range(4)]
+FRAME=EngineFrame.from_spec(S)
+R=FRAME.crank_radius; L=S['rod_length']; P=S['pitch']; D=FRAME.deck_z
+XS=list(FRAME.cylinder_x)
 PH=[0,math.pi,math.pi,0]
 MAIN_XS=[i*P for i in range(-2,3)]
 M=S['main_support_model']
@@ -1125,7 +1128,7 @@ def crank():
     return q
 
 HM=S['head_model']
-HEAD_Z=D+HM['gasket_thickness']
+HEAD_Z=FRAME.head_z
 
 # Estimated hardware fitted to the existing 12 mm through bores.
 HEAD_SEAT=HEAD_Z+HM['head_height']
@@ -1444,7 +1447,7 @@ def cylinder_head(galleries=True,exhaust=True,intake=True):
     return q
 
 VM=S['valvetrain_model']
-CAM_Z=HEAD_Z+HM['cam_axis_height']
+CAM_Z=FRAME.cam_z
 
 def event_lift(deg,i,kind):
     phase=(deg-VM['firing_offsets'][i])%720

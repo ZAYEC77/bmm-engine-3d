@@ -1,0 +1,20 @@
+{
+  "source": "Owner bare BMM views, N14 set. Approximate manual picks, u right, v down, pixels. No lens correction.",
+  "image_size": [1600, 1067],
+  "timing": {
+    "crank": [803, 774], "cam": [670, 206],
+    "damper_width_px": 250, "damper_scenario_mm": 143,
+    "cam_tooth_envelope_width": 209, "width_sensitivity_px": 5
+  },
+  "gearbox": {"crank": [610, 790], "cam": [755, 217]},
+  "radiator": {"glow_plug_seats": [[570, 350], [687, 349], [806, 343], [919, 338]]},
+  "manifolds": {
+    "deck_line": [[470, 466], [1000, 445]],
+    "pairs_left_to_right": [
+      [[524, 399], [582, 357]],
+      [[655, 392], [714, 350]],
+      [[836, 387], [778, 348]],
+      [[955, 379], [900, 344]]
+    ]
+  }
+}

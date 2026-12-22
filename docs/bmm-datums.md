@@ -1,0 +1,93 @@
+# BMM local frame and photographic registration
+
+Target: transverse Octavia II 1Z5 4×4, BMM 103 kW, manual. All distances in mm.
+Run `python -m scripts.bmm_datums` from the repository root. The CAD stack
+uses `models/datums.py`. Camera observations are separate inputs to the audit,
+never inputs to the solid generator. No original photos are distributed.
+
+## Frame
+
+O is the point on the crank axis halfway between cylinder planes 2 and 3.
++X follows the crank from timing to gearbox. +Z is the normal to the block
+deck pointing into the head. +Y = Z cross X, towards the manifolds.
+This is a right-handed engine frame. Gravity, vehicle mounting angle and
+camera roll are not datums. Do not infer crank origin from the sump or
+gearbox casting centroid.
+
+| Camera on | Screen right | Screen up | Check |
+|---|---|---|---|
+| −Y radiator | +X | +Z | timing left |
+| +Y manifolds | −X | +Z | cylinder 4 left |
+| −X timing | −Y | +Z | radiator right |
+| +X gearbox | +Y | +Z | radiator left |
+| +Z cover | +X | +Y | radiator below |
+
+## Strength of evidence
+
+* [Škoda engine characteristics, BMM column](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/technical_data/technical_data/engine_characteristics/):
+  bore 81, stroke 95.5. Throw 47.75 follows directly.
+* Working cylinder spacing 88 remains an estimate. X = (i − 2.5) × pitch
+  for i = 1…4, yielding −132, −44, +44, +132. The cylinder axes use Y = 0
+  by model assumption. Neither the spacing nor an offset is measurable from
+  these external pictures alone.
+* Current estimated stack: deck Z = 47.75 + 144 + 45.8 + 0 = 237.55,
+  head bottom Z = 239.05, cam Z = 326.05 with Y = 0. No independently
+  measured piston protrusion or compressed gasket here. The gearbox face
+  at X = +199 still depends on half the assumed sump rail length.
+  Do not use it as a surveyed attachment plane.
+* [Four-sheet TDI drawing](https://www.haywood-sullivan.com/vanagon/TDI/tdi_engine_cad_drawing_small.pdf)
+  (028100051F.tif metadata): separate injection pump and external injector
+  lines, unlike BMM unit injection. Exact donor code unresolved. No coordinates,
+  mount angles, hole patterns or dimensions imported from this document.
+
+## Photo audit
+
+Manual picks in `specs/bmm-photo-landmarks.json` use the supplied 1600 px
+wide images, origin upper left. The crank to cam vector points left in the
+timing image and right in the gearbox image. After accounting for view
+direction the apparent deviations from image vertical are 13.2° and 14.2°.
+The engines are suspended. Neither number establishes installed tilt or cam Y.
+
+The timing view span is 583 px. Two local scale hypotheses disagree:
+
+| Scale check | Input | Apparent span |
+|---|---|---|
+| [44 teeth](https://www.sparepartstore24.co.uk/skoda-spares/octavia-combi-1z5/20002/15053/gear-camshaft) × [9.525 pitch](https://www.auto-doc.ie/car-parts/timing-belt-10504/skoda/octavia/octavia-1z3/20001-2-0-tdi) / π | pitch diameter 133.4 approximated by tooth envelope 209 px | 372 |
+| [Damper candidate](https://www.auto-doc.ie/car-parts/crankshaft-pulley-12071/skoda/octavia/octavia-combi-1z5/19821-2-0-tdi-4x4) | Ø143 scenario across 250 px | 334 |
+
+Changing the picked cam width by ±5 px gives 364–381, a sensitivity
+experiment only. The pitch circle is hidden, the pulleys lie in different
+planes, the damper variant is uncertain and perspective is uncalibrated.
+Do not average these or move the cam based on either scale.
+
+Rear view: rotate the image basis onto the visible head joint and use the
+mean projected pitch of the four port-pair midpoints (125 px) as a local
+normalizer. In cylinder order 1…4 the upper opening is displaced from the
+lower by (+0.43, +0.30), (+0.45, +0.33), (−0.49, +0.32), (−0.48, +0.32)
+in (X,Z) pitch units. This supports inward staggering of the upper row,
+not an absolute drill pattern. Front glow plug spacing averages 116 px
+on another plane and image. Do not reuse one global pixel scale.
+
+For absolute registration obtain a square-on view with a known length in
+the same plane, or measured crank-to-deck and crank-to-cam distances.
+Register the gearbox separately using the crank axis and two locating
+sleeves before changing the bell, mount or pipe positions.
+
+## Which pipe crosses the transmission?
+
+The [BMM plate](https://workshop-manuals.com/skoda/octavia-mk2/images/octavia-mk2-2060.png)
+distinguishes the compressor connection (14) from the G31/G42 side
+(6, 10–12) ending at V157. The [02Q AWD service figure S34-0867](https://workshop-manuals.com/skoda/superb-ii/assets/6bfbd16a919f21c477fbafb4f800183dc00f742789f32eadc285d994cc5161e7.png)
+illustrates the sender pipe for gearbox removal across variants. It does
+not locate the compressor pipe on this BMM.
+
+In this CAD revision only the hot leg crosses under the bell, at X=278,
+Z=−211. The cold leg goes around the timing end. The loose assembly with
+a red elbow and several tabs is consistent with the hot leg. Its bowed
+outline does not establish gravity or prove the mounting locations.
+A straight Ø44 test cylinder along Y=−165…165 at the same X and Z=200
+touches or intersects the filter-to-turbo duct. At Z=235 it also meets
+G62. These two trials do not exclude all upper routes. Retain the lower
+route as provisional pending a mounted BMM view with the sump, gearbox
+and pipe eyes identifiable. Neither the axle envelope nor a successful
+collision run verifies ground clearance.

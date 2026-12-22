@@ -1,5 +1,6 @@
 # v0.13.1 — BMM layout verification and refinement
 
+Current local axes and dimensional evidence: [BMM datum audit](bmm-datums.md). Earlier coordinate proposals below are historical.
 Baseline: v0.13 accepted by owner, release 3d667d48, CI #82; documentation acceptance dd5d4778, CI #83 (47932176268) success. 163 mechanical components, 312 tests, 49 samples, zero collision pairs at 0.001 mm³. STEP rel 1e-6. Preserve these gates. Owner authorized layout correction after comparing screenshots with a real BMM photograph. v0.14 remains on hold.
 
 ## Evidence
