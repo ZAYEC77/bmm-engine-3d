@@ -7029,7 +7029,9 @@
       "status": "partial",
       "mesh_keys": [
         "cooler_band",
-        "flap_band"
+        "flap_band",
+        "cooler_seal",
+        "flap_seal"
       ],
       "parent_id": "assembly.charge_air",
       "part_kind": "component_family",
@@ -7038,7 +7040,7 @@
       },
       "quantity_basis": "unresolved",
       "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
-      "mapping_note": "Two cold-side bands only. Vehicle-specific end clips and seal count unresolved."
+      "mapping_note": "Two cold-side bands and two estimated face seals at the rigid pipe joints. Vehicle-specific end clips and seal count unresolved."
     },
     {
       "id": "remote.013",

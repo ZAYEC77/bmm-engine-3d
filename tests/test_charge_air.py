@@ -72,7 +72,7 @@ def test_charge_static_clearance(charge_audit_geometry):
 def test_charge_clearance_and_bom(charge_audit_geometry,deg):
     fixed,templates,shaft,parts,bb=charge_audit_geometry
     movers=moving(templates,shaft,deg)
-    assert len(fixed)+len(movers)==525
+    assert len(fixed)+len(movers)==527
     moving_bb={name:bounds(q) for name,q in movers.items()}
     for name,q in parts.items():
         for other,v in movers.items():
@@ -81,7 +81,7 @@ def test_charge_clearance_and_bom(charge_audit_geometry,deg):
 
 @pytest.mark.parametrize('name',[
     'intercooler_core','intercooler_inlet_tank','intercooler_outlet_tank',
-    'charge_pipe_hot','charge_pipe_cold','cooler_hose', 'flap_hose', 'boost_sender', 'boost_seal', 'cooler_band', 'flap_band'])
+    'charge_pipe_hot','charge_pipe_cold','cooler_hose', 'flap_hose', 'boost_sender', 'boost_seal', 'cooler_band', 'flap_band', 'cooler_seal', 'flap_seal'])
 def test_charge_step_roundtrip(tmp_path,name):
     q=charge_shapes()[name]
     path=tmp_path/(name+'.step')
@@ -127,3 +127,19 @@ def test_v157_seated_on_throttle():
     motor, housing = v157_motor(), intake_flap_housing()
     assert motor.val().distance(housing.val()) < 1e-6
     assert overlap(motor, housing) <= .001
+
+
+@pytest.mark.parametrize('end', ['cooler', 'flap'])
+def test_pressure_pipe_seal_seats_on_both_faces(end):
+    from models.build import cold_sections
+    parts = charge_shapes()
+    seal = parts[end + '_seal']
+    center = cold_sections()[1][0 if end == 'cooler' else -1]
+    assert overlap(seal, cyl(TM['charge_duct_inner_radius'], 4, center, 'y')) <= .001
+    for name in ('charge_pipe_cold', end + '_hose'):
+        mate = parts[name]
+        assert overlap(seal, mate) <= .001
+        assert seal.val().distance(mate.val()) < 1e-6
+        # Both parts must have a recess, even with the seal removed.
+        assert mate.val().distance(cq.Vertex.makeVertex(
+            center[0] + 20.5, center[1], center[2])) > .9

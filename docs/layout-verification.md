@@ -255,6 +255,10 @@ The [BMM service illustration](https://workshop-manuals.com/skoda/octavia-mk2/im
 identifies the cooler hose (10), rigid pipe (11), V157 hose (12) and
 combined G31/G42 with sealing ring (6–7). These follow the same continuous
 bore as the particle path. The probe enters the upper straight radially.
-Joint stations, fastening design and sensor clocking are estimated. Two
-bands illustrate the detachable joints. The vehicle-specific end locks
-and individual coupling seals remain incomplete.
+Joint stations, fastening design and sensor clocking are estimated. Each
+hose-to-pipe joint has a band and a separate rounded face seal. The
+estimated 2 × 2 mm groove spans both ends equally, leaving 0.5 mm of
+wall on each side and the full 38 mm bore open. This illustrates the
+assembled seal without simulating compression. The groove design and
+seal count are unverified. Vehicle-specific end locks and seals at the
+intercooler and V157 remain incomplete.

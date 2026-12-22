@@ -3685,6 +3685,16 @@ def map_seat():
     x,_,z=cold_sections()[1][-1]
     return x-30,12,z
 
+def charge_gland(upper):
+    # Estimated split face groove in the 3 mm wall of both mating ends.
+    center=cold_sections()[1][-1 if upper else 0]
+    return oil_ring(2*TM['charge_duct_outer_radius']-1,
+                    2*TM['charge_duct_inner_radius']+1,2,center,'y')
+
+@cached_shape
+def charge_seal(upper):
+    return charge_gland(upper).edges('%Circle').fillet(.8)
+
 @cached_shape
 def cold_section(index):
     pts=cold_sections()[index]
@@ -3696,6 +3706,10 @@ def cold_section(index):
         for d,w,extra in [(4,6,2),(14,5,1.5)]:
             band=cq.Solid.makeCylinder(r+extra,w,cq.Vector(*a)+direction*(d-w/2),direction)
             q=q.union(cq.Workplane(obj=band).edges('%Circle').fillet(.7))
+    if index in (0,1):
+        q=q.cut(charge_gland(False))
+    if index in (1,2):
+        q=q.cut(charge_gland(True))
     if index==1:
         x,y,z=map_seat()
         pad=box(14,23,41,(x+7,y,z)).edges('|X').fillet(6)
@@ -3744,6 +3758,7 @@ def charge_shapes():
             'charge_pipe_hot':hot_charge_pipe(),'charge_pipe_cold':cold_section(1),
             'cooler_hose':cold_section(0),'flap_hose':cold_section(2),
             'boost_sender':charge_sender(),'boost_seal':oil_ring(16,11,2,(x+1,y,z),'x'),
+            'cooler_seal':charge_seal(False),'flap_seal':charge_seal(True),
             'cooler_band':charge_clamp(False),'flap_band':charge_clamp(True)}
 
 def rounded_oil_route(points,r):
@@ -4981,7 +4996,8 @@ def build():
                   turbo_shield_lower='#aaa593',turbo_shield_support='#858077')
     colors.update(turbo_oil_feed_line='#938875',turbo_oil_return_line='#938875',turbo_support='#747f88')
     colors.update(cooler_hose='#26292d',flap_hose='#26292d',boost_sender='#202327',
-                  boost_seal='#87513d',cooler_band='#b7bab8',flap_band='#b7bab8')
+                  boost_seal='#87513d',cooler_seal='#87513d',flap_seal='#87513d',
+                  cooler_band='#b7bab8',flap_band='#b7bab8')
     colors.update(intercooler_core='#99a4aa',intercooler_inlet_tank='#343b40',intercooler_outlet_tank='#343b40',charge_pipe_hot='#404448',charge_pipe_cold='#454c50')
     colors.update(intake_manifold='#9b9c98',intake_manifold_gasket='#454d54',intake_mount_bolt_0='#87929e',intake_mount_bolt_1='#87929e',intake_mount_bolt_2='#87929e',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79',egr_poppet='#c5a56e',egr_cooler='#8e9ca5',egr_coolant_feed='#526b80',egr_coolant_return='#626a75',egr_feed_pipe='#a39789',egr_return_pipe='#a39789',egr_collector_gasket='#c4b9a3',egr_cooler_inlet_gasket='#c4b9a3',egr_cooler_outlet_gasket='#c4b9a3',egr_bypass_flap='#b3a17c',egr_bypass_lever='#9c927d',egr_bypass_actuator_housing='#78858d',egr_bypass_diaphragm='#41494e',egr_bypass_actuator_rod='#b4b8bc',egr_bypass_lever_pin='#b4b8bc',egr_bypass_link='#858f96',egr_motor_housing='#677780')
     shapes['turbo_rotor']=turbo_rotor()
