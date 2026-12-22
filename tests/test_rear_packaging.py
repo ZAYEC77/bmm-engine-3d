@@ -55,11 +55,11 @@ def test_downward_charge_route_matches_viewer():
 
 
 def test_round_compressor_discharge_and_coupling():
-    from models.build import box, charge_pipe, charge_route, cyl, turbo_compressor_housing
+    from models.build import box, hot_charge_pipe, charge_route, cyl, turbo_compressor_housing
     x, y, z = charge_route(True).startPoint().toTuple()
     assert gas_flow_graph()['nodes']['compressor_out'] == pytest.approx((x, y, z))
     bore = cyl(19, 32, (x, y, z))
-    for part in (turbo_compressor_housing(), charge_pipe(True)):
+    for part in (turbo_compressor_housing(), hot_charge_pipe()):
         assert overlap(part, bore) <= .001
     housing = turbo_compressor_housing()
     # Circular seat has a wall at R20, no square corners.

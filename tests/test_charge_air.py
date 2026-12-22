@@ -25,9 +25,16 @@ def test_charge_tank_duct_interface_fit():
     for a,b in [(p['intercooler_core'],p['intercooler_inlet_tank']),
                 (p['intercooler_core'],p['intercooler_outlet_tank']),
                 (p['charge_pipe_hot'],p['intercooler_inlet_tank']),
-                (p['charge_pipe_cold'],p['intercooler_outlet_tank']),
+                (p['cooler_hose'],p['intercooler_outlet_tank']),
+                (p['cooler_hose'],p['charge_pipe_cold']),
+                (p['flap_hose'],p['charge_pipe_cold']),
+                (p['boost_seal'],p['boost_sender']),
+                (p['boost_seal'],p['charge_pipe_cold']),
+                (p['boost_sender'],p['charge_pipe_cold']),
+                (p['cooler_band'],p['cooler_hose']),
+                (p['flap_band'],p['flap_hose']),
                 (p['charge_pipe_hot'],turbo_compressor_housing()),
-                (p['charge_pipe_cold'],intake_flap_housing())]:
+                (p['flap_hose'],intake_flap_housing())]:
         assert overlap(a,b)<=.001
         assert a.val().distance(b.val())==pytest.approx(0,abs=1e-6)
 
@@ -40,6 +47,8 @@ def test_charge_hollow_sweep_validity():
         assert overlap(p[name],charge_sweep(hot,19))<=.001
         assert charge_route(hot).Length()>0
         assert TM['charge_bend_radius']>=35
+    for name in ('cooler_hose','flap_hose'):
+        assert overlap(p[name],charge_sweep(False,19))<=.001
     start=charge_route(True).startPoint()
     length=TM['charge_hot_transition_length']
     bore=cyl(19,length,(start.x,start.y,start.z-length/2))
@@ -63,7 +72,7 @@ def test_charge_static_clearance(charge_audit_geometry):
 def test_charge_clearance_and_bom(charge_audit_geometry,deg):
     fixed,templates,shaft,parts,bb=charge_audit_geometry
     movers=moving(templates,shaft,deg)
-    assert len(fixed)+len(movers)==519
+    assert len(fixed)+len(movers)==525
     moving_bb={name:bounds(q) for name,q in movers.items()}
     for name,q in parts.items():
         for other,v in movers.items():
@@ -72,7 +81,7 @@ def test_charge_clearance_and_bom(charge_audit_geometry,deg):
 
 @pytest.mark.parametrize('name',[
     'intercooler_core','intercooler_inlet_tank','intercooler_outlet_tank',
-    'charge_pipe_hot','charge_pipe_cold'])
+    'charge_pipe_hot','charge_pipe_cold','cooler_hose', 'flap_hose', 'boost_sender', 'boost_seal', 'cooler_band', 'flap_band'])
 def test_charge_step_roundtrip(tmp_path,name):
     q=charge_shapes()[name]
     path=tmp_path/(name+'.step')

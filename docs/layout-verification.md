@@ -250,3 +250,11 @@ and returns to the lower hose. The EGR cooler retains its two jacket links.
 This is a partial geometric circuit. It omits complete internal water
 jackets, heater and oil-cooler plumbing, thermostat motion and hydraulic
 or thermal simulation.
+
+The [BMM service illustration](https://workshop-manuals.com/skoda/octavia-mk2/images/octavia-mk2-2060.png)
+identifies the cooler hose (10), rigid pipe (11), V157 hose (12) and
+combined G31/G42 with sealing ring (6–7). These follow the same continuous
+bore as the particle path. The probe enters the upper straight radially.
+Joint stations, fastening design and sensor clocking are estimated. Two
+bands illustrate the detachable joints. The vehicle-specific end locks
+and individual coupling seals remain incomplete.

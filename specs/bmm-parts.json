@@ -7001,9 +7001,11 @@
       "quantity": 1,
       "status": "represented",
       "mesh_keys": [
-        "charge_pipe_cold"
+        "charge_pipe_cold",
+        "cooler_hose",
+        "flap_hose"
       ],
-      "mapping_note": "Estimated cold charge pipe from intercooler to timing-side flap inlet. Vehicle pipe absent from reference photographs.",
+      "mapping_note": "BMM positions 10–12, two formed elbows and rigid pressure pipe. Estimated bends and section lengths.",
       "evidence": [
         {
           "source_id": "intake",
@@ -7024,15 +7026,19 @@
       "scope": "vehicle",
       "name": "Charge pipe seals and clips",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "cooler_band",
+        "flap_band"
+      ],
       "parent_id": "assembly.charge_air",
       "part_kind": "component_family",
       "applicability": {
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Two cold-side bands only. Vehicle-specific end clips and seal count unresolved."
     },
     {
       "id": "remote.013",
@@ -7040,8 +7046,11 @@
       "scope": "vehicle",
       "name": "Boost pressure and intake temperature sensor G31/G42",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "boost_sender",
+        "boost_seal"
+      ],
       "evidence": [
         {
           "source_id": "electrical",
@@ -7054,7 +7063,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "G31/G42 with O-ring on estimated pressure pipe pad, BMM positions 6 and 7."
     },
     {
       "id": "remote.014",

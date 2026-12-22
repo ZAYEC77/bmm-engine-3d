@@ -3647,25 +3647,24 @@ def charge_sweep(hot,radius):
     return cq.Workplane(cq.Plane(origin=path.startPoint(),normal=path.tangentAt(0))).circle(radius).sweep(path,isFrenet=False)
 
 @cached_shape
-def charge_pipe(hot):
+def hot_charge_pipe():
     r=TM['charge_duct_outer_radius'];ri=TM['charge_duct_inner_radius']
-    q=charge_sweep(hot,r).cut(charge_sweep(hot,ri))
-    if hot:
-        x,y,z=charge_route_points(True)[0]
-        top=z+TM['charge_hot_transition_length']
-        cuff=cyl(r+2,14,(x,y,top-7)).edges('%Circle').fillet(1.4)
-        clamp=cyl(r+3,7,(x,y,top-6)).edges('%Circle').fillet(.5)
-        lug=box(12,7,5.5,(x,y+r+4,top-6)).edges('|X').fillet(1.8)
-        screw=cyl(1.9,16,(x,y+r+5,top-6),'x')
-        fitting=cuff.union(clamp).union(lug).union(screw)
-        q=q.union(fitting.cut(cyl(ri+1,18,(x,y,top-7))))
-        # Reinforced hose cuffs behind the compressor and on the lower run.
-        q=q.union(oil_ring(2*r+5,2*ri+1,4,(x,y,z-2)))
-        for station in (208,223,238,253):
-            q=q.union(oil_ring(2*r+4,2*ri+1,6,(station,y,53),'x').edges('%Circle').fillet(1.2))
+    q=charge_sweep(True,r).cut(charge_sweep(True,ri))
+    x,y,z=charge_route_points(True)[0]
+    top=z+TM['charge_hot_transition_length']
+    cuff=cyl(r+2,14,(x,y,top-7)).edges('%Circle').fillet(1.4)
+    clamp=cyl(r+3,7,(x,y,top-6)).edges('%Circle').fillet(.5)
+    lug=box(12,7,5.5,(x,y+r+4,top-6)).edges('|X').fillet(1.8)
+    screw=cyl(1.9,16,(x,y+r+5,top-6),'x')
+    fitting=cuff.union(clamp).union(lug).union(screw)
+    q=q.union(fitting.cut(cyl(ri+1,18,(x,y,top-7))))
+    # Reinforced hose cuffs behind the compressor and on the lower run.
+    q=q.union(oil_ring(2*r+5,2*ri+1,4,(x,y,z-2)))
+    for station in (208,223,238,253):
+        q=q.union(oil_ring(2*r+4,2*ri+1,6,(station,y,53),'x').edges('%Circle').fillet(1.2))
     # Integral coupling bands just behind the mating faces.
-    points=charge_route_points(hot)
-    for a,b in ((points[-1],points[-2]),) if hot else ((points[0],points[1]),(points[-1],points[-2])):
+    points=charge_route_points(True)
+    for a,b in ((points[-1],points[-2]),):
         sign=1 if b[0]>a[0] else -1
         for d,w,extra in [(4,6,2),(14,5,1.5)]:
             center=(a[0]+sign*d,a[1],a[2])
@@ -3673,11 +3672,79 @@ def charge_pipe(hot):
             q=q.union(band.cut(cyl(ri+1,w+2,center,'x')))
     return q
 
+# BMM charge-air plate, positions 10–12. Keep the same tangent spans
+# either side of each joint so flow samples follow the assembled bore.
+def cold_sections():
+    a,b,c,d,e,f=charge_route_points(False)
+    lower=(b[0],-230,b[2])
+    upper=(e[0],57,e[2])
+    return ([a,b,lower],[lower,c,d,upper],[upper,e,f])
+
+def map_seat():
+    # Estimated outward-facing sender pad on the upper straight.
+    x,_,z=cold_sections()[1][-1]
+    return x-30,12,z
+
+@cached_shape
+def cold_section(index):
+    pts=cold_sections()[index]
+    r,ri,bend=(TM[k] for k in ('charge_duct_outer_radius','charge_duct_inner_radius','charge_bend_radius'))
+    q=service_sweep(pts,r,bend)
+    for a,b in [(pts[0],pts[1]),(pts[-1],pts[-2])]:
+        direction=(cq.Vector(*b)-cq.Vector(*a)).normalized()
+        # Turned end beads, with a raised shoulder behind each clamp.
+        for d,w,extra in [(4,6,2),(14,5,1.5)]:
+            band=cq.Solid.makeCylinder(r+extra,w,cq.Vector(*a)+direction*(d-w/2),direction)
+            q=q.union(cq.Workplane(obj=band).edges('%Circle').fillet(.7))
+    if index==1:
+        x,y,z=map_seat()
+        pad=box(14,23,41,(x+7,y,z)).edges('|X').fillet(6)
+        q=q.union(pad).cut(cyl(6,22,(x+9,y,z),'x'))
+        q=q.cut(cyl(8,3,(x+.5,y,z),'x'))
+        for dz in (-14,14):
+            q=q.cut(cyl(2,8,(x+3,y,z+dz),'x'))
+    if index==2:
+        x,y,z=pts[-1]
+        for offset in (28,36,44,52,60,68):
+            q=q.union(cyl(r+2,5,(x-offset,y,z),'x').edges('%Circle').fillet(2))
+    return q.cut(service_sweep(pts,ri,bend))
+
+@cached_shape
+def charge_clamp(upper):
+    x,y,z=cold_sections()[1][-1 if upper else 0]
+    r=TM['charge_duct_outer_radius']+2
+    ring=oil_ring(2*r+3,2*r,10,(x,y,z),'y')
+    saddle=box(17,9,6,(x,y,z+r+3.25)).edges('|X').fillet(1.5)
+    screw=cyl(2,23,(x,y,z+r+3),'x')
+    head=cq.Workplane('YZ',origin=(x-14,y,z+r+3)).polygon(6,6).extrude(4)
+    return ring.union(saddle).union(screw).union(head)
+
+@cached_shape
+def charge_sender():
+    # Combined G31/G42, recessed four-pin connector and two captive fixings.
+    x,y,z=map_seat()
+    q=box(5,21,39,(x-2.5,y,z)).edges('|X').fillet(6)
+    q=q.union(cyl(5.5,15,(x+7.5,y,z),'x').edges('>X').fillet(1))
+    q=q.union(box(15,22,21,(x-11,y,z)).edges('|X').fillet(4))
+    plug=box(12,24,17,(x-12,y+19,z)).edges('|Y').fillet(3)
+    plug=plug.cut(box(8,16,13,(x-12,y+25,z)).edges('|Y').fillet(1.5))
+    q=q.union(plug).union(box(3,7,6,(x-18,y+19,z)))
+    for dz in (-4.5,-1.5,1.5,4.5):
+        q=q.union(box(1,10,1,(x-12,y+21,z+dz)))
+    for dz in (-14,14):
+        q=q.union(cyl(3,4,(x-7,y,z+dz),'x')).union(cyl(1.9,6,(x+3,y,z+dz),'x'))
+        q=q.cut(cyl(1.5,3,(x-9,y,z+dz),'x'))
+    return q
+
 def charge_shapes():
+    x,y,z=map_seat()
     return {'intercooler_core':intercooler_core(),
             'intercooler_inlet_tank':intercooler_tank(1),
             'intercooler_outlet_tank':intercooler_tank(-1),
-            'charge_pipe_hot':charge_pipe(True),'charge_pipe_cold':charge_pipe(False)}
+            'charge_pipe_hot':hot_charge_pipe(),'charge_pipe_cold':cold_section(1),
+            'cooler_hose':cold_section(0),'flap_hose':cold_section(2),
+            'boost_sender':charge_sender(),'boost_seal':oil_ring(16,11,2,(x+1,y,z),'x'),
+            'cooler_band':charge_clamp(False),'flap_band':charge_clamp(True)}
 
 def rounded_oil_route(points,r):
     vs=[cq.Vector(*p) for p in points]
@@ -4913,6 +4980,8 @@ def build():
     colors.update(turbo_linkage='#998975',turbo_shield_upper='#bcb6a9',
                   turbo_shield_lower='#aaa593',turbo_shield_support='#858077')
     colors.update(turbo_oil_feed_line='#938875',turbo_oil_return_line='#938875',turbo_support='#747f88')
+    colors.update(cooler_hose='#26292d',flap_hose='#26292d',boost_sender='#202327',
+                  boost_seal='#87513d',cooler_band='#b7bab8',flap_band='#b7bab8')
     colors.update(intercooler_core='#99a4aa',intercooler_inlet_tank='#343b40',intercooler_outlet_tank='#343b40',charge_pipe_hot='#404448',charge_pipe_cold='#454c50')
     colors.update(intake_manifold='#9b9c98',intake_manifold_gasket='#454d54',intake_mount_bolt_0='#87929e',intake_mount_bolt_1='#87929e',intake_mount_bolt_2='#87929e',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79',egr_poppet='#c5a56e',egr_cooler='#8e9ca5',egr_coolant_feed='#526b80',egr_coolant_return='#626a75',egr_feed_pipe='#a39789',egr_return_pipe='#a39789',egr_collector_gasket='#c4b9a3',egr_cooler_inlet_gasket='#c4b9a3',egr_cooler_outlet_gasket='#c4b9a3',egr_bypass_flap='#b3a17c',egr_bypass_lever='#9c927d',egr_bypass_actuator_housing='#78858d',egr_bypass_diaphragm='#41494e',egr_bypass_actuator_rod='#b4b8bc',egr_bypass_lever_pin='#b4b8bc',egr_bypass_link='#858f96',egr_motor_housing='#677780')
     shapes['turbo_rotor']=turbo_rotor()
