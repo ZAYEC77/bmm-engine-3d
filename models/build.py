@@ -243,17 +243,17 @@ def jacket_takeoff(side):
 def pump_inlet_casting(b):
     # Estimated return passage, clear of the first bore and the idler.
     # Cast the cross drillings into the web before opening the pump eye.
-    for size,pos in [((13,110,14),(-182,-5,130)),((102,16,14),(-138,-53,130)),
-                     ((15,16,37),(-94,-53,144))]:
+    for size,pos in [((13,110,14),(-182,-5,130)),((102,16,14),(-138,-49,130)),
+                     ((15,16,37),(-94,-49,144))]:
         b=b.union(box(*size,pos).edges('|Z').fillet(3))
     for start,end in pump_return_cores():
         b=b.cut(gallery_drill(start,end,3.5))
     return b.cut(cyl(12,14,(-94,-56,162),'y'))
 
 def pump_return_cores():
-    return [((-182,55,130),(-182,-56,130)),
-            ((-184,-53,130),(-92,-53,130)),
-            ((-94,-53,128),(-94,-53,162))]
+    return [((-182,55,130),(-182,-52,130)),
+            ((-184,-49,130),(-92,-49,130)),
+            ((-94,-49,128),(-94,-49,162))]
 
 def local_water_cores(b):
     # Open pockets behind the pressed plugs and the drain. Each rises
