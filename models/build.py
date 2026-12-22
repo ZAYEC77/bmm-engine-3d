@@ -154,23 +154,58 @@ def flange_centres():
         a=math.radians(angle)
         yield FLYWHEEL_PCD/2*math.cos(a),FLYWHEEL_PCD/2*math.sin(a)
 
+# N14 bare BMM: centre lines picked by eye in the local crank frame.
+# Each path runs through cast junctions (X,Z), not a drilled passage.
+# From the manifolds, increasing X is screen LEFT.
+MANIFOLD_WEBS=(
+    ((-162,-78),(-91,-78),(-12,-78),(74,-78),(145,-78)),
+    ((-162,-11),(-91,-11),(-12,-11),(74,-11),(145,-11)),
+    ((-162,52),(-12,52),(145,52)),
+    ((145,-78),(74,-11),(-12,52),(-91,-11),(-162,52)),
+    ((145,52),(74,-11)),
+    ((-162,-78),(-91,-11)), ((-12,-78),(-12,-11)),
+    ((-162,52),(-162,-78)), ((145,52),(145,-78)),
+)
+RADIATOR_WEBS=(
+    ((-120,-78),(-68,-78),(4,-78),(46,-78),(119,-32),(166,-72)),
+    ((-120,52),(-68,-11),(4,52),(46,-11)),
+    ((-120,-78),(-68,-11),(-56,-46),(4,-78)),
+    ((-68,-11),(4,-42),(46,-11),(46,-78)),
+    ((-120,-11),(-68,-11)), ((-68,-78),(-56,-46)),
+    ((4,52),(4,-42)), ((46,-11),(119,-32)),
+    ((-120,-78),(-120,52)), ((119,-32),(155,-32),(166,-72)),
+)
+
+
+def skirt_web(side, start, end, height):
+    x,z=start
+    dx,dz=end[0]-x,end[1]-z
+    # Terminate the two diagonal legs inside the bosses, clear of the
+    # coincident end edges of the adjacent webs during the fuse.
+    inset=4 if (start,end) in (((74,-11),(-12,52)),((4,52),(46,-11))) else 0
+    bar=box(math.hypot(dx,dz)-2*inset,6,height).edges("|X").fillet(1.6)
+    return (bar.rotate((0,0,0),(0,1,0),-math.degrees(math.atan2(dz,dx)))
+            .translate((x+dx/2,side*96,z+dz/2)))
+
+
 def cast_skirt(skirt):
-    # Diagonal webs and drilled bosses from the bare-block references.
-    # Preserve the oil adapter, accessory foot and turbo bracket lands.
+    # Shallow recessed panels below the manifold-side belt. Retain at
+    # least 5 mm of the 8 mm wall, leaving the opposite oil galleries intact.
+    for outline in (
+        [(-150,-65),(-107,-65),(-107,-34),(-139,-26)],
+        [(-77,-64),(-26,-64),(-26,-26),(-77,-26)],
+        [(3,-65),(107,-65),(63,-26),(3,-26)],
+        [(90,-27),(132,-27),(132,-63)],
+        [(19,39),(72,5),(110,39)],
+    ):
+        recess=cq.Workplane('XZ',origin=(0,97,0)).polyline(outline).close().extrude(5)
+        skirt=skirt.cut(recess.edges('|Y').fillet(6).edges('<Y').fillet(2))
+    for side,paths in ((1,MANIFOLD_WEBS),(-1,RADIATOR_WEBS)):
+        for i,path in enumerate(paths):
+            for a,b in zip(path,path[1:]):
+                skirt=skirt.union(skirt_web(side,a,b,6.5 if i==0 else 5))
+    # Keep the existing blind seats, drill after joining all intersecting ribs.
     for side,stations in ((1,[-162,-91,-12,74,145]),(-1,[-120,-68,4,46])):
-        for z in (-78,-11,52):
-            lo,hi=stations[0],stations[-1]
-            rail=box(hi-lo,5,6,((hi+lo)/2,side*96,z)).edges('|X').fillet(1.8)
-            skirt=skirt.union(rail)
-        for i,(x1,x2) in enumerate(zip(stations,stations[1:])):
-            for z1,z2 in ((-78,-11),(-11,52)):
-                a,b=(z1,z2) if (i%2)==(z1==-78) else (z2,z1)
-                web=box(math.hypot(x2-x1,b-a),5,4.5).edges('|X').fillet(1.5)
-                web=web.rotate((0,0,0),(0,1,0),-math.degrees(math.atan2(b-a,x2-x1)))
-                skirt=skirt.union(web.translate(((x1+x2)/2,side*96,(a+b)/2)))
-        for x in stations[1:-1]:
-            spine=box(6,6,146,(x,side*96,-11)).edges('|Z').fillet(2)
-            skirt=skirt.union(spine)
         for i,x in enumerate(stations):
             for z in (-78,52 if i%2==0 else -11):
                 pad=cyl(9,13,(x,side*100,z),'y').edges('%Circle').fillet(.9)
@@ -179,6 +214,7 @@ def cast_skirt(skirt):
         foot=cyl(11,14,(x,-102,z),'y').edges('<Y').fillet(1.1)
         skirt=skirt.union(foot).cut(cyl(5,14,(x,-104,z),'y'))
     return skirt
+
 
 def deck_windows():
     # Blind water-side cores in the deck. Keep the bore fire lands intact.
@@ -817,7 +853,7 @@ def timing_registers(b):
 
 @cached_shape
 def block(galleries=True):
-    """Schematic casting, informed by the supplied BMP visual references."""
+    """Estimated bare BMM exterior on the existing crank and deck datums."""
     c=S['cast_block_model']
     length=c['deck_length']; width=c['deck_width']; bottom=c['barrel_bottom']
     deck=c['deck_thickness']; rail_z=c['rail_bottom']+c['rail_thickness']/2
@@ -900,6 +936,16 @@ def block(galleries=True):
             contour=[(side*y,z) for y,z in ((54,87),(86,87),(86,92),(73,95),(63,104),(58,123),(54,123))]
             gusset=cq.Workplane('YZ',origin=(x-3.5,0,0)).polyline(contour).close().extrude(7)
             b=b.union(gusset.edges('|X').fillet(1.5))
+    # Broad drafted returns under the water jacket. End each panel
+    # short of the main buttresses so the scalloped shoulders remain visible.
+    for side in (-1,1):
+        for x in XS:
+            if side<0 and x>0:
+                continue  # separate filter landing and return passage
+            contour=[(side*y,z) for y,z in ((46,85),(80,85),(80,90),
+                     (64,96),(54,108),(49,119),(46,119))]
+            panel=cq.Workplane('YZ',origin=(x-35,0,0)).polyline(contour).close().extrude(70)
+            b=b.union(panel.edges('|X').fillet(1.4).edges('|Z').fillet(1))
     # Estimated cast bosses on the timing face, backed by the first web.
     # Use the solved belt centers, including the tensioner travel correction.
     centers=TIMING_SEATS

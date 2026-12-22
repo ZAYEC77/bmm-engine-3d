@@ -36,3 +36,23 @@ All 34 block rows now have named geometry. The four spring and ball pairs and th
 * **block.024 and .025** add a stamped rotor with a separate smooth magnetic band, a stepped flywheel drum, access recesses and three clutch locating pins. Both rotor parts follow the shaft. The magnetic signal and damper dynamics remain outside this model.
 * **block.027–029 and .033** include the formed cup bases, split head sleeves and plug shoulders, tool drives and thread runouts. Threads are represented by envelopes.
 * **block.032** shows the ball off its seat above the spring, allowing the illustrative oil path to pass around it. The spring and ball remain fixed during animation.
+
+## BMM bare casting • crankcase revision
+
+Use the [local crank frame](bmm-datums.md). This pass replaces the repeated
+skirt lattice with separate paths traced qualitatively from the owner's
+bare BMM images. The manifold view reads from +X to −X. Its long diagonal
+rises from the gearbox end of the lower rail to the central upper junction.
+Shorter diagonals branch back towards the timing side. Five rounded bays
+are recessed 3 mm into the nominal 8 mm wall, retaining 5 mm at the floor.
+On the radiator face, the rib fan connects the accessory-side feet to the
+lower filter region. The −Y wall retains its full thickness around the oil
+drillings. The existing service bosses are drilled after the webs are cast.
+
+Six drafted panels rise from the skirt towards the barrels between the
+main webs. The two radiator-side bays nearest the gearbox retain the
+filter landing and oil return instead. The pan joint, deck, core plugs,
+dowel and bore coordinates are unchanged. Neither the depth of a bay nor
+the location of a blind hole can be measured from these oblique images.
+These are visual estimates, not tooling dimensions. The original BMP
+reference still informs the underlying barrel and skirt envelopes.
