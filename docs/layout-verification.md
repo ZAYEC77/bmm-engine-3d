@@ -272,4 +272,17 @@ seals at the rigid pipe. Tests check the unobstructed 38 mm bore, contact
 on both sides of the seal, interference with the clip during attempted
 withdrawal and clearance at three withdrawal positions without the clip.
 Spring deflection, release force and seal deformation are not simulated.
-The hot-side connections remain simplified.
+
+The hot hose (BMM plate position 14) keeps a 38 mm through bore. Its
+compressor cuff wraps over the existing bead. The heel starts 12 mm
+above the outlet face to leave room for the separate screw band on the
+straight land. The cooler inlet uses the same estimated socket, seal
+and wire clip as the outlet, opening towards +X. These are estimated
+interfaces. The pull tests check geometric retention without simulating
+rubber deformation.
+
+The two oil cooler seals use a local template named `cooler_seal`.
+The pressure pipe face seal uses `cooler_face_seal` in assembly
+coordinates. Sharing a key previously applied both oil seal offsets
+to the pressure pipe ring during export. The export checks verify
+the three GLB centers and both viewer mesh bounds.

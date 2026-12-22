@@ -6985,7 +6985,7 @@
       "mesh_keys": [
         "charge_pipe_hot"
       ],
-      "mapping_note": "Estimated continuous round bore, reinforced cuff with integral clamp detail and low transverse run to the intercooler.",
+      "mapping_note": "BMM position 14. Estimated reinforced hose over the compressor bead with a detachable inlet spigot at the intercooler.",
       "parent_id": "assembly.charge_air",
       "part_kind": "component",
       "applicability": {
@@ -7030,12 +7030,15 @@
       "mesh_keys": [
         "cooler_band",
         "flap_band",
-        "cooler_seal",
+        "cooler_face_seal",
         "flap_seal",
         "cooler_lock",
         "flap_lock",
         "cooler_end_seal",
-        "flap_end_seal"
+        "flap_end_seal",
+        "compressor_band",
+        "inlet_lock",
+        "inlet_end_seal"
       ],
       "parent_id": "assembly.charge_air",
       "part_kind": "component_family",
@@ -7044,7 +7047,7 @@
       },
       "quantity_basis": "unresolved",
       "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
-      "mapping_note": "Two cold-side bands and two estimated face seals at the rigid pipe joints. Estimated spring clips and radial seals at the cooler outlet and V157. Hot-side locks and total count remain unverified."
+      "mapping_note": "Two cold-side bands and two estimated face seals at the rigid pipe joints. Estimated spring clips and radial seals at the cooler outlet and V157. Estimated inlet clip, radial seal and compressor clamp. Total count remains unverified."
     },
     {
       "id": "remote.013",

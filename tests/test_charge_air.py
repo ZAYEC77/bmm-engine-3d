@@ -72,7 +72,7 @@ def test_charge_static_clearance(charge_audit_geometry):
 def test_charge_clearance_and_bom(charge_audit_geometry,deg):
     fixed,templates,shaft,parts,bb=charge_audit_geometry
     movers=moving(templates,shaft,deg)
-    assert len(fixed)+len(movers)==531
+    assert len(fixed)+len(movers)==534
     moving_bb={name:bounds(q) for name,q in movers.items()}
     for name,q in parts.items():
         for other,v in movers.items():
@@ -81,7 +81,7 @@ def test_charge_clearance_and_bom(charge_audit_geometry,deg):
 
 @pytest.mark.parametrize('name',[
     'intercooler_core','intercooler_inlet_tank','intercooler_outlet_tank',
-    'charge_pipe_hot','charge_pipe_cold','cooler_hose', 'flap_hose', 'boost_sender', 'boost_seal', 'cooler_band', 'flap_band', 'cooler_seal', 'flap_seal', 'cooler_lock', 'flap_lock', 'cooler_end_seal', 'flap_end_seal'])
+    'charge_pipe_hot','charge_pipe_cold','cooler_hose', 'flap_hose', 'boost_sender', 'boost_seal', 'cooler_band', 'flap_band', 'cooler_face_seal', 'flap_seal', 'cooler_lock', 'flap_lock', 'cooler_end_seal', 'flap_end_seal', 'compressor_band', 'inlet_lock', 'inlet_end_seal'])
 def test_charge_step_roundtrip(tmp_path,name):
     q=charge_shapes()[name]
     path=tmp_path/(name+'.step')
@@ -133,7 +133,7 @@ def test_v157_seated_on_throttle():
 def test_pressure_pipe_seal_seats_on_both_faces(end):
     from models.build import cold_sections
     parts = charge_shapes()
-    seal = parts[end + '_seal']
+    seal = parts['cooler_face_seal' if end == 'cooler' else 'flap_seal']
     center = cold_sections()[1][0 if end == 'cooler' else -1]
     assert overlap(seal, cyl(TM['charge_duct_inner_radius'], 4, center, 'y')) <= .001
     for name in ('charge_pipe_cold', end + '_hose'):
@@ -145,24 +145,44 @@ def test_pressure_pipe_seal_seats_on_both_faces(end):
             center[0] + 20.5, center[1], center[2])) > .9
 
 
-@pytest.mark.parametrize('end', ['cooler', 'flap'])
-def test_cold_hose_quick_connect(end):
+@pytest.mark.parametrize('end', ['cooler', 'flap', 'inlet'])
+def test_hose_quick_connect(end):
     from models.build import charge_end
     parts = charge_shapes()
-    upper = end == 'flap'
-    socket = intake_flap_housing() if upper else parts['intercooler_outlet_tank']
-    hose, lock, seal = (parts[end + suffix] for suffix in ('_hose', '_lock', '_end_seal'))
+    sign = 1 if end == 'inlet' else -1
+    if end == 'flap':
+        socket = intake_flap_housing()
+    else:
+        socket = parts['intercooler_inlet_tank' if end == 'inlet' else 'intercooler_outlet_tank']
+    hose = parts['charge_pipe_hot' if end == 'inlet' else end + '_hose']
+    lock, seal = parts[end + '_lock'], parts[end + '_end_seal']
     for a, b in combinations((socket, hose, lock, seal), 2):
         assert overlap(a, b) <= .001
     for mate in (socket, hose):
         assert seal.val().distance(mate.val()) < 1e-6
-    x, y, z = charge_end(upper)
-    bore = cyl(TM['charge_duct_inner_radius'], 18, (x-8, y, z), 'x')
+    x, y, z = charge_end(end)
+    bore = cyl(TM['charge_duct_inner_radius'], 18, (x+sign*8, y, z), 'x')
     for part in (socket, hose, lock, seal):
         assert overlap(part, bore) <= .001
     # The clip catches the shoulder when pulled. With it removed, sample
     # withdrawal of the hose and its captive seal through the receiver.
-    assert overlap(hose.translate((-2, 0, 0)), lock) > 1
+    assert overlap(hose.translate((sign*2, 0, 0)), lock) > 1
     for travel in (2, 9, 18):
         for part in (hose, seal):
-            assert overlap(part.translate((-travel, 0, 0)), socket) <= .001
+            assert overlap(part.translate((sign*travel, 0, 0)), socket) <= .001
+
+
+def test_compressor_cuff_captures_bead():
+    from models.build import compressor_band, hot_charge_pipe
+    housing, hose, band = turbo_compressor_housing(), hot_charge_pipe(), compressor_band()
+    for a, b in combinations((housing, hose, band), 2):
+        assert overlap(a, b) <= .001
+    assert band.val().distance(hose.val()) < 1e-6
+    assert band.val().distance(housing.val()) > 1
+    # A rigid pull must hit the bead until the rubber stretches.
+    assert overlap(hose.translate((0, 0, -2)), housing) > 1
+
+
+def test_oil_and_charge_mesh_keys_are_disjoint():
+    from models.build import oil_hardware_poses
+    assert not set(charge_shapes()).intersection(k for k, _, _ in oil_hardware_poses())

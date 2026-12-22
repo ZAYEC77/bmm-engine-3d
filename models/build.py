@@ -2801,6 +2801,9 @@ def turbo_center_housing():
     q=q.cut(cyl(2.5,31,(x,0,15.5))).cut(cyl(4,33,(x,0,-16.5)))
     return turbo_world(q)
 
+def discharge_bead(x,y,z):
+    return cyl(TM['turbo_discharge_spigot_radius']+1.4,3.5,(x,y,z+3)).edges('%Circle').fillet(1)
+
 def compressor_discharge():
     """Estimated cast heel merging into a round, beaded hose spigot."""
     x=TM['turbo_compressor_x']
@@ -2809,10 +2812,10 @@ def compressor_discharge():
     # Bias the shoulder towards the outer wall of the scroll. Retain a
     # concentric sleeve through it for a continuous minimum wall.
     sections=[cq.Workplane('XY',origin=(x,y,z)).circle(radius).val()
-              for y,z,radius in ((0,foot+7,r-.5),(-6,-43,r),(-20,-24,18))]
+              for y,z,radius in ((0,foot+12,r-.5),(-6,-43,r),(-20,-24,18))]
     heel=cq.Workplane(obj=cq.Solid.makeLoft(sections))
     tube=cyl(r,36,(x,0,foot+18))
-    bead=cyl(r+1.4,3.5,(x,0,foot+3)).edges('%Circle').fillet(1)
+    bead=discharge_bead(x,0,foot)
     return tube.union(bead).union(heel)
 
 def compressor_voids():
@@ -3599,10 +3602,10 @@ def intercooler_tank(sign):
         for dz in range(-125,126,25):
             q=q.union(box(32,4,3,(sign*278,-300+side*24,80+dz)))
     q=q.union(cyl(TM['charge_duct_outer_radius'],15,(sign*307.5,-300,80),'x'))
-    if sign<0:
-        x,y,z=charge_end(False)
-        q=q.union(cyl(26,4,(x+2,y,z),'x').edges('>X').fillet(1))
-        q=q.union(charge_socket(False))
+    end='inlet' if sign>0 else 'cooler'
+    x,y,z=charge_end(end)
+    q=q.union(cyl(26,4,(x-sign*2,y,z),'x').edges('<X' if sign>0 else '>X').fillet(1))
+    q=q.union(charge_socket(end))
     for v in charge_tank_voids(sign): q=q.cut(v)
     return q
 
@@ -3651,29 +3654,31 @@ def charge_sweep(hot,radius):
     return cq.Workplane(cq.Plane(origin=path.startPoint(),normal=path.tangentAt(0))).circle(radius).sweep(path,isFrenet=False)
 
 @cached_shape
+def compressor_band():
+    x,y,z=charge_route(True).startPoint().toTuple()
+    seat=z+7.75
+    band=oil_ring(53,50,5.5,(x,y,seat)).edges('%Circle').fillet(.35)
+    saddle=box(16,6,6,(x,y+28,seat)).edges('|X').fillet(2)
+    screw=cyl(1.9,21,(x,y+28,seat),'x')
+    head=cq.Workplane('YZ',origin=(x+10,y+28,seat)).polygon(6,6).extrude(4)
+    slot=box(2,7,1,(x+14,y+28,seat))
+    return band.union(saddle).union(screw).union(head.cut(slot))
+
+@cached_shape
 def hot_charge_pipe():
     r=TM['charge_duct_outer_radius'];ri=TM['charge_duct_inner_radius']
-    q=charge_sweep(True,r).cut(charge_sweep(True,ri))
+    q=charge_spigot(charge_sweep(True,r),'inlet').cut(charge_sweep(True,ri))
     x,y,z=charge_route_points(True)[0]
     top=z+TM['charge_hot_transition_length']
-    cuff=cyl(r+2,14,(x,y,top-7)).edges('%Circle').fillet(1.4)
-    clamp=cyl(r+3,7,(x,y,top-6)).edges('%Circle').fillet(.5)
-    lug=box(12,7,5.5,(x,y+r+4,top-6)).edges('|X').fillet(1.8)
-    screw=cyl(1.9,16,(x,y+r+5,top-6),'x')
-    fitting=cuff.union(clamp).union(lug).union(screw)
-    q=q.union(fitting.cut(cyl(ri+1,18,(x,y,top-7))))
+    # Rubber cuff seated over the cast bead, with a straight clamp land.
+    cuff=cyl(25,25,(x,y,top-1)).edges('%Circle').fillet(.8)
+    cuff=cuff.cut(cyl(ri+1,28,(x,y,top-1)))
+    cuff=cuff.cut(cyl(TM['turbo_discharge_spigot_radius'],13,(x,y,top+6.5)))
+    q=q.union(cuff.cut(discharge_bead(x,y,top)))
     # Reinforced hose cuffs behind the compressor and on the lower run.
     q=q.union(oil_ring(2*r+5,2*ri+1,4,(x,y,z-2)))
     for station in (208,223,238,253):
         q=q.union(oil_ring(2*r+4,2*ri+1,6,(station,y,53),'x').edges('%Circle').fillet(1.2))
-    # Integral coupling bands just behind the mating faces.
-    points=charge_route_points(True)
-    for a,b in ((points[-1],points[-2]),):
-        sign=1 if b[0]>a[0] else -1
-        for d,w,extra in [(4,6,2),(14,5,1.5)]:
-            center=(a[0]+sign*d,a[1],a[2])
-            band=cyl(r+extra,w,center,'x').edges('%Circle').fillet(.7)
-            q=q.union(band.cut(cyl(ri+1,w+2,center,'x')))
     return q
 
 # BMM charge-air plate, positions 10–12. Keep the same tangent spans
@@ -3689,37 +3694,42 @@ def map_seat():
     x,_,z=cold_sections()[1][-1]
     return x-30,12,z
 
-def charge_end(upper):
-    # Both cold-side receivers open towards -X.
-    return charge_route_points(False)[-1 if upper else 0]
+def charge_end(end):
+    if end=='inlet':
+        return charge_route_points(True)[-1]
+    return charge_route_points(False)[{'cooler':0,'flap':-1}[end]]
 
 @cached_shape
-def charge_socket(upper):
-    x,y,z=charge_end(upper)
-    q=oil_ring(53,47,17,(x-8.5,y,z),'x').edges('<X').fillet(.6)
+def charge_socket(end):
+    x,y,z=charge_end(end)
+    sign=1 if end=='inlet' else -1
+    q=oil_ring(53,47,17,(x+sign*8.5,y,z),'x').edges('>X' if sign>0 else '<X').fillet(.6)
     for side in (-1,1):
-        window=box(2.5,8,32,(x-11,y+side*25,z)).edges('|Y').fillet(.6)
+        window=box(2.5,8,32,(x+sign*11,y+side*25,z)).edges('|Y').fillet(.6)
         q=q.cut(window)
     return q
 
 @cached_shape
-def charge_lock(upper):
-    x,y,z=charge_end(upper)
+def charge_lock(end):
+    x,y,z=charge_end(end)
+    sign=1 if end=='inlet' else -1
     # Spring legs pass through the windows and behind the spigot shoulder.
     path=[(-27,-22),(-23,-17),(-23,19),(-12,29),(12,29),(23,19),(23,-17),(27,-22)]
-    return service_sweep([(x-11,y+a,z+b) for a,b in path],1,3)
+    return service_sweep([(x+sign*11,y+a,z+b) for a,b in path],1,3)
 
 @cached_shape
-def charge_end_seal(upper):
-    x,y,z=charge_end(upper)
-    return oil_ring(47,43,2.4,(x-4,y,z),'x').edges('%Circle').fillet(.85)
+def charge_end_seal(end):
+    x,y,z=charge_end(end)
+    sign=1 if end=='inlet' else -1
+    return oil_ring(47,43,2.4,(x+sign*4,y,z),'x').edges('%Circle').fillet(.85)
 
-def charge_spigot(q,upper):
-    x,y,z=charge_end(upper)
-    q=q.union(cyl(23.3,17,(x-8.5,y,z),'x').edges('>X').fillet(.7))
-    q=q.union(cyl(25,4,(x-19.5,y,z),'x').edges('%Circle').fillet(.8))
+def charge_spigot(q,end):
+    x,y,z=charge_end(end)
+    sign=1 if end=='inlet' else -1
+    q=q.union(cyl(23.3,17,(x+sign*8.5,y,z),'x').edges('<X' if sign>0 else '>X').fillet(.7))
+    q=q.union(cyl(25,4,(x+sign*19.5,y,z),'x').edges('%Circle').fillet(.8))
     for d,w in [(4,2.4),(11,2.6)]:
-        q=q.cut(oil_ring(50,43,w,(x-d,y,z),'x'))
+        q=q.cut(oil_ring(50,43,w,(x+sign*d,y,z),'x'))
     return q
 
 def charge_gland(upper):
@@ -3738,8 +3748,9 @@ def cold_section(index):
     r,ri,bend=(TM[k] for k in ('charge_duct_outer_radius','charge_duct_inner_radius','charge_bend_radius'))
     q=service_sweep(pts,r,bend)
     for a,b in [(pts[0],pts[1]),(pts[-1],pts[-2])]:
-        if index!=1 and a==charge_end(index==2):
-            q=charge_spigot(q,index==2)
+        end='flap' if index==2 else 'cooler'
+        if index!=1 and a==charge_end(end):
+            q=charge_spigot(q,end)
             continue
         direction=(cq.Vector(*b)-cq.Vector(*a)).normalized()
         # Turned end beads, with a raised shoulder behind each clamp.
@@ -3798,9 +3809,11 @@ def charge_shapes():
             'charge_pipe_hot':hot_charge_pipe(),'charge_pipe_cold':cold_section(1),
             'cooler_hose':cold_section(0),'flap_hose':cold_section(2),
             'boost_sender':charge_sender(),'boost_seal':oil_ring(16,11,2,(x+1,y,z),'x'),
-            'cooler_lock':charge_lock(False),'flap_lock':charge_lock(True),
-            'cooler_end_seal':charge_end_seal(False),'flap_end_seal':charge_end_seal(True),
-            'cooler_seal':charge_seal(False),'flap_seal':charge_seal(True),
+            'compressor_band':compressor_band(),'inlet_lock':charge_lock('inlet'),
+            'inlet_end_seal':charge_end_seal('inlet'),
+            'cooler_lock':charge_lock('cooler'),'flap_lock':charge_lock('flap'),
+            'cooler_end_seal':charge_end_seal('cooler'),'flap_end_seal':charge_end_seal('flap'),
+            'cooler_face_seal':charge_seal(False),'flap_seal':charge_seal(True),
             'cooler_band':charge_clamp(False),'flap_band':charge_clamp(True)}
 
 def rounded_oil_route(points,r):
@@ -4876,7 +4889,7 @@ def intake_manifold_gasket():
     return _rear_side(_legacy_intake_manifold_gasket())
 
 def intake_flap_housing():
-    return _rear_side(_legacy_intake_flap_housing()).union(charge_socket(True))
+    return _rear_side(_legacy_intake_flap_housing()).union(charge_socket('flap'))
 
 def intake_flap_disc():
     return _rear_side(_legacy_intake_flap_disc())
@@ -5006,7 +5019,11 @@ def build():
     shapes.update(exhaust_shapes())
     shapes.update(turbo_fixed_shapes())
     shapes.update(intake_shapes())
-    shapes.update(charge_shapes())
+    charge=charge_shapes()
+    duplicate=shapes.keys() & charge.keys()
+    if duplicate:
+        raise ValueError(f'Duplicate charge-air mesh keys: {sorted(duplicate)}')
+    shapes.update(charge)
     shapes.update(turbo_service_shapes())
     aux=auxiliary_shapes()
     shapes.update(aux)
@@ -5038,7 +5055,8 @@ def build():
                   turbo_shield_lower='#aaa593',turbo_shield_support='#858077')
     colors.update(turbo_oil_feed_line='#938875',turbo_oil_return_line='#938875',turbo_support='#747f88')
     colors.update(cooler_hose='#26292d',flap_hose='#26292d',boost_sender='#202327',
-                  boost_seal='#87513d',cooler_seal='#87513d',flap_seal='#87513d',
+                  boost_seal='#87513d',cooler_face_seal='#87513d',flap_seal='#87513d',
+                  compressor_band='#b7bab8',inlet_lock='#c2c7cb',inlet_end_seal='#87513d',
                   cooler_lock='#c2c7cb',flap_lock='#c2c7cb',
                   cooler_end_seal='#87513d',flap_end_seal='#87513d',
                   cooler_band='#b7bab8',flap_band='#b7bab8')
@@ -5111,7 +5129,7 @@ def build():
     for k in exhaust_shapes(): add(k,k)
     for k in turbo_fixed_shapes(): add(k,k)
     for k in intake_shapes(): add(k,k)
-    for k in charge_shapes(): add(k,k)
+    for k in charge: add(k,k)
     for k in turbo_service_shapes(): add(k,k)
     for k in aux: add(k,k)
     for k in cooling: add(k,k)
