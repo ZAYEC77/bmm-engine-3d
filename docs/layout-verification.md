@@ -260,5 +260,16 @@ hose-to-pipe joint has a band and a separate rounded face seal. The
 estimated 2 × 2 mm groove spans both ends equally, leaving 0.5 mm of
 wall on each side and the full 38 mm bore open. This illustrates the
 assembled seal without simulating compression. The groove design and
-seal count are unverified. Vehicle-specific end locks and seals at the
-intercooler and V157 remain incomplete.
+seal count are unverified. The [cooler removal procedure](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/exhaust_turbocharger_g-charger/charge-air_system_with_exhaust_gas_turbocharger_part_2/removing_and_installing_charge_air_cooler/sticky-snack.php)
+references push-fit connections. The cold outlet and V157 inlet use the
+same estimated coupling profile here. The service plate identifies the
+hoses but does not establish identical hardware at both ends.
+
+Each receiver extends 17 mm towards −X. Its two side windows admit the
+legs of a removable 2 mm wire clip into the hose spigot groove. A radial
+seal sits between the clip and the stop face, separate from the face
+seals at the rigid pipe. Tests check the unobstructed 38 mm bore, contact
+on both sides of the seal, interference with the clip during attempted
+withdrawal and clearance at three withdrawal positions without the clip.
+Spring deflection, release force and seal deformation are not simulated.
+The hot-side connections remain simplified.

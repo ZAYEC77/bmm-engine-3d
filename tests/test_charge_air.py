@@ -72,7 +72,7 @@ def test_charge_static_clearance(charge_audit_geometry):
 def test_charge_clearance_and_bom(charge_audit_geometry,deg):
     fixed,templates,shaft,parts,bb=charge_audit_geometry
     movers=moving(templates,shaft,deg)
-    assert len(fixed)+len(movers)==527
+    assert len(fixed)+len(movers)==531
     moving_bb={name:bounds(q) for name,q in movers.items()}
     for name,q in parts.items():
         for other,v in movers.items():
@@ -81,7 +81,7 @@ def test_charge_clearance_and_bom(charge_audit_geometry,deg):
 
 @pytest.mark.parametrize('name',[
     'intercooler_core','intercooler_inlet_tank','intercooler_outlet_tank',
-    'charge_pipe_hot','charge_pipe_cold','cooler_hose', 'flap_hose', 'boost_sender', 'boost_seal', 'cooler_band', 'flap_band', 'cooler_seal', 'flap_seal'])
+    'charge_pipe_hot','charge_pipe_cold','cooler_hose', 'flap_hose', 'boost_sender', 'boost_seal', 'cooler_band', 'flap_band', 'cooler_seal', 'flap_seal', 'cooler_lock', 'flap_lock', 'cooler_end_seal', 'flap_end_seal'])
 def test_charge_step_roundtrip(tmp_path,name):
     q=charge_shapes()[name]
     path=tmp_path/(name+'.step')
@@ -143,3 +143,26 @@ def test_pressure_pipe_seal_seats_on_both_faces(end):
         # Both parts must have a recess, even with the seal removed.
         assert mate.val().distance(cq.Vertex.makeVertex(
             center[0] + 20.5, center[1], center[2])) > .9
+
+
+@pytest.mark.parametrize('end', ['cooler', 'flap'])
+def test_cold_hose_quick_connect(end):
+    from models.build import charge_end
+    parts = charge_shapes()
+    upper = end == 'flap'
+    socket = intake_flap_housing() if upper else parts['intercooler_outlet_tank']
+    hose, lock, seal = (parts[end + suffix] for suffix in ('_hose', '_lock', '_end_seal'))
+    for a, b in combinations((socket, hose, lock, seal), 2):
+        assert overlap(a, b) <= .001
+    for mate in (socket, hose):
+        assert seal.val().distance(mate.val()) < 1e-6
+    x, y, z = charge_end(upper)
+    bore = cyl(TM['charge_duct_inner_radius'], 18, (x-8, y, z), 'x')
+    for part in (socket, hose, lock, seal):
+        assert overlap(part, bore) <= .001
+    # The clip catches the shoulder when pulled. With it removed, sample
+    # withdrawal of the hose and its captive seal through the receiver.
+    assert overlap(hose.translate((-2, 0, 0)), lock) > 1
+    for travel in (2, 9, 18):
+        for part in (hose, seal):
+            assert overlap(part.translate((-travel, 0, 0)), socket) <= .001

@@ -7031,7 +7031,11 @@
         "cooler_band",
         "flap_band",
         "cooler_seal",
-        "flap_seal"
+        "flap_seal",
+        "cooler_lock",
+        "flap_lock",
+        "cooler_end_seal",
+        "flap_end_seal"
       ],
       "parent_id": "assembly.charge_air",
       "part_kind": "component_family",
@@ -7040,7 +7044,7 @@
       },
       "quantity_basis": "unresolved",
       "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
-      "mapping_note": "Two cold-side bands and two estimated face seals at the rigid pipe joints. Vehicle-specific end clips and seal count unresolved."
+      "mapping_note": "Two cold-side bands and two estimated face seals at the rigid pipe joints. Estimated spring clips and radial seals at the cooler outlet and V157. Hot-side locks and total count remain unverified."
     },
     {
       "id": "remote.013",

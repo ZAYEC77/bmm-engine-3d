@@ -3599,6 +3599,10 @@ def intercooler_tank(sign):
         for dz in range(-125,126,25):
             q=q.union(box(32,4,3,(sign*278,-300+side*24,80+dz)))
     q=q.union(cyl(TM['charge_duct_outer_radius'],15,(sign*307.5,-300,80),'x'))
+    if sign<0:
+        x,y,z=charge_end(False)
+        q=q.union(cyl(26,4,(x+2,y,z),'x').edges('>X').fillet(1))
+        q=q.union(charge_socket(False))
     for v in charge_tank_voids(sign): q=q.cut(v)
     return q
 
@@ -3685,6 +3689,39 @@ def map_seat():
     x,_,z=cold_sections()[1][-1]
     return x-30,12,z
 
+def charge_end(upper):
+    # Both cold-side receivers open towards -X.
+    return charge_route_points(False)[-1 if upper else 0]
+
+@cached_shape
+def charge_socket(upper):
+    x,y,z=charge_end(upper)
+    q=oil_ring(53,47,17,(x-8.5,y,z),'x').edges('<X').fillet(.6)
+    for side in (-1,1):
+        window=box(2.5,8,32,(x-11,y+side*25,z)).edges('|Y').fillet(.6)
+        q=q.cut(window)
+    return q
+
+@cached_shape
+def charge_lock(upper):
+    x,y,z=charge_end(upper)
+    # Spring legs pass through the windows and behind the spigot shoulder.
+    path=[(-27,-22),(-23,-17),(-23,19),(-12,29),(12,29),(23,19),(23,-17),(27,-22)]
+    return service_sweep([(x-11,y+a,z+b) for a,b in path],1,3)
+
+@cached_shape
+def charge_end_seal(upper):
+    x,y,z=charge_end(upper)
+    return oil_ring(47,43,2.4,(x-4,y,z),'x').edges('%Circle').fillet(.85)
+
+def charge_spigot(q,upper):
+    x,y,z=charge_end(upper)
+    q=q.union(cyl(23.3,17,(x-8.5,y,z),'x').edges('>X').fillet(.7))
+    q=q.union(cyl(25,4,(x-19.5,y,z),'x').edges('%Circle').fillet(.8))
+    for d,w in [(4,2.4),(11,2.6)]:
+        q=q.cut(oil_ring(50,43,w,(x-d,y,z),'x'))
+    return q
+
 def charge_gland(upper):
     # Estimated split face groove in the 3 mm wall of both mating ends.
     center=cold_sections()[1][-1 if upper else 0]
@@ -3701,6 +3738,9 @@ def cold_section(index):
     r,ri,bend=(TM[k] for k in ('charge_duct_outer_radius','charge_duct_inner_radius','charge_bend_radius'))
     q=service_sweep(pts,r,bend)
     for a,b in [(pts[0],pts[1]),(pts[-1],pts[-2])]:
+        if index!=1 and a==charge_end(index==2):
+            q=charge_spigot(q,index==2)
+            continue
         direction=(cq.Vector(*b)-cq.Vector(*a)).normalized()
         # Turned end beads, with a raised shoulder behind each clamp.
         for d,w,extra in [(4,6,2),(14,5,1.5)]:
@@ -3758,6 +3798,8 @@ def charge_shapes():
             'charge_pipe_hot':hot_charge_pipe(),'charge_pipe_cold':cold_section(1),
             'cooler_hose':cold_section(0),'flap_hose':cold_section(2),
             'boost_sender':charge_sender(),'boost_seal':oil_ring(16,11,2,(x+1,y,z),'x'),
+            'cooler_lock':charge_lock(False),'flap_lock':charge_lock(True),
+            'cooler_end_seal':charge_end_seal(False),'flap_end_seal':charge_end_seal(True),
             'cooler_seal':charge_seal(False),'flap_seal':charge_seal(True),
             'cooler_band':charge_clamp(False),'flap_band':charge_clamp(True)}
 
@@ -4834,7 +4876,7 @@ def intake_manifold_gasket():
     return _rear_side(_legacy_intake_manifold_gasket())
 
 def intake_flap_housing():
-    return _rear_side(_legacy_intake_flap_housing())
+    return _rear_side(_legacy_intake_flap_housing()).union(charge_socket(True))
 
 def intake_flap_disc():
     return _rear_side(_legacy_intake_flap_disc())
@@ -4997,6 +5039,8 @@ def build():
     colors.update(turbo_oil_feed_line='#938875',turbo_oil_return_line='#938875',turbo_support='#747f88')
     colors.update(cooler_hose='#26292d',flap_hose='#26292d',boost_sender='#202327',
                   boost_seal='#87513d',cooler_seal='#87513d',flap_seal='#87513d',
+                  cooler_lock='#c2c7cb',flap_lock='#c2c7cb',
+                  cooler_end_seal='#87513d',flap_end_seal='#87513d',
                   cooler_band='#b7bab8',flap_band='#b7bab8')
     colors.update(intercooler_core='#99a4aa',intercooler_inlet_tank='#343b40',intercooler_outlet_tank='#343b40',charge_pipe_hot='#404448',charge_pipe_cold='#454c50')
     colors.update(intake_manifold='#9b9c98',intake_manifold_gasket='#454d54',intake_mount_bolt_0='#87929e',intake_mount_bolt_1='#87929e',intake_mount_bolt_2='#87929e',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79',egr_poppet='#c5a56e',egr_cooler='#8e9ca5',egr_coolant_feed='#526b80',egr_coolant_return='#626a75',egr_feed_pipe='#a39789',egr_return_pipe='#a39789',egr_collector_gasket='#c4b9a3',egr_cooler_inlet_gasket='#c4b9a3',egr_cooler_outlet_gasket='#c4b9a3',egr_bypass_flap='#b3a17c',egr_bypass_lever='#9c927d',egr_bypass_actuator_housing='#78858d',egr_bypass_diaphragm='#41494e',egr_bypass_actuator_rod='#b4b8bc',egr_bypass_lever_pin='#b4b8bc',egr_bypass_link='#858f96',egr_motor_housing='#677780')
