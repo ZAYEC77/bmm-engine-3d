@@ -225,3 +225,28 @@ See the [BMM vacuum diagram](https://workshop-manuals.com/skoda/octavia-mk2/driv
   heater, thermostat, pump and radiator routing is not reproduced.
   The pipe ends, inferred flow direction and carrier are unsuitable as
   service or fabrication references.
+
+### BMM photo check — charge return and coolant package
+
+In the owner's rear views (+Y), the black timing cover is to the right
+(−X). The open charge inlet sits at that end of the intake casting. The
+large corrugated duct at the gearbox end serves the compressor inlet.
+The vehicle-side charge hose is missing in the loose-engine photographs.
+Its path around the timing cover and the placement of the heat exchangers
+are estimates. The cooler outlet, open flap, EGR mixing point and successive
+runner mouths now follow increasing X. V157 has a separate visible motor
+and connector. The EGR return crosses to the relocated mixing point.
+The graph shows connectivity, with schematic bends and valve gating.
+It does not predict flow rates.
+
+Coolant layout follows the BMM head flange, sender and thermostat service
+references in the parts catalogue. All dimensions, gallery paths, brackets
+and hose bends are estimated. A drilled connection below the tandem pump
+joins the head flange. The lower radiator hose and bypass meet the open
+thermostat at the cast neck. Local drillings continue to the existing
+belt-driven water pump. The coolant radiator has its own headers and tubes,
+separate from the charge cooler. The expansion tank vents from the header
+and returns to the lower hose. The EGR cooler retains its two jacket links.
+This is a partial geometric circuit. It omits complete internal water
+jackets, heater and oil-cooler plumbing, thermostat motion and hydraulic
+or thermal simulation.

@@ -63,7 +63,7 @@ def test_charge_static_clearance(charge_audit_geometry):
 def test_charge_clearance_and_bom(charge_audit_geometry,deg):
     fixed,templates,shaft,parts,bb=charge_audit_geometry
     movers=moving(templates,shaft,deg)
-    assert len(fixed)+len(movers)==502
+    assert len(fixed)+len(movers)==519
     moving_bb={name:bounds(q) for name,q in movers.items()}
     for name,q in parts.items():
         for other,v in movers.items():
@@ -90,7 +90,7 @@ def test_charge_step_roundtrip(tmp_path,name):
     assert b==pytest.approx(a,rel=1e-6),name
 
 
-def test_separate_crossflow_and_lower_return():
+def test_separate_crossflow_and_timing_side_return():
     from models.build import intercooler_core, box
     core = intercooler_core()
     x, y, z = TM['charge_core_center']
@@ -101,4 +101,20 @@ def test_separate_crossflow_and_lower_return():
     points = charge_route_points(False)
     assert points[0] == (-315, -300, 80)
     assert max(p[2] for p in points) == points[-1][2]
-    assert points[2][2] + TM['charge_duct_outer_radius'] < z - TM['charge_core_size'][2] / 2
+    assert points[-1][0] == TM['intake_flap_x']-TM['intake_flap_length']/2
+    assert max(p[0] for p in points) == -200
+    assert min(p[2] for p in points) >= z
+    from models.build import gas_flow_graph
+    g=gas_flow_graph()
+    assert g['nodes']['flap']==list(points[-1])
+    stations=['flap','plenum']+[f'runner_mouth_{i}' for i in range(4)]
+    for a,b in zip(stations,stations[1:]):
+        assert g['nodes'][a][0] < g['nodes'][b][0]
+        assert any(e['source']==a and e['target']==b for e in g['edges'])
+
+
+def test_v157_seated_on_throttle():
+    from models.build import v157_motor, intake_flap_housing
+    motor, housing = v157_motor(), intake_flap_housing()
+    assert motor.val().distance(housing.val()) < 1e-6
+    assert overlap(motor, housing) <= .001

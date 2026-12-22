@@ -240,6 +240,21 @@ def jacket_takeoff(side):
     # Estimated service connection to the existing vertical deck drilling.
     return (CORE_SEATS[0 if side<0 else 1][0]+18,67,190)
 
+def pump_inlet_casting(b):
+    # Estimated return passage, clear of the first bore and the idler.
+    # Cast the cross drillings into the web before opening the pump eye.
+    for size,pos in [((13,110,14),(-182,-5,130)),((102,16,14),(-138,-53,130)),
+                     ((15,16,37),(-94,-53,144))]:
+        b=b.union(box(*size,pos).edges('|Z').fillet(3))
+    for start,end in pump_return_cores():
+        b=b.cut(gallery_drill(start,end,3.5))
+    return b.cut(cyl(12,14,(-94,-56,162),'y'))
+
+def pump_return_cores():
+    return [((-182,55,130),(-182,-56,130)),
+            ((-184,-53,130),(-92,-53,130)),
+            ((-94,-53,128),(-94,-53,162))]
+
 def local_water_cores(b):
     # Open pockets behind the pressed plugs and the drain. Each rises
     # to an actual slot in the top face. Maintain a dry cylinder wall.
@@ -272,7 +287,7 @@ def jacket_detail(b):
         b=b.union(cyl(9,21,(x,side*56,z),'y').edges('%Circle').fillet(1))
         b=b.cut(cyl(4.2,15,(x,side*60,z),'y'))
     b=b.cut(cq.Compound.makeCompound([tool.val() for tool in deck_windows()]))
-    return local_water_cores(filter_ports(b))
+    return pump_inlet_casting(local_water_cores(filter_ports(b)))
 
 
 def service_registers(b,galleries):
@@ -1241,6 +1256,10 @@ def cylinder_head(galleries=True,exhaust=True,intake=True):
     if intake:
         for void in intake_head_ports(): q=q.cut(void)
         for x in intake_mount_xs(): q=q.cut(intake_mount_hole(x))
+    # Water outlet beneath the tandem pump. Connect the existing
+    # gasket aperture to the flange without entering the cam space.
+    q=q.cut(cyl(5,12,(176,-32,HEAD_Z+5)))
+    q=q.cut(cyl(5,17,(183,-32,HEAD_Z+9),'x'))
     return q
 
 VM=S['valvetrain_model']
@@ -2999,7 +3018,7 @@ def intake_flap_axis():
 
 def intake_flap_port():
     y,z=intake_flap_axis()
-    return cyl(TM['intake_flap_bore'],8,(153,y,z),'x')
+    return cyl(TM['intake_flap_bore'],8,(-153,y,z),'x')
 
 def _legacy_egr_collector_takeoff():
     # End-wall bore meets the rectangular collector cavity. No external
@@ -3051,7 +3070,7 @@ def intake_cast_shell():
     seat=cyl(17,8,(TM['egr_x'],TM['egr_route_y'],z-height/2+4))
     q=q.union(seat)
     # Round mouth at the shutoff valve. The port is drilled after union.
-    return q.union(cyl(27,7,(length/2-3.5,y,z),'x').edges('<X').fillet(2))
+    return q.union(cyl(27,7,(-length/2+3.5,y,z),'x').edges('>X').fillet(2))
 
 @cached_shape
 def _legacy_intake_manifold():
@@ -3089,17 +3108,29 @@ def _legacy_intake_flap_housing():
             q=q.cut(cyl(2.6,8,(face,y+dy,z+dz),'x'))
     q=q.union(box(24,22,22,(x,y,z+34)).edges('|Z').fillet(4))
     q=q.union(box(27,25,4,(x,y,z+44)).edges('|Z').fillet(5))
-    # Gear cover, molded connector socket and paired fixing ears.
-    cap=box(32,37,10,(x,y-5,z+48)).edges('|Z').fillet(7)
-    q=q.union(cap).union(cyl(12,4,(x,y-7,z+54)).edges('>Z').fillet(1))
-    plug=box(17,15,10,(x,y-29,z+48)).edges('|Y').fillet(2)
-    q=q.union(plug.cut(box(13,12,6,(x,y-32,z+48))))
-    for dx in (-12,12):
-        q=q.union(cyl(3.5,3,(x+dx,y+8,z+54)))
-        q=q.cut(cyl(1.6,4,(x+dx,y+8,z+55)))
     q=q.cut(cyl(TM['intake_flap_bore'],h+2,(x,y,z),'x'))
     q=q.cut(cyl(TM['intake_flap_shaft_radius']+.2,61,(x,y,z)))
     return q
+
+@cached_shape
+def v157_motor():
+    x=TM['intake_flap_x']
+    y,z=intake_flap_axis()
+    q=box(32,37,9,(x,y-5,z+50.5)).edges('|Z').fillet(7)
+    q=q.union(cyl(12,4,(x,y-7,z+56)).edges('>Z').fillet(1))
+    # Side gear case, raised rim, fasteners and open electrical socket.
+    for w,d,h,dy in [(30,13,56,33.5),(32,2,58,39),(29,3,55,41)]:
+        q=q.union(box(w,d,h,(x,y-dy,z+17)).edges('|Y').chamfer(7))
+    q=q.union(box(23,10,9,(x,y-24,z+50.5)).edges('|Z').fillet(2))
+    for dx in (-10,10):
+        for dz in (-2,36):
+            q=q.union(cyl(2.7,3,(x+dx,y-43,z+dz),'y'))
+            q=q.cut(cyl(1.2,2,(x+dx,y-44,z+dz),'y'))
+    plug=box(17,16,10,(x,y-35,z+50)).edges('|Y').fillet(2)
+    q=q.union(plug.cut(box(13,12,6,(x,y-39,z+50))))
+    for dx in (-4,0,4):
+        q=q.union(box(1,7,1.5,(x+dx,y-36,z+50)))
+    return _rear_side(q)
 
 @cached_shape
 def _legacy_intake_flap_disc():
@@ -3321,7 +3352,10 @@ def egr_return_points():
     # The longer core sits below the oil drain bend, allowing the
     # return to rise directly inboard of the compressor inlet.
     rise_y=TM['egr_return_rise_y']
-    return [start,(end[0],y,z),(end[0],rise_y,z),(end[0],rise_y,end[2]),end]
+    # Cross above the scroll to the timing-side mixing port.
+    riser=130
+    return [start,(riser,y,z),(riser,rise_y,z),(riser,rise_y,end[2]),
+            (end[0],rise_y,end[2]),end]
 
 def egr_return_wire():
     return rounded_oil_route(egr_return_points(),TM['egr_return_bend'])
@@ -3518,7 +3552,7 @@ def egr_motor_housing():
 
 def intake_shapes():
     return {'intake_manifold':intake_manifold(),'intake_manifold_gasket':intake_manifold_gasket(),'intake_mount_bolt_0':intake_mount_bolt(0),'intake_mount_bolt_1':intake_mount_bolt(1),'intake_mount_bolt_2':intake_mount_bolt(2),
-            'intake_flap_housing':intake_flap_housing(),'intake_flap_disc':intake_flap_disc(),
+            'v157_motor':v157_motor(),'intake_flap_housing':intake_flap_housing(),'intake_flap_disc':intake_flap_disc(),
             'egr_valve_and_pipe':egr_valve_and_pipe(),'egr_poppet':egr_poppet(),'egr_cooler':egr_cooler(),
             'egr_coolant_feed':egr_coolant_hose(-1),'egr_coolant_return':egr_coolant_hose(1),'egr_feed_pipe':egr_feed_pipe(),'egr_return_pipe':egr_return_pipe(),'egr_collector_gasket':egr_pipe_gasket(0),'egr_cooler_inlet_gasket':egr_pipe_gasket(-1),'egr_cooler_outlet_gasket':egr_pipe_gasket(1),'egr_bypass_flap':egr_bypass_flap(),'egr_bypass_lever':egr_bypass_lever(),'egr_bypass_actuator_housing':egr_bypass_actuator_housing(),'egr_bypass_diaphragm':egr_bypass_diaphragm(),'egr_bypass_actuator_rod':egr_bypass_actuator_rod(),'egr_bypass_lever_pin':egr_bypass_lever_pin(),'egr_bypass_link':egr_bypass_link(),'egr_motor_housing':egr_motor_housing()}
 
@@ -3576,10 +3610,11 @@ def charge_route_points(hot):
         return [(x,ty,tz-TM['turbo_discharge_drop']-TM['charge_hot_transition_length']),
                 (x,ty,96),(180,ty,53),(380,ty,53),
                 (380,-300,80),(315,-300,80)]
-    # Follow the lower rail before rising at the gearbox end. Keep the
-    # outside of the bend below the tank and away from the timing drive.
-    return [(-315,-300,80),(-375,-300,80),(-375,-300,-112),
-            (285,-300,-112),(285,-y,-112),(285,-y,z),(200,-y,z)]
+    # The open V157 mouth faces the timing belt in the BMM photos.
+    # Stay outside the accessory belt instead of crossing under the engine.
+    mouth=TM['intake_flap_x']-TM['intake_flap_length']/2
+    return [(-315,-300,80),(-375,-300,80),(-375,-170,80),
+            (-332,-35,z),(-332,-y,z),(mouth,-y,z)]
 
 def formed_hose(points,radius):
     """Circular elbows tangent to consecutive legs, including inclined runs."""
@@ -3853,6 +3888,154 @@ def auxiliary_shapes():
                 **{name:vacuum_hose(name) for name in vacuum_routes()})
 
 
+# Cooling package. Estimated external dimensions in mm, based on the
+# existing casting seats. The thermostat is shown in a fixed open state.
+WATER_Z=HEAD_Z+9
+RAD_Y=-257
+
+@cached_shape
+def head_outlet():
+    z=WATER_Z
+    seat=box(7,45,18,(195.5,-32,z)).edges('|X').fillet(5)
+    for y in (-48,-16):
+        seat=seat.union(cyl(5,10,(195,y,z),'x')).cut(cyl(2.6,12,(195,y,z),'x'))
+    body=cyl(16,35,(216,-32,z),'x').edges('%Circle').fillet(1.4)
+    q=seat.union(body).union(cyl(14,44,(213,-54,z),'y'))
+    q=q.union(cyl(16,4,(213,-71,z),'y').edges('%Circle').fillet(.8))
+    q=q.union(cyl(11,10,(235,-32,z),'x'))
+    q=q.cut(cyl(6,51,(215,-32,z),'x')).cut(cyl(10.8,27,(214,-32,z),'x'))
+    return q.cut(cyl(11,46,(213,-54,z),'y')).cut(cyl(8,16,(233,-32,z),'x'))
+
+@cached_shape
+def sender_g62():
+    # Probe, flange, retaining groove and keyed two-pin socket.
+    z=WATER_Z
+    q=cyl(4,20,(229,-32,z),'x').edges('<X').fillet(1)
+    q=q.union(cyl(7.9,7,(236.5,-32,z),'x'))
+    q=q.union(cyl(10,3,(241.5,-32,z),'x')).union(cyl(8,8,(247,-32,z),'x'))
+    shell=box(17,14,12,(258,-32,z)).edges('|X').fillet(4)
+    shell=shell.cut(box(15,10,8,(261,-32,z)).edges('|X').fillet(2))
+    for y in (-34,-30):
+        shell=shell.union(box(9,1,2,(257,y,z)))
+    return q.union(shell).union(box(7,5,2,(257,-32,z+6)))
+
+@cached_shape
+def sender_clip():
+    z=WATER_Z
+    clip=box(2,24,25,(244,-32,z-1)).edges('|X').fillet(4)
+    clip=clip.cut(cyl(8,4,(244,-32,z),'x')).cut(box(4,16,16,(244,-32,z-8)))
+    return clip.union(box(6,15,2,(243.5,-32,z+11)))
+
+@cached_shape
+def regulator_housing():
+    q=cyl(25,7,(-94,-83.5,162),'y')
+    for dx,dz in ((-6,-27),(6,27)):
+        lug=cyl(7,8,(-94+dx,-84,162+dz),'y')
+        q=q.union(lug).cut(cyl(3.2,10,(-94+dx,-84,162+dz),'y'))
+    q=q.union(cyl(21,33,(-94,-101,162),'y').edges('<Y').fillet(5))
+    q=q.union(cyl(14,21,(-94,-121.5,162),'y'))
+    q=q.union(cyl(16,4,(-94,-127,162),'y').edges('%Circle').fillet(.9))
+    q=q.union(cyl(9,19,(-94,-106,179.5)))
+    return (q.cut(cyl(18,34,(-94,-96,162),'y'))
+             .cut(cyl(11,26,(-94,-120,162),'y')).cut(cyl(6,30,(-94,-106,177))))
+
+@cached_shape
+def coolant_regulator():
+    # Open annular seat and spring cage inside the block-facing housing.
+    q=oil_ring(36,25,3,(-94,-83.5,162),'y')
+    for dx in (-13,13):
+        q=q.union(box(3,21,4,(-94+dx,-94,162)))
+    q=q.union(box(28,3,4,(-94,-103,162)))
+    q=q.union(cyl(5,19,(-94,-96,162),'y'))
+    q=q.union(cyl(12,2,(-94,-91,162),'y')).union(cyl(2,18,(-94,-85,162),'y'))
+    wire=cq.Wire.makeHelix(2.4,11,8)
+    spring=cq.Workplane('XZ').center(8,0).circle(.75).sweep(wire,isFrenet=True)
+    return q.union(spring.rotate((0,0,0),(1,0,0),90).translate((-94,-91,162)))
+
+@cached_shape
+def engine_radiator():
+    # Independent of the charge cooler. Flat water tubes link both
+    # header tanks. Raised fins and edge crimps are integral to the mesh.
+    y=RAD_Y
+    q=box(492,23,277,(0,y,105)).edges('|X').fillet(2)
+    for side in (-1,1):
+        x=244*side
+        tank=box(34,30,280,(x,y,105)).edges('|Z').fillet(8)
+        q=q.union(tank).union(box(5,32,282,(side*228,y,105)).edges('|Z').fillet(1))
+        for i in range(14):
+            q=q.union(box(19,33,5,(side*235,y,-24+20*i)).edges('|X').fillet(2))
+        q=q.union(cyl(14,24,(x,y,105+side*148)))
+        q=q.union(cyl(15,4,(x,y,105+side*155)).edges('%Circle').fillet(.8))
+    for i in range(34):
+        q=q.union(box(456,26,2,(0,y,-27+i*8)).edges('|X').fillet(.8))
+    q=q.union(cyl(6,24,(267,y,219),'x'))
+    for side in (-1,1):
+        q=q.cut(box(25,22,272,(244*side,y,105)).edges('|Z').fillet(5))
+        q=q.cut(cyl(11,36,(244*side,y,105+side*144)))
+    holes=[box(474,15,4,(0,y,-27+8*i)).val() for i in range(34)]
+    return q.cut(cq.Compound.makeCompound(holes)).cut(cyl(3,30,(266,y,219),'x'))
+
+@cached_shape
+def header_tank():
+    # Molded reservoir with a welded seam, pressure neck and two ports.
+    q=cyl(46,91,(349,-207,330)).edges('%Circle').fillet(33)
+    q=q.union(cyl(49,5,(349,-207,330)).edges('%Circle').fillet(1))
+    q=q.union(cyl(18,22,(349,-207,378))).union(cyl(8,23,(349,-207,282)))
+    q=q.union(cyl(6,23,(349,-253.5,343),'y'))
+    q=q.cut(cyl(42,83,(349,-207,330)).edges('%Circle').fillet(30))
+    return (q.cut(cyl(13,30,(349,-207,378))).cut(cyl(5,34,(349,-207,283)))
+             .cut(cyl(3,31,(349,-252,343),'y')))
+
+@cached_shape
+def pressure_cap():
+    q=cyl(22,13,(349,-207,395.5)).edges('>Z').fillet(3)
+    for i in range(16):
+        dx,dy=mul_direction(22,i*22.5)
+        q=q.union(cyl(1.8,9,(349+dx,-207+dy,394)))
+    return q.union(box(36,8,5,(349,-207,402)).edges('|Z').fillet(3))
+
+def coolant_paths():
+    y=RAD_Y
+    z=WATER_Z
+    return {
+        'radiator_upper':[(213,-76,z),(213,-165,z),(244,-207,318),(244,y,318),(244,y,265)],
+        'radiator_lower':[(-244,y,-55),(-244,y,-120),(-68,y,-120),(-68,-211,-120),
+                          (-68,-211,122),(-94,-178,162),(-94,-132,162)],
+        'coolant_bypass':[(186,-106,z),(144,-106,z),(71,-106,222),(-94,-106,222),(-94,-106,189)],
+        'tank_vent':[(279,y,219),(311,y,219),(311,-289,262),(311,-289,343),
+                     (349,-289,343),(349,-265,343)],
+        'tank_return':[(349,-207,270.5),(349,-207,-62),(290,-211,-62),(-39,-211,-62)]
+    }
+
+@cached_shape
+def coolant_line(name):
+    pts=coolant_paths()[name]
+    outer,inner,bend={'radiator_upper':(14,11,21),'radiator_lower':(14,11,18),
+                      'coolant_bypass':(9,6,16),'tank_vent':(6,3,12),'tank_return':(8,5,19)}[name]
+    def body(r,bore):
+        q=service_sweep(pts,r,bend)
+        if name=='radiator_upper':
+            q=q.union(cyl(6 if bore else 9,27,(199.5,-106,WATER_Z),'x'))
+        if name=='radiator_lower':
+            q=q.union(cyl(5 if bore else 8,29,(-53.5,-211,-62),'x'))
+        return q
+    q=body(outer,False)
+    for a,b in [(pts[0],pts[1]),(pts[-1],pts[-2])]:
+        direction=(cq.Vector(*b)-cq.Vector(*a)).normalized()
+        band=cq.Solid.makeCylinder(outer+1.7,6,cq.Vector(*a)+direction*4,direction)
+        q=q.union(cq.Workplane(obj=band).edges('%Circle').fillet(.7))
+    return q.cut(body(inner,True))
+
+def cooling_shapes():
+    return dict(coolant_flange=head_outlet(),flange_seal=oil_ring(18,12,2,(191,-32,WATER_Z),'x'),
+                g62=sender_g62(),g62_clip=sender_clip(),
+                g62_seal=oil_ring(16,8,2,(232,-32,WATER_Z),'x'),
+                thermostat=coolant_regulator(),thermostat_housing=regulator_housing(),
+                thermostat_seal=oil_ring(36,29,2,(-94,-81,162),'y'),
+                radiator=engine_radiator(),expansion_tank=header_tank(),tank_cap=pressure_cap(),
+                **{key:coolant_line(key) for key in coolant_paths()})
+
+
 def turbo_service_shapes():
     return {'turbo_linkage':turbo_linkage(),
             'turbo_shield_upper':turbo_heat_shield(True),
@@ -3896,7 +4079,11 @@ def gas_flow_graph():
         edge(f'core_out_{i}','cooler_out',[(-250,-300,z),(-272.5,-300,80),cold[0]],'cold')
     edge('cooler_out','flap',cold,'cold',True)
     y,z=intake_flap_axis(); y=-y
-    edge('flap','plenum',[cold[-1],(155,y,z),(0,y,z)],'cold')
+    # Pass the open disc beside its shaft and branch in port order.
+    mix=(TM['egr_x'],y,z)
+    edge('flap','plenum',[cold[-1],(cold[-1][0]+5,y+9,z),
+        (-155,y+9,z),mix],'cold')
+    previous,station='plenum',mix
     for i,(x,ix,ex) in enumerate(zip(XS,intake_port_xs(),exhaust_port_xs())):
         # Sample the same swept passage centerlines as the head geometry.
         # The connections around valve disks and into chambers are schematic.
@@ -3910,7 +4097,10 @@ def gas_flow_graph():
         ip=(ix,67,intake_port_z())
         ep=(ex,67,ez)
         gate=dict(cylinder=i,valve='intake')
-        edge('plenum',f'intake_{i}',[(0,y,z),(ix,y,z),(ix,125,HEAD_Z+65),ip],'cold',False,**gate)
+        branch=f'runner_mouth_{i}'
+        edge(previous,branch,[station,(ix,y,z)],'cold',True)
+        previous,station=branch,(ix,y,z)
+        edge(branch,f'intake_{i}',[station,ip],'cold',False,**gate)
         edge(f'intake_{i}',f'iv_{i}',[ip,(ix,60,intake_port_z()),(ix,60,iz),*intake_floor[1:],iv],'cold',False,**gate)
         edge(f'iv_{i}',f'chamber_{i}',[iv,chamber],'cold',False,**gate)
         gate=dict(cylinder=i,valve='exhaust')
@@ -3946,7 +4136,7 @@ def gas_flow_graph():
     # The centerline intersects the nominal poppet. Keep this local valve
     # transition explicitly conceptual until a resolved flow path exists.
     edge('egr_in','egr_out',egr,'egr')
-    edge('egr_out','plenum',[egr[-1],(TM['egr_x'],y,z),(0,y,z)],'egr')
+    edge('egr_out','plenum',[egr[-1],(TM['egr_x'],egr[-1][1],z),mix],'egr')
     return dict(nodes=nodes,edges=edges,status='illustrative valve-gated gas paths; no CFD or flow rates')
 
 AM=S['accessory_model']
@@ -4696,6 +4886,13 @@ def build():
     shapes.update(turbo_service_shapes())
     aux=auxiliary_shapes()
     shapes.update(aux)
+    cooling=cooling_shapes()
+    shapes.update(cooling)
+    colors.update(coolant_flange='#34383a',flange_seal='#25262a',g62='#384039',g62_clip='#252829',
+                  g62_seal='#2f3031',thermostat='#b6a381',thermostat_housing='#35383b',
+                  thermostat_seal='#232527',radiator='#697278',expansion_tank='#d4d3c4',
+                  tank_cap='#255198',radiator_upper='#292c30',radiator_lower='#292c30',
+                  coolant_bypass='#4b5155',tank_return='#303335',tank_vent='#303335',v157_motor='#21252a')
     colors.update(vac_reservoir='#292b2e',vac_pump='#343437',vac_supply='#343437',
                   vac_vnt='#333538',vac_bypass='#38393a',vac_vent='#303337',vac_booster='#313337')
     colors.update(vac_bracket='#919494',vac_check='#d7cfb6',vac_servo_check='#777673',
@@ -4788,6 +4985,7 @@ def build():
     for k in charge_shapes(): add(k,k)
     for k in turbo_service_shapes(): add(k,k)
     for k in aux: add(k,k)
+    for k in cooling: add(k,k)
     add('turbo_rotor','turbo_rotor',*turbo_pose())
     for k in accessory_fixed_shapes(): add(k,k)
     for k,name,loc,angle in accessory_poses(0): add(k,name,loc,angle)

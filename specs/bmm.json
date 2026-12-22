@@ -648,7 +648,7 @@
     ],
     "intake_runner_outer": 11,
     "intake_runner_inner": 7,
-    "intake_flap_x": 177.5,
+    "intake_flap_x": -177.5,
     "intake_flap_radius": 30,
     "intake_flap_length": 45,
     "intake_flap_bore": 20,
@@ -700,7 +700,7 @@
     "egr_coolant_id": 6,
     "egr_coolant_bend": 10,
     "egr_cooler_tubes": [[-7,-7,4.5,3],[7,-7,4.5,3],[-7,7,4.5,3],[7,7,6,4.5]],
-    "egr_x": 130,
+    "egr_x": -130,
     "egr_route_y": -120,
     "egr_top_offset": 180,
     "charge_core_size": [

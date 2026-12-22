@@ -5192,8 +5192,10 @@
       "scope": "core",
       "name": "Intake flap motor V157",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "v157_motor"
+      ],
       "evidence": [
         {
           "source_id": "intake",
@@ -5211,7 +5213,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated external geometry and interfaces. See docs/layout-verification.md."
     },
     {
       "id": "air_exhaust.022",
@@ -5742,8 +5745,10 @@
       "scope": "core",
       "name": "Engine coolant flange",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "coolant_flange"
+      ],
       "evidence": [
         {
           "source_id": "bmm_head_service",
@@ -5771,7 +5776,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated external geometry and interfaces. See docs/layout-verification.md."
     },
     {
       "id": "cooling.002",
@@ -5779,8 +5785,10 @@
       "scope": "core",
       "name": "Thermostat",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "thermostat"
+      ],
       "evidence": [
         {
           "source_id": "bmm_cooling_engine",
@@ -5832,7 +5840,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated external geometry and interfaces. See docs/layout-verification.md."
     },
     {
       "id": "cooling.003",
@@ -5840,8 +5849,10 @@
       "scope": "core",
       "name": "Thermostat housing",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "thermostat_housing"
+      ],
       "evidence": [
         {
           "source_id": "bmm_cooling_engine",
@@ -5864,7 +5875,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated external geometry and interfaces. See docs/layout-verification.md."
     },
     {
       "id": "cooling.004",
@@ -5872,8 +5884,10 @@
       "scope": "core",
       "name": "Thermostat seal",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "thermostat_seal"
+      ],
       "evidence": [
         {
           "source_id": "epc_2006_cooling",
@@ -5896,7 +5910,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated external geometry and interfaces. See docs/layout-verification.md."
     },
     {
       "id": "cooling.005",
@@ -5904,8 +5919,10 @@
       "scope": "core",
       "name": "Coolant temperature sender G62",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "g62"
+      ],
       "evidence": [
         {
           "source_id": "bmm_cooling_engine",
@@ -5928,7 +5945,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated external geometry and interfaces. See docs/layout-verification.md."
     },
     {
       "id": "cooling.006",
@@ -5936,9 +5954,11 @@
       "scope": "core",
       "name": "Coolant temperature sender G62 O-ring",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
-      "mapping_note": "Former seal/clip aggregate; retaining clip now cooling.013.",
+      "status": "represented",
+      "mesh_keys": [
+        "g62_seal"
+      ],
+      "mapping_note": "Estimated external geometry and interfaces. See docs/layout-verification.md.",
       "evidence": [
         {
           "source_id": "bmm_cooling_engine",
@@ -5959,9 +5979,11 @@
       "scope": "core",
       "name": "Main engine coolant pipe",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
-      "mapping_note": "Former pipe family; upper pipe and distributor now cooling.014 and cooling.015. Exact cross-reference to illustrated position still to be verified.",
+      "status": "represented",
+      "mesh_keys": [
+        "coolant_bypass"
+      ],
+      "mapping_note": "Estimated external geometry and interfaces. See docs/layout-verification.md.",
       "evidence": [
         {
           "source_id": "bmm_cooling_engine",
@@ -6088,8 +6110,10 @@
       "scope": "core",
       "name": "Coolant flange O-ring",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "flange_seal"
+      ],
       "evidence": [
         {
           "source_id": "bmm_head_service",
@@ -6102,7 +6126,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated external geometry and interfaces. See docs/layout-verification.md."
     },
     {
       "id": "cooling.013",
@@ -6110,8 +6135,10 @@
       "scope": "core",
       "name": "Coolant temperature sender G62 retaining clip",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "g62_clip"
+      ],
       "evidence": [
         {
           "source_id": "bmm_cooling_engine",
@@ -6124,7 +6151,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated external geometry and interfaces. See docs/layout-verification.md."
     },
     {
       "id": "cooling.014",
@@ -6975,7 +7003,7 @@
       "mesh_keys": [
         "charge_pipe_cold"
       ],
-      "mapping_note": "Lower return below cooler with gearbox-side riser and coupling bands. Estimated geometry.",
+      "mapping_note": "Estimated cold charge pipe from intercooler to timing-side flap inlet. Vehicle pipe absent from reference photographs.",
       "evidence": [
         {
           "source_id": "intake",
@@ -7137,8 +7165,10 @@
       "scope": "vehicle",
       "name": "Radiator",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "radiator"
+      ],
       "evidence": [
         {
           "source_id": "bmm_cooling_body",
@@ -7156,7 +7186,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated external geometry and interfaces. See docs/layout-verification.md."
     },
     {
       "id": "remote.021",
@@ -7164,9 +7195,13 @@
       "scope": "vehicle",
       "name": "Coolant expansion tank",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
-      "mapping_note": "Former tank/cap aggregate; cap now remote.045.",
+      "status": "represented",
+      "mesh_keys": [
+        "expansion_tank",
+        "tank_return",
+        "tank_vent"
+      ],
+      "mapping_note": "Estimated external geometry and interfaces. See docs/layout-verification.md.",
       "evidence": [
         {
           "source_id": "bmm_cooling_circuit",
@@ -7739,8 +7774,10 @@
       "scope": "vehicle",
       "name": "Expansion tank pressure relief cap",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "tank_cap"
+      ],
       "evidence": [
         {
           "source_id": "bmm_cooling_circuit",
@@ -7763,7 +7800,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated external geometry and interfaces. See docs/layout-verification.md."
     },
     {
       "id": "remote.046",
@@ -7838,8 +7876,10 @@
       "scope": "vehicle",
       "name": "Upper radiator coolant hose",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "radiator_upper"
+      ],
       "evidence": [
         {
           "source_id": "bmm_cooling_body",
@@ -7857,7 +7897,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated external geometry and interfaces. See docs/layout-verification.md."
     },
     {
       "id": "remote.050",
@@ -7865,8 +7906,10 @@
       "scope": "vehicle",
       "name": "Lower radiator coolant hose",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "radiator_lower"
+      ],
       "evidence": [
         {
           "source_id": "bmm_cooling_body",
@@ -7884,7 +7927,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated external geometry and interfaces. See docs/layout-verification.md."
     },
     {
       "id": "remote.051",

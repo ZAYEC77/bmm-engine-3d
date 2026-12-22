@@ -535,6 +535,7 @@ const turboRotor=add('turbo_rotor');turboRotor.position.set(...data.turbo_origin
 const turboCasings=[add('turbo_center_housing'),add('turbo_compressor_housing'),add('turbo_shield_upper'),add('turbo_shield_lower')],turboInternals=[turboRotor,add('turbo_vnt_ring'),add('turbo_vacuum_actuator')];
 let turboPhase=0;
 function updateTurbo(dt){const rpm=Number($('turboSpeed').value);$('turboRpm').textContent=rpm;if(playing)turboPhase=(turboPhase+dt*rpm*.006)%360;turboRotor.rotation.x=turboPhase*Math.PI/180;}
+const coolingParts=['coolant_flange', 'thermostat', 'thermostat_housing', 'thermostat_seal', 'g62', 'g62_seal', 'coolant_bypass', 'flange_seal', 'g62_clip', 'radiator', 'expansion_tank', 'tank_return', 'tank_vent', 'tank_cap', 'radiator_upper', 'radiator_lower'].map(k=>add(k));
 const vacuumParts=['vac_reservoir', 'vac_n75', 'vac_bracket', 'vac_n345', 'vac_pump', 'vac_supply', 'vac_vnt', 'vac_bypass', 'vac_vent', 'vac_booster', 'vac_check', 'vac_servo_check'].map(k=>add(k));
 const turboService=['turbo_oil_feed_line','turbo_oil_return_line','turbo_support','turbo_linkage','turbo_shield_support'].map(k=>add(k));
 // BEGIN air casing helpers
@@ -564,7 +565,7 @@ function exhaustMode(){
 }
 $('exhaust').onchange=exhaustMode;for(const id of ['exhaustMode','turboMode'])bindOpacity(id,exhaustMode);
 const intakeCasingGroups={
- intakeMode:['intake_manifold','intake_flap_housing'],
+ intakeMode:['v157_motor','intake_manifold','intake_flap_housing'],
  egrValveMode:['egr_valve_and_pipe','egr_motor_housing'],
  egrCoolerMode:['egr_cooler','egr_feed_pipe','egr_return_pipe','egr_bypass_actuator_housing']
 };
