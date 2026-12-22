@@ -3920,7 +3920,7 @@ def sender_g62():
     return q.union(shell).union(box(7,5,2,(257,-32,z+6)))
 
 @cached_shape
-def sender_clip():
+def g62_retainer():
     z=WATER_Z
     clip=box(2,24,25,(244,-32,z-1)).edges('|X').fillet(4)
     clip=clip.cut(cyl(8,4,(244,-32,z),'x')).cut(box(4,16,16,(244,-32,z-8)))
@@ -4028,7 +4028,7 @@ def coolant_line(name):
 
 def cooling_shapes():
     return dict(coolant_flange=head_outlet(),flange_seal=oil_ring(18,12,2,(191,-32,WATER_Z),'x'),
-                g62=sender_g62(),g62_clip=sender_clip(),
+                g62=sender_g62(),g62_clip=g62_retainer(),
                 g62_seal=oil_ring(16,8,2,(232,-32,WATER_Z),'x'),
                 thermostat=coolant_regulator(),thermostat_housing=regulator_housing(),
                 thermostat_seal=oil_ring(36,29,2,(-94,-81,162),'y'),
