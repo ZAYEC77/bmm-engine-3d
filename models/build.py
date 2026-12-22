@@ -564,6 +564,187 @@ def flywheel_bolt():
     drive=cq.Workplane('YZ',origin=(17,0,0)).polyline(points).close().extrude(6)
     return q.cut(drive).translate((FLYWHEEL_FACE,FLYWHEEL_PCD/2,0))
 
+# Octavia 1Z 02Q 4x4. Estimated from the owner's five views, in mm.
+# +X is outboard. All cast features are referenced to the crank or axle.
+Q_AXLE=(200,-32)
+Q_JOINT=END_FACE+116
+Q_EARS=((126,140),(-17,184),(-142,94),(-172,-24),
+        (-142,-105),(-49,-169),(96,-153),(146,-94))
+Q_START=(-166,52)
+
+def q_join(parts):
+    solid=parts[0].val().fuse(*(p.val() for p in parts[1:]))
+    return cq.Workplane('XY').newObject([solid]).clean()
+
+def q_axial(a,b,r,y=0,z=0):
+    return cyl(r,b-a,((a+b)/2,y,z),'x')
+
+def q_taper(a,b,r,s,y=0,z=0):
+    return (cq.Workplane('YZ',origin=(a,y,z)).circle(r)
+            .workplane(offset=b-a).circle(s).loft())
+
+def q_spokes(a,b,y,z,inner,outer,count,phase=0):
+    rib=box(b-a,outer-inner,4.4,((b+a)/2,y+(inner+outer)/2,z)).edges('|Y and <X').fillet(1.4)
+    return [rib.rotate((0,y,z),(1,y,z),phase+360*i/count) for i in range(count)]
+
+def q_web(a,b,p,t,w):
+    y,z=p
+    dy,dz=t[0]-y,t[1]-z
+    return (box(b-a,math.hypot(dy,dz),w,((a+b)/2,math.hypot(dy,dz)/2,0))
+            .rotate((0,0,0),(1,0,0),math.degrees(math.atan2(dz,dy))).translate((0,y,z)))
+
+@cached_shape
+def q_bell():
+    a,b=END_FACE,Q_JOINT
+    y,z=Q_AXLE
+    # Cast skirt, joint lands, differential bulge and starter pocket.
+    walls=[q_taper(a,b,159,148),q_axial(a,a+10,165),
+           q_axial(b-9,b,153),q_taper(a+20,b,89,73,y,z),
+           q_axial(b-9,b,79,y,z),q_axial(a,a+96,40,*Q_START),
+           q_axial(a+86,a+96,44,*Q_START)]
+    for u,v in Q_EARS:
+        walls.extend([q_axial(a,a+24,14,u,v),
+                      q_web(a,a+10,(u,v),(.8*u,.8*v),23)])
+    walls.append(q_web(a,a+11,Q_EARS[0],Q_EARS[1],10))
+    for u in (28,73,114):
+        walls.append(q_web(a,a+10,(u,179-.306*u),(.76*u,104),5))
+    for u,v in ((-142,94),(-186,14)):
+        walls.append(q_axial(a+6,a+96,11,u,v))
+    # Long cast beads fade into the two parting lands.
+    for angle in (55,79,108,176,198,225,252,278,305):
+        bead=q_taper(a+8,b-6,7,6,157,0).rotate((a+8,157,0),(a+8,157,1),-5)
+        walls.append(bead.rotate((0,0,0),(1,0,0),angle))
+    walls.append(cyl(12,19,(278,-166,95)))
+    shell=q_join(walls)
+    # Hollow engine side. Keep the entire ring-gear sweep unobstructed.
+    pads=[q_axial(a+76,b,37),q_axial(a+66,a+83,20),
+          q_axial(a+81,b,42,67,49),q_axial(a+85,b,34,46,-58),
+          oil_ring(180,169,11,(a+92,0,0),'x')]
+    pads.extend(q_spokes(a+88,a+98,0,0,33,150,14,6))
+    drills=[q_axial(a-1,a+28,7,*p) for p in Q_EARS]
+    drills.extend([q_axial(a+27,a+98,5,-142,94),q_axial(a+4,a+98,5,-186,14)])
+    seats=[]
+    for _,u,v in GEARBOX_SEATS:
+        seats.extend([q_axial(a,a+12,13,u,v),q_web(a,a+12,(u,v),(u-18,102) if u<0 else (1.31*u,1.31*v),21)])
+        drills.append(q_axial(a-1,a+14,8.15,u,v))
+    # Bevel drive mounting face, with stepped register and four drilled lugs.
+    diff=[q_axial(a+4,a+25,43,y,z),q_axial(a,a+8,34,y,z),
+                 oil_ring(145,136,11,(a+16,y,z),"x")]
+    diff.extend(q_spokes(a+10,a+23,y,z,39,87,12))
+    for dy,dz in ((70,59),(7,75),(57,-64),(-27,-74)):
+        diff.append(q_axial(a+5,a+43,11,y+dy,z+dz))
+        drills.append(q_axial(a+3,a+46,5.5,y+dy,z+dz))
+    drills.extend([q_axial(a-2,a+44,22,y,z),q_axial(a+64,b+1,11)])
+    shell=q_join([shell]+diff).cut(q_axial(a-2,a+96,146))
+    casting=q_join([shell]+pads+seats).cut(q_axial(a-2,a+98,33,*Q_START))
+    return casting.cut(cq.Compound.makeCompound([p.val() for p in drills]))
+
+Q_END=Q_JOINT+130
+Q_LOBES=((-52,-18,52),(28,17,62),(0,-69,48))
+
+def q_bolt(a,y,z):
+    return (cq.Workplane('YZ',origin=(a,y,z)).polygon(6,15).extrude(7)
+            .edges('>X').chamfer(.8))
+
+@cached_shape
+def q_case():
+    a,b=Q_JOINT,Q_END
+    y,z=Q_AXLE
+    cast=[q_axial(a,a+8,153),q_taper(a+4,b,141,96),
+          q_axial(a,a+8,79,y,z),q_taper(a+5,a+63,74,62,y,z),
+          q_axial(a+60,a+73,48,y,z),
+          box(49,102,78,(a+30,141,-33)).edges('|Y').fillet(15)]
+    for u,v,r in Q_LOBES:
+        cast.append(q_taper(a+35,b,r+14,r+3,u,v))
+    for i in range(12):
+        theta=math.radians(15+i*30)
+        u,v=145*math.cos(theta),145*math.sin(theta)
+        cast.extend([q_axial(a,a+24,10,u,v),q_bolt(a+24,u,v)])
+        rib=(cq.Workplane('XY',origin=(0,0,-2.5))
+             .polyline([(a+6,105),(a+6,151),(a+26,147),(b-5,95),(b-5,75)])
+             .close().extrude(5))
+        cast.append(rib.rotate((0,0,0),(1,0,0),15+i*30))
+    for i in range(-3,4):
+        u,v=y+70*math.cos(i*.49),z+70*math.sin(i*.49)
+        cast.extend([q_axial(a,a+37,9,u,v),q_bolt(a+37,u,v)])
+    # Machined pads for the mount and selector.
+    cast.extend([box(55,127,59,(b-27.5,23,94.5)).edges('|Z').fillet(10),
+                 cyl(30,59,(369,-9,116.5))])
+    return q_join(cast)
+
+@cached_shape
+def q_cover():
+    a=Q_END
+    lobes=[]
+    for i,(y,z,r) in enumerate(Q_LOBES):
+        tip=a+(48,33,28)[i]
+        lobes.extend([q_axial(a,a+6,r+3,y,z),
+                      q_axial(a,tip,r,y,z).edges('>X').fillet(9)])
+        if i:
+            lobes.append(q_axial(tip-6,tip+9,r*.62,y,z).edges('>X').fillet(9))
+            lobes.append(oil_ring(2*r-11,2*r-21,8,(tip,y,z),'x'))
+            lobes.extend(q_spokes(tip-6,tip+5,y,z,r*.56,r-6,10,5))
+    for y,z in ((-37,60),(-80,-71),(-41,-115),(23,-29),(85,40)):
+        lobes.append(q_axial(a,a+39,12,y,z).edges('>X').fillet(2))
+    lobes.extend([q_web(a,a+24,(-40,-114),(0,-73),14),
+                  q_web(a,a+28,(-79,-71),(-45,-28),16),
+                  q_web(a,a+24,(-37,60),(18,21),17),
+                  q_web(a,a+24,(-37,60),(-52,-16),15),
+                  q_axial(a+38,a+51,49,-52,-18)])
+    q=q_join(lobes).cut(q_axial(a+45,a+54,42,-52,-18))
+    for y,z in ((-37,60),(-41,-115),(23,-29),(85,40)):
+        q=q.cut(q_axial(a+24,a+42,4.8,y,z))
+    return q
+
+@cached_shape
+def q_flange():
+    a=Q_JOINT+73
+    y,z=Q_AXLE
+    profile=[(0,11),(0,30),(20,30),(27,52),(36,52),(36,39),
+             (24,35),(17,22),(17,11)]
+    q=(cq.Workplane('XY').polyline(profile).close().revolve(360,(0,0),(1,0))
+       .translate((a,y,z)))
+    for i in range(6):
+        q=q.cut(q_axial(a+20,a+40,4.4,y+45*math.cos(i*math.pi/3),z+45*math.sin(i*math.pi/3)))
+    return q
+
+@cached_shape
+def q_mount():
+    outline=[(399,-35),(461,-25),(469,77),(438,115),(403,90)]
+    bracket=(cq.Workplane('XY',origin=(0,0,124)).polyline(outline).close()
+             .extrude(32).edges('|Z').fillet(9).edges('>Z').fillet(3))
+    for x,y in ((449,-8),(421,33),(451,66)):
+        bracket=bracket.union(cyl(13,5,(x,y,156))).cut(cyl(6,43,(x,y,141)))
+    for x,y in ((413,-20),(422,83)):
+        bracket=bracket.union(cyl(12,4,(x,y,156)))
+        bracket=bracket.union(cq.Workplane('XY',origin=(x,y,158)).polygon(6,18).extrude(7))
+    return bracket.cut(q_axial(395,475,8,11,139))
+
+@cached_shape
+def q_selector():
+    # Two cable pins and counterweight on the external shift turret.
+    plate=(cq.Workplane('XY',origin=(0,0,166))
+           .polyline([(351,-51),(394,-78),(393,-10),(382,14),(358,3)])
+           .close().extrude(8).edges('|Z').fillet(4))
+    return q_join([cyl(24,8,(369,-9,150)),cyl(14,23,(369,-9,163)),plate,
+                   cyl(8,10,(369,-9,175)),cyl(6,8,(386,-65,176)),
+                   cyl(3.5,26,(386,-65,189)),
+                   box(11,43,16,(387,14,161)).edges('|Z').fillet(3),
+                   box(9,17,48,(387,31,179)).edges('|X').fillet(5),
+                   cyl(4,23,(387,23,195),'y')])
+
+@cached_shape
+def q_bleeder():
+    return q_join([cyl(8,18,(278,-166,113.5)),q_axial(255,305,8,-166,122),
+                   q_axial(260,269,10,-166,122),q_axial(287,299,10,-166,122),
+                   cyl(5,25,(278,-166,138)),cyl(7,7,(278,-166,143)),
+                   cyl(3,9,(278,-166,151))])
+
+def gearbox_shapes():
+    return dict(q02_bell=q_bell(),q02_bleeder=q_bleeder(),q02_case=q_case(),q02_cover=q_cover(),
+                q02_cap=q_axial(Q_END+45,Q_END+51,41.8,-52,-18).edges('>X').fillet(2),
+                q02_flange=q_flange(),q02_mount=q_mount(),q02_selector=q_selector())
+
 def flywheel_shapes():
     return {'flywheel_primary':flywheel_primary(),'starter_ring':starter_ring(),
             'flywheel_secondary':flywheel_secondary(),'flywheel_bolt':flywheel_bolt()}
@@ -3692,7 +3873,7 @@ def hot_band():
     return hot_joint(band)
 
 # Estimated eye centres, projected from the two OE photo views.
-HOT_EYES=((278,232,-121),(237,-35,-194),(309,-175,-110))
+HOT_EYES=((278,232,-127),(237,-35,-194),(309,-175,-110))
 
 def hot_pipe_mounts(q):
     # Widen the moulded belly on the lower straight, retaining the
@@ -3932,11 +4113,11 @@ def turbo_oil_points(feed):
     x=TM['turbo_center_x']
     if feed:
         fx,fy=LM['filter_xy']
-        # Follow the top of the cold scroll and tuck the descent
-        # behind the ribbed inlet instead of encircling the air duct.
+        # Pass above the 02Q flange and descend outside the starter
+        # pocket. Keep both oil ports unchanged.
         return [(x,y,z+30),(x,y,z+64),(225,y,z+64),
-                (225,150,z+64),(225,150,160),(225,-175,160),
-                (225,-175,-18),(155,-175,-18),(155,fy,-18),
+                (225,150,z+64),(225,150,210),(225,-216,210),
+                (225,-216,-18),(155,-216,-18),(155,fy,-18),
                 (fx,fy,-18),(fx,fy,LM['filter_bottom']-12.5)]
     return [(x,y,z-32),(x,y,z-43),(x,130,z-43),
             (x,130,TM['turbo_oil_return_z']),(x,95,TM['turbo_oil_return_z'])]
@@ -5047,6 +5228,11 @@ def build():
     shapes.update(head_bolt=head_bolt(),head_bolt_washer=head_bolt_washer())
     shapes.update(block_fittings())
     shapes.update(flywheel_shapes())
+    gearbox=gearbox_shapes()
+    shapes.update(gearbox)
+    colors.update(q02_bell='#a5a49f',q02_bleeder='#2d3135',q02_case='#939493',q02_cover='#a2a3a0',
+                  q02_cap='#313437',q02_flange='#81807b',q02_selector='#76716a',
+                  q02_mount='#9d9c98')
     colors.update(thrust_front_upper='#c5a476',
                   thrust_front_lower='#c5a476',
                   thrust_rear_upper='#c5a476',
@@ -5190,6 +5376,7 @@ def build():
     add('block','block'); add('crankshaft','crankshaft')
     for k,name,loc in head_hardware_poses(): add(k,name,loc)
     for k,name,loc in oil_hardware_poses(): add(k,name,loc)
+    for k in gearbox: add(k,k)
     add('crank_encoder','crank_encoder')
     add('magnetic_track','magnetic_track')
     for key,name,angle in flywheel_poses(0):

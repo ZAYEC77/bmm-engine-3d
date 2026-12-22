@@ -323,14 +323,38 @@ The rigid duct including the eyes clears the three gauges by 14.1,
 53.5 and 11.1 mm respectively. The closest hot-side part is the
 rear spring clip, 7.9 mm from the differential gauge.
 
-A separate solid intersection check found the oil feed to the turbo
-inside the bellhousing gauge and the fuel filter housing and airbox
-inside the gear case gauge. The complete bay is not yet cleared.
-Check those items against real casting contours before moving them.
-Replace the gauges with measured surfaces once a gearbox is selected.
+The original gauge-only pass identified potential conflicts with both
+filters and the oil feed. Retain these cylinders as routing regression
+checks. The actual assembly audit now includes the separate 02Q solids.
 
 The two oil cooler seals use a local template named `cooler_seal`.
 The pressure pipe face seal uses `cooler_face_seal` in assembly
 coordinates. Sharing a key previously applied both oil seal offsets
 to the pressure pipe ring during export. The export checks verify
 the three GLB centers and both viewer mesh bounds.
+
+## Octavia A5 02Q 4×4 exterior
+
+The five owner photographs show the engine face, differential side,
+outboard end, starter side and top. The crank centre and X=199 block
+face set the reference frame. The image of the open bell establishes
+the axle offset relative to the ring gear. The opposite view locates
+the three cover lobes, plug and output flange. Side and top views guide
+the selector, bleed fitting and upper mount. All casting dimensions,
+holes, fasteners and the estimated axle centre (Y=200, Z=−32) are
+visual approximations. The two dowel seats use the existing block model.
+There is no measured bolt pattern or vehicle installation drawing.
+
+The 146 mm inner radius encloses the 144 mm starter ring. The split is
+at X=315 and the outboard cover ends at X=496. The model includes the
+bevel drive register visible on the donor gearbox. The bevel unit,
+driveshafts, starter, clutch, shafts and internal gearing are outside
+this exterior model. Static envelope solids do not predict mass.
+
+The rear eye of 3C0145840C moves down 6 mm with both hose joints fixed.
+Its minimum casting clearance increases from 1.13 to 6.72 mm. The
+turbo oil feed crosses at Z=210 and drops at Y=−216, clearing the
+starter pocket by 6 mm. The airbox moves by (+60, −12, 0) and the
+fuel canister by (+112, 0, 0) with their connected lines. The selector
+clears the inlet duct by 7.50 mm. These are nominal model clearances,
+without mount travel, manufacturing tolerances or bodywork.

@@ -6763,17 +6763,19 @@
       "id": "accessory.023",
       "group": "accessory",
       "scope": "attached",
-      "name": "Engine mount bracket gearbox side",
+      "name": "Gearbox mounting bracket",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
-      "parent_id": "group.accessory",
+      "status": "represented",
+      "mesh_keys": [
+        "q02_mount"
+      ],
+      "parent_id": "assembly.gearbox",
       "part_kind": "component",
       "applicability": {
-        "status": "variant_unresolved",
-        "condition": "Exact production date, equipment or supplier variant requires confirmation."
+        "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. No internal gearing or verified fit."
     },
     {
       "id": "accessory.024",
@@ -6790,6 +6792,132 @@
         "condition": "Exact production date, equipment or supplier variant requires confirmation."
       },
       "quantity_basis": "nominal_per_engine"
+    },
+    {
+      "id": "accessory.025",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Clutch housing and differential casting",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "q02_bell"
+      ],
+      "parent_id": "assembly.gearbox",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. No internal gearing or verified fit."
+    },
+    {
+      "id": "accessory.026",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Transmission housing",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "q02_case"
+      ],
+      "parent_id": "assembly.gearbox",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. No internal gearing or verified fit."
+    },
+    {
+      "id": "accessory.027",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "End cover with bearing bosses",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "q02_cover"
+      ],
+      "parent_id": "assembly.gearbox",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. No internal gearing or verified fit."
+    },
+    {
+      "id": "accessory.028",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "End cover sealing plug",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "q02_cap"
+      ],
+      "parent_id": "assembly.gearbox",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. No internal gearing or verified fit."
+    },
+    {
+      "id": "accessory.029",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Driveshaft flange",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "q02_flange"
+      ],
+      "parent_id": "assembly.gearbox",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. No internal gearing or verified fit."
+    },
+    {
+      "id": "accessory.030",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "External gear selector",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "q02_selector"
+      ],
+      "parent_id": "assembly.gearbox",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. No internal gearing or verified fit."
+    },
+    {
+      "id": "accessory.031",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Clutch hydraulic bleed fitting",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "q02_bleeder"
+      ],
+      "parent_id": "assembly.gearbox",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. No internal gearing or verified fit."
     },
     {
       "id": "remote.001",
@@ -8674,6 +8802,13 @@
       "parent_id": "group.remote",
       "kind": "assembly",
       "group": "remote"
+    },
+    {
+      "id": "assembly.gearbox",
+      "name": "02Q 4x4 transmission",
+      "parent_id": "group.accessory",
+      "kind": "assembly",
+      "group": "accessory"
     },
     {
       "id": "assembly.charge_air",
