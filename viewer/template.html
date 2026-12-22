@@ -600,7 +600,7 @@ $('egrBypass').oninput=()=>{
  egrBypassLink.rotation.z=Math.atan2(-dy,dx);
  egrBypassLink.position.copy(tip).sub(base.clone().applyEuler(egrBypassLink.rotation));
 };
-const chargeParts=['intercooler_core','intercooler_inlet_tank','intercooler_outlet_tank','charge_pipe_hot','charge_pipe_cold','cooler_hose', 'flap_hose', 'boost_sender', 'boost_seal', 'cooler_band', 'flap_band', 'cooler_face_seal', 'flap_seal', 'cooler_lock', 'flap_lock', 'cooler_end_seal', 'flap_end_seal', 'compressor_band', 'inlet_lock', 'inlet_end_seal'].map(k=>add(k));
+const chargeParts=['intercooler_core','intercooler_inlet_tank','intercooler_outlet_tank','charge_pipe_hot', 'compressor_hose', 'inlet_hose', 'hot_rear_band', 'hot_front_band','charge_pipe_cold','cooler_hose', 'flap_hose', 'boost_sender', 'boost_seal', 'cooler_band', 'flap_band', 'cooler_face_seal', 'flap_seal', 'cooler_lock', 'flap_lock', 'cooler_end_seal', 'flap_end_seal', 'compressor_band', 'inlet_lock', 'inlet_end_seal'].map(k=>add(k));
 $('charge').onchange=()=>{for(const m of chargeParts)m.visible=$('charge').checked};
 $('chargeCamera').onclick=()=>{collapseMobile();controls.enabled=true;$('layoutView').value='default';$('layoutNote').hidden=true;camera.up.set(0,0,1);controls.target.set(0,0,140);camera.position.set(1050,-1050,850);controls.update()};
 const gasGroup=new THREE.Group();scene.add(gasGroup);gasGroup.visible=false;
@@ -1152,7 +1152,9 @@ const titles={
  "remote.007": "Серцевина інтеркулера",
  "remote.008": "Вхідний бачок інтеркулера",
  "remote.009": "Вихідний бачок інтеркулера",
- "remote.010": "Гарячий патрубок",
+ "remote.010": "Напірна труба від турбіни до інтеркулера",
+ "remote.068": "Шланг виходу компресора",
+ "remote.069": "Вхідний шланг інтеркулера",
  "remote.011": "Холодний патрубок",
  "remote.012": "Ущільнення й фіксатори",
  "remote.013": "Датчик наддуву G31/G42",

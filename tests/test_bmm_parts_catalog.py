@@ -340,3 +340,17 @@ def test_egr_poppet_mapping():
     parts={p["id"]:p for p in json.loads((ROOT/"specs/bmm-parts.json").read_text())["parts"]}
     assert parts["air_exhaust.033"]["mesh_keys"]==["egr_poppet"]
     assert parts["air_exhaust.033"]["status"]=="partial"
+
+
+def test_hot_charge_catalog_identifies_three_separate_parts():
+    catalog = json.loads((ROOT / 'specs/bmm-parts.json').read_text())
+    parts = {p['id']: p for p in catalog['parts']}
+    for part_id, mesh, number in [
+        ('remote.068', 'compressor_hose', '3C0145828K'),
+        ('remote.010', 'charge_pipe_hot', '3C0145840C'),
+        ('remote.069', 'inlet_hose', '3C0145832D'),
+    ]:
+        part = parts[part_id]
+        assert part['parent_id'] == 'assembly.charge_air'
+        assert part['mesh_keys'] == [mesh]
+        assert number in {ref['number'] for ref in part['oem_references']}

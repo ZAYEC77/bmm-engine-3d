@@ -24,7 +24,7 @@ def test_charge_tank_duct_interface_fit():
     p=charge_shapes()
     for a,b in [(p['intercooler_core'],p['intercooler_inlet_tank']),
                 (p['intercooler_core'],p['intercooler_outlet_tank']),
-                (p['charge_pipe_hot'],p['intercooler_inlet_tank']),
+                (p['inlet_hose'],p['intercooler_inlet_tank']),
                 (p['cooler_hose'],p['intercooler_outlet_tank']),
                 (p['cooler_hose'],p['charge_pipe_cold']),
                 (p['flap_hose'],p['charge_pipe_cold']),
@@ -33,7 +33,7 @@ def test_charge_tank_duct_interface_fit():
                 (p['boost_sender'],p['charge_pipe_cold']),
                 (p['cooler_band'],p['cooler_hose']),
                 (p['flap_band'],p['flap_hose']),
-                (p['charge_pipe_hot'],turbo_compressor_housing()),
+                (p['compressor_hose'],turbo_compressor_housing()),
                 (p['flap_hose'],intake_flap_housing())]:
         assert overlap(a,b)<=.001
         assert a.val().distance(b.val())==pytest.approx(0,abs=1e-6)
@@ -52,7 +52,7 @@ def test_charge_hollow_sweep_validity():
     start=charge_route(True).startPoint()
     length=TM['charge_hot_transition_length']
     bore=cyl(19,length,(start.x,start.y,start.z-length/2))
-    assert overlap(p['charge_pipe_hot'],bore)<=.001
+    assert overlap(p['compressor_hose'],bore)<=.001
 
 @pytest.fixture(scope='module')
 def charge_audit_geometry():
@@ -72,7 +72,7 @@ def test_charge_static_clearance(charge_audit_geometry):
 def test_charge_clearance_and_bom(charge_audit_geometry,deg):
     fixed,templates,shaft,parts,bb=charge_audit_geometry
     movers=moving(templates,shaft,deg)
-    assert len(fixed)+len(movers)==534
+    assert len(fixed)+len(movers)==538
     moving_bb={name:bounds(q) for name,q in movers.items()}
     for name,q in parts.items():
         for other,v in movers.items():
@@ -81,7 +81,8 @@ def test_charge_clearance_and_bom(charge_audit_geometry,deg):
 
 @pytest.mark.parametrize('name',[
     'intercooler_core','intercooler_inlet_tank','intercooler_outlet_tank',
-    'charge_pipe_hot','charge_pipe_cold','cooler_hose', 'flap_hose', 'boost_sender', 'boost_seal', 'cooler_band', 'flap_band', 'cooler_face_seal', 'flap_seal', 'cooler_lock', 'flap_lock', 'cooler_end_seal', 'flap_end_seal', 'compressor_band', 'inlet_lock', 'inlet_end_seal'])
+    'charge_pipe_hot','compressor_hose','inlet_hose','hot_rear_band','hot_front_band',
+    'charge_pipe_cold','cooler_hose', 'flap_hose', 'boost_sender', 'boost_seal', 'cooler_band', 'flap_band', 'cooler_face_seal', 'flap_seal', 'cooler_lock', 'flap_lock', 'cooler_end_seal', 'flap_end_seal', 'compressor_band', 'inlet_lock', 'inlet_end_seal'])
 def test_charge_step_roundtrip(tmp_path,name):
     q=charge_shapes()[name]
     path=tmp_path/(name+'.step')
@@ -154,7 +155,7 @@ def test_hose_quick_connect(end):
         socket = intake_flap_housing()
     else:
         socket = parts['intercooler_inlet_tank' if end == 'inlet' else 'intercooler_outlet_tank']
-    hose = parts['charge_pipe_hot' if end == 'inlet' else end + '_hose']
+    hose = parts['inlet_hose' if end == 'inlet' else end + '_hose']
     lock, seal = parts[end + '_lock'], parts[end + '_end_seal']
     for a, b in combinations((socket, hose, lock, seal), 2):
         assert overlap(a, b) <= .001
@@ -173,8 +174,8 @@ def test_hose_quick_connect(end):
 
 
 def test_compressor_cuff_captures_bead():
-    from models.build import compressor_band, hot_charge_pipe
-    housing, hose, band = turbo_compressor_housing(), hot_charge_pipe(), compressor_band()
+    from models.build import compressor_band, hot_section
+    housing, hose, band = turbo_compressor_housing(), hot_section(0), compressor_band()
     for a, b in combinations((housing, hose, band), 2):
         assert overlap(a, b) <= .001
     assert band.val().distance(hose.val()) < 1e-6
@@ -186,3 +187,16 @@ def test_compressor_cuff_captures_bead():
 def test_oil_and_charge_mesh_keys_are_disjoint():
     from models.build import oil_hardware_poses
     assert not set(charge_shapes()).intersection(k for k, _, _ in oil_hardware_poses())
+
+
+@pytest.mark.parametrize('hose,band', [('compressor_hose','hot_rear_band'),
+                                       ('inlet_hose','hot_front_band')])
+def test_hot_pipe_hose_seats(hose, band):
+    parts = charge_shapes()
+    pipe, rubber, clamp = (parts[k] for k in ('charge_pipe_hot', hose, band))
+    for a, b in combinations((pipe, rubber, clamp), 2):
+        assert overlap(a, b) <= .001
+    assert pipe.val().distance(rubber.val()) < 1e-6
+    assert rubber.val().distance(clamp.val()) < 1e-6
+    assert clamp.val().distance(pipe.val()) > 1
+    assert overlap(rubber, charge_sweep(True, TM['charge_duct_inner_radius'])) <= .001

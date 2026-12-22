@@ -3664,12 +3664,60 @@ def compressor_band():
     slot=box(2,7,1,(x+14,y+28,seat))
     return band.union(saddle).union(screw).union(head.cut(slot))
 
+def hot_sections():
+    # BMM catalogue 7 -> 6 -> 4. Split on straight tangents so the
+    # original swept centreline also drives the viewer's flow samples.
+    a,b,c,d,e,f=charge_route_points(True)
+    start=(a[0],a[1],a[2]+TM['charge_hot_transition_length'])
+    rear=(277,c[1],c[2])
+    front=tuple(u+.72*(v-u) for u,v in zip(d,e))
+    return ([start,b,c,rear],[rear,d,front],[front,e,f])
+
+def hot_joint(front,q):
+    # Local +Z points from the rigid pipe into the hose, including rake.
+    pts=hot_sections()[1]
+    origin=pts[-1 if front else 0]
+    axis=cq.Vector(*origin)-cq.Vector(*pts[1])
+    plane=cq.Plane(origin=origin,xDir=(0,0,1),normal=axis)
+    return cq.Workplane(obj=q.val().moved(plane.location))
+
+def hot_bead():
+    return cyl(22.2,4,(0,0,15)).edges('%Circle').fillet(.9)
+
 @cached_shape
-def hot_charge_pipe():
+def hot_band(front):
+    # Estimated spring band with opposed tool ears.
+    band=oil_ring(53,50,10,(0,0,7)).edges('%Circle').fillet(.35)
+    band=band.cut(box(5,1.6,12,(26,0,7)))
+    for side in (-1,1):
+        ear=box(7,2,8,(29,side*1.8,7)).edges('|Y').fillet(1)
+        band=band.union(ear.cut(box(3,4,4,(30,side*1.8,7))))
+    return hot_joint(front,band)
+
+@cached_shape
+def hot_section(index):
+    pts=hot_sections()[index]
     r=TM['charge_duct_outer_radius'];ri=TM['charge_duct_inner_radius']
-    q=charge_spigot(charge_sweep(True,r),'inlet').cut(charge_sweep(True,ri))
-    x,y,z=charge_route_points(True)[0]
-    top=z+TM['charge_hot_transition_length']
+    bend=TM['charge_bend_radius']
+    q=service_sweep(pts,r,bend)
+    if index==1:
+        for front in (False,True):
+            spigot=cyl(21,20,(0,0,10)).union(hot_bead())
+            shoulder=cyl(24,5,(0,0,-3)).edges('%Circle').fillet(.8)
+            q=q.union(hot_joint(front,spigot)).union(hot_joint(front,shoulder))
+            q=q.cut(hot_joint(front,cyl(ri,24,(0,0,11))))
+    else:
+        front=index==2
+        cuff=cyl(25,24,(0,0,12)).edges('%Circle').fillet(.8)
+        seat=cyl(21,21,(0,0,9.5)).union(hot_bead())
+        q=q.union(hot_joint(front,cuff)).cut(hot_joint(front,seat))
+        if front:
+            q=charge_spigot(q,'inlet')
+    q=q.cut(service_sweep(pts,ri,bend))
+    if index!=0:
+        return q
+    x,y,top=pts[0]
+    z=top-TM['charge_hot_transition_length']
     # Rubber cuff seated over the cast bead, with a straight clamp land.
     cuff=cyl(25,25,(x,y,top-1)).edges('%Circle').fillet(.8)
     cuff=cuff.cut(cyl(ri+1,28,(x,y,top-1)))
@@ -3806,7 +3854,9 @@ def charge_shapes():
     return {'intercooler_core':intercooler_core(),
             'intercooler_inlet_tank':intercooler_tank(1),
             'intercooler_outlet_tank':intercooler_tank(-1),
-            'charge_pipe_hot':hot_charge_pipe(),'charge_pipe_cold':cold_section(1),
+            'compressor_hose':hot_section(0),'charge_pipe_hot':hot_section(1),
+            'inlet_hose':hot_section(2),'hot_rear_band':hot_band(False),
+            'hot_front_band':hot_band(True),'charge_pipe_cold':cold_section(1),
             'cooler_hose':cold_section(0),'flap_hose':cold_section(2),
             'boost_sender':charge_sender(),'boost_seal':oil_ring(16,11,2,(x+1,y,z),'x'),
             'compressor_band':compressor_band(),'inlet_lock':charge_lock('inlet'),
@@ -5056,6 +5106,8 @@ def build():
     colors.update(turbo_oil_feed_line='#938875',turbo_oil_return_line='#938875',turbo_support='#747f88')
     colors.update(cooler_hose='#26292d',flap_hose='#26292d',boost_sender='#202327',
                   boost_seal='#87513d',cooler_face_seal='#87513d',flap_seal='#87513d',
+                  compressor_hose='#292d30',inlet_hose='#292d30',
+                  hot_front_band='#b7bab8',hot_rear_band='#b7bab8',
                   compressor_band='#b7bab8',inlet_lock='#c2c7cb',inlet_end_seal='#87513d',
                   cooler_lock='#c2c7cb',flap_lock='#c2c7cb',
                   cooler_end_seal='#87513d',flap_end_seal='#87513d',

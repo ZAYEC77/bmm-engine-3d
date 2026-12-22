@@ -273,7 +273,25 @@ on both sides of the seal, interference with the clip during attempted
 withdrawal and clearance at three withdrawal positions without the clip.
 Spring deflection, release force and seal deformation are not simulated.
 
-The hot hose (BMM plate position 14) keeps a 38 mm through bore. Its
+The service overview groups the turbo connection at position 14.
+The [Octavia BMM parts listing](https://www.lllparts.co.uk/product/3c0145828k/pressure-hose-3c0145828k)
+resolves three separate components. Catalogue numbers below refer to
+that parts diagram, independently of the workshop illustration.
+
+| Position | Reference | Model |
+| --- | --- | --- |
+| 7 | 3C0 145 828 K | Compressor hose, `compressor_hose` |
+| 6 | 3C0 145 840 C | Rigid duct, `charge_pipe_hot` |
+| 4 | 3C0 145 832 D | Inlet elbow, `inlet_hose` |
+
+The [pressure pipe listing](https://cbdily.cz/produkt/trubka-tlakova-3c0145840c-skoda-original-11092927)
+and [Volkswagen hose listing](https://www.volkswagen-classic-parts.com/catalog/en_global/part/3C0145832D)
+support BMM applicability. The references are engine-code matches.
+VIN fitment, centreline, diameters, mounting ears, clamp types and actual
+joint stations remain unverified. Two estimated spring bands seat over
+the straight lands behind the beads. The front socket follows the slope
+of the lower run. All three sections keep the original estimated 38 mm
+through bore and particle path. The
 compressor cuff wraps over the existing bead. The heel starts 12 mm
 above the outlet face to leave room for the separate screw band on the
 straight land. The cooler inlet uses the same estimated socket, seal

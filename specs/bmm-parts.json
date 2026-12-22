@@ -5,6 +5,11 @@
   "scope_note": "Engineering inventory, not exhaustive OEM EPC or VIN-specific order list. Quantities are nominal estimates unless separately verified; null means unresolved. Vehicle equipment and internal supplier assembly details require verification. Mesh keys are shape dictionary keys in models/build.py, not individual scene node IDs. represented means schematic geometry exists, not OEM accuracy. partial means combined, simplified or shared representation. unmapped means no explicit mesh association, not proof of absence. Repeated keys are intentional for shared or combined geometry. Integral holes, galleries and casting features are not standalone parts. Logical nodes are non-physical navigation groups. Part quantities are per reference engine, never per parent; do not sum across service assemblies, families, integrated components or alternatives. Applicability labels do not establish VIN fitment.",
   "sources": [
     {
+      "id": "bmm_charge",
+      "url": "https://www.lllparts.co.uk/product/3c0145828k/pressure-hose-3c0145828k",
+      "note": "Octavia 1Z charge air cooler, BMM rows 7, 6 and 4. Engine-code references only, not VIN fitment or measured geometry."
+    },
+    {
       "id": "workshop",
       "url": "https://www.manualslib.com/manual/2980541/Skoda-Octavia-Ii-2004.html",
       "note": "Workshop manual repair-group structure; shared BKD/AZV/BMM sections require applicability checks."
@@ -6985,13 +6990,79 @@
       "mesh_keys": [
         "charge_pipe_hot"
       ],
-      "mapping_note": "BMM position 14. Estimated reinforced hose over the compressor bead with a detachable inlet spigot at the intercooler.",
+      "mapping_note": "Rigid intermediate duct. Estimated bends and beaded spigots. Mounting brackets not resolved.",
       "parent_id": "assembly.charge_air",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "oem_references": [
+        {
+          "number": "3C0145840C",
+          "quantity": 1,
+          "source_id": "bmm_charge",
+          "locator": "BMM position 6",
+          "confidence": "engine_code_match",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "remote.068",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Turbocharger outlet hose",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "compressor_hose"
+      ],
+      "mapping_note": "Flexible compressor elbow. Estimated clamp, cuff and reinforcement.",
+      "parent_id": "assembly.charge_air",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "oem_references": [
+        {
+          "number": "3C0145828K",
+          "quantity": 1,
+          "source_id": "bmm_charge",
+          "locator": "BMM position 7",
+          "confidence": "engine_code_match",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "remote.069",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Intercooler inlet hose",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "inlet_hose"
+      ],
+      "mapping_note": "Lower inlet elbow with estimated push-fit end.",
+      "parent_id": "assembly.charge_air",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "oem_references": [
+        {
+          "number": "3C0145832D",
+          "quantity": 1,
+          "source_id": "bmm_charge",
+          "locator": "BMM position 4",
+          "confidence": "engine_code_match",
+          "scope": "component"
+        }
+      ]
     },
     {
       "id": "remote.011",
@@ -7036,6 +7107,8 @@
         "flap_lock",
         "cooler_end_seal",
         "flap_end_seal",
+        "hot_rear_band",
+        "hot_front_band",
         "compressor_band",
         "inlet_lock",
         "inlet_end_seal"
@@ -7047,7 +7120,7 @@
       },
       "quantity_basis": "unresolved",
       "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
-      "mapping_note": "Two cold-side bands and two estimated face seals at the rigid pipe joints. Estimated spring clips and radial seals at the cooler outlet and V157. Estimated inlet clip, radial seal and compressor clamp. Total count remains unverified."
+      "mapping_note": "Two cold-side bands and two estimated face seals at the rigid pipe joints. Estimated spring clips and radial seals at the cooler outlet and V157. Estimated inlet clip, radial seal, compressor clamp and two intermediate spring bands. Total count remains unverified."
     },
     {
       "id": "remote.013",
