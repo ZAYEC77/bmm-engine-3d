@@ -56,3 +56,37 @@ dowel and bore coordinates are unchanged. Neither the depth of a bay nor
 the location of a blind hole can be measured from these oblique images.
 These are visual estimates, not tooling dimensions. The original BMP
 reference still informs the underlying barrel and skirt envelopes.
+
+## BMM upper jacket and transmission end
+
+The bare N14 views guide the returns below the head joint, upright
+reinforcements, raised cup surrounds and the flared roots of the side
+bosses. The gearbox-side photograph shows an asymmetric edge, a recessed
+area above the seal and triangular webs. Perspective and the remaining
+hardware obscure the depth of the casting. Profiles, radii and thicknesses
+are estimates. The existing local coolant cores, deck windows and bore
+centres are retained. The exterior does not establish the full internal
+water volume or the flow between cylinders.
+
+The [interface research in PR #30](https://github.com/ZAYEC77/bmm-engine-3d/pull/30)
+at 2620bf50 separates fastener types from hole geometry. The 02Q group
+in N34-11723 lists five M12 and three M10 fasteners and two locating
+sleeves. The group alone does not identify measured hole centres, the
+threaded side, sleeve fit or the position of each casting lug. Do not add
+two bolt axes for the sleeves or infer a drill size from the nominal thread.
+
+For this visual fit, the local origin is the intersection of the crank
+axis with the estimated engine contact plane. In model coordinates
+`end_point(depth, y, z) = (END_FACE - depth, y, z)`. Depth is positive
+into the block. The local +X axis still points towards the gearbox.
+The block and bell share the same Y,Z signs. Viewed from the gearbox,
++Y points right. The current END_FACE of +199 mm is derived from the
+sump rail, not an independent BMM measurement.
+
+Three upper bosses use the first three existing 02Q shell centres as
+visual constraints. The 6 mm pilot radius and 17 mm recess depth are
+placeholders. The two lower wing returns tie into the existing locating
+ears. The seal pocket is machined after the crown joins the block.
+This does not implement the full fastening stack, lower starter mounts,
+intermediate plate or an 02E interface. Neither the gearbox variant code
+nor the fit of the charge pipes follows from this geometry.

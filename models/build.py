@@ -266,7 +266,7 @@ def jacket_bands(b):
     for side in (-1,1):
         for x in MAIN_XS[1:-1]:
             b=b.union(cyl(8,112,(x,side*48,154)))
-    for x,z in [(-152,198),(-67,197),(-20,177),(10,192),(148,165)]:
+    for x,z in RADIATOR_POSTS:
         post=cyl(8.5,25,(x,-59,z),'y').edges('<Y').fillet(1.3)
         b=b.union(post).cut(cyl(4.1,15,(x,-65,z),'y'))
     # Narrow hose spigot on the gearbox side of the radiator face.
@@ -322,7 +322,7 @@ def jacket_detail(b):
     b=b.union(neck).cut(cyl(19.5,32,(x,-66,z),'y'))
     b=b.cut(cyl(22,5,(x,-79,z),'y'))
     for side,x,z in [(-1,-158,177),(-1,-39,175),(-1,-12,112),
-                     (1,-71,182),(1,69,182),(1,-82,143),(1,82,143)]:
+                     *((1,x,z) for x,z in MANIFOLD_POSTS)]:
         b=b.union(cyl(9,21,(x,side*56,z),'y').edges('%Circle').fillet(1))
         b=b.cut(cyl(4.2,15,(x,side*60,z),'y'))
     b=b.cut(cq.Compound.makeCompound([tool.val() for tool in deck_windows()]))
@@ -448,7 +448,10 @@ def block_registers(b):
         for y,z in FLANGE_FIXINGS:
             b=b.cut(cyl(3.1,4,(sign*(FLANGE_SEAT-1),y,z),'x'))
     for x,y,z in CORE_SEATS:
-        b=b.cut(cyl(14,7,(x,y-2,z),'y'))
+        b=b.cut(cyl(14,13,(x,y+1,z),'y'))
+    for y,z in UPPER_SEATS:
+        # Estimated pilot recesses, not nominal fastener diameters.
+        b=b.cut(cyl(6,18,end_point(8,y,z),'x'))
     for x,y,z in HEAD_DOWELS:
         b=b.cut(cyl(7,9,(x,y,z-3.5)))
     return b
@@ -851,6 +854,90 @@ def timing_registers(b):
         b=b.cut(cyl(4.2,11,(face+4.5,sy,sz),'x'))
     return b
 
+# Local flywheel-end frame from the BMM interface research (PR #30).
+# X=0 is the modelled mating plane. Y,Z retain the crank-frame signs.
+def end_point(depth, y, z):
+    return END_FACE-depth, y, z
+
+
+# Visual seats only. These are the three upper positions already present
+# on the estimated 02Q shell, not measured BMM coordinates or thread IDs.
+UPPER_SEATS=Q_EARS[:3]
+
+
+def end_profile(outline, back, front, radius):
+    q=(cq.Workplane('YZ',origin=end_point(back,0,0))
+       .polyline(outline).close().extrude(back-front))
+    return q.edges('|X').fillet(radius)
+
+
+def gearbox_crown():
+    """Asymmetric upper jacket closure, with a recessed centre and two wings."""
+    # The foot overlaps the skirt above the rear sealing flange. The sides
+    # taper inwards below the head joint, as seen from the gearbox.
+    body=end_profile([(-82,82),(-82,105),(-58,157),(-57,225),
+                      (56,225),(56,167),(73,120),(73,82)],18,9,6)
+    body=body.union(box(12,94,140,end_point(19,0,154)).edges("|X").fillet(7))
+    # Web behind the raised peripheral land, shallow enough to preserve
+    # the back of the casting between the end barrel and the land.
+    lip=end_profile([(-73,84),(-73,103),(-50,155),(-49,184),
+                     (45,184),(64,112),(64,84)],12,2,8)
+    hollow=end_profile([(-49,97),(-48,112),(-28,153),(-6,162),
+                        (24,155),(41,111),(41,97)],10,-1,9)
+    body=body.union(lip.cut(hollow.edges('<X').fillet(2)))
+    # A longer triangular starter-side wing and a shorter, steeper
+    # manifold-side return. Leave open spaces between the diagonal ribs.
+    for outline in (
+            [(-151,89),(-137,106),(-63,157),(-39,148),(-67,85),(-112,46)],
+            [(51,96),(57,165),(124,153),(139,138),(123,39),(107,33)]):
+        body=body.union(end_profile(outline,17,11,6))
+    for a,b in (((-142,94),(-48,157)),((-142,94),(-112,54)),
+                ((-142,94),(-56,99)),((-112,54),(-57,98)),
+                ((126,140),(41,167)),((126,140),(112,40)),
+                ((126,140),(54,97)),((112,40),(56,92)),
+                ((-46,176),(-17,184)),((-17,184),(44,176))):
+        rib=q_web(END_FACE-13,END_FACE-2,a,b,9)
+        body=body.union(rib.edges('>X').fillet(1.6))
+    for y,z in UPPER_SEATS:
+        boss=cyl(15,20,end_point(10,y,z),'x').edges('<X').fillet(2)
+        body=body.union(boss)
+    return body
+
+
+def jacket_contours(b):
+    # The long side of the N14 block has four recessed fields separated
+    # by cast columns. Their top edges turn inwards under the deck.
+    for side in (-1,1):
+        for x in XS:
+            outline=[(x-37,200),(x-37,215),(x-29,225),(x+29,225),
+                     (x+37,215),(x+37,200),(x+22,200),(x+17,211),
+                     (x-17,211),(x-22,200)]
+            crown=(cq.Workplane('XZ',origin=(0,side*56,0))
+                   .polyline(outline).close().extrude(side*9))
+            b=b.union(crown.edges('|Y').fillet(3))
+        for x in MAIN_XS[1:-1]:
+            # Broader at the head-bolt lands, with narrow waists below.
+            foot=(cq.Workplane('XZ',origin=(x,side*59,0))
+                  .polyline([(-7,157),(-7,197),(-15,225),(15,225),
+                             (7,197),(7,157)]).close().extrude(side*12))
+            b=b.union(foot.edges('|Y').fillet(3).edges('>Y' if side>0 else '<Y').fillet(1))
+    # Raised annular cast edges leave the pressed cup datum at Y=50.
+    for x,y,z in CORE_SEATS:
+        rim=cyl(16.8,10,(x,y+1,z),'y').edges('>Y').fillet(1.5)
+        b=b.union(rim)
+    # Flared bases around the existing radiator and manifold posts.
+    for side,posts in ((-1,RADIATOR_POSTS),(1,MANIFOLD_POSTS)):
+        for x,z in posts:
+            base=(cq.Workplane('XZ',origin=(x,side*60,z)).circle(8)
+                  .workplane(offset=side*12).circle(14).loft())
+            b=b.union(base)
+    return b
+
+
+RADIATOR_POSTS=((-152,198),(-67,197),(-20,177),(10,192),(148,165))
+MANIFOLD_POSTS=((-71,182),(69,182),(-82,143),(82,143))
+
+
 @cached_shape
 def block(galleries=True):
     """Estimated bare BMM exterior on the existing crank and deck datums."""
@@ -958,6 +1045,7 @@ def block(galleries=True):
         b=b.union(seat)
         if index==4:
             b=b.cut(cyl(5.1,9,(-186.5,y,z),'x'))
+    b=jacket_contours(b).union(gearbox_crown())
     b=timing_registers(b.union(filter_land()))
     for x,z in FILTER_FIXINGS:
         b=b.cut(cyl(3.7,9,(x,-91.5,z),'y'))
