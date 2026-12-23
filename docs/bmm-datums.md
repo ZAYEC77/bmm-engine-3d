@@ -135,3 +135,25 @@ view. Register the seal carrier on the cam and the roller ear on its
 existing seat. Rib paths and depths under the plate are inferred.
 The 7 mm end walls and 3 mm reliefs are CAD estimates. The cover joint,
 cam axis, head joint and eight manifold openings retain their datums.
+
+## Cover, oil filler and crankcase ventilation
+
+The N14 oblique top view places the oil cap at the belt end followed
+by a large round separator and a smaller regulator with a rear tab.
+The front image shows the sloping external buttresses. The retained
+380 mm joint and the four cylinder stations anchor the estimate.
+Perspective and the strap across the left shoulder limit registration.
+
+| Visible feature | Centre X, Y (mm) | Estimated OD (mm) |
+|---|---|---|
+| Filler cap | −132, 1 | 68 |
+| Separator | −36, −6 | 96 |
+| Regulator | 76, −10 | 76 |
+| Breather hose at cover | 76, 45 | 24 |
+
+The cap seats on a flared neck with a 40 mm clear bore. The vent
+modules have hollow skirts and open into the cover. A short lateral
+passage links the regulator to the vertical socket. The upper hose
+bend follows that socket while the duct end stays fixed. The internal
+route, identification flat, pictogram and rib profiles are illustrative.
+No spring calibration, aerosol separation or pressure behaviour is implied.

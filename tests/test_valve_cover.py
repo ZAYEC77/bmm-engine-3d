@@ -50,7 +50,7 @@ def test_cover_moving_clearance(deg,assembly):
             continue
         assert overlap(q,v)<=.001,name
 
-@pytest.mark.parametrize('name',['valve_cover','oil_filler_cap','crankcase_breather_hose','air_filter_to_turbo_duct','egr_valve_and_pipe'])
+@pytest.mark.parametrize('name',['valve_cover','oil_filler_cap','oil_separator','vent_regulator','crankcase_breather_hose','air_filter_to_turbo_duct','egr_valve_and_pipe'])
 def test_cover_step_roundtrip(tmp_path,name):
     q={**cover_shapes(),'air_filter_to_turbo_duct':air_filter_to_turbo_duct(),'egr_valve_and_pipe':egr_valve_and_pipe()}[name]
     assert q.val().isValid(),name
@@ -79,3 +79,48 @@ def test_cover_rounded_roof_and_ribs():
         assert overlap(q,probe)==pytest.approx(volume(probe),rel=1e-6)
     assert overlap(q,cylinder_head())<=.001
     assert q.val().distance(cylinder_head().val())==pytest.approx(0,abs=1e-6)
+
+
+def test_photo_order_and_vent_lands():
+    from models.build import VENT_PADS
+    parts=cover_shapes()
+    roof=cover_roof_z()
+    cap=parts['oil_filler_cap'].val().BoundingBox()
+    assert (cap.center.x,cap.xlen)==pytest.approx((-132,68),abs=1e-5)
+    assert VENT_PADS['oil_separator']==[-36,-6,48]
+    assert VENT_PADS['vent_regulator']==[76,-10,38]
+    for key,(x,y,r) in VENT_PADS.items():
+        body=parts[key]
+        assert body.val().isValid() and len(body.solids().vals())==1
+        assert body.val().distance(parts['valve_cover'].val())<1e-6
+        assert overlap(body,parts['valve_cover'])<=.001
+        bore=cyl(r-6.5,8,(x,y,roof))
+        assert overlap(parts['valve_cover'],bore)<=.001
+        assert overlap(body,bore)<=.001
+
+
+def test_regulator_to_breather_throat():
+    parts=cover_shapes()
+    roof=cover_roof_z()
+    x,y=AM['breather_cover_xy']
+    regulator=parts['vent_regulator']
+    shell=parts['valve_cover']
+    assert regulator.val().distance(shell.val())<1e-6
+    # Span both sides of the moulded joint, from bowl to vertical bore.
+    path=cyl(3,30,(x,y-15,roof+6),'y')
+    for body in (regulator,shell):
+        assert overlap(body,path)<=.001
+    for side in (-1,1):
+        wall=box(1,5,1,(x+side*6,30,roof+6))
+        assert overlap(regulator,wall)+overlap(shell,wall)==pytest.approx(volume(wall),rel=1e-6)
+    assert overlap(shell,cyl(8.9,16,(x,y,roof+7)))<=.001
+
+
+def test_filler_seal_and_neck():
+    x,y=AM['filler_xy']
+    parts=cover_shapes()
+    seal=parts['filler_seal']
+    for key in ('valve_cover','oil_filler_cap'):
+        assert overlap(parts[key],seal)<=.001
+        assert parts[key].val().distance(seal.val())<1e-6
+    assert overlap(parts['valve_cover'],cyl(19.95,16,(x,y,cover_roof_z()+3)))<=.001

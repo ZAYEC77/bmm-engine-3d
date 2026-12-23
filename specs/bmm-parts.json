@@ -1708,7 +1708,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Профіль за фото N14. Модель зберігає посадки ГБЦ, має похилі ребра, майданчик маркування та окремі отвори вентиляції. Розміри оцінкові."
     },
     {
       "id": "head.019",
@@ -1783,7 +1784,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова пробка Ø68 мм з поперечною ручкою, піктограмою та посадкою під ущільнення."
     },
     {
       "id": "head.022",
@@ -1861,7 +1863,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Корпус регулятора вентиляції картера. Без симуляції тиску. Геометрія оцінкова."
+      "mapping_note": "Корпус регулятора вентиляції картера з поперечним каналом до штуцера. Без симуляції тиску. Геометрія оцінкова."
     },
     {
       "id": "head.026",

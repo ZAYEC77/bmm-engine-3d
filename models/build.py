@@ -1438,25 +1438,40 @@ def cover_gasket():
 @cached_shape
 def filler_seal():
     z=cover_roof_z()+AM['filler_neck_height']
-    return (cq.Workplane('XY').circle(19).circle(16).extrude(1.2)
+    return (cq.Workplane('XY').circle(AM['filler_neck_outer_radius']-2)
+            .circle(AM['filler_neck_inner_radius']+1).extrude(1.2)
             .edges('%Circle').fillet(.33).translate((*AM['filler_xy'],z)))
 
 # Raised separator bowl and pressure regulator on the cover. The visible
 # bodies and openings are modeled without a pressure or aerosol solver.
-VENT_PADS={'oil_separator':(8,-9,26),'vent_regulator':(80,-9,21)}
+VENT_PADS=S['accessory_model']['vent_pads']
+
+def regulator_port():
+    # Split the horizontal passage at the flat joint to the hose socket.
+    x,y,r=VENT_PADS['vent_regulator']
+    return cyl(3.5,24,(x,y+r,cover_roof_z()+6),'y')
 
 @cached_shape
 def vent_module(key):
     x,y,r=VENT_PADS[key]
-    q=cyl(r,4,(0,0,2)).edges('>Z').fillet(.8)
-    q=q.union(cyl(r-2,9,(0,0,7)).edges('>Z').fillet(3))
-    q=q.cut(cyl(r-4,11,(0,0,3.5)))
-    q=q.union(cyl(r-5,1,(0,0,11.8)).edges('>Z').fillet(.4))
-    if key=='vent_regulator':
-        q=q.union(box(13,15,7,(0,r-1,5)).edges('|Z').fillet(2))
+    regulator=key=='vent_regulator'
+    # Hollow stepped skirt, rolled lip and shallow inset lid.
+    profile=[(0,10),(r-6,10),(r-6,0),(r-2,0),(r-2,3),
+             (r,4),(r,6),(r-1,7),(r-1,12),(r-3,14),(r-5,14),
+             (r-6,12),(0,12)]
+    q=cq.Workplane('XZ').polyline(profile).close().revolve(360,(0,0),(0,1))
+    if regulator:
+        # Rectangular extension over the diaphragm towards the outlet.
+        q=q.union(box(29,19,13,(0,r-7.5,6.5)).edges('|Z').fillet(2))
+        q=q.union(box(25,17,3,(0,r-7,12.5)).edges('>Z').fillet(1))
+        # Reopen the diaphragm chamber through the root of the extension.
+        q=q.cut(cyl(r-6,11,(0,0,4.5)))
+        q=q.cut(cyl(3,1.5,(0,-15,12)))
     else:
-        q=q.union(box(3,r-4,2,(0,-(r-4)/2,12)).edges('>Z').fillet(.7))
-    return q.translate((x,y,cover_roof_z()))
+        # The visible radial rib ends near the centre of the larger disc.
+        q=q.union(box(4,r+2,3,(0,2-r/2,12.5)).edges('|Z').fillet(1.8))
+    q=q.translate((x,y,cover_roof_z()))
+    return q.cut(regulator_port()) if regulator else q
 
 def head_water_windows(q):
     # Corresponding deck apertures. These shallow registrations stop
@@ -5275,6 +5290,64 @@ def tandem_fuel_shapes():
 def cover_roof_z():
     return HEAD_Z+HM['head_height']+AM['valve_cover_height']
 
+def cover_moulding(q, bottom, roof):
+    # Perimeter mould seam and tapered buttresses on the radiator side.
+    lip=box(380,137,3,(0,0,bottom+5)).edges('|Z').fillet(6)
+    lip=lip.cut(box(376,128,5,(0,0,bottom+5)))
+    q=q.union(lip)
+    for x in (-166,-114,-73,-19,31,88,133,169):
+        fin=(cq.Workplane('YZ',origin=(x-1.5,0,bottom))
+             .polyline([(-65,6),(-71,6),(-66,43),(-65,43)])
+             .close().extrude(3))
+        q=q.union(fin)
+    # The upper moulding drops away diagonally at the gearbox corner.
+    shoulder=(cq.Workplane('XY',origin=(0,0,roof-1))
+              .polyline([(94,-41),(140,-41),(161,-26),(174,15),
+                         (154,43),(88,43),(88,21),(94,12)])
+              .close().extrude(6).edges('|Z').fillet(7).edges('>Z').fillet(3))
+    q=q.union(shoulder)
+    # Low transverse webs between the circular mouldings.
+    rw=AM['cover_reinforcement_rib_width']
+    rh=AM['cover_reinforcement_rib_height']
+    for x in AM['cover_reinforcement_rib_x']:
+        # Terminate the timing-side web at the label surround.
+        trim=14 if x<0 else 0
+        rib=box(rw,AM['cover_reinforcement_rib_length']-trim,rh+1,
+                (x,-trim/2,roof+(rh-1)/2))
+        q=q.union(rib.edges('>Z').fillet(.8))
+    # Raised perimeter of the rear identification flat.
+    surround=box(114,29,4,(-89,39,roof+1)).edges('|Z').fillet(5)
+    surround=surround.cut(box(108,23,4,(-89,39,roof+2)).edges('|Z').fillet(3))
+    q=q.union(surround)
+    # Radiused roots around the two stepped skirts.
+    for x,y,r in VENT_PADS.values():
+        collar=cyl(r+4,4,(x,y,roof+1)).edges('>Z').fillet(2.5)
+        q=q.union(collar)
+    # Paired horizontal webs join the bowl and pressure regulator.
+    for y in (-20,1):
+        q=q.union(box(52,4,5,(25,y,roof+1.5)).edges('>Z').fillet(1))
+    for x,y,r in VENT_PADS.values():
+        q=q.cut(cyl(r+.4,7,(x,y,roof+3.5)))
+    x,y,r=VENT_PADS['vent_regulator']
+    return q.cut(box(30,20,7,(x,y+r-7,roof+3.5)))
+
+def cover_necks(q,roof,t):
+    x,y=AM['filler_xy']
+    outer=AM['filler_neck_outer_radius']
+    h=AM['filler_neck_height']
+    q=q.union(cq.Workplane(obj=cq.Solid.makeCone(outer+9,outer,h-1,(x,y,roof-1))))
+    q=q.union(cyl(outer+1,3,(x,y,roof+h-1.5)).edges('>Z').fillet(.6))
+    q=q.cut(cyl(AM['filler_neck_inner_radius'],h+t+2,(x,y,roof+(h-t)/2)))
+    x,y=AM['breather_cover_xy']
+    h=AM['breather_neck_height']
+    _,vy,r=VENT_PADS['vent_regulator']
+    start=vy+r+2
+    q=q.union(box(26,y-start,13,(x,(start+y)/2,roof+5.5)))
+    q=q.union(cyl(AM['breather_od']/2,h+1,(x,y,roof+(h-1)/2)))
+    q=q.union(oil_ring(28,20,3,(x,y,roof+h-2)).edges('%Circle').fillet(.6))
+    q=q.cut(cyl(AM['breather_id']/2,h+t+2,(x,y,roof+(h-t)/2)))
+    return q.cut(regulator_port())
+
 @cached_shape
 def valve_cover():
     l,w=HM['head_length'],HM['head_width']
@@ -5283,44 +5356,43 @@ def valve_cover():
     r=AM['cover_roof_corner_radius']
     outer=box(l,w,h,(0,0,bottom+h/2)).edges('>Z').fillet(r)
     inner=box(l-2*t,w-2*t,h,(0,0,bottom+h/2-t)).edges('>Z').fillet(r-t)
-    q=outer.cut(inner)
+    q=cover_moulding(outer.cut(inner),bottom,roof)
     for x,y,z in cover_stations():
         q=q.union(cyl(7.5,52,(x,y,z+26)).edges('>Z').fillet(1.5))
         q=q.cut(cyl(2.7,58,(x,y,z+28))).cut(cyl(5.6,12,(x,y,z+54)))
     for x,y,radius in VENT_PADS.values():
         q=q.cut(cyl(radius-5,6,(x,y,roof-1)))
     q=q.cut(cover_gasket())
-    # Low integral external ribs leave the original filler and breather necks clear.
-    rw=AM['cover_reinforcement_rib_width'];rh=AM['cover_reinforcement_rib_height']
-    for x in AM['cover_reinforcement_rib_x']:
-        q=q.union(box(rw,AM['cover_reinforcement_rib_length'],rh+1,(x,0,roof+(rh-1)/2)))
     q=q.cut(cyl(20,6.5,(-187.25,0,CAM_Z),'x'))
     # End-wall reliefs continue the head cam tunnel and clear the full
     # rocker pivot shaft. Cut only the cover, not either rotating assembly.
     q=q.cut(cyl(VM['cam_base_radius']+AM['cover_cam_radial_clearance'],l+2,(0,HM['cam_axis_y'],CAM_Z),'x'))
     q=q.cut(cyl(VM['rocker_pivot_radius']+AM['cover_rocker_radial_clearance'],l+2,(0,VM['rocker_axis_y'],HEAD_Z+VM['rocker_axis_z']),'x'))
-    for x,y,outer,inner,neck in [
-        (*AM['filler_xy'],AM['filler_neck_outer_radius'],AM['filler_neck_inner_radius'],AM['filler_neck_height']),
-        (*AM['breather_cover_xy'],AM['breather_od']/2,AM['breather_id']/2,AM['breather_neck_height'])]:
-        q=q.union(cyl(outer,neck+1,(x,y,roof+(neck-1)/2)))
-        q=q.cut(cyl(inner,neck+t+2,(x,y,roof+(neck-t)/2)))
-    return q
+    return cover_necks(q,roof,t)
 
 @cached_shape
 def oil_filler_cap():
     x,y=AM['filler_xy'];h=AM['filler_cap_height']
     z=cover_roof_z()+AM['filler_neck_height']
-    # Removable flat seating cap with integral pilot into the neck.
-    q=cyl(AM['filler_cap_radius'],h,(x,y,z+h/2)).edges('>Z').fillet(2)
+    r=AM['filler_cap_radius']
+    q=cyl(r,h,(x,y,z+h/2)).edges('>Z').fillet(2)
+    q=q.cut(cyl(r-4,4,(x,y,z+h)).edges('<Z').fillet(1))
     q=q.cut(filler_seal())
-    q=q.union(box(39,9,6,(x,y,z+h+2)).edges('|Z').fillet(3).edges('>Z').fillet(1.5))
+    grip=box(2*r-4,11,10,(x,y,z+h+2)).edges('|Z').fillet(4).edges('>Z').fillet(2)
+    q=q.union(grip)
+    # Raised oil-can pictogram on the front half of the cap.
+    mark=(cq.Workplane('XY',origin=(x,y-15,z+h-2.5))
+          .polyline([(-8,-3),(4,-3),(12,3),(5,1),(3,3),(-8,3)])
+          .close().extrude(1.4))
+    mark=mark.cut(box(9,3,3,(x-2,y-15,z+h-2)))
+    q=q.union(mark).union(cyl(1.25,1.4,(x+12,y-16,z+h-1.8)))
     return q.union(cyl(AM['filler_neck_inner_radius']-.15,5,(x,y,z-1.5)))
 
 def breather_points():
     x,y=AM['breather_cover_xy'];_,dy,dz=turbine_center()
     high=AM['breather_high_z'];endx=AM['breather_duct_x']
     return [(x,y,cover_roof_z()+AM['breather_neck_height']),
-            (x,y,high),(72,110,high),(165,187,359),(endx,dy,338),
+            (x,y,high),(x,110,high),(165,187,359),(endx,dy,338),
             (endx,dy,dz+AM['breather_duct_boss_height'])]
 
 def breather_sweep(radius):
