@@ -8712,7 +8712,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Photo-based placeholder, body interfaces unmeasured."
+      "mapping_note": "Owner photo, ribbed central casting and aligned lap seats. Scale and installed position estimated."
     },
     {
       "id": "remote.071",
@@ -8791,6 +8791,150 @@
         }
       ],
       "mapping_note": "Proposed seat and fastener envelope only. Attachment to 02Q not verified."
+    },
+    {
+      "id": "remote.074",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Pendulum mount insert",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "frame_insert"
+      ],
+      "parent_id": "group.remote",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Owner reference photograph of the disassembled carrier and stabilizer. Approximate static envelope."
+    },
+    {
+      "id": "remote.075",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Front anti-roll bar",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "roll_bar"
+      ],
+      "parent_id": "group.remote",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Owner reference photograph of the disassembled carrier and stabilizer. Approximate static envelope."
+    },
+    {
+      "id": "remote.076",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Left subframe console",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "frame_console_left"
+      ],
+      "parent_id": "group.remote",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Owner reference photograph of the disassembled carrier and stabilizer. Approximate static envelope."
+    },
+    {
+      "id": "remote.077",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Left stabilizer bush",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "roll_bush_left"
+      ],
+      "parent_id": "group.remote",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Owner reference photograph of the disassembled carrier and stabilizer. Approximate static envelope."
+    },
+    {
+      "id": "remote.078",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Left stabilizer clamp",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "roll_clamp_left"
+      ],
+      "parent_id": "group.remote",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Owner reference photograph of the disassembled carrier and stabilizer. Approximate static envelope."
+    },
+    {
+      "id": "remote.079",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Right subframe console",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "frame_console_right"
+      ],
+      "parent_id": "group.remote",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Owner reference photograph of the disassembled carrier and stabilizer. Approximate static envelope."
+    },
+    {
+      "id": "remote.080",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Right stabilizer bush",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "roll_bush_right"
+      ],
+      "parent_id": "group.remote",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Owner reference photograph of the disassembled carrier and stabilizer. Approximate static envelope."
+    },
+    {
+      "id": "remote.081",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Right stabilizer clamp",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "roll_clamp_right"
+      ],
+      "parent_id": "group.remote",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Owner reference photograph of the disassembled carrier and stabilizer. Approximate static envelope."
     }
   ],
   "nodes": [

@@ -67,3 +67,35 @@ def test_vehicle_step(parts,tmp_path):
         for obj in (q.val(),copy):
             assert obj.isValid() and len(obj.Solids()) == 1, name
         assert copy.Volume(tol=1e-8) == pytest.approx(q.val().Volume(tol=1e-8),rel=1e-6), name
+
+
+@pytest.mark.parametrize('side,sign',[('left',1),('right',-1)])
+def test_carrier_fastener_axes(parts,side,sign):
+    from models.build import BAR_DX, BAR_Y, FRAME_LAPS, FRAME_X
+    casting=parts['front_carrier']
+    console=parts['frame_console_'+side]
+    bush=parts['roll_bush_'+side]
+    clamp=parts['roll_clamp_'+side]
+    mating(casting,console)
+    mating(casting,bush)
+    mating(casting,clamp)
+    mating(clamp,bush)
+    mating(bush,parts['roll_bar'])
+    for dx,y,upper in [*((dx,y,console) for dx,y in FRAME_LAPS),
+                       (BAR_DX,BAR_Y-36,clamp),(BAR_DX,BAR_Y+36,clamp)]:
+        axis=(FRAME_X+sign*dx,y,-145)
+        for obj in (upper,casting):
+            assert overlap(obj,cyl(6.9,110,axis)) <= .001
+            assert overlap(obj,cyl(8,110,axis)) > 100
+
+
+def test_carrier_mount_and_static_gaps(parts):
+    from models.build import frame_shapes
+    mating(parts['front_carrier'],parts['frame_insert'])
+    bar=parts['roll_bar']
+    for key in ('frame_console_right','frame_console_left','front_carrier',
+                'right_halfshaft','exhaust_front'):
+        assert bar.val().distance(parts[key].val()) >= 5, key
+    pipe=hot_section(1)
+    for key in frame_shapes():
+        assert parts[key].val().distance(pipe.val()) >= 5, key

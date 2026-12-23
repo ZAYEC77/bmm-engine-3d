@@ -263,7 +263,7 @@ provides a candidate 601 mm length and Ø108 flange (GSP 203266).
 Wheel position, joint profiles, rib patterns and all body coordinates are assumed.
 
 Rigid duct surface distances in mm, excluding intended mounting contacts,
-are 5.99 to the angle unit, 6.72 to the bell, 61.99 to the carrier,
+are 5.99 to the angle unit, 6.72 to the bell, 97.63 to the revised centre casting,
 157.34 to the right shaft, 202.36 to DPF and 249.22 to the front pipe.
 The lowest point is Z −234.03 versus carrier −188 and sump −173.
 Keep the lower route provisional until verified against the undertray.
@@ -276,3 +276,37 @@ Only the 45 mm case is drawn. A measured height from road to the right
 inner flange axis would replace both assumptions. Installed pitch and
 roll, guards, propshaft, tunnel, suspension travel, steering, engine motion,
 thermal clearance and ground impacts are outside this static check.
+
+## Three-piece front subframe and anti-roll bar
+
+Primary reference is the owner's photograph of the separated aluminium
+carrier, side consoles and dark stabilizer laid out on paving. The broad
+ribbed edge and inspection slot identify the underside. In that view the
+offset mount sits to the right of centre, opposite the slot. The loose bar
+is oriented in the model with its link eyes toward the front wheels.
+
+The outline, lower pockets, rows of ribs, console webs, bolt lands, centre
+insert and bar offset follow the visible features. The photo has no scale
+or assembled side elevation. The following stations are CAD assumptions
+in mm, relative to the existing powertrain frame. They are not body
+measurements or part-number compatibility data.
+
+| Feature | Model geometry |
+| --- | --- |
+| Carrier centreline | X 85 |
+| Pendulum socket | X 158, Y 401, bore Ø102 |
+| Console laps per side | absolute X offset / Y of 340 / 370, 289 / 526, 226 / 563 |
+| Bar and journal centres | Ø23, X 85 ± 304, Y 444, Z −96 |
+| Dropped centre run | Y 465, Z −125 |
+| Drop link eye centres | X 85 ± 486, Y 251, Z −73 |
+
+Separate bushings sit under the straps. The two sides share casting
+profiles by reflection. The bar centre jog clears the flex section in
+the assumed pose. Static bar gaps are 8.5 to the exhaust flex, 11.6 to
+the side consoles and 19.2 to the right shaft. No dynamic or thermal
+margin is implied. The bolts, links, steering rack, suspension and body
+are outside this study.
+
+The hot duct has not been rerouted. The owner's video shows the upper
+elbow but does not trace the full rigid section to the intercooler.
+Clearance to this subframe cannot decide the upper versus lower route.

@@ -946,34 +946,135 @@ def exhaust_front():
         q=q.union(cyl(36,4,(-94,433+8*i,-69),'y'))
     return q.cut(service_sweep(DPF_EXIT,23,48))
 
+# Photo traced in plan, front towards -Y. Scale and installed Z are estimates.
+FRAME_X=85
+FRAME_LAPS=((340,370),(289,526),(226,563))
+BAR_DX=304
+BAR_Y=444
+BAR_Z=-96
+BAR_R=11.5
+
+def frame_plate(points,z,h,r):
+    return (cq.Workplane('XY',origin=(FRAME_X,0,z)).polyline(points).close()
+            .extrude(h).edges('|Z').fillet(r))
+
+def frame_hole(dx,y,r):
+    return cyl(r,110,(FRAME_X+dx,y,-145))
+
 @cached_shape
 def front_carrier():
-    # PQ35 aluminium centre section, symmetric end ears, offset pendulum seat.
-    half=[(0,331),(207,331),(313,308),(385,308),(385,510),(344,510),
-          (261,469),(0,469)]
-    contour=[(85+x,y) for x,y in half]+[(85-x,y) for x,y in reversed(half[1:-1])]
-    def plate(points,z,h):
-        return (cq.Workplane('XY',origin=(0,0,z)).polyline(points).close()
-                .extrude(h).edges('|Z').fillet(9))
-    base=plate(contour,-180,34).cut(plate([(85+(x-85)*.965,400+(y-400)*.87)
-                                           for x,y in contour],-171,32))
-    ribs=[base,cyl(48,65,(241,351,-155.5))]
-    holes=[cyl(40,80,(241,351,-155.5))]
-    for yy in (387,433):
-        ribs.append(box(735,6,29,(85,yy,-158)))
-    for dx in (-308,-230,-150,-72,0,74,154,230,308):
-        ribs.append(box(6,137,29,(85+dx,400,-158)))
+    # Offset pendulum socket and inspection window are asymmetric.
+    half=[(0,352),(191,352),(340,292),(368,359),(329,459),
+          (301,540),(245,552),(235,593),(0,593)]
+    outline=half+[(-x,y) for x,y in reversed(half[1:-1])]
+    pocket=[(x*.954,456+(y-456)*.922) for x,y in outline]
+    tray=frame_plate(outline,-182,34,16).cut(frame_plate(pocket,-190,27,14))
+    ribs=[tray,cyl(61,50,(FRAME_X+73,401,-163)),
+          box(179,109,14,(FRAME_X+73,404,-167)).edges('|Z').fillet(15),
+          box(85,48,23,(FRAME_X-155,472,-169)).edges('|Z').fillet(17)]
+    cuts=[frame_hole(73,401,51),
+          box(65,29,70,(FRAME_X-155,472,-166)).edges('|Z').fillet(13)]
+    for x in range(-200,201,40):
+        ribs.append(box(6,88,25,(FRAME_X+x,545,-172)))
+    for y in (507,546):
+        ribs.append(box(467,6,23,(FRAME_X,y,-171)))
     for sign in (-1,1):
-        for dx,y in ((365,326),(365,491),(278,354),(278,449)):
-            x=85+sign*dx
-            ribs.append(cyl(20,62,(x,y,-153)))
-            holes.extend([cyl(8,80,(x,y,-150)),cyl(13,10,(x,y,-124))])
-            ribs.append(box(96,7,32,(x-sign*40,y,-157))
-                        .rotate((x,y,0),(x,y,1),sign*(-25 if y<400 else 25)))
-    return q_join(ribs).cut(q_join(holes))
+        ribs.append(box(44,104,26,(FRAME_X+sign*BAR_DX,BAR_Y,-137)).edges('|Z').fillet(10))
+        for dx,y in (*FRAME_LAPS,(337,328),(270,343),
+                     (BAR_DX,BAR_Y-36),(BAR_DX,BAR_Y+36)):
+            x=FRAME_X+sign*dx
+            ribs.append(cyl(18,38,(x,y,-167)))
+            cuts.extend([frame_hole(sign*dx,y,7),cyl(12,10,(x,y,-186))])
+        for y in (359,415,468):
+            ribs.append(box(102,6,22,(FRAME_X+sign*270,y,-171)))
+        ribs.append(box(7,178,22,(FRAME_X+sign*221,432,-171)))
+    return q_join(ribs).cut(q_join(cuts))
+
+@cached_shape
+def frame_insert():
+    # Simplified rubber with reliefs and a centre bore.
+    x,y=FRAME_X+73,401
+    q=cyl(51,46,(x,y,-163)).cut(cyl(8,56,(x,y,-163)))
+    for side in (-1,1):
+        q=q.cut(box(51,18,55,(x,y+side*30,-163)).edges('|Z').fillet(8))
+    return q
+
+@cached_shape
+def frame_console(sign):
+    # The three inner machined tabs lap onto the centre casting.
+    side=[(377,231),(491,164),(505,185),(458,297),(443,408),
+          (459,507),(427,574),(358,571),(324,517),(380,388)]
+    pocket=[(404,247),(470,208),(428,302),(415,418),(430,495),
+            (409,542),(362,530),(403,389)]
+    q=frame_plate(side,-186,65,13).cut(frame_plate(pocket,-191,47,9))
+    pads=[q,frame_plate([(386,307),(457,313),(429,378),(358,362)],-183,46,7)]
+    cuts=[]
+    for dx,y,r in ((477,193,11),(399,251,10),(402,310,9),(434,337,13),
+                   (417,414,8),(378,482,9),(406,543,13)):
+        pads.append(cyl(r+14,70,(FRAME_X+dx,y,-153)))
+        cuts.append(frame_hole(dx,y,r))
+    for dx,y in FRAME_LAPS:
+        pads.extend([cyl(22,21,(FRAME_X+dx,y,-137.5)),
+                     box(416-dx,32,18,(FRAME_X+(dx+416)/2,y,-139))
+                     .edges('|Z').fillet(6)])
+        cuts.append(frame_hole(dx,y,7))
+    # Tapered rear bridge with an open triangular lightening pocket.
+    pads.append(frame_plate([(219,548),(293,506),(402,474),(422,566),
+                             (371,585),(233,584)],-147,18,10))
+    cuts.append(frame_plate([(275,561),(337,528),(364,562)],-155,49,6))
+    for x,y in ((477,193),(399,251),(402,310),(434,337),(417,414),
+                (378,482),(406,543)):
+        cuts.append(cyl(17,12,(FRAME_X+x,y,-187)))
+    # Avoid the other casting under the lap surface.
+    shape=q_join(pads).cut(q_join(cuts))
+    shape=shape.cut(front_carrier())
+    return shape if sign==1 else shape.mirror('YZ',(FRAME_X,0,0))
+
+def roll_path():
+    # Parallel journal lands and the small offset alongside the flex section.
+    pts=[(-486,272,-76),(-486,407,BAR_Z),(-423,BAR_Y,BAR_Z),
+         (-265,BAR_Y,BAR_Z),(-195,465,-125),(-42,465,-125),
+         (31,BAR_Y,BAR_Z),(423,BAR_Y,BAR_Z),(486,407,BAR_Z),(486,272,-76)]
+    return [(FRAME_X+x,y,z) for x,y,z in pts]
+
+@cached_shape
+def roll_bar():
+    q=service_sweep(roll_path(),BAR_R,39)
+    for sign in (-1,1):
+        x=FRAME_X+sign*486
+        tip=box(15,54,32,(x,261,-73)).edges('|X').fillet(14)
+        q=q.union(tip).cut(cyl(6,40,(x,251,-73),'x'))
+    return q
+
+def roll_arch(x,r,width):
+    return (cyl(r,width,(x,BAR_Y,BAR_Z),'x')
+            .union(box(width,2*r,28,(x,BAR_Y,BAR_Z-14))))
+
+@cached_shape
+def roll_bush(sign):
+    x=FRAME_X+sign*BAR_DX
+    return roll_arch(x,21,41).cut(cyl(BAR_R,50,(x,BAR_Y,BAR_Z),'x'))
+
+@cached_shape
+def roll_clamp(sign):
+    x=FRAME_X+sign*BAR_DX
+    foot=box(32,98,5,(x,BAR_Y,BAR_Z-25.5)).edges('|Z').fillet(9)
+    q=roll_arch(x,25,32).union(foot).cut(roll_arch(x,21,36))
+    for y in (BAR_Y-36,BAR_Y+36):
+        q=q.cut(cyl(7,12,(x,y,BAR_Z-26)))
+    return q
+
+def frame_shapes():
+    parts=dict(front_carrier=front_carrier(),frame_insert=frame_insert(),roll_bar=roll_bar())
+    for side,sign in [('left',1),('right',-1)]:
+        parts['frame_console_'+side]=frame_console(sign)
+        parts['roll_bush_'+side]=roll_bush(sign)
+        parts['roll_clamp_'+side]=roll_clamp(sign)
+    return parts
+
 
 def vehicle_shapes():
-    parts=dict(right_halfshaft=right_halfshaft(),front_carrier=front_carrier(),
+    parts=dict(right_halfshaft=right_halfshaft(),**frame_shapes(),
                dpf_body=dpf_body(),exhaust_front=exhaust_front())
     for i,side in enumerate(('rear','centre','front')):
         parts['pipe_seat_'+side]=pipe_seat(i)
@@ -5782,6 +5883,14 @@ def build():
     shapes.update(gearbox)
     colors.update(right_halfshaft='#43494d',
                   front_carrier='#979d9f',
+                  frame_insert='#343a40',
+                  roll_bar='#404951',
+                  frame_console_left='#9da3a7',
+                  roll_bush_left='#282e34',
+                  roll_clamp_left='#747981',
+                  frame_console_right='#9da3a7',
+                  roll_bush_right='#282e34',
+                  roll_clamp_right='#747981',
                   dpf_body='#978977',
                   exhaust_front='#82786a',
                   pipe_seat_rear='#818e92',
