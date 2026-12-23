@@ -310,7 +310,7 @@ jobs:
     needs: [detect-changes, build]
     if: needs.detect-changes.outputs.mode != 'docs'
     runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
