@@ -1,0 +1,69 @@
+"""Static 1Z packaging proxies. No ride-height or production fit certification."""
+import math
+
+import cadquery as cq
+import pytest
+
+from models.build import (HUB_DROP, Q_AXLE, Q_RIGHT_FACE, cyl,
+                          exhaust_manifold_turbine_housing, hot_section,
+                          q_bell, q_right_drive, vehicle_shapes)
+from models.collision_audit import bounds, overlap
+
+
+@pytest.fixture(scope='module')
+def parts():
+    return vehicle_shapes()
+
+
+def mating(a,b):
+    assert a.val().distance(b.val()) < 1e-5
+    assert overlap(a,b) <= .001
+
+
+def test_exhaust_and_drive(parts):
+    mating(exhaust_manifold_turbine_housing(), parts['dpf_body'])
+    mating(parts['dpf_body'], parts['exhaust_front'])
+    shaft=parts['right_halfshaft']
+    mating(q_right_drive(), shaft)
+    y,z=Q_AXLE
+    for i in range(6):
+        a=math.radians(30+60*i)
+        gauge=cyl(4.3,50,(Q_RIGHT_FACE-16,y+45*math.cos(a),z+45*math.sin(a)),'x')
+        assert overlap(shaft,gauge) <= .001
+        assert overlap(q_right_drive(),gauge) <= .001
+    assert bounds(shaft)[0] == pytest.approx((-635,-34))
+
+
+@pytest.mark.parametrize('side',['rear','centre','front'])
+def test_proposed_pipe_supports(parts,side):
+    seat=parts['pipe_seat_'+side]
+    screw=parts['pipe_screw_'+side]
+    pipe=hot_section(1)
+    mating(pipe,seat)
+    mating(pipe,screw)
+    mating(q_bell(),seat)
+    assert seat.val().distance(screw.val()) == pytest.approx(.2,abs=1e-5)
+    assert overlap(seat,screw) <= .001
+
+
+def test_road_scenarios(parts):
+    pipe=hot_section(1)
+    for k in ('front_carrier','right_halfshaft','dpf_body','exhaust_front'):
+        assert pipe.val().distance(parts[k].val()) >= 5
+    # Assumed loaded radius and flange-to-hub offsets, all in mm.
+    low=bounds(pipe)[2][0]
+    assert low == pytest.approx(-234,abs=.1)
+    assert bounds(parts['front_carrier'])[2][0]-low == pytest.approx(46,abs=.1)
+    for drop,expected in ((0,98),(30,128),(HUB_DROP,143),(60,158)):
+        road=Q_AXLE[1]-drop-300
+        assert low-road == pytest.approx(expected,abs=.1)
+
+
+def test_vehicle_step(parts,tmp_path):
+    for name,q in parts.items():
+        path=str(tmp_path/(name+'.step'))
+        cq.exporters.export(q,path)
+        copy=cq.importers.importStep(path).val()
+        for obj in (q.val(),copy):
+            assert obj.isValid() and len(obj.Solids()) == 1, name
+        assert copy.Volume(tol=1e-8) == pytest.approx(q.val().Volume(tol=1e-8),rel=1e-6), name

@@ -431,7 +431,7 @@ for(let i=0;i<4;i++){const x=(i-1.5)*s.pitch;for(const [k,dx] of data.valve_stat
 $('train').onchange=()=>{for(const m of train)m.visible=$('train').checked};
 const supports=[];for(let i=-2;i<=2;i++){for(const k of ['main_cap','main_shell_upper','main_shell_lower','main_bolt_neg','main_bolt_pos']){const m=add(k);m.position.x=i*s.pitch;supports.push(m)}}$('bearings').onchange=()=>{for(const m of supports)m.visible=$('bearings').checked};
 const encoder=add('crank_encoder'),encoderTrack=add('magnetic_track');
-['q02_bleeder', 'q02_bell', 'q02_case', 'q02_cover', 'q02_cap', 'q02_flange', 'q02_selector', 'q02_mount', 'q02_angle', 'q02_right', 'q02_prop', 'q02_support'].forEach(k=>add(k));
+['q02_bleeder', 'q02_bell', 'q02_case', 'q02_cover', 'q02_cap', 'q02_flange', 'q02_selector', 'q02_mount', 'q02_angle', 'q02_right', 'q02_prop', 'q02_support', 'right_halfshaft', 'front_carrier', 'dpf_body', 'exhaust_front', 'pipe_seat_rear', 'pipe_screw_rear', 'pipe_seat_centre', 'pipe_screw_centre', 'pipe_seat_front', 'pipe_screw_front'].forEach(k=>add(k));
 const flywheelParts=data.flywheel_poses.map(([key,name,angle])=>{
  const m=add(key);m.name=name;return [m,angle*Math.PI/180];
 });
@@ -1160,6 +1160,11 @@ const titles={
  "accessory.035": "Опора кутового редуктора",
  "remote.010": "Напірна труба від турбіни до інтеркулера",
  "remote.068": "Шланг виходу компресора",
+ "accessory.036": "Права передня піввісь із ШРУСами",
+ "remote.070": "Передній підрамник · центральна секція",
+ "remote.071": "Задня опора 3C0145840C · гіпотеза",
+ "remote.072": "Середня опора 3C0145840C · гіпотеза",
+ "remote.073": "Передня опора 3C0145840C · гіпотеза",
  "remote.069": "Вхідний шланг інтеркулера",
  "remote.011": "Холодний патрубок",
  "remote.012": "Ущільнення й фіксатори",

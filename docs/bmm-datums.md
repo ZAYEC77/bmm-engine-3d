@@ -235,5 +235,44 @@ the initial sloping run by 13 mm moves the drop about 6.7 mm towards
 the block. The flange ribs end clear of the cuff and band. The 5 mm
 static regression margin is a model check only. The housing, flange
 profiles and carrier omit internal gearing, spline fit and fasteners.
-The full propshaft, right CV sweep, DPF, tunnel, subframe, hose flex and
-powertrain movement under load remain outside the clearance assessment.
+
+## BMM 4×4 static packaging and 3C0145840C attachment study
+
+The [genuine duct](https://www.ebay.com/itm/325578678819) and
+[opposite view](https://exist.ua/uk/vag-brand/patrubok-ynterkullera-3c0-145-840-c-23732908/)
+show the small perforated tab separately from the reinforced eyes.
+The two small holes are left open. No evidence identifies the mating
+part or proves they carry pipe loads. The selectable seats and screw
+envelopes below are hypotheses for visualization only. No measured
+02Q bosses, threads, torque, bolt size or drilling pattern are implied.
+
+| Location in owner's underside capture | Axis in model | Seating face on proposed 02Q support |
+| --- | --- | --- |
+| Top, differential end | +X | X 288, Y 232, Z −127 |
+| Left, flat tab | Two small Z holes | Unknown, leave free |
+| Bottom, radiator end | −X | X 299, Y −175, Z −110 |
+| Opposite side of belly, partly obscured | +Z | X 237, Y −35, Z −188.5 |
+
+[BMM AWD exhaust photos](https://www.abgastechnik-autoteile.de/dieselpartikelfilter-skoda-octavia-combi-2-0-tdi-4x4-1z5-sku-dpf-g3404.html)
+inform the end caps, offset inlet and downstream flex. The can placement,
+pressure taps, bends and front truncation at Y 635 are estimates. The
+[1Z5 casting](https://www.partsbit.com/cars_parts/front-subframe-skoda-octavia-ii-combi-1z5-7402092.html)
+is a visual reference for the centre section only, without variant confirmation.
+The [BMM 4×4 driveshaft listing](https://www.auto-doc.ie/car-parts/drive-shaft-10162/skoda/octavia/octavia-combi-1z5/19821-2-0-tdi-4x4)
+provides a candidate 601 mm length and Ø108 flange (GSP 203266).
+Wheel position, joint profiles, rib patterns and all body coordinates are assumed.
+
+Rigid duct surface distances in mm, excluding intended mounting contacts,
+are 5.99 to the angle unit, 6.72 to the bell, 61.99 to the carrier,
+157.34 to the right shaft, 202.36 to DPF and 249.22 to the front pipe.
+The lowest point is Z −234.03 versus carrier −188 and sump −173.
+Keep the lower route provisional until verified against the undertray.
+
+With a level CAD frame, static height = loaded tyre radius + hub drop below
+output + 32 − 234.03. The [owner's 205/55 R16](https://github.com/ZAYEC77/skoda-octavia-history/blob/main/docs/vehicle.md)
+has nominal free radius 315.95 mm. At assumed loaded radius 300 mm,
+drops 0 / 30 / 45 / 60 give 98 / 128 / 143 / 158 mm respectively.
+Only the 45 mm case is drawn. A measured height from road to the right
+inner flange axis would replace both assumptions. Installed pitch and
+roll, guards, propshaft, tunnel, suspension travel, steering, engine motion,
+thermal clearance and ground impacts are outside this static check.

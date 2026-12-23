@@ -266,6 +266,21 @@
       "id": "pd20_crank_ends",
       "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/enginecrankshaft_group_pistons/removing_and_installing_sealing_flange_and_flywheel/",
       "note": "PD 2.0 shared service diagram. Item 8 includes the gearbox-side seal and rotor. Positions and sizes estimated."
+    },
+    {
+      "id": "shaft_4wd",
+      "url": "https://www.auto-doc.ie/car-parts/drive-shaft-10162/skoda/octavia/octavia-combi-1z5/19821-2-0-tdi-4x4",
+      "note": "GSP 203266, nominal envelope only"
+    },
+    {
+      "id": "frame_1z",
+      "url": "https://www.partsbit.com/cars_parts/front-subframe-skoda-octavia-ii-combi-1z5-7402092.html",
+      "note": "1Z5 aluminium centre section, variant unverified"
+    },
+    {
+      "id": "duct_photo",
+      "url": "https://www.ebay.com/itm/325578678819",
+      "note": "Eye and perforated tab shapes only, no mounting coordinates"
     }
   ],
   "parts": [
@@ -7758,8 +7773,10 @@
       "scope": "vehicle",
       "name": "Diesel particulate filter",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "dpf_body"
+      ],
       "evidence": [
         {
           "source_id": "bmm_turbo_service",
@@ -7772,7 +7789,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated front exhaust envelope only, truncated after flex section."
     },
     {
       "id": "remote.030",
@@ -7780,8 +7798,10 @@
       "scope": "vehicle",
       "name": "Exhaust downpipe",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "exhaust_front"
+      ],
       "evidence": [
         {
           "source_id": "bmm_vacuum_service",
@@ -7794,7 +7814,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated front exhaust envelope only, truncated after flex section."
     },
     {
       "id": "remote.031",
@@ -8642,6 +8663,134 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine"
+    },
+    {
+      "id": "accessory.036",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Front right halfshaft",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "right_halfshaft"
+      ],
+      "parent_id": "assembly.gearbox",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "evidence": [
+        {
+          "source_id": "shaft_4wd",
+          "locator": "GSP 203266, nominal envelope only",
+          "claim": "component_presence"
+        }
+      ],
+      "mapping_note": "Assumed static wheel centre, no suspension motion."
+    },
+    {
+      "id": "remote.070",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Front subframe centre section",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "front_carrier"
+      ],
+      "parent_id": "group.remote",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "evidence": [
+        {
+          "source_id": "frame_1z",
+          "locator": "1Z5 aluminium centre section, variant unverified",
+          "claim": "component_presence"
+        }
+      ],
+      "mapping_note": "Photo-based placeholder, body interfaces unmeasured."
+    },
+    {
+      "id": "remote.071",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Hot pipe rear seat study",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "pipe_seat_rear",
+        "pipe_screw_rear"
+      ],
+      "parent_id": "assembly.charge_air",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "evidence": [
+        {
+          "source_id": "duct_photo",
+          "locator": "Eye and perforated tab shapes only, no mounting coordinates",
+          "claim": "component_presence"
+        }
+      ],
+      "mapping_note": "Proposed seat and fastener envelope only. Attachment to 02Q not verified."
+    },
+    {
+      "id": "remote.072",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Hot pipe centre seat study",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "pipe_seat_centre",
+        "pipe_screw_centre"
+      ],
+      "parent_id": "assembly.charge_air",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "evidence": [
+        {
+          "source_id": "duct_photo",
+          "locator": "Eye and perforated tab shapes only, no mounting coordinates",
+          "claim": "component_presence"
+        }
+      ],
+      "mapping_note": "Proposed seat and fastener envelope only. Attachment to 02Q not verified."
+    },
+    {
+      "id": "remote.073",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Hot pipe front seat study",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "pipe_seat_front",
+        "pipe_screw_front"
+      ],
+      "parent_id": "assembly.charge_air",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "evidence": [
+        {
+          "source_id": "duct_photo",
+          "locator": "Eye and perforated tab shapes only, no mounting coordinates",
+          "claim": "component_presence"
+        }
+      ],
+      "mapping_note": "Proposed seat and fastener envelope only. Attachment to 02Q not verified."
     }
   ],
   "nodes": [

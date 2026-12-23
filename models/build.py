@@ -867,6 +867,120 @@ def q_angle_support():
     return q
 
 
+# Static packaging study. Coordinates in the powertrain frame, see bmm-datums.
+HUB_DROP=45
+
+@cached_shape
+def right_halfshaft():
+    y,z=Q_AXLE
+    # Distance from inboard mounting face, exterior radius. Include boot folds.
+    def turned(profile,height):
+        return (cq.Workplane('XY').polyline([(profile[0][0],0),*profile,(profile[-1][0],0)])
+                .close().revolve(360,(0,0),(1,0)).rotate((0,0,0),(0,0,1),180)
+                .translate((Q_RIGHT_FACE,y,height)))
+    inner=[(0,54),(8,54),(10,52),(37,52),(40,49),(44,49),(46,44),(51,44)]
+    outer=[(441,20),(449,20)]
+    for i in range(5):
+        inner.extend([(54+12*i,34-4*i),(59+12*i,43-4*i),(61+12*i,43-4*i)])
+        outer.extend([(453+12*i,18+4*i),(459+12*i,27+4*i),(461+12*i,27+4*i)])
+    cup=turned(inner+[(116,19),(126,19)],z)
+    for i in range(6):
+        a=math.radians(30+60*i)
+        cup=cup.cut(q_axial(Q_RIGHT_FACE-45,Q_RIGHT_FACE+1,4.4,y+45*math.cos(a),z+45*math.sin(a)))
+    joint=turned(outer+[(513,43),(517,46),(536,46),(551,39),(555,29.75),
+                        (563,29.75),(563,17),(599,17),(601,15)],z-HUB_DROP)
+    joint=joint.cut(q_axial(-636,-605,8,y,z-HUB_DROP))
+    a,b=[cq.Vector(Q_RIGHT_FACE-s,y,h) for s,h in [(120,z),(447,z-HUB_DROP)]]
+    rod=cq.Solid.makeCylinder(15,(b-a).Length,a,b-a)
+    return cup.union(rod).union(joint)
+
+@cached_shape
+def pipe_seat(i):
+    # Conformal seats kept individually selectable to expose the assumed interfaces.
+    x,y,z=HOT_EYES[i]
+    if i==1:
+        seat=cyl(11,45,(x,y,-166)).cut(cyl(4.2,19,(x,y,-180)))
+    else:
+        a,b,root=(288,305,(232,-87)) if i==0 else (281,299,(-103,-78))
+        seat=q_axial(a,b,11,y,z).union(q_web(a+3,b-3,(y,z),root,13))
+        start=287 if i==0 else 286
+        seat=seat.cut(q_axial(start,start+14,4.2,y,z))
+    return seat.cut(q_axial(198,296,146)).cut(q_bell())
+
+@cached_shape
+def pipe_screw(i):
+    x,y,z=HOT_EYES[i]
+    head=cq.Workplane('XY').polygon(6,15).extrude(-6).edges('<Z').chamfer(.7)
+    q=head.union(cyl(9,2,(0,0,1))).union(cyl(4,27 if i==1 else 30,(0,0,15.5 if i==1 else 17)))
+    if i==1:
+        return q.translate((x,y,-207.5))
+    sign=1 if i==0 else -1
+    return q.rotate((0,0,0),(0,1,0),90*sign).translate((x-12*sign,y,z))
+
+def dpf_inlet():
+    _,y,z=turbine_center()
+    return [(-25,y,z),(-94,y,z),(-94,342,z),(-94,342,158)]
+
+DPF_EXIT=[(-94,342,4),(-94,342,-69),(-94,635,-69)]
+
+@cached_shape
+def dpf_body():
+    # Rolled end seams, tapered caps and pressure takeoffs. External envelope.
+    profile=[(0,4),(29,4),(56,17),(66,26),(69,26),(69,31),(65,31),
+             (65,135),(69,135),(69,140),(65,140),(57,147),(28,158),(0,158)]
+    shell=(cq.Workplane('XZ').polyline(profile).close().revolve(360,(0,0),(0,1))
+           .translate((-94,342,0)))
+    neck=service_sweep(dpf_inlet(),24,44).union(q_axial(-31,-25,28,*turbine_center()[1:]))
+    q=shell.union(neck).cut(service_sweep(dpf_inlet(),20,44))
+    for z in (38,127):
+        q=q.union(q_axial(-174,-154,8,342,z)).cut(q_axial(-175,-162,4,342,z))
+    return q
+
+@cached_shape
+def exhaust_front():
+    q=service_sweep(DPF_EXIT,26,48)
+    for y in (423,547,627):
+        q=q.union(cyl(29,12,(-94,y,-69),'y'))
+    q=q.union(cyl(34,112,(-94,485,-69),'y'))
+    for i in range(14):
+        q=q.union(cyl(36,4,(-94,433+8*i,-69),'y'))
+    return q.cut(service_sweep(DPF_EXIT,23,48))
+
+@cached_shape
+def front_carrier():
+    # PQ35 aluminium centre section, symmetric end ears, offset pendulum seat.
+    half=[(0,331),(207,331),(313,308),(385,308),(385,510),(344,510),
+          (261,469),(0,469)]
+    contour=[(85+x,y) for x,y in half]+[(85-x,y) for x,y in reversed(half[1:-1])]
+    def plate(points,z,h):
+        return (cq.Workplane('XY',origin=(0,0,z)).polyline(points).close()
+                .extrude(h).edges('|Z').fillet(9))
+    base=plate(contour,-180,34).cut(plate([(85+(x-85)*.965,400+(y-400)*.87)
+                                           for x,y in contour],-171,32))
+    ribs=[base,cyl(48,65,(241,351,-155.5))]
+    holes=[cyl(40,80,(241,351,-155.5))]
+    for yy in (387,433):
+        ribs.append(box(735,6,29,(85,yy,-158)))
+    for dx in (-308,-230,-150,-72,0,74,154,230,308):
+        ribs.append(box(6,137,29,(85+dx,400,-158)))
+    for sign in (-1,1):
+        for dx,y in ((365,326),(365,491),(278,354),(278,449)):
+            x=85+sign*dx
+            ribs.append(cyl(20,62,(x,y,-153)))
+            holes.extend([cyl(8,80,(x,y,-150)),cyl(13,10,(x,y,-124))])
+            ribs.append(box(96,7,32,(x-sign*40,y,-157))
+                        .rotate((x,y,0),(x,y,1),sign*(-25 if y<400 else 25)))
+    return q_join(ribs).cut(q_join(holes))
+
+def vehicle_shapes():
+    parts=dict(right_halfshaft=right_halfshaft(),front_carrier=front_carrier(),
+               dpf_body=dpf_body(),exhaust_front=exhaust_front())
+    for i,side in enumerate(('rear','centre','front')):
+        parts['pipe_seat_'+side]=pipe_seat(i)
+        parts['pipe_screw_'+side]=pipe_screw(i)
+    return parts
+
+
 def gearbox_shapes():
     return dict(q02_bell=q_bell(),q02_bleeder=q_bleeder(),q02_case=q_case(),q02_cover=q_cover(),
                 q02_cap=q_axial(Q_END+45,Q_END+51,41.8,-52,-18).edges('>X').fillet(2),
@@ -4907,7 +5021,13 @@ def gas_flow_graph():
         pts[0]=ep
         edge(f'exhaust_{i}','collector',[*pts,(0,120,collector_z())],'exhaust',True,**gate)
     edge('collector','turbine',[(0,120,collector_z()),(0,ty-41.5,tz+24),(0,ty,tz)],'exhaust')
-    edge('turbine','dpf_interface',[(0,ty,tz),(-20,ty,tz),(-65,ty,tz)],'exhaust')
+    edge('turbine','dpf_interface',[(0,ty,tz),(-20,ty,tz),dpf_inlet()[0]],'exhaust')
+    inlet=samples(formed_hose(dpf_inlet(),44))
+    inlet[0]=dpf_inlet()[0]
+    outlet=samples(formed_hose(DPF_EXIT,48))
+    outlet[0]=DPF_EXIT[0]
+    edge('dpf_interface','dpf_exit',[*inlet,DPF_EXIT[0]],'exhaust')
+    edge('dpf_exit','front_exhaust_exit',outlet,'exhaust',True)
     egr=[(px,-py,pz) for px,py,pz in samples(egr_centerline())]
     # Local cooler tubes are physical; unbuilt connecting pipes are dashed.
     # Do not animate a direct hot collector-to-valve shortcut in parallel.
@@ -5658,7 +5778,18 @@ def build():
     shapes.update(block_fittings())
     shapes.update(flywheel_shapes())
     gearbox=gearbox_shapes()
+    gearbox.update(vehicle_shapes())
     shapes.update(gearbox)
+    colors.update(right_halfshaft='#43494d',
+                  front_carrier='#979d9f',
+                  dpf_body='#978977',
+                  exhaust_front='#82786a',
+                  pipe_seat_rear='#818e92',
+                  pipe_screw_rear='#c5ac72',
+                  pipe_seat_centre='#818e92',
+                  pipe_screw_centre='#c5ac72',
+                  pipe_seat_front='#818e92',
+                  pipe_screw_front='#c5ac72')
     colors.update(q02_bell='#a5a49f',q02_bleeder='#2d3135',q02_case='#939493',q02_cover='#a2a3a0',
                   q02_cap='#313437',q02_flange='#81807b',q02_selector='#76716a',
                   q02_mount='#9d9c98',q02_angle='#979b98',q02_right='#76736c',
