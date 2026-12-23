@@ -1471,11 +1471,6 @@ def head_upper_detail(q):
     q=q.union(rail).cut(cyl(3.6,355,(13.5,RAIL_Y,RAIL_Z),'x'))
     for x in XS:
         q=q.cut(cyl(1.35,8,(x,RAIL_Y+4,RAIL_Z),'y'))
-        # Oblique plug lands and drilled bosses below the upper panels.
-        for dx in (-26,26):
-            boss=cyl(6,8,(x+dx,-67,HEAD_Z+17),'y').edges('<Y').fillet(1)
-            q=q.union(boss).cut(cyl(2.7,10,(x+dx,-68,HEAD_Z+17),'y'))
-        q=q.cut(casting_relief(x,-66,HEAD_Z+47,52,13,2).translate((0,1,0)))
     return head_water_windows(q)
 
 
@@ -1506,6 +1501,89 @@ def head_hardware_poses():
                 yield key,name,(x+dx,0,HEAD_Z)
 
 
+def head_end_castings(q):
+    """Close the end webs up to the cover seat before boring the cam and rail."""
+    for side in (-1,1):
+        face=side*HM['head_length']/2
+        q=q.union(box(7,112,82,(face-side*3.5,0,HEAD_Z+59)))
+    # Blended support at the timing idler. Stay inside the original
+    # axial seat, with a sloping foot running into the radiator wall.
+    y,z=TIMING_SEATS[3]
+    foot=(cq.Workplane('YZ',origin=(-190,y,z))
+          .polyline([(-8,-10),(12,-24),(18,-24),(18,26),(-7,10)])
+          .close().extrude(13).edges('|X').fillet(2))
+    q=q.union(foot)
+    # Flared casting behind each glow plug. chamber_detail drills the
+    # inclined pilot and socket after these lands join the front wall.
+    for x in XS:
+        root=cq.Solid.makeCone(13,8.2,13,(0,0,40),(0,0,1))
+        q=q.union(plug_axis(cq.Workplane(obj=root)).translate((x,0,HEAD_Z)))
+    return q
+
+def head_end_relief(q,timing):
+    """Photo-estimated raised lands on the two end faces, in local Y,Z."""
+    sign=-1 if timing else 1
+    face=sign*HM['head_length']/2
+    def pad(points,r):
+        return (cq.Workplane('YZ',origin=(face-sign*4,0,HEAD_Z))
+                .polyline(points).close().extrude(sign*6).edges('|X').fillet(r))
+    def boss(y,z,r):
+        return cyl(r,6,(face-sign,y,z),'x')
+    field=box(4,119,91,(face-sign,0,HEAD_Z+49.5)).edges('|X').fillet(5)
+    field=field.cut(boss(0,CAM_Z,26 if timing else 23))
+    if timing:
+        # Triangular ribs from seal carrier to idler and cover pillars.
+        lands=[([(-63,24),(-10,65),(-15,74),(-63,36)],3),
+               ([(15,69),(53,6),(62,10),(21,76)],2),
+               ([(-51,88),(-42,77),(39,77),(49,86),(44,91),(-47,91)],2)]
+        pilots=[(y,z,2.65) for y,z in GUARD_SCREWS if HEAD_Z<z<HEAD_SEAT]
+    else:
+        # Asymmetric pump flange with a narrower lower fuel-rail foot.
+        lands=[([(-57,83),(-36,51),(21,43),(54,69),(43,83),(-15,88)],6),
+               ([(-33,57),(-12,26),(23,18),(31,27),(24,55)],4),
+               ([(-56,-2),(-56,15),(-44,21),(-16,21),(-6,14),(-6,-2)],4)]
+        pilots=[(y,HEAD_Z+dz,3.1) for y,dz in
+                ((-49,75),(-27,54),(39,68),(18,46),(-48,9),(-16,9))]
+        # Keep the pump drive and the mixing-tube drilling distinct.
+        # Shallow spot faces stop in the web, ahead of the gallery.
+        q=q.cut(cyl(6,3,(face,RAIL_Y,RAIL_Z),'x'))
+        q=q.cut(oil_ring(41,37,2,(face,0,CAM_Z),'x'))
+    for points,r in lands:
+        field=field.cut(pad(points,r))
+    for y,z,r in pilots:
+        field=field.cut(boss(y,z,r+4))
+        q=q.cut(cyl(r,8,(face-sign*3,y,z),'x'))
+    return q.cut(field)
+
+def head_front_relief(q):
+    # Radiator view. The gasket rail overhangs four tapered shallow
+    # bays. The central webs frame the plug row above the oil drilling.
+    for x in XS:
+        tool=(cq.Workplane('XZ',origin=(x,-64,HEAD_Z))
+              .polyline([(-27,80),(-18,64),(15,64),(21,80)])
+              .close().extrude(4).edges('|Y').fillet(5))
+        q=q.cut(tool)
+    for x in MAIN_XS[1:-1]:
+        for side in (-1,1):
+            tool=(cq.Workplane('XZ',origin=(x,-64.5,HEAD_Z))
+                  .polyline([(side*3,36),(side*17,36),(side*27,58),(side*3,58)])
+                  .close().extrude(3).edges('|Y').fillet(3))
+            q=q.cut(tool)
+    # Scallops under the plug row leave a continuous deck strip.
+    for x in (-88,0,88):
+        bay=(cq.Workplane('XZ',origin=(x,-63.5,HEAD_Z))
+             .polyline([(-34,4),(34,4),(23,22),(-23,22)])
+             .close().extrude(4).edges('|Y').fillet(4))
+        q=q.cut(bay)
+    # Circular closure at the gearbox end, with a narrow recessed rim.
+    centre=(168,-66,HEAD_Z+73)
+    q=q.cut(oil_ring(25,20,4,centre,'y'))
+    q=q.cut(cyl(10.5,1.6,centre,'y'))
+    for x,z in ((-160,85),(-122,54),(119,49),(177,44)):
+        q=q.cut(cyl(4.6,3,(x,-66,HEAD_Z+z),'y'))
+        q=q.cut(cyl(2.5,8,(x,-64,HEAD_Z+z),'y'))
+    return q
+
 @cached_shape
 def cylinder_head(galleries=True,exhaust=True,intake=True):
     h=HM['head_height']; w=HM['head_width']; length=HM['head_length']
@@ -1517,6 +1595,7 @@ def cylinder_head(galleries=True,exhaust=True,intake=True):
         q=q.union(box(16,w,h,(x,0,HEAD_Z+h/2)))
     # Cast backing for the rising +Y passages, below the cover rail.
     q=q.union(box(354,20,60,(0,47,HEAD_Z+46)).edges('|X').fillet(3))
+    q=head_end_castings(q)
     for x in XS:
         q=chamber_detail(q,x)
         q=q.cut(head_injector_void(x))
@@ -1536,25 +1615,11 @@ def cylinder_head(galleries=True,exhaust=True,intake=True):
     envelope=box(length,w,corner_height,(0,0,corner_z))
     rounded=envelope.edges('|Z').fillet(4)
     q=q.cut(envelope.cut(rounded))
-    # Existing +Y panels are on the manifold/firewall side after dev.4d.
-    # Add shallow -Y casting panels in the upper wall, above the oil
-    # gallery and away from the deck and cover sealing surfaces.
-    # Reflect the cutting tool only (not the head or its moving assembly).
     for x in XS:
         q=q.cut(casting_relief(x,w/2,HEAD_Z+83,48,14,2))
-        tool=casting_relief(x,w/2,HEAD_Z+72,44,16,2)
-        q=q.cut(cq.Workplane('XY').newObject([v.mirror('XZ',(0,0,0))
-                                             for v in tool.vals()]))
-    # Estimated shallow reliefs leave integral vertical ribs aligned with
-    # the three intermediate bearing webs. Stay within the existing outer
-    # envelope instead of adding unverified protrusions into accessory space.
-    for x in MAIN_XS[1:-1]:
-        for dx in (-8,8):
-            center=(x+dx,w/2,HEAD_Z+44)
-            tool=casting_relief(*center,26,10,1.5).rotate(
-                center,(center[0],center[1]+1,center[2]),90)
-            q=q.cut(cq.Workplane('XY').newObject([v.mirror('XZ',(0,0,0))
-                                                 for v in tool.vals()]))
+    q=head_front_relief(q)
+    for timing in (True,False):
+        q=head_end_relief(q,timing)
     # The guide roller projects beyond the head wall. Its cast ear
     # overlaps the end web and accepts the stationary fastener pilot.
     y,z=TIMING_SEATS[3]

@@ -115,3 +115,23 @@ G62. These two trials do not exclude all upper routes. Retain the lower
 route as provisional pending a mounted BMM view with the sump, gearbox
 and pipe eyes identifiable. Neither the axle envelope nor a successful
 collision run verifies ground clearance.
+
+## Head exterior registration
+
+The N14 radiator view shows four inclined glow plugs and a circular
+closure near the gearbox end. Use the plug axes already registered to
+the cylinders. The eight small drilled bosses in the previous model
+have no clear counterpart in that view. The new tapered recesses and
+shallow closure rim are estimated exterior features.
+
+On the +X view the cam drive, the broad pump seat and the lower coolant
+outlet constrain the casting. Keep the mixing tube, existing outlet seal
+and flange pilots aligned to their parts. The model retains the circular
+coolant bore for the existing seal. The apparent oval outline in the
+photograph has no calibrated cross-section.
+
+The belt and backing plate conceal much of the −X face in the timing
+view. Register the seal carrier on the cam and the roller ear on its
+existing seat. Rib paths and depths under the plate are inferred.
+The 7 mm end walls and 3 mm reliefs are CAD estimates. The cover joint,
+cam axis, head joint and eight manifold openings retain their datums.
