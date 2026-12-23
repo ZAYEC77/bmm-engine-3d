@@ -50,3 +50,12 @@ def test_terminal_port_aligned_with_valve_seat(i,ports,sign,z_offset,end_y):
     probe=box(2,1,2,(x,end_y+1,HEAD_Z+z_offset))
     assert overlap(ports()[i],probe)==pytest.approx(volume(probe),rel=1e-6)
     assert overlap(cylinder_head(),probe)<=.001
+
+@pytest.mark.parametrize('i',range(4))
+def test_cast_port_wall_clears_installed_pd_body(i):
+    from models.build import injector,top_poses
+    location=next(loc for key,name,loc,_ in top_poses(0)
+                  if key=='injector' and name==f'injector_{i+1}')
+    installed=injector().translate(location)
+    assert overlap(cylinder_head(),installed)<=.001
+    assert installed.val().distance(cylinder_head().val())>0

@@ -5288,8 +5288,12 @@ def _rear_side(shape):
 
 def head_injector_void(x, wall=0):
     """Existing PD bore, optionally expanded by an estimated isolation wall."""
-    return cyl(HM['injector_bore']/2+wall,24+2*wall,
-               (x,VM['injector_y'],HEAD_Z+10))
+    # The cast port backing also surrounds the upper body and connector.
+    # Allow 1 mm around the lateral lug and open the pocket from above.
+    y=VM['injector_y']
+    bore=cyl(HM['injector_bore']/2+wall,82+2*wall,(x,y,HEAD_Z+39))
+    lug=box(14+2*wall,18+2*wall,44+2*wall,(x,y+8,HEAD_Z+58))
+    return bore.union(lug)
 
 def head_port_points(intake,x):
     # Common datum for the fluid graph and the CAD sections. Deep sections
