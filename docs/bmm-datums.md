@@ -205,3 +205,35 @@ and the suspended long-block photos do not establish vehicle coordinates.
 Check against a scaled underside view with the AWD transfer assembly,
 installed hose clips and turbo outlet visible before using these routes
 to locate further vehicle components.
+
+## 02Q bevel drive and 3C0 145 840 C
+
+The [02Q installation sequence](https://workshop-manuals.com/skoda/octavia-mk2/power_transmission/gearbox_02q/gearbox_mechanicsoperation_constructiondiff./removing_and_installing_angle_gearbox/install_angle_gearbox/)
+shows the differential connection, right axle output and rear propshaft
+flange. The [AWD gearbox procedure](https://workshop-manuals.com/skoda/octavia-mk2/power_transmission/gearbox_02q/gearbox_mechanicsoperation_constructiondiff./removing_and_installing_the_gearbox/installing_gearbox_front-wheel_drive_and_four-wheel_drive_%28octavia_ii_and_superb_ii%29/)
+also identifies the engine support for the DPF configuration. The owner's
+photos show the four exposed differential lugs with the angle unit removed.
+
+The [loose pressure pipe](https://www.myparto.com/de/i29983/vw-ladeluftschlaeuche-3c0145840c)
+and [BMM application](https://cbdily.cz/produkt/trubka-tlakova-3c0145840c-skoda-original-11092927)
+identify the part. A [BMM 4×4 owner](https://www.briskoda.net/forums/topic/487567-7zap-parts-diagram-help/)
+describes a descending hot run to the lower intercooler connection and
+clip access from below. That observation does not establish the exact
+crossing. No identified in-situ view shows both this pipe and the 02Q bevel
+drive. The following stations and all casting dimensions are estimates.
+
+| Feature | Local coordinates in mm |
+| --- | --- |
+| Through axis, right CV face | Y 200, Z −32, face X −34 |
+| Rear output | X 64, Z −32, face Y 356 |
+| Support on the rear skirt | X 74, Y 106.5, Z −11 and −78 |
+| Straight hot drop ahead of the input neck | X 151.5, Y 131.2 |
+| Turn under the joint | Z −168 to −161 before the descent to −211 |
+
+The short compressor elbow and both cooler ports stay fixed. Extending
+the initial sloping run by 13 mm moves the drop about 6.7 mm towards
+the block. The flange ribs end clear of the cuff and band. The 5 mm
+static regression margin is a model check only. The housing, flange
+profiles and carrier omit internal gearing, spline fit and fasteners.
+The full propshaft, right CV sweep, DPF, tunnel, subframe, hose flex and
+powertrain movement under load remain outside the clearance assessment.

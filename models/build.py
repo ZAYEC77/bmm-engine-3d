@@ -613,6 +613,7 @@ Q_JOINT=END_FACE+116
 Q_EARS=((126,140),(-17,184),(-142,94),(-172,-24),
         (-142,-105),(-49,-169),(96,-153),(146,-94))
 Q_START=(-166,52)
+Q_ANGLE_LUGS=((70,59),(7,75),(57,-64),(-27,-74))
 
 def q_join(parts):
     solid=parts[0].val().fuse(*(p.val() for p in parts[1:]))
@@ -673,7 +674,7 @@ def q_bell():
     diff=[q_axial(a+4,a+25,43,y,z),q_axial(a,a+8,34,y,z),
                  oil_ring(145,136,11,(a+16,y,z),"x")]
     diff.extend(q_spokes(a+10,a+23,y,z,39,87,12))
-    for dy,dz in ((70,59),(7,75),(57,-64),(-27,-74)):
+    for dy,dz in Q_ANGLE_LUGS:
         diff.append(q_axial(a+5,a+43,11,y+dy,z+dz))
         drills.append(q_axial(a+3,a+46,5.5,y+dy,z+dz))
     drills.extend([q_axial(a-2,a+44,22,y,z),q_axial(a+64,b+1,11)])
@@ -782,10 +783,96 @@ def q_bleeder():
                    cyl(5,25,(278,-166,138)),cyl(7,7,(278,-166,143)),
                    cyl(3,9,(278,-166,151))])
 
+# Transverse bevel drive. Estimated exterior on the existing differential
+# axis. The front output passes through the casting towards negative X.
+Q_PROP_X=64
+Q_PROP_FACE=356
+Q_RIGHT_FACE=-34
+Q_SUPPORT_X=74
+Q_SUPPORT_Z=(-11,-78)
+
+@cached_shape
+def q_angle():
+    y,z=Q_AXLE
+    a=END_FACE
+    # Cast barrel with bearing cover, taper to the right output seal and
+    # a reduced input neck under the compressor outlet.
+    walls=[q_taper(21,107,70,64,y,z),q_axial(15,27,73,y,z),
+           q_taper(8,31,40,59,y,z),q_axial(6,18,38,y,z),
+           q_axial(102,114,66,y,z),q_taper(110,119,64,36,y,z),
+           q_axial(116,a-8,36,y,z),q_axial(a-10,a-3,70,y,z),
+           q_axial(a-8,a,33,y,z)]
+    walls.extend(q_spokes(11,22,y,z,38,69,10,18))
+    walls.extend(q_spokes(a-13,a-6,y,z,35,66,10,9))
+    for i in range(10):
+        theta=math.radians(18+36*i)
+        u,v=y+67*math.cos(theta),z+67*math.sin(theta)
+        walls.extend([q_axial(10,36,8,u,v),q_bolt(4,u,v)])
+    # Parallel cast ribs and fill boss.
+    for angle in (35,75,115,235,275,315):
+        rib=box(84,9,4,(65,y+66,z)).edges('|X').fillet(1.5)
+        walls.append(rib.rotate((0,y,z),(1,y,z),angle))
+    walls.append(cyl(12,20,(78,y,z+65)))
+    # Thin lugs reach the four recessed seats of the 02Q bell.
+    drills=[q_axial(4,a+1,22,y,z),cyl(7,10,(78,y,z+74))]
+    for dy,dz in Q_ANGLE_LUGS:
+        u,v=y+dy,z+dz
+        walls.extend([q_web(a-12,a-5,(y+.58*dy,z+.58*dz),(u,v),19),
+                      q_axial(a-15,a+5,11,u,v)])
+        drills.append(q_axial(a-17,a+7,5.5,u,v))
+    # Longitudinal pinion snout, rear seal land and axial ribs.
+    x=Q_PROP_X
+    snout=q_taper(231,303,53,34).rotate((0,0,0),(0,0,1),90).translate((x,0,z))
+    walls.extend([snout,cyl(42,10,(x,293,z),'y'),cyl(34,20,(x,305,z),'y'),
+                  cyl(36,5,(x,312.5,z),'y')])
+    for i in range(6):
+        rib=box(5,53,13,(x,271,z+39)).edges('|Y').fillet(1)
+        walls.append(rib.rotate((x,0,z),(x,1,z),i*60))
+    drills.append(cyl(20,25,(x,306,z),'y'))
+    for h in Q_SUPPORT_Z:
+        walls.append(cyl(11,46,(Q_SUPPORT_X,144.5,h),'y'))
+        drills.append(cyl(4.3,16,(Q_SUPPORT_X,128.5,h),'y'))
+    return q_join(walls).cut(cq.Compound.makeCompound([d.val() for d in drills]))
+
+@cached_shape
+def q_right_drive():
+    y,z=Q_AXLE
+    a=Q_RIGHT_FACE
+    q=q_join([q_axial(a,a+10,54,y,z),q_taper(a+8,-8,49,30,y,z),
+              q_axial(-12,6,30,y,z),q_axial(0,5,34,y,z)])
+    q=q.cut(q_axial(a-1,a+12,37,y,z)).cut(q_axial(a,7,11,y,z))
+    for i in range(6):
+        phi=math.radians(30+60*i)
+        q=q.cut(q_axial(a-1,-10,4.4,y+45*math.cos(phi),z+45*math.sin(phi)))
+    return q
+
+@cached_shape
+def q_prop_drive():
+    x,z=Q_PROP_X,Q_AXLE[1]
+    a=Q_PROP_FACE
+    q=cyl(26,a-315,(x,(a+315)/2,z),'y').union(cyl(32,8,(x,325,z),'y'))
+    for i in range(3):
+        arm=box(46,13,28,(x+21,a-6.5,z)).edges('|Y and >X').fillet(12)
+        arm=arm.cut(cyl(5.5,17,(x+32,a-6.5,z),'y'))
+        q=q.union(arm.rotate((x,0,z),(x,1,z),120*i))
+    return q.cut(cyl(12,14,(x,a-6,z),'y'))
+
+@cached_shape
+def q_angle_support():
+    # Bridge the engine pads and bevel-drive seats on the DPF layout.
+    x=Q_SUPPORT_X
+    q=box(16,9,67,(x,114,-44.5)).edges('|Z').fillet(2)
+    for z in Q_SUPPORT_Z:
+        q=q.union(cyl(10,15,(x,114,z),'y')).cut(cyl(4.4,17,(x,114,z),'y'))
+    return q
+
+
 def gearbox_shapes():
     return dict(q02_bell=q_bell(),q02_bleeder=q_bleeder(),q02_case=q_case(),q02_cover=q_cover(),
                 q02_cap=q_axial(Q_END+45,Q_END+51,41.8,-52,-18).edges('>X').fillet(2),
-                q02_flange=q_flange(),q02_mount=q_mount(),q02_selector=q_selector())
+                q02_flange=q_flange(),q02_mount=q_mount(),q02_selector=q_selector(),
+                q02_angle=q_angle(),q02_right=q_right_drive(),q02_prop=q_prop_drive(),
+                q02_support=q_angle_support())
 
 def flywheel_shapes():
     return {'flywheel_primary':flywheel_primary(),'starter_ring':starter_ring(),
@@ -4068,9 +4155,10 @@ def charge_route_points(hot):
     if hot:
         face,knee,_=outlet_landmarks()
         start=cq.Vector(*face)+outlet_axis()*TM['charge_hot_transition_length']
-        turn=(cq.Vector(*knee)+riser_direction()*111).toTuple()
-        return [start.toTuple(),knee,turn,(turn[0],turn[1],-170),
-                (278,knee[1],-154),(278,100,-211),
+        # Between block and bevel-drive neck, then below the joint.
+        turn=(cq.Vector(*knee)+riser_direction()*124).toTuple()
+        return [start.toTuple(),knee,turn,(turn[0],turn[1],-168),
+                (278,knee[1],-161),(278,100,-211),
                 (278,-65,-211),(317,-208,-147),(448,-208,-147),
                 (448,-300,charge_port(1)[2]),charge_port(1)]
     # The open V157 mouth faces the timing belt in the BMM photos.
@@ -5573,7 +5661,8 @@ def build():
     shapes.update(gearbox)
     colors.update(q02_bell='#a5a49f',q02_bleeder='#2d3135',q02_case='#939493',q02_cover='#a2a3a0',
                   q02_cap='#313437',q02_flange='#81807b',q02_selector='#76716a',
-                  q02_mount='#9d9c98')
+                  q02_mount='#9d9c98',q02_angle='#979b98',q02_right='#76736c',
+                  q02_prop='#706d67',q02_support='#656964')
     colors.update(thrust_front_upper='#c5a476',
                   thrust_front_lower='#c5a476',
                   thrust_rear_upper='#c5a476',

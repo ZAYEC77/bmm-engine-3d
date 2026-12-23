@@ -5,6 +5,11 @@
   "scope_note": "Engineering inventory, not exhaustive OEM EPC or VIN-specific order list. Quantities are nominal estimates unless separately verified; null means unresolved. Vehicle equipment and internal supplier assembly details require verification. Mesh keys are shape dictionary keys in models/build.py, not individual scene node IDs. represented means schematic geometry exists, not OEM accuracy. partial means combined, simplified or shared representation. unmapped means no explicit mesh association, not proof of absence. Repeated keys are intentional for shared or combined geometry. Integral holes, galleries and casting features are not standalone parts. Logical nodes are non-physical navigation groups. Part quantities are per reference engine, never per parent; do not sum across service assemblies, families, integrated components or alternatives. Applicability labels do not establish VIN fitment.",
   "sources": [
     {
+      "id": "octavia_angle",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/power_transmission/gearbox_02q/gearbox_mechanicsoperation_constructiondiff./removing_and_installing_angle_gearbox/install_angle_gearbox/",
+      "note": "Octavia II 02Q four-wheel drive interfaces. Estimated exterior dimensions."
+    },
+    {
       "id": "bmm_charge",
       "url": "https://www.lllparts.co.uk/product/3c0145828k/pressure-hose-3c0145828k",
       "note": "Octavia 1Z charge air cooler, BMM rows 7, 6 and 4. Engine-code references only, not VIN fitment or measured geometry."
@@ -6920,6 +6925,106 @@
       },
       "quantity_basis": "nominal_per_engine",
       "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. No internal gearing or verified fit."
+    },
+    {
+      "id": "accessory.032",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Angle gearbox housing",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "q02_angle"
+      ],
+      "parent_id": "assembly.gearbox",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "evidence": [
+        {
+          "source_id": "octavia_angle",
+          "locator": "Angle gearbox installation, Angle gearbox housing",
+          "claim": "component_presence"
+        }
+      ],
+      "mapping_note": "Photo and service layout estimate. No verified spline, gearing or vehicle dimensions."
+    },
+    {
+      "id": "accessory.033",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Right driveshaft flange",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "q02_right"
+      ],
+      "parent_id": "assembly.gearbox",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "evidence": [
+        {
+          "source_id": "octavia_angle",
+          "locator": "Angle gearbox installation, Right driveshaft flange",
+          "claim": "component_presence"
+        }
+      ],
+      "mapping_note": "Photo and service layout estimate. No verified spline, gearing or vehicle dimensions."
+    },
+    {
+      "id": "accessory.034",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Propshaft output flange",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "q02_prop"
+      ],
+      "parent_id": "assembly.gearbox",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "evidence": [
+        {
+          "source_id": "octavia_angle",
+          "locator": "Angle gearbox installation, Propshaft output flange",
+          "claim": "component_presence"
+        }
+      ],
+      "mapping_note": "Photo and service layout estimate. No verified spline, gearing or vehicle dimensions."
+    },
+    {
+      "id": "accessory.035",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Angle gearbox support",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "q02_support"
+      ],
+      "parent_id": "assembly.gearbox",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "evidence": [
+        {
+          "source_id": "octavia_angle",
+          "locator": "Angle gearbox installation, Angle gearbox support",
+          "claim": "component_presence"
+        }
+      ],
+      "mapping_note": "Photo and service layout estimate. No verified spline, gearing or vehicle dimensions."
     },
     {
       "id": "remote.001",

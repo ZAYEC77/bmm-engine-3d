@@ -240,7 +240,7 @@ delete data.buffers;
 const catalogMeshes=new Map();
 function engineFinish(k){
  const rubber=/^compressor_hose$|^q02_cap$|^vac_(pump|supply|vnt|bypass|vent|booster|reservoir)$|timing_upper|timing_middle|timing_lower|timing_back|grommet|belt|seal|gasket|hose|duct|charge_pipe|elastomer|filter_cap|valve_cover|level_sender|dip_funnel|oil_dipstick/.test(k);
- const cast=/^q02_(bell|case|cover|mount)$|housing|adapter|block|cylinder_head|sump|manifold|bracket|support/.test(k);
+ const cast=/^q02_(bell|case|cover|mount|angle)$|housing|adapter|block|cylinder_head|sump|manifold|bracket|support/.test(k);
  const polished=/shaft|bolt|screw|plate_cooler|washer|bearing|pulley|valve$/.test(k);
  const [metalness,roughness]=rubber?[.04,.62]:cast?[.48,.52]:polished?[.58,.32]:[.35,.43];
  return new THREE.MeshStandardMaterial({color:data.colors[k],metalness,roughness});
@@ -431,7 +431,7 @@ for(let i=0;i<4;i++){const x=(i-1.5)*s.pitch;for(const [k,dx] of data.valve_stat
 $('train').onchange=()=>{for(const m of train)m.visible=$('train').checked};
 const supports=[];for(let i=-2;i<=2;i++){for(const k of ['main_cap','main_shell_upper','main_shell_lower','main_bolt_neg','main_bolt_pos']){const m=add(k);m.position.x=i*s.pitch;supports.push(m)}}$('bearings').onchange=()=>{for(const m of supports)m.visible=$('bearings').checked};
 const encoder=add('crank_encoder'),encoderTrack=add('magnetic_track');
-['q02_bleeder', 'q02_bell', 'q02_case', 'q02_cover', 'q02_cap', 'q02_flange', 'q02_selector', 'q02_mount'].forEach(k=>add(k));
+['q02_bleeder', 'q02_bell', 'q02_case', 'q02_cover', 'q02_cap', 'q02_flange', 'q02_selector', 'q02_mount', 'q02_angle', 'q02_right', 'q02_prop', 'q02_support'].forEach(k=>add(k));
 const flywheelParts=data.flywheel_poses.map(([key,name,angle])=>{
  const m=add(key);m.name=name;return [m,angle*Math.PI/180];
 });
@@ -1151,9 +1151,13 @@ const titles={
  "accessory.026": "Картер коробки передач",
  "accessory.027": "Торцева кришка КПП",
  "accessory.028": "Заглушка торцевої кришки",
- "accessory.029": "Фланець півосі",
+ "accessory.029": "Фланець лівої півосі",
  "accessory.030": "Механізм вибору передач",
  "accessory.031": "Штуцер прокачування зчеплення",
+ "accessory.032": "Кутовий редуктор 02Q",
+ "accessory.033": "Фланець правої півосі",
+ "accessory.034": "Фланець карданного вала",
+ "accessory.035": "Опора кутового редуктора",
  "remote.010": "Напірна труба від турбіни до інтеркулера",
  "remote.068": "Шланг виходу компресора",
  "remote.069": "Вхідний шланг інтеркулера",

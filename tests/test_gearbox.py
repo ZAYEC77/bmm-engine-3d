@@ -48,3 +48,58 @@ def test_hot_riser_reserves_right_axle_corridor():
     for part in (hot_section(0), compressor_band(), hot_section(1)):
         assert overlap(gauge, part) <= .001
         assert gauge.val().distance(part.val()) >= 5
+
+
+def test_angle_drive_register_and_lugs(parts):
+    from models.build import Q_ANGLE_LUGS
+    y, z = Q_AXLE
+    housing = parts['q02_angle']
+    assert overlap(housing, cyl(21.9, 200, (104, y, z), 'x')) <= .001
+    for dy, dz in Q_ANGLE_LUGS:
+        pilot = cyl(5.4, 53, (END_FACE+10, y+dy, z+dz), 'x')
+        for key in ('q02_angle', 'q02_bell'):
+            assert overlap(parts[key], pilot) <= .001
+        assert overlap(housing, cyl(8, 10, (END_FACE-6, y+dy, z+dz), 'x')) > 500
+
+
+def test_angle_drive_mating_faces(parts):
+    from models.build import block, Q_PROP_FACE, Q_RIGHT_FACE, Q_SUPPORT_Z, Q_SUPPORT_X
+    housing = parts['q02_angle']
+    support = parts['q02_support']
+    for key in ('q02_right', 'q02_prop', 'q02_support', 'q02_bell'):
+        assert housing.val().distance(parts[key].val()) < 1e-5, key
+        assert overlap(housing, parts[key]) <= .001, key
+    casting = block()
+    assert support.val().distance(casting.val()) < 1e-5
+    assert overlap(support, casting) <= .001
+    for z in Q_SUPPORT_Z:
+        gauge = cyl(4.2, 30, (Q_SUPPORT_X, 114, z), 'y')
+        for part in (support, housing, casting):
+            assert overlap(part, gauge) <= .001
+    assert bounds(parts['q02_prop'])[1][1] == pytest.approx(Q_PROP_FACE)
+    assert bounds(parts['q02_right'])[0][0] == pytest.approx(Q_RIGHT_FACE)
+
+
+def test_charge_drop_in_front_of_angle_drive(parts):
+    from models.build import compressor_band, hot_sections
+    housing = parts['q02_angle']
+    for part in (hot_section(0), compressor_band(), hot_section(1)):
+        assert part.val().distance(housing.val()) >= 5
+    _, riser, _ = hot_sections()
+    # The vertical span passes ahead of the axle, then the pipe crosses
+    # below the joint before turning towards the front heat exchangers.
+    y, z = Q_AXLE
+    assert riser[1][1] < y and riser[1][2] > z > riser[2][2]
+    assert riser[2][0] < END_FACE < riser[3][0]
+    assert max(riser[2][2], riser[3][2]) + 22 < bounds(housing)[2][0]
+
+
+@pytest.mark.parametrize('key', ['q02_angle', 'q02_prop', 'q02_right', 'q02_support'])
+def test_angle_drive_step_roundtrip(parts, key, tmp_path):
+    import cadquery as cq
+    path = str(tmp_path / (key + '.step'))
+    cq.exporters.export(parts[key], path)
+    restored = cq.importers.importStep(path)
+    assert restored.val().isValid() and len(restored.solids().vals()) == 1
+    assert restored.val().Volume(tol=1e-8) == pytest.approx(
+        parts[key].val().Volume(tol=1e-8), rel=1e-6)
