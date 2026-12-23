@@ -1515,6 +1515,8 @@ def cylinder_head(galleries=True,exhaust=True,intake=True):
         q=q.union(box(length,12,h,(0,side*(w/2-6),HEAD_Z+h/2)))
     for x in MAIN_XS:
         q=q.union(box(16,w,h,(x,0,HEAD_Z+h/2)))
+    # Cast backing for the rising +Y passages, below the cover rail.
+    q=q.union(box(354,20,60,(0,47,HEAD_Z+46)).edges('|X').fillet(3))
     for x in XS:
         q=chamber_detail(q,x)
         q=q.cut(head_injector_void(x))
@@ -1523,7 +1525,7 @@ def cylinder_head(galleries=True,exhaust=True,intake=True):
             q=q.cut(cyl(HM['bolt_hole_diameter']/2,h+2,(x,y,HEAD_Z+h/2)))
     for x,y,z in HEAD_DOWELS:
         q=q.cut(cyl(7.05,10,(x,y,z+4)))
-    q=head_upper_detail(q)
+    q=head_manifold_face(head_upper_detail(q))
     # Round only the upper casting's four external vertical corners.
     # Keep 20 mm deck and top sealing lands intact. The tool is the
     # difference between rectangular and rounded envelopes, extended
@@ -1539,7 +1541,7 @@ def cylinder_head(galleries=True,exhaust=True,intake=True):
     # gallery and away from the deck and cover sealing surfaces.
     # Reflect the cutting tool only (not the head or its moving assembly).
     for x in XS:
-        q=q.cut(casting_relief(x,w/2,HEAD_Z+60,48,16,2))
+        q=q.cut(casting_relief(x,w/2,HEAD_Z+83,48,14,2))
         tool=casting_relief(x,w/2,HEAD_Z+72,44,16,2)
         q=q.cut(cq.Workplane('XY').newObject([v.mirror('XZ',(0,0,0))
                                              for v in tool.vals()]))
@@ -2961,32 +2963,66 @@ TM=S['turbo_manifolds_model']
 def exhaust_port_xs():
     return [x-inlet_side(x)*TM['exhaust_port_x_offset'] for x in XS]
 
-def exhaust_port_z():
+def collector_z():
     return HEAD_Z+10
 
-def _legacy_exhaust_head_ports():
-    """Estimated exhaust passage, extended toward its existing valve seat."""
-    end=TM['exhaust_port_inner_y']
-    return [gallery_drill((x,-67,exhaust_port_z()),(x,end,exhaust_port_z()),
-                          TM['exhaust_port_radius']) for x in exhaust_port_xs()]
+def exhaust_port_z():
+    return HEAD_Z+TM['exhaust_port_z_offset']
 
-def exhaust_runner_wire(x):
-    # Mirrored converging bends in plan, tangent to the flange normal.
-    z=exhaust_port_z()
+def mouth_wire(intake,x,y,wall=0):
+    w,h=TM['intake_mouth' if intake else 'exhaust_mouth']
+    z=intake_port_z() if intake else exhaust_port_z()
+    plane=cq.Workplane('XZ',origin=(x,y,z))
+    if not intake:
+        return plane.ellipse(w/2+wall,h/2+wall).val()
+    wire=plane.rect(w+2*wall,h+2*wall).val()
+    return wire.fillet2D(10+wall,wire.Vertices())
+
+def passage(wires):
+    return cq.Workplane(obj=cq.Solid.makeLoft(wires,ruled=True))
+
+def head_manifold_face(q):
+    # Recess the casting around the machined lands. Keep both sealing
+    # footprints at Y=66 and leave the deck and upper rail uninterrupted.
+    relief=box(364,3,72,(0,66,HEAD_Z+39)).edges('|Y').fillet(5)
+    for intake in (True,False):
+        land=_rear_side(port_flange(intake,5)).translate((0,-3.5,0))
+        relief=relief.cut(land)
+    # Estimated blind stud pilots on the intervening webs. Stop ahead
+    # of the vertical head-bolt drillings and outside both port rows.
+    for side in (-1,1):
+        for dx,dz in ((45,55),(133,55),(85,13),(131,13)):
+            x,z=side*dx,HEAD_Z+dz
+            relief=relief.cut(cyl(8,5,(x,66,z),'y'))
+            q=q.cut(cyl(3.5,9,(x,62.5,z),'y'))
+    return q.cut(relief)
+
+def port_flange(intake,t,gasket=False):
+    # Narrow bridges between individual pads clear the opposite row.
+    y=-66-t/2 if gasket else -67-t/2
+    xs=intake_port_xs() if intake else exhaust_port_xs()
+    z=intake_port_z() if intake else exhaust_port_z()
+    w,h=TM['intake_mouth' if intake else 'exhaust_mouth']
+    q=box(xs[-1]-xs[0],t,16 if intake else 10,(0,y,z))
+    for x in xs:
+        pad=box(w+6,t,h+6,(x,y,z)).edges('|Y').fillet(11)
+        q=q.union(pad)
+        if gasket:
+            q=q.cut(passage([mouth_wire(intake,x,y+d) for d in (-t,t)]))
+    return q
+
+def exhaust_runner_points(x):
+    # Retain the collector stations while moving the flange ends outboard.
     sign=1 if x<0 else -1
-    r=TM['runner_bend_radius']
-    a=math.radians(TM['runner_bend_angle_deg'])
-    start=cq.Vector(x,-67,z)
-    mid=cq.Vector(x+sign*r*(1-math.cos(a/2)),-67-r*math.sin(a/2),z)
-    end=cq.Vector(x+sign*r*(1-math.cos(a)),-67-r*math.sin(a),z)
-    y=TM['collector_y']
-    final=cq.Vector(end.x+sign*(end.y-y)*math.tan(a),y,z)
-    return cq.Wire.assembleEdges([cq.Edge.makeThreePointArc(start,mid,end),
-                                  cq.Edge.makeLine(end,final)])
+    return [(x,-67,exhaust_port_z()),(x,-71,exhaust_port_z()),
+            (x+sign*16,-91,collector_z()),(x+sign*20,-102,collector_z()),
+            (x+sign*28,TM['collector_y'],collector_z())]
 
 def exhaust_runner(x,radius):
-    plane=cq.Plane(origin=(x,-67,exhaust_port_z()),xDir=(1,0,0),normal=(0,-1,0))
-    return cq.Workplane(plane).circle(radius).sweep(exhaust_runner_wire(x),isFrenet=False)
+    pts=exhaust_runner_points(x)
+    wall=0 if radius==TM['runner_inner_radius'] else 3
+    return passage([mouth_wire(False,x,y,wall) for _,y,_ in pts[:2]]+
+                   [cq.Workplane('XZ',origin=p).circle(radius).val() for p in pts[2:]])
 
 def _legacy_turbine_center():
     return (0,TM['turbine_y'],HEAD_Z+TM['turbine_z_offset'])
@@ -3009,7 +3045,7 @@ def turbine_neck(inner=False):
     return q if inner else q.edges('|Y').fillet(2)
 
 def exhaust_gas_voids():
-    z=exhaust_port_z()
+    z=collector_z()
     cy=TM['collector_y']
     center=_legacy_turbine_center()
     # Planar collector cavity avoids intersecting long coaxial cylindrical faces.
@@ -3019,8 +3055,8 @@ def exhaust_gas_voids():
              cyl(TM['turbine_outlet_radius'],8,(-18,center[1],center[2]),'x')])
 
 def exhaust_runner_cast_transition(x):
-    # Local tapered reinforcement following the existing runner centerline.
-    # Sections are normal to the original tangent; the gas sweep is unchanged.
+    # Preserve the original collector reinforcement 7 mm outside each cylinder.
+    x-=math.copysign(TM['exhaust_port_x_offset']-7,x)
     sign=1 if x<0 else -1
     r=TM['runner_bend_radius']
     a=math.radians(TM['runner_bend_angle_deg'])
@@ -3033,19 +3069,19 @@ def exhaust_runner_cast_transition(x):
         else:
             angle=a
             px=x+sign*(r*(1-math.cos(a))+(d-r*math.sin(a))*math.tan(a))
-        plane=cq.Plane(origin=(px,y,exhaust_port_z()),normal=(sign*math.sin(angle),-math.cos(angle),0),xDir=(math.cos(angle),sign*math.sin(angle),0))
+        plane=cq.Plane(origin=(px,y,collector_z()),normal=(sign*math.sin(angle),-math.cos(angle),0),xDir=(math.cos(angle),sign*math.sin(angle),0))
         wires.append(cq.Workplane(plane).circle(TM['runner_outer_radius']+extra).val())
     return cq.Workplane('XY').newObject([cq.Solid.makeLoft(wires,False)])
 
 def exhaust_collector_casting_blank():
     # Rounded cast log profile; preserve the flat axial end faces and cavity.
-    return box(*TM['collector_outer'],(0,TM['collector_y'],exhaust_port_z())).edges('|X').fillet(TM['collector_cast_corner_radius'])
+    return box(*TM['collector_outer'],(0,TM['collector_y'],collector_z())).edges('|X').fillet(TM['collector_cast_corner_radius'])
 
 @cached_shape
 def _legacy_exhaust_manifold_turbine_housing():
-    z=exhaust_port_z()
+    z=collector_z()
     f=TM['exhaust_flange_thickness']
-    q=box(TM['exhaust_flange_length'],f,TM['exhaust_flange_height'],(0,-67-f/2,z))
+    q=port_flange(False,f)
     collector=exhaust_collector_casting_blank()
     # Taper the firewall side into the turbine neck. Stay above the
     # support pad and inside the return pipe at the outer runner.
@@ -3096,11 +3132,7 @@ def _legacy_exhaust_manifold_turbine_housing():
 
 @cached_shape
 def _legacy_exhaust_manifold_gasket():
-    t=TM['exhaust_gasket_thickness']
-    z=exhaust_port_z()
-    q=box(TM['exhaust_flange_length'],t,TM['exhaust_flange_height'],(0,-66-t/2,z))
-    for x in exhaust_port_xs(): q=q.cut(cyl(TM['exhaust_port_radius'],t+2,(x,-66-t/2,z),'y'))
-    return q
+    return port_flange(False,TM['exhaust_gasket_thickness'],True)
 
 def exhaust_shapes():
     return {'exhaust_manifold_turbine_housing':exhaust_manifold_turbine_housing(),
@@ -3335,33 +3367,15 @@ def intake_mount_bolt(index):
 def intake_port_z():
     return HEAD_Z+TM['intake_port_z_offset']
 
-def _legacy_intake_head_ports():
-    """Estimated enclosed intake path through side wall and head floor."""
-    y=TM['intake_turn_y']
-    z=HEAD_Z+TM['intake_floor_z_offset']
-    radius=TM['intake_internal_radius']
-    result=[]
-    for x in intake_port_xs():
-        entry=gallery_drill((x,-67,intake_port_z()),
-                            (x,TM['intake_port_inner_y'],intake_port_z()),
-                            TM['intake_port_radius'])
-        down=gallery_drill((x,y,z),(x,y,intake_port_z()),radius)
-        floor=gallery_drill((x,y,z),(x,TM['intake_seat_end_y'],z),radius)
-        result.append(entry.union(down).union(floor))
-    return result
-
 def intake_plenum_center():
     x,y,z=TM['intake_plenum_center']
     return (x,y,HEAD_Z+z)
 
 def intake_runner(x,radius):
-    # Straight tilted runner, overlapping plenum at its near wall.
-    start=cq.Vector(x,-67,intake_port_z())
-    end=cq.Vector(x,-125,HEAD_Z+65)
-    path=cq.Wire.assembleEdges([cq.Edge.makeLine(start,end)])
-    plane=cq.Plane(origin=start,xDir=(1,0,0),normal=end-start)
-    q=cq.Workplane(plane).circle(radius).sweep(path,isFrenet=False)
-    return q.intersect(box(400,120,100,(0,-127,HEAD_Z+65)))
+    wall=0 if radius==TM['intake_runner_inner'] else 3
+    return passage([mouth_wire(True,x,y,wall) for y in (-67,-71)]+
+                   [cq.Workplane('XZ',origin=(x,y,HEAD_Z+z)).circle(radius).val()
+                    for y,z in ((-99,61),(-125,65))])
 
 def intake_flap_axis():
     _,y,z=intake_plenum_center()
@@ -3375,14 +3389,14 @@ def _legacy_egr_collector_takeoff():
     # End-wall bore meets the rectangular collector cavity. No external
     # projection or new body until the connecting pipe is routed.
     half=TM['collector_outer'][0]/2
-    return cyl(TM['egr_inner'],12,(-half+4,TM['collector_y'],exhaust_port_z()),'x')
+    return cyl(TM['egr_inner'],12,(-half+4,TM['collector_y'],collector_z()),'x')
 
 def egr_collector_takeoff_origin():
-    return (-TM['collector_outer'][0]/2,-TM['collector_y'],exhaust_port_z())
+    return (-TM['collector_outer'][0]/2,-TM['collector_y'],collector_z())
 
 def exhaust_egr_port():
     x=TM['egr_x']
-    return cyl(TM['egr_inner'],8,(x,-120,exhaust_port_z()+19))
+    return cyl(TM['egr_inner'],8,(x,-120,collector_z()+19))
 
 def intake_egr_port():
     x=TM['egr_x']
@@ -3425,12 +3439,10 @@ def intake_cast_shell():
 
 @cached_shape
 def _legacy_intake_manifold():
-    q=box(*TM['intake_flange'],(0,-71,intake_port_z()))
-    # Runner profile starts at flange plane; extend the port to the flat face.
+    q=port_flange(True,TM['intake_flange'][1])
     for x in intake_port_xs(): q=q.union(intake_runner(x,TM['intake_runner_outer']))
     q=q.union(intake_cast_shell())
     for void in intake_voids(): q=q.cut(void)
-    for x in intake_port_xs(): q=q.cut(cyl(TM['intake_port_radius'],10,(x,-71,intake_port_z()),'y'))
     for x in intake_mount_xs():
         q=q.union(cyl(7,4,(x,-75,intake_port_z()),'y'))
         q=q.cut(_rear_side(intake_mount_hole(x)))
@@ -3438,9 +3450,7 @@ def _legacy_intake_manifold():
 
 @cached_shape
 def _legacy_intake_manifold_gasket():
-    l,_,h=TM['intake_flange']
-    q=box(l,1,h,(0,-66.5,intake_port_z()))
-    for x in intake_port_xs(): q=q.cut(cyl(TM['intake_port_radius'],3,(x,-66.5,intake_port_z()),'y'))
+    q=port_flange(True,1,True)
     for x in intake_mount_xs(): q=q.cut(_rear_side(intake_mount_hole(x)))
     return q
 
@@ -3493,20 +3503,20 @@ def _legacy_intake_flap_disc():
 def egr_centerline():
     # Short provisional rear-side link between collector roof and plenum floor.
     x=TM['egr_x'];y=TM['egr_route_y']
-    a=cq.Vector(x,y,exhaust_port_z()+TM['collector_outer'][2]/2)
+    a=cq.Vector(x,y,collector_z()+TM['collector_outer'][2]/2)
     b=cq.Vector(x,y,intake_plenum_center()[2]-TM['intake_plenum_outer'][2]/2)
     return cq.Wire.assembleEdges([cq.Edge.makeLine(a,b)])
 
 def egr_lumen(radius):
     x=TM['egr_x'];y=TM['egr_route_y']
-    a=exhaust_port_z()+TM['collector_outer'][2]/2
+    a=collector_z()+TM['collector_outer'][2]/2
     b=intake_plenum_center()[2]-TM['intake_plenum_outer'][2]/2
     return cyl(radius,b-a,(x,y,(a+b)/2))
 
 @cached_shape
 def _legacy_egr_valve_and_pipe():
     q=egr_lumen(TM['egr_outer'])
-    a=exhaust_port_z()+TM['collector_outer'][2]/2
+    a=collector_z()+TM['collector_outer'][2]/2
     b=intake_plenum_center()[2]-TM['intake_plenum_outer'][2]/2
     # Rounded existing mid-body collar, not a modeled N18 actuator.
     # The local axial passage and both end interfaces remain unchanged.
@@ -4332,7 +4342,7 @@ def turbo_support():
     # underside of the exhaust collector, avoiding the rotor/oil lines.
     # X=-110, Y=95 mounting face on skirt, Z=60..70;
     # outer leg at Y=105 reaches collector lower face.
-    z=exhaust_port_z()-TM['collector_outer'][2]/2
+    z=collector_z()-TM['collector_outer'][2]/2
     # Estimated rounded pad corners in the seating planes. Keep the
     # block-side and collector-side central lands and the web overlaps.
     lower=box(12,14,10,(-110,102,65)).edges('|Y').fillet(1)
@@ -4681,29 +4691,27 @@ def gas_flow_graph():
     for i,(x,ix,ex) in enumerate(zip(XS,intake_port_xs(),exhaust_port_xs())):
         # Sample the same swept passage centerlines as the head geometry.
         # The connections around valve disks and into chambers are schematic.
-        iz=HEAD_Z+TM['intake_floor_z_offset']
-        ez=exhaust_port_z()
-        intake_floor=samples(head_port_floor_wire(x,-1,iz,60,-TM['intake_seat_end_y']))
-        exhaust_floor=samples(head_port_floor_wire(x,1,ez,67,0))
+        intake_floor=head_port_points(True,ix)
+        exhaust_floor=head_port_points(False,ex)
         chamber=(x,0,HEAD_Z-5)
         iv=(x+inlet_side(x)*HM['valve_x_offset'],0,HEAD_Z-2)
         ev=(x-inlet_side(x)*HM['valve_x_offset'],0,HEAD_Z-2)
         ip=(ix,67,intake_port_z())
-        ep=(ex,67,ez)
+        ep=exhaust_floor[0]
         gate=dict(cylinder=i,valve='intake')
         branch=f'runner_mouth_{i}'
         edge(previous,branch,[station,(ix,y,z)],'cold',True)
         previous,station=branch,(ix,y,z)
         edge(branch,f'intake_{i}',[station,ip],'cold',False,**gate)
-        edge(f'intake_{i}',f'iv_{i}',[ip,(ix,60,intake_port_z()),(ix,60,iz),*intake_floor[1:],iv],'cold',False,**gate)
+        edge(f'intake_{i}',f'iv_{i}',[*intake_floor,iv],'cold',False,**gate)
         edge(f'iv_{i}',f'chamber_{i}',[iv,chamber],'cold',False,**gate)
         gate=dict(cylinder=i,valve='exhaust')
         edge(f'chamber_{i}',f'ev_{i}',[chamber,ev],'exhaust',False,**gate)
         edge(f'ev_{i}',f'exhaust_{i}',[ev,*reversed(exhaust_floor[1:]),ep],'exhaust',False,**gate)
-        pts=[(px,-py,pz) for px,py,pz in samples(exhaust_runner_wire(ex))]
+        pts=[(px,-py,pz) for px,py,pz in exhaust_runner_points(ex)]
         pts[0]=ep
-        edge(f'exhaust_{i}','collector',[*pts,(0,120,ez)],'exhaust',True,**gate)
-    edge('collector','turbine',[(0,120,exhaust_port_z()),(0,ty-41.5,tz+24),(0,ty,tz)],'exhaust')
+        edge(f'exhaust_{i}','collector',[*pts,(0,120,collector_z())],'exhaust',True,**gate)
+    edge('collector','turbine',[(0,120,collector_z()),(0,ty-41.5,tz+24),(0,ty,tz)],'exhaust')
     edge('turbine','dpf_interface',[(0,ty,tz),(-20,ty,tz),(-65,ty,tz)],'exhaust')
     egr=[(px,-py,pz) for px,py,pz in samples(egr_centerline())]
     # Local cooler tubes are physical; unbuilt connecting pipes are dashed.
@@ -4713,7 +4721,7 @@ def gas_flow_graph():
     ext=TM['egr_gas_spigot_length']
     ci=(ex-half-ext,ey,ez);co=(ex+half+ext,ey,ez)
     takeoff=egr_collector_takeoff_origin()
-    edge('collector','egr_collector_port',[(0,120,exhaust_port_z()),takeoff],'egr',True)
+    edge('collector','egr_collector_port',[(0,120,collector_z()),takeoff],'egr',True)
     feed=samples(egr_feed_wire())
     feed[0],feed[-1]=egr_feed_points()[0],egr_feed_points()[-1]
     edge('egr_collector_port','egr_cooler_in',feed,'egr',True)
@@ -5283,55 +5291,28 @@ def head_injector_void(x, wall=0):
     return cyl(HM['injector_bore']/2+wall,24+2*wall,
                (x,VM['injector_y'],HEAD_Z+10))
 
-def head_port_floor_wire(x, sign, z, start_y, end_y):
-    """Estimated continuous swept passage with a lateral PD bore bypass."""
-    px=x-inlet_side(x)*(TM['exhaust_port_x_offset'] if sign>0 else TM['intake_port_x_offset'])
-    bx=x-inlet_side(x)*sign*20
-    # Keep the bypass near the valve seat axis rather than returning
-    # toward the cylinder center, preserving the original end plane.
-    points=[(px,start_y,z),(px,50,z),(bx,50,z)]
-    # A 1 mm lateral correction cannot accommodate two 6.25 mm elbows.
-    # Use the bypass axis through the seat region; its offset is only 1 mm
-    # from the seat center in the current estimated geometry.
-    points.append((bx,end_y,z))
-    # Keep a positive inner bend radius even for the 6 mm exhaust lumen.
-    # The estimated 6.25 mm centerline radius fits the 13 mm lateral leg.
-    return rounded_oil_route(points,6.25)
+def head_port_points(intake,x):
+    # Common datum for the fluid graph and the CAD sections. Deep sections
+    # retain the existing valve-seat and injector clearances.
+    z=intake_port_z() if intake else exhaust_port_z()
+    floor=HEAD_Z+(TM['intake_floor_z_offset'] if intake else 10)
+    end=-TM['intake_seat_end_y'] if intake else -TM['exhaust_port_inner_y']
+    return [(x,67,z),(x,64,z),(x,43,floor),(x,end,floor)]
 
-def head_port_floor(x, sign, radius, z, start_y, end_y):
-    wire=head_port_floor_wire(x,sign,z,start_y,end_y)
-    px=x-inlet_side(x)*(TM['exhaust_port_x_offset'] if sign>0 else TM['intake_port_x_offset'])
-    plane=cq.Plane(origin=(px,start_y,z),normal=(0,-1,0),xDir=(1,0,0))
-    # Exhaust keeps its circular flange interface. Intake floor receives an
-    # estimated vertically elongated elliptical profile (equal area to the
-    # original circle); its narrower plan width increases PD isolation.
-    profile=cq.Workplane(plane)
-    if sign<0:
-        width=radius*.9
-        height=radius/.9
-        profile=profile.ellipse(width,height)
-    else:
-        profile=profile.circle(radius)
-    return profile.sweep(wire,isFrenet=False)
+def head_passage(intake,x):
+    points=head_port_points(intake,x)
+    r=TM['intake_internal_radius'] if intake else TM['exhaust_port_radius']
+    wires=[mouth_wire(intake,x,y) for _,y,_ in points[:2]]
+    for point in points[2:]:
+        wp=cq.Workplane('XZ',origin=point)
+        wires.append((wp.ellipse(.9*r,r/.9) if intake else wp.circle(r)).val())
+    return passage(wires)
 
 def exhaust_head_ports():
-    z=exhaust_port_z()
-    return [head_port_floor(x,1,TM['exhaust_port_radius'],z,67,0)
-            for x in XS]
+    return [head_passage(False,x) for x in exhaust_port_xs()]
 
 def intake_head_ports():
-    z=HEAD_Z+TM['intake_floor_z_offset']
-    radius=TM['intake_internal_radius']
-    result=[]
-    for x,px in zip(XS,intake_port_xs()):
-        entry=gallery_drill((px,67,intake_port_z()),
-                            (px,-TM['intake_port_inner_y'],intake_port_z()),
-                            TM['intake_port_radius'])
-        # Overlap the floor sweep with the existing vertical passage.
-        down=gallery_drill((px,60,z),(px,60,intake_port_z()),radius)
-        floor=head_port_floor(x,-1,radius,z,60,-TM['intake_seat_end_y'])
-        result.append(entry.union(down).union(floor))
-    return result
+    return [head_passage(True,x) for x in intake_port_xs()]
 
 def exhaust_manifold_turbine_housing():
     return _rear_side(_legacy_exhaust_manifold_turbine_housing())

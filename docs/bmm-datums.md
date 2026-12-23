@@ -73,6 +73,30 @@ the same plane, or measured crank-to-deck and crank-to-cam distances.
 Register the gearbox separately using the crank axis and two locating
 sleeves before changing the bell, mount or pipe positions.
 
+## Estimated manifold face of the BMM head
+
+The paired centres from the rear N14 photograph in
+`specs/bmm-photo-landmarks.json` give about 38–43 mm in X and 26–29 mm
+in Z at the project's estimated 88 mm pitch. Use a symmetric nominal
+40 × 28 mm stagger. All openings face +Y at Y=66 mm. X follows the
+crank and heights below are relative to the head joint (HEAD_Z).
+
+| Row | X for cylinders 1, 2, 3, 4 (mm) | Height (mm) | Opening W × H (mm) |
+|---|---|---:|---|
+| Upper intake | −112, −24, +24, +112 | 55 | 29 × 33, R10 corners |
+| Lower exhaust | −152, −64, +64, +152 | 27 | 26 × 30, oval |
+
+Heights, widths and corner radii are visual estimates fitted within the
+existing head envelope. The view supports the relative stagger more
+strongly than the absolute size. The shallow cast recess and blind stud
+pilots are illustrative. Do not use this pattern for machining.
+
+The head, both gaskets and runner inlets share one outline per row.
+Inside the casting, ruled transitions from Y=64 to Y=43 meet the
+existing narrow seat passages. Those depths, the internal sections and
+the runner transitions are packaging assumptions. The photo cannot
+establish gas flow area or swirl. Collector and cam datums stay fixed.
+
 ## Which pipe crosses the transmission?
 
 The [BMM plate](https://workshop-manuals.com/skoda/octavia-mk2/images/octavia-mk2-2060.png)

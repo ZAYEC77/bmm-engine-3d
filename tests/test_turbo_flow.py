@@ -98,9 +98,9 @@ def test_egr_collar_profile_and_lumen(side):
 
 @pytest.mark.parametrize("side", (-1,1))
 def test_turbo_support_rounded_mounting_pads(side):
-    from models.build import box, exhaust_port_z
+    from models.build import box, collector_z
     q=turbo_service_shapes()['turbo_support']
-    z=exhaust_port_z()-TM['collector_outer'][2]/2
+    z=collector_z()-TM['collector_outer'][2]/2
     # Both probes lie wholly within the original pad bounds.
     lower_corner=box(.2,.5,.2,(-110+side*5.85,95.5,60.15))
     lower_land=box(1,.5,1,(-110+side*3,95.5,65))

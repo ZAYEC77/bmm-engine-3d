@@ -6,7 +6,7 @@ from models.collision_audit import overlap, volume
 def test_exterior_casting_reliefs(x):
     for q, y, z, height in (
         (block(), S['cast_block_model']['deck_width']/2, D-10, 4),
-        (cylinder_head(), HM['head_width']/2, HEAD_Z+60, 16),
+        (cylinder_head(), HM['head_width']/2, HEAD_Z+83, 14),
     ):
         assert q.val().isValid()
         assert len(q.solids().vals()) == 1

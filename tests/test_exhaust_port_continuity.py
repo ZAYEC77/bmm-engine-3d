@@ -13,7 +13,7 @@ def test_exhaust_port_seat_continuity(i):
     assert overlap(port, seat) > .001
     head = cylinder_head()
     # Sample the solid floor outside the existing PD injector bore at Y=32.
-    probe = box(2, 2, 2, (x+direction*TM['exhaust_port_x_offset'], 57, HEAD_Z+10))
+    probe = box(2, 2, 2, (x+direction*TM['exhaust_port_x_offset'], 57, HEAD_Z+21))
     assert overlap(head, probe) <= .001
     bypass = box(2,2,2,(x+direction*20,32,HEAD_Z+10))
     assert overlap(head,bypass)<=.001

@@ -61,8 +61,8 @@ def test_exhaust_step_roundtrip(tmp_path):
 
 
 def test_collector_cast_profile_preserves_envelope_and_cavity():
-    from models.build import exhaust_collector_casting_blank,exhaust_port_z,_rear_side
-    center=(0,TM['collector_y'],exhaust_port_z())
+    from models.build import exhaust_collector_casting_blank,collector_z,_rear_side
+    center=(0,TM['collector_y'],collector_z())
     old=box(*TM['collector_outer'],center).edges('|X').fillet(5)
     new=exhaust_collector_casting_blank()
     assert new.val().isValid()

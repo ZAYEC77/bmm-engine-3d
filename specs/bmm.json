@@ -536,8 +536,8 @@
     "status": "estimated schematic integral exhaust casting; not OEM",
     "exhaust_port_radius": 6,
     "exhaust_port_inner_y": 0,
-    "exhaust_flange_length": 300,
-    "exhaust_flange_height": 22,
+    "exhaust_flange_length": 336,
+    "exhaust_flange_height": 36,
     "exhaust_flange_thickness": 8,
     "exhaust_gasket_thickness": 1,
     "runner_outer_radius": 11,
@@ -620,16 +620,13 @@
     "turbo_actuator_top_offset": 108,
     "turbo_actuator_outboard": 45,
     "turbo_actuator_rod_x_offset": -7,
-    "intake_port_radius": 6,
-    "intake_port_inner_y": -58,
-    "intake_turn_y": -60,
     "intake_floor_z_offset": 8,
     "intake_internal_radius": 4,
     "intake_seat_end_y": -2,
     "intake_flange": [
-      300,
+      259,
       8,
-      18
+      39
     ],
     "intake_plenum_center": [
       0,
@@ -746,10 +743,13 @@
     "turbo_support_width": 12,
     "turbo_support_thickness": 5,
     "turbo_oil_supply_status": "physical CHRA port and tube; upstream pressure connection conceptual",
-    "intake_port_x_offset": -7,
-    "exhaust_port_x_offset": 7,
+    "intake_port_x_offset": -20,
+    "exhaust_port_x_offset": 20,
     "head_port_layout_status": "Estimated same-side ports follow the two piston orientations. The local throat geometry and port positions are provisional.",
-    "intake_port_z_offset": 45,
+    "intake_port_z_offset": 55,
+    "exhaust_port_z_offset": 27,
+    "intake_mouth": [29, 33],
+    "exhaust_mouth": [26, 30],
     "egr_route_status": "Estimated cooler and local valve geometry; collector end takeoff, cooler feed pipe and cooler tube paths physical, reduced-bore return pipe physical, valve transition conceptual; OEM routing unresolved"
   },
   "accessory_model": {
