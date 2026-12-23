@@ -958,6 +958,9 @@ def block(galleries=True):
     skirt=skirt.cut(box(c['rail_length']-2*c['skirt_end_thickness'],c['skirt_inner_width'],skirt_h+2,(0,0,(skirt_top+c['rail_bottom'])/2)))
     # End covers register in stepped recesses machined after casting.
     skirt=cast_skirt(skirt)
+    # Estimated hollow union on the manifold side of the crankcase.
+    x,y,z=turbo_oil_points(False)[-1]
+    skirt=skirt.union(cyl(12.5,17,(x,y-8.5,z),'y')).cut(turbo_block_return_void())
     skirt=skirt.cut(cyl(c['crank_end_aperture_radius'],c['rail_length']+2,axis='x'))
     # Bridges above the crank envelope connect barrels to the skirt.
     for side in [-1,1]:
@@ -2439,8 +2442,6 @@ def oil_sump():
     q=q.cut(cyl(9,3,(0,-104.5,-139),'y'))
     # Recess for the drain crush washer.
     q=q.cut(cyl(10.2,2,(x,y,bottom)))
-    # Turbo return through the positive-Y wall.
-    q=q.cut(turbo_sump_return_void())
     # Schematic pump shaft exit through the negative-X pan wall.
     _,py,pz=pump_centers()[0]
     return q.cut(cyl(LM['oil_drive_pump_wall_bore_radius'],wall+2,(-length/2+wall/2,py,pz),'x'))
@@ -3007,12 +3008,12 @@ def oil_flow_graph():
     drain=turbo_oil_wire(False)
     for source,target,wire,forward,kind in (
             ('filter_clean','turbo_in',feed,False,'pressure'),
-            ('turbo_out','turbo_sump',drain,True,'return')):
+            ('turbo_out','turbo_block',drain,True,'return')):
         pts=[wire.positionAt(i/160).toTuple() for i in range(161)]
         if not forward: pts=[(x,-145,60),*reversed(pts)]
         edge(source,target,pts,kind,True)
     edge('turbo_in','turbo_out',[nodes['turbo_in'],nodes['turbo_out']],'return')
-    edge('turbo_sump','sump',[nodes['turbo_sump'],sump],'return')
+    edge('turbo_block','sump',[nodes['turbo_block'],sump],'return')
     edge('filter_out','main_start',[(x,-95,z),(x,y,z),(x,y,cz),(start,y,cz)],'pressure',True)
     nozzle=jet_path()
     for i,(jx,jy,jz) in enumerate(JET_SEATS,1):
@@ -3714,8 +3715,8 @@ def egr_coolant_points(side):
     start=y+TM['egr_cooler_radius']+TM['egr_coolant_spigot_length']
     # Hose ends meet the formed jacket pipes ahead of the skirt.
     px=x+side*25
-    low=z-48+side*8
-    return [(px,start,z),(px,start+22,z),(px,start+22,low),(px,142,low)]
+    low=z-36+side*4
+    return [(px,start,z),(px,start+18,z),(px,start+18,low),(px,142,low)]
 
 def egr_coolant_sweep(side,radius):
     pts=egr_coolant_points(side)
@@ -3734,7 +3735,7 @@ def egr_coolant_hose(side):
 def jacket_pipe_points(side):
     x,y,z=egr_coolant_points(side)[-1]
     a,b,c=jacket_takeoff(side)
-    return [(x,y,z),(x,119,z),(x,119,120),(x,83,120),(a,83,c),(a,b,c)]
+    return [(x,y,z),(x,120,z),(x,95,122),(x,83,136),(a,83,c),(a,b,c)]
 
 def service_sweep(points,radius,bend):
     path=formed_hose(points,bend)
@@ -3795,11 +3796,11 @@ def egr_return_points():
     rise_y=TM['egr_return_rise_y']
     # Cross above the scroll to the timing-side mixing port.
     riser=130
-    return [start,(riser,y,z),(riser,rise_y,z),(riser,rise_y,end[2]),
+    return [start,(81,y,z),(riser,rise_y,z),(riser,rise_y,end[2]),
             (end[0],rise_y,end[2]),end]
 
 def egr_return_wire():
-    return rounded_oil_route(egr_return_points(),TM['egr_return_bend'])
+    return formed_hose(egr_return_points(),TM['egr_return_bend'])
 
 def egr_return_sweep(radius):
     a,b=map(cq.Vector,egr_return_points()[:2])
@@ -4017,8 +4018,9 @@ def intercooler_core():
     windows=[]
     for i in range(count-1):
         cz=z+(i-(count-2)/2)*pitch
-        for j in range(-3,4):
-            windows.append(box(68,depth+2,slot,(x+j*70,y,cz)).val())
+        for j in range(-4,5):
+            spacing=(length-8)/9
+            windows.append(box(spacing-2,depth+2,slot,(x+j*spacing,y,cz)).val())
     # Recess both faces of each tube to expose the horizontal header bars.
     for i in range(count):
         cz=z+(i-(count-1)/2)*pitch
@@ -4027,19 +4029,33 @@ def intercooler_core():
     q=q.cut(cq.Compound.makeCompound(windows))
     return q
 
+def charge_port(sign):
+    # +X = gearbox. Port elevation is estimated from BMM AWD observations.
+    _,y,z=TM['charge_core_center']
+    edge=TM['charge_core_size'][0]/2+TM['charge_tank_size'][0]
+    return sign*(edge+15),y,z-sign*TM['charge_port_drop']
+
+def charge_tank_center(sign):
+    x,y,_=charge_port(sign)
+    return x-sign*40,y,TM['charge_core_center'][2]
+
 def charge_tank_voids(sign):
-    return [box(*TM['charge_tank_inner'],(sign*272.5,-300,80)),
-            cyl(TM['charge_duct_inner_radius'],24,(sign*306,-300,80),'x')]
+    cx,y,z=charge_tank_center(sign)
+    x,_,port_z=charge_port(sign)
+    return [box(*TM['charge_tank_inner'],(cx-sign*2.5,y,z)),
+            cyl(TM['charge_duct_inner_radius'],24,(x-sign*9,y,port_z),'x')]
 
 @cached_shape
 def intercooler_tank(sign):
-    q=box(*TM['charge_tank_size'],(sign*275,-300,80))
+    cx,cy,cz=charge_tank_center(sign)
+    x,y,port_z=charge_port(sign)
+    q=box(*TM['charge_tank_size'],(cx,cy,cz))
     q=q.faces('>X' if sign>0 else '<X').edges().fillet(5)
     for side in (-1,1):
-        q=q.union(box(6,5,296,(sign*255,-300+side*24,80)))
-        for dz in range(-125,126,25):
-            q=q.union(box(32,4,3,(sign*278,-300+side*24,80+dz)))
-    q=q.union(cyl(TM['charge_duct_outer_radius'],15,(sign*307.5,-300,80),'x'))
+        q=q.union(box(6,5,TM['charge_tank_size'][2]-4,(cx-sign*20,cy+side*24,cz)))
+        for dz in range(-175,176,25):
+            q=q.union(box(32,4,3,(cx+sign*3,cy+side*24,cz+dz)))
+    q=q.union(cyl(TM['charge_duct_outer_radius'],15,(x-sign*7.5,y,port_z),'x'))
     end='inlet' if sign>0 else 'cooler'
     x,y,z=charge_end(end)
     q=q.union(cyl(26,4,(x-sign*2,y,z),'x').edges('<X' if sign>0 else '>X').fillet(1))
@@ -4056,11 +4072,12 @@ def charge_route_points(hot):
         return [start.toTuple(),knee,turn,(turn[0],turn[1],-170),
                 (278,knee[1],-154),(278,100,-211),
                 (278,-65,-211),(317,-208,-147),(448,-208,-147),
-                (448,-300,80),(315,-300,80)]
+                (448,-300,charge_port(1)[2]),charge_port(1)]
     # The open V157 mouth faces the timing belt in the BMM photos.
     # Stay outside the accessory belt instead of crossing under the engine.
     mouth=TM['intake_flap_x']-TM['intake_flap_length']/2
-    return [(-315,-300,80),(-375,-300,80),(-375,-170,80),
+    x,cy,cz=charge_port(-1)
+    return [(x,cy,cz),(x-64,cy,cz),(x-64,-170,cz),
             (-332,-35,z),(-332,-y,z),(mouth,-y,z)]
 
 def formed_hose(points,radius):
@@ -4383,14 +4400,14 @@ def turbo_oil_points(feed):
         # Pass above the 02Q flange and descend outside the starter
         # pocket. Keep both oil ports unchanged.
         return [(x,y,z+30),(x,y,z+64),(225,y,z+64),
-                (225,150,z+64),(225,150,210),(225,-216,210),
+                (225,155,z+56),(225,100,210),(225,-216,210),
                 (225,-216,-18),(155,-216,-18),(155,fy,-18),
                 (fx,fy,-18),(fx,fy,LM['filter_bottom']-12.5)]
     return [(x,y,z-32),(x,y,z-43),(x,130,z-43),
-            (x,130,TM['turbo_oil_return_z']),(x,95,TM['turbo_oil_return_z'])]
+            (x,130,TM['turbo_oil_return_z']),(x,107,TM['turbo_oil_return_z'])]
 
 def turbo_oil_wire(feed):
-    return rounded_oil_route(turbo_oil_points(feed),
+    return formed_hose(turbo_oil_points(feed),
         TM['turbo_oil_feed_bend' if feed else 'turbo_oil_return_bend'])
 
 def turbo_oil_sweep(feed,radius):
@@ -4398,9 +4415,9 @@ def turbo_oil_sweep(feed,radius):
     return cq.Workplane(cq.Plane(origin=a,normal=b-a)).circle(radius).sweep(
         turbo_oil_wire(feed),isFrenet=False)
 
-def turbo_sump_return_void():
+def turbo_block_return_void():
     x,y,z=turbo_oil_points(False)[-1]
-    return cyl(TM['turbo_oil_return_id']/2,8,(x,y-3,z),'y')
+    return cyl(TM['turbo_oil_return_id']/2,22,(x,y-10,z),'y')
 
 @cached_shape
 def turbo_oil_line(feed):
@@ -4411,6 +4428,9 @@ def turbo_oil_line(feed):
         union=cq.Workplane('XY').polygon(6,14).extrude(8).translate((x,y,z+1))
         q=q.union(union).union(cyl(5,6,(x,y,z+11)))
     else:
+        x,y,z=turbo_oil_points(False)[-1]
+        q=q.union(cyl(12,6,(x,y+3,z),'y'))
+        q=q.union(cq.Workplane('XZ',origin=(x,y+11,z)).polygon(6,22).extrude(5))
         x,y,z=turbo_oil_points(False)[3]
         for i in range(5):
             q=q.union(cyl(11,3,(x,y,z+33+i*5)).edges('%Circle').fillet(1))
@@ -4466,8 +4486,8 @@ def vacuum_routes():
     return {
         'vac_pump':[(x,0,z),(285,0,z),(285,72,z)],
         'vac_supply':[(285,96,z),(285,y,z),(a,y,z),(a,y,VAC_Z+32)],
-        'vac_vnt':[vnt_nipple(),tip,(tip[0],y,tip[2]),(52,y,tip[2]),(52,y,238),(a,y,238),(a,y,VAC_Z-32)],
-        'vac_bypass':[(ex,ey,ez),(0,ey,ez),(0,y,ez),(b,y,ez),(b,y,VAC_Z-32)],
+        'vac_vnt':[vnt_nipple(),tip,(tip[0],y,tip[2]),(46,y,tip[2]-29),(61,y,238),(a,y,238),(a,y,VAC_Z-32)],
+        'vac_bypass':[(ex,ey,ez),(0,ey,ez),(0,262,ez),(45,y,ez+18),(b,y,202),(b,y,VAC_Z-32)],
         'vac_vent':[(a,258,VAC_Z),(a,244,VAC_Z),(163,244,VAC_Z),
                     (163,244,turbine_center()[2]),(163,237,turbine_center()[2])],
     }
@@ -4515,7 +4535,7 @@ def vacuum_check(servo):
 def booster_stub():
     # Boundary at the vehicle-side hose, outside the modeled engine.
     z=vacuum_takeoff()[2]
-    pts=[(330,0,z),(369,0,z),(369,78,z)]
+    pts=[(330,0,z),(369,0,z),(369,93,z),(398,217,z-28),(398,304,z-28)]
     return service_sweep(pts,7,23).cut(service_sweep(pts,5,23))
 
 @cached_shape
@@ -4650,43 +4670,48 @@ def engine_radiator():
         q=q.union(cyl(15,4,(x,y,105+side*155)).edges('%Circle').fillet(.8))
     for i in range(34):
         q=q.union(box(456,26,2,(0,y,-27+i*8)).edges('|X').fillet(.8))
-    q=q.union(cyl(6,24,(267,y,219),'x'))
+    q=q.union(cyl(6,24,(-267,y,219),'x'))
     for side in (-1,1):
         q=q.cut(box(25,22,272,(244*side,y,105)).edges('|Z').fillet(5))
         q=q.cut(cyl(11,36,(244*side,y,105+side*144)))
     holes=[box(474,15,4,(0,y,-27+8*i)).val() for i in range(34)]
-    return q.cut(cq.Compound.makeCompound(holes)).cut(cyl(3,30,(266,y,219),'x'))
+    return q.cut(cq.Compound.makeCompound(holes)).cut(cyl(3,30,(-266,y,219),'x'))
+
+TANK_X,TANK_Y=-472,65
 
 @cached_shape
 def header_tank():
+    x,y=TANK_X,TANK_Y
     # Molded reservoir with a welded seam, pressure neck and two ports.
-    q=cyl(46,91,(349,-207,330)).edges('%Circle').fillet(33)
-    q=q.union(cyl(49,5,(349,-207,330)).edges('%Circle').fillet(1))
-    q=q.union(cyl(18,22,(349,-207,378))).union(cyl(8,23,(349,-207,282)))
-    q=q.union(cyl(6,23,(349,-253.5,343),'y'))
-    q=q.cut(cyl(42,83,(349,-207,330)).edges('%Circle').fillet(30))
-    return (q.cut(cyl(13,30,(349,-207,378))).cut(cyl(5,34,(349,-207,283)))
-             .cut(cyl(3,31,(349,-252,343),'y')))
+    q=cyl(46,91,(x,y,330)).edges('%Circle').fillet(33)
+    q=q.union(cyl(49,5,(x,y,330)).edges('%Circle').fillet(1))
+    q=q.union(cyl(18,22,(x,y,378))).union(cyl(8,23,(x,y,282)))
+    q=q.union(cyl(6,23,(x,y-46.5,343),'y'))
+    q=q.cut(cyl(42,83,(x,y,330)).edges('%Circle').fillet(30))
+    return (q.cut(cyl(13,30,(x,y,378))).cut(cyl(5,34,(x,y,283)))
+             .cut(cyl(3,31,(x,y-45,343),'y')))
 
 @cached_shape
 def pressure_cap():
-    q=cyl(22,13,(349,-207,395.5)).edges('>Z').fillet(3)
+    x,y=TANK_X,TANK_Y
+    q=cyl(22,13,(x,y,395.5)).edges('>Z').fillet(3)
     for i in range(16):
         dx,dy=mul_direction(22,i*22.5)
-        q=q.union(cyl(1.8,9,(349+dx,-207+dy,394)))
-    return q.union(box(36,8,5,(349,-207,402)).edges('|Z').fillet(3))
+        q=q.union(cyl(1.8,9,(x+dx,y+dy,394)))
+    return q.union(box(36,8,5,(x,y,402)).edges('|Z').fillet(3))
 
 def coolant_paths():
     y=RAD_Y
     z=WATER_Z
     return {
-        'radiator_upper':[(213,-76,z),(213,-165,z),(244,-207,318),(244,y,318),(244,y,265)],
+        'radiator_upper':[(213,-76,z),(213,-149,z),(244,-207,292),(244,y,292),(244,y,265)],
         'radiator_lower':[(-244,y,-55),(-244,y,-120),(-68,y,-120),(-68,-211,-120),
                           (-68,-211,122),(-94,-178,162),(-94,-132,162)],
         'coolant_bypass':[(186,-106,z),(144,-106,z),(71,-106,222),(-94,-106,222),(-94,-106,189)],
-        'tank_vent':[(279,y,219),(311,y,219),(311,-289,262),(311,-289,343),
-                     (349,-289,343),(349,-265,343)],
-        'tank_return':[(349,-207,270.5),(349,-207,-62),(290,-211,-62),(-39,-211,-62)]
+        'tank_vent':[(-279,y,219),(-312,y,219),(-338,-207,262),(-405,-120,365),
+                     (TANK_X,-75,365),(TANK_X,-30,343),(TANK_X,TANK_Y-58,343)],
+        'tank_return':[(TANK_X,TANK_Y,270.5),(TANK_X,TANK_Y,110),(-486,-99,57),
+                       (-424,-213,-87),(-329,y,-87),(-273,y,-87)]
     }
 
 @cached_shape
@@ -4699,7 +4724,7 @@ def coolant_line(name):
         if name=='radiator_upper':
             q=q.union(cyl(6 if bore else 9,27,(199.5,-106,WATER_Z),'x'))
         if name=='radiator_lower':
-            q=q.union(cyl(5 if bore else 8,29,(-53.5,-211,-62),'x'))
+            q=q.union(cyl(5 if bore else 8,29,(-258.5,RAD_Y,-87),'x'))
         return q
     q=body(outer,False)
     for a,b in [(pts[0],pts[1]),(pts[-1],pts[-2])]:
@@ -4755,12 +4780,14 @@ def gas_flow_graph():
     edge('compressor_in','compressor_out',[(100,ty,tz),*discharge],'hot')
     edge('compressor_out','hot_start',[discharge[-1],hot[0]],'hot',True)
     edge('hot_start','cooler_in',hot,'hot',True)
-    # All 15 core channels, with tank distribution represented schematically.
+    # Distributor and collector follow the actual tank ports.
+    half=TM['charge_core_size'][0]/2
     for i,q in enumerate(charge_core_channels()):
         z=q.val().Center().z
-        edge('cooler_in',f'core_in_{i}',[hot[-1],(272.5,-300,80),(250,-300,z)],'hot')
-        edge(f'core_in_{i}',f'core_out_{i}',[(250,-300,z),(-250,-300,z)],'cold',True)
-        edge(f'core_out_{i}','cooler_out',[(-250,-300,z),(-272.5,-300,80),cold[0]],'cold')
+        _,cy,_=TM['charge_core_center']
+        edge('cooler_in',f'core_in_{i}',[hot[-1],(half+22.5,cy,hot[-1][2]),(half,cy,z)],'hot')
+        edge(f'core_in_{i}',f'core_out_{i}',[(half,cy,z),(-half,cy,z)],'cold',True)
+        edge(f'core_out_{i}','cooler_out',[(-half,cy,z),(-half-22.5,cy,cold[0][2]),cold[0]],'cold')
     edge('cooler_out','flap',cold,'cold',True)
     y,z=intake_flap_axis(); y=-y
     # Pass the open disc beside its shaft and branch in port order.
@@ -5250,15 +5277,28 @@ def fuel_line_points(feed):
     side=1 if feed else -1
     y=side*AM['tandem_fuel_port_y']
     z=CAM_Z+AM['tandem_fuel_port_z_offset']
-    x=AM['fuel_filter_x']
+    x,fy,_=fuel_filter_center()
+    # Two separated runs across the radiator face, then alongside
+    # the timing-side G31/G42 pipe. Preserve both axial hose seats.
+    turn,track,level=(289,-118,342) if feed else (267,-92,321)
     return [(tandem_mount_x()+AM['tandem_length'],y,z),
-            (x,y,z),(x,y,AM['fuel_filter_top'])]
+            (turn,y,z),(turn,track,level),
+            (-239,track,level),(-332,track+22,level+9),
+            (x,fy+y,level),(x,fy+y,AM['fuel_filter_top'])]
+
+def fuel_line_wire(feed):
+    return formed_hose(fuel_line_points(feed),AM['fuel_line_bend'])
+
+def fuel_line_samples(feed):
+    # The viewer consumes the same centreline as the physical tube.
+    path=fuel_line_wire(feed)
+    pts=[path.positionAt(i/256).toTuple() for i in range(257)]
+    ends=fuel_line_points(feed)
+    pts[0],pts[-1]=ends[0],ends[-1]
+    return pts
 
 def fuel_line_sweep(feed,radius):
-    pts=fuel_line_points(feed)
-    a,b=map(cq.Vector,pts[:2])
-    return cq.Workplane(cq.Plane(origin=a,normal=b-a)).circle(radius).sweep(
-        rounded_oil_route(pts,AM['fuel_line_bend']),isFrenet=False)
+    return service_sweep(fuel_line_points(feed),radius,AM['fuel_line_bend'])
 
 @cached_shape
 def fuel_line(feed):
@@ -5727,7 +5767,7 @@ def build():
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))
     ass.export(str(ROOT/'exports/bmm.step'))
-    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'guard_poses':list(guard_poses()),'service_motion':list(timing_service_motion()),'oil_hardware':list(oil_hardware_poses()),'valve_stations':[valve_stations(x) for x in XS],'head_hardware':list(head_hardware_poses()),'block_fittings':list(block_fitting_poses()),'flywheel_poses':list(flywheel_poses(0)),'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)},'oil_flow':oil_flow_graph(),'turbo_origin':turbine_center(),'gas_flow':gas_flow_graph()},separators=(',',':')))
+    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'guard_poses':list(guard_poses()),'service_motion':list(timing_service_motion()),'oil_hardware':list(oil_hardware_poses()),'valve_stations':[valve_stations(x) for x in XS],'head_hardware':list(head_hardware_poses()),'block_fittings':list(block_fitting_poses()),'flywheel_poses':list(flywheel_poses(0)),'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)},'oil_flow':oil_flow_graph(),'fuel_paths':[fuel_line_samples(f) for f in (True,False)],'turbo_origin':turbine_center(),'gas_flow':gas_flow_graph()},separators=(',',':')))
     # Use the same standalone page builder as Pages, including catalog and runtime.
     import runpy
     runpy.run_path(str(ROOT/'scripts/render_viewer.py'),run_name='__main__')

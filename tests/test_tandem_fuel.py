@@ -176,6 +176,21 @@ def test_tandem_vacuum_barb_and_open_filter_nipples():
     assert overlap(pump, cyl(6.9, 12, port, 'x')) > 800
     lid = fuel_filter_lid()
     for side in (-1, 1):
-        port = (AM['fuel_filter_x']+22, side*AM['tandem_fuel_port_y'], AM['fuel_filter_top']+8)
+        port = (AM['fuel_filter_x']+22, AM['fuel_filter_y']+side*AM['tandem_fuel_port_y'], AM['fuel_filter_top']+8)
         assert overlap(lid, cyl(2.95, 22, port)) < .001
         assert overlap(lid, cyl(4.9, 12, port)) > 500
+
+
+@pytest.mark.parametrize("feed", [True, False])
+def test_fuel_tracks_cross_to_timing_side(feed):
+    from models.build import fuel_line_samples, fuel_line_wire, TANK_X, TANK_Y
+    route = fuel_line_points(feed)
+    samples = fuel_line_samples(feed)
+    assert samples[0] == route[0] and samples[-1] == route[-1]
+    assert route[0][0] > 0 > route[-1][0]
+    assert TANK_X < 0 and AM['fuel_filter_y'] < TANK_Y
+    wire = fuel_line_wire(feed)
+    for i in range(0, len(samples), 8):
+        assert samples[i] == pytest.approx(wire.positionAt(i/(len(samples)-1)).toTuple())
+    # The two long spans run forward of the head.
+    assert all(y < -80 for x,y,z in samples if abs(x) < 190)

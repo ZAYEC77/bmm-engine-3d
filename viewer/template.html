@@ -694,18 +694,11 @@ function updateGas(dt){
  }
 }
 // Catalog navigation is independent of visibility and animation controls.
-// Follow fuel_line_points() and its quarter-circle elbow in the two low-pressure lines.
+// CAD exports each line from the tandem pump to the filter.
 const fuelGroup=new THREE.Group(),fuelTracks=[];
 scene.add(fuelGroup);
 for(const feed of [true,false]){
- const start=s.head_model.head_length/2+am.tandem_length,end=am.fuel_filter_x;
- const y=(feed?1:-1)*am.tandem_fuel_port_y,z=cam.position.z+am.tandem_fuel_port_z_offset,r=am.fuel_line_bend;
- const points=[new THREE.Vector3(start,y,z)];
- for(let n=0;n<=16;n++){
-  const t=Math.PI*n/32;
-  points.push(new THREE.Vector3(end-r+r*Math.sin(t),y,z-r+r*Math.cos(t)));
- }
- points.push(new THREE.Vector3(end,y,am.fuel_filter_top));
+ const points=data.fuel_paths[feed?0:1].map(p=>new THREE.Vector3(...p));
  if(feed)points.reverse();
  const path=new THREE.CurvePath();
  for(let n=1;n<points.length;n++)path.add(new THREE.LineCurve3(points[n-1],points[n]));

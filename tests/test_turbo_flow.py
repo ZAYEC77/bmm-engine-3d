@@ -1,7 +1,7 @@
 import pytest
 import cadquery as cq
 from models.build import (TM,turbo_service_shapes,turbo_oil_points,turbo_oil_sweep,
-    turbo_sump_return_void,turbo_center_housing,oil_sump,block,
+    turbo_block_return_void,turbo_center_housing,oil_sump,block,
     exhaust_manifold_turbine_housing,gas_flow_graph,turbine_center)
 from models.collision_audit import overlap,volume,prepare,moving
 
@@ -15,8 +15,10 @@ def test_turbo_oil_ports_and_lumens():
         assert q.val().distance(turbo_center_housing().val())==pytest.approx(0,abs=1e-6)
     q=p['turbo_oil_return_line']
     assert overlap(q,oil_sump())<=.001
-    assert q.val().distance(oil_sump().val())==pytest.approx(0,abs=1e-6)
-    assert overlap(turbo_sump_return_void(),oil_sump())<=.001
+    assert q.val().distance(oil_sump().val())>0
+    assert q.val().distance(block().val())==pytest.approx(0,abs=1e-6)
+    assert overlap(q,block())<=.001
+    assert overlap(turbo_block_return_void(),block())<=.001
 
 def test_turbo_support_fit():
     q=turbo_service_shapes()['turbo_support']
@@ -578,4 +580,4 @@ def test_turbo_feed_meets_clean_filter_port_and_flow_direction():
     assert edge['source']=='filter_clean' and edge['physical']
     assert edge['points'][1] == pytest.approx((x,y,z))
     assert graph['nodes']['turbo_in'] == pytest.approx(turbo_oil_points(True)[0])
-    assert graph['nodes']['turbo_sump'] == pytest.approx(turbo_oil_points(False)[-1])
+    assert graph['nodes']['turbo_block'] == pytest.approx(turbo_oil_points(False)[-1])

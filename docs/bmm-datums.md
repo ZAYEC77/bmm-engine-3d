@@ -157,3 +157,51 @@ passage links the regulator to the vertical socket. The upper hose
 bend follows that socket while the duct end stays fixed. The internal
 route, identification flat, pictogram and rib profiles are illustrative.
 No spring calibration, aerosol separation or pressure behaviour is implied.
+
+## External lines on the transverse BMM
+
+The positions below are a packaging reconstruction in the local frame. The
+service illustrations establish connections and sides. Their perspective
+and the suspended long-block photos do not establish vehicle coordinates.
+
+* [BMM charge circuit](https://workshop-manuals.com/skoda/octavia-mk2/images/octavia-mk2-2060.png)
+  and [BMM 4×4 owner's description](https://www.briskoda.net/forums/topic/487567-7zap-parts-diagram-help/).
+  Looking from the bumper, the compressor feeds the lower right (+X)
+  connection. The upper left (−X) connection returns to V157 past the
+  timing end. The core uses the 615 × 406 × 32 envelope of
+  [NRF 30199](https://webshop.nrf.eu/30199.html) as a reference for the
+  [1K0 145 803 R family](https://www.skoda-parts.com/spare-part/1k0145803r-intercooler-2-0tdi-nissens-39557.html).
+  VIN fitment, header depth, ±135 port heights relative to the core centre,
+  bend radii and bracket positions remain estimates. Keep the short 3C0 145
+  828 K elbow separate. The low 3C0 145 840 C crossing by 02Q is provisional.
+  Neither the schematic nor an unidentified underside photo resolves its
+  height relative to the AWD angle drive.
+* [Engine compartment](https://workshop-manuals.com/skoda/octavia-mk2/images/octavia-mk2-2095.png)
+  and [head service view](https://workshop-manuals.com/skoda/octavia-mk2/images/octavia-mk2-1864.png).
+  Filter ahead of the expansion tank on the timing side. The two flexible
+  lines pass alongside the charge pipe and across the radiator face of the
+  head to the tandem pump. The tank bleed passes above the fuel pair.
+  Filter ports to the fuel tank remain open at the vehicle boundary.
+  The viewer uses samples of each swept path, reversing the supply track.
+* [Coolant diagram](https://workshop-manuals.com/skoda/octavia-mk2/images/octavia-mk2-1969.png).
+  The lower reservoir port joins the low radiator hose before the thermostat.
+  The EGR water pipes meet the two existing jacket seats. Bypass, bleed
+  and tee positions are estimated. No cabin heater or vehicle plumbing
+  beyond the represented components is implied.
+* [Turbo installation](https://workshop-manuals.com/skoda/octavia-mk2/images/octavia-mk2-2057.png).
+  The pressure line passes above the bell and outside the starter pocket.
+  The return enters a drilled crankcase pad at estimated (37.5,107,39).
+  Flow beyond the union into the pan is schematic. The hollow fitting and
+  the existing structural support are simplified independently.
+* [Vacuum diagram](https://workshop-manuals.com/skoda/octavia-mk2/images/octavia-mk2-2044.png).
+  Preserve the pump tee, two check valves, shared supply and clean-air
+  reference. Separate formed branches reach VNT and cooler bypass. The
+  servo line ends towards the bulkhead, without a modelled brake booster.
+  The airbox and clean air duct use estimated packaging above the gearbox.
+  The breather connects to the clean side downstream of the air meter.
+  EGR gas pipes retain their existing port sizes. Their reduced return
+  section is schematic and unsuitable for pressure-drop calculations.
+
+Check against a scaled underside view with the AWD transfer assembly,
+installed hose clips and turbo outlet visible before using these routes
+to locate further vehicle components.

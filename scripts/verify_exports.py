@@ -43,4 +43,15 @@ assert data['oil_flow']['edges'] and any(e['physical'] for e in data['oil_flow']
 assert any(not e['physical'] for e in data['oil_flow']['edges'])
 assert data['timing_path']['teeth']==120 and data['timing_path']['width']==30
 assert abs(data['timing_path']['length']-120*data['timing_path']['pitch'])<.01
+
+# The low-pressure fuel animation uses CAD samples in pump-to-filter order.
+accessory = data['spec']['accessory_model']
+assert len(data['fuel_paths']) == 2
+for side, points in zip((1, -1), data['fuel_paths']):
+    track = np.asarray(points)
+    assert track.ndim == 2 and track.shape[1] == 3 and len(track) > 2
+    assert np.isfinite(track).all() and (np.linalg.norm(np.diff(track, axis=0), axis=1) > 0).all()
+    assert np.allclose(track[-1], [accessory['fuel_filter_x'],
+                                   accessory['fuel_filter_y'] + side*accessory['tandem_fuel_port_y'],
+                                   accessory['fuel_filter_top']])
 print("STEP, GLB and geometry payload smoke checks passed")

@@ -111,9 +111,16 @@ def test_separate_crossflow_and_timing_side_return():
     for i in range(14):
         row = z + (i - 6.5) * TM['charge_channel_pitch']
         assert overlap(core, box(4, 44, 3, (x, y, row))) <= .001
-    assert overlap(core, box(1, 38, 3, (x + 35, y, z + 10))) > 110
+    length,depth,height=TM['charge_core_size']
+    assert (length,depth,height)==(615,32,406)
+    rib=(length-8)/18
+    probe=box(1,depth,3,(x+rib,y,z+TM['charge_channel_pitch']/2))
+    assert overlap(core,probe)==pytest.approx(depth*3,abs=.001)
     points = charge_route_points(False)
-    assert points[0] == (-315, -300, 80)
+    hot=charge_route_points(True)[-1]
+    assert points[0] == (-372.5,-300,215)
+    assert hot == (372.5,-300,-55)
+    assert hot[2]<z<points[0][2]
     assert max(p[2] for p in points) == points[-1][2]
     assert points[-1][0] == TM['intake_flap_x']-TM['intake_flap_length']/2
     assert max(p[0] for p in points) == -200
