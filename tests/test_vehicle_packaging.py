@@ -52,9 +52,9 @@ def test_road_scenarios(parts):
         assert pipe.val().distance(parts[k].val()) >= 5
     # Assumed loaded radius and flange-to-hub offsets, all in mm.
     low=bounds(pipe)[2][0]
-    assert low == pytest.approx(-234,abs=.1)
-    assert bounds(parts['front_carrier'])[2][0]-low == pytest.approx(46,abs=.1)
-    for drop,expected in ((0,98),(30,128),(HUB_DROP,143),(60,158)):
+    assert low == pytest.approx(-98,abs=.1)
+    assert low-bounds(parts['front_carrier'])[2][0] == pytest.approx(90,abs=.1)
+    for drop,expected in ((0,234),(30,264),(HUB_DROP,279),(60,294)):
         road=Q_AXLE[1]-drop-300
         assert low-road == pytest.approx(expected,abs=.1)
 

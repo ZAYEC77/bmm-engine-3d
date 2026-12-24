@@ -896,26 +896,25 @@ def right_halfshaft():
 
 @cached_shape
 def pipe_seat(i):
-    # Conformal seats kept individually selectable to expose the assumed interfaces.
+    # Estimated cast bosses on the outside of the bell only.
     x,y,z=HOT_EYES[i]
     if i==1:
-        seat=cyl(11,45,(x,y,-166)).cut(cyl(4.2,19,(x,y,-180)))
+        seat=cyl(11,64,(x,y,z-42)).cut(cyl(4.2,16,(x,y,z-17)))
     else:
-        a,b,root=(288,305,(232,-87)) if i==0 else (281,299,(-103,-78))
-        seat=q_axial(a,b,11,y,z).union(q_web(a+3,b-3,(y,z),root,13))
-        start=287 if i==0 else 286
-        seat=seat.cut(q_axial(start,start+14,4.2,y,z))
+        root=(71,126) if i==0 else (-135,-39)
+        a=x-38 if i==0 else x-45
+        seat=q_axial(a,x-10,11,y,z).union(q_web(a+1,a+11,(y,z),root,14))
+        seat=seat.cut(q_axial(x-25,x-9,4.2,y,z))
     return seat.cut(q_axial(198,296,146)).cut(q_bell())
 
 @cached_shape
 def pipe_screw(i):
     x,y,z=HOT_EYES[i]
     head=cq.Workplane('XY').polygon(6,15).extrude(-6).edges('<Z').chamfer(.7)
-    q=head.union(cyl(9,2,(0,0,1))).union(cyl(4,27 if i==1 else 30,(0,0,15.5 if i==1 else 17)))
+    q=head.union(cyl(9,2,(0,0,1))).union(cyl(4,30,(0,0,17)))
     if i==1:
-        return q.translate((x,y,-207.5))
-    sign=1 if i==0 else -1
-    return q.rotate((0,0,0),(0,1,0),90*sign).translate((x-12*sign,y,z))
+        return q.rotate((0,0,0),(0,1,0),180).translate((x,y,z+12))
+    return q.rotate((0,0,0),(0,1,0),-90).translate((x+12,y,z))
 
 def dpf_inlet():
     _,y,z=turbine_center()
@@ -3545,13 +3544,15 @@ def outlet_landmarks():
     return face,knee,pipe.toTuple()
 
 def riser_direction():
-    # Lean towards the block before crossing the right-hand axle height.
-    return cq.Vector(0,-3,-5).normalized()
+    # Re-clock the short cuff towards the transmission. Keep the original
+    # compressor face and tangent. All cuff hardware follows the new axis.
+    return cq.Vector(1,.08,.18).normalized()
 
 def riser_fit(q):
-    x,y,z=outlet_landmarks()[2]
+    origin=cq.Vector(*outlet_landmarks()[2])
+    down=cq.Vector(0,0,-1)
     d=riser_direction()
-    return q.rotate((x,y,z),(x+1,y,z),math.degrees(math.atan2(d.y,-d.z)))
+    return q.rotate(origin,origin+down.cross(d),math.degrees(down.getAngle(d)))
 
 def outlet_axis():
     face,knee,_=outlet_landmarks()
@@ -4370,12 +4371,12 @@ def charge_route_points(hot):
     if hot:
         face,knee,_=outlet_landmarks()
         start=cq.Vector(*face)+outlet_axis()*TM['charge_hot_transition_length']
-        # Between block and bevel-drive neck, then below the joint.
-        turn=(cq.Vector(*knee)+riser_direction()*124).toTuple()
-        return [start.toTuple(),knee,turn,(turn[0],turn[1],-168),
-                (278,knee[1],-161),(278,100,-211),
-                (278,-65,-211),(317,-208,-147),(448,-208,-147),
-                (448,-300,charge_port(1)[2]),charge_port(1)]
+        # A10-10211: cross above the clutch housing inboard of the selector,
+        # then drop in front of the starter to the low cooler hose (A21-0337).
+        turn=cq.Vector(*knee)+riser_direction()*((HOT_X-knee[0])/riser_direction().x)
+        return [start.toTuple(),knee,turn.toTuple(),(HOT_X,95,HOT_Z),
+                (HOT_X,-165,HOT_Z),(327,-225,136),(327,-225,-74),
+                (448,-225,-74),(448,-300,-55),charge_port(1)]
     # The open V157 mouth faces the timing belt in the BMM photos.
     # Stay outside the accessory belt instead of crossing under the engine.
     mouth=TM['intake_flap_x']-TM['intake_flap_length']/2
@@ -4429,10 +4430,10 @@ def compressor_band():
     return riser_fit(clamp.cut(cyl(29.5,14,(x,y,seat))))
 
 def hot_sections():
-    _,knee,turn,low,c,d,e,f,g,h,i=charge_route_points(True)
+    _,knee,*run=charge_route_points(True)
     face,_,pipe=outlet_landmarks()
-    front=(382,f[1],f[2])
-    return ([face,knee,pipe],[pipe,turn,low,c,d,e,f,front],[front,g,h,i])
+    front=(388,*run[-3][1:])
+    return ([face,knee,pipe],[pipe,*run[:-3],front],[front,*run[-3:]])
 
 def hot_joint(q):
     return cq.Workplane(obj=q.val().moved(cq.Plane(
@@ -4451,48 +4452,41 @@ def hot_band():
         band=band.union(ear.cut(box(3,4,4,(30,side*1.8,7))))
     return hot_joint(band)
 
-# Estimated eye centres, projected from the two OE photo views.
-HOT_EYES=((278,232,-127),(237,-35,-194),(309,-175,-110))
+# S21-0120 and A10-10211 constrain topology, not coordinates (mm).
+HOT_X,HOT_Z=274,205
+HOT_EYES=((HOT_X,71,246),(HOT_X-40,12,HOT_Z),(327,-190,-39))
+HOT_TAB=((HOT_X-36,-66,HOT_Z),(HOT_X-36,-38,HOT_Z))
 
 def hot_pipe_mounts(q):
-    # Widen the moulded belly on the lower straight, retaining the
-    # circular flow envelope inside the softened oval shoulders.
-    sections=[cq.Workplane('XZ',origin=(278,y,-211)).ellipse(rx,rz).val()
-              for y,rx,rz in ((-53,21,21),(-27,25,22.5),(24,27,23),
-                              (67,25,22.5),(86,21,21))]
+    sections=[cq.Workplane('XZ',origin=(HOT_X,y,HOT_Z)).ellipse(rx,rz).val()
+              for y,rx,rz in ((-76,21,21),(-53,25,22.5),(0,27,23),
+                              (38,25,22.5),(63,21,21))]
     q=q.union(cq.Workplane(obj=cq.Solid.makeLoft(sections)))
-    # Two ribbed uprights with through eyes and concentric bush lips.
-    for (x,y,z),base,tilt in ((HOT_EYES[0],-214,-53),(HOT_EYES[2],-162,0)):
-        height=z-base
-        web=box(6,24,height,(x,y,base+height/2)).edges('|Z').fillet(2)
+    for i,(x,y,z) in enumerate(HOT_EYES):
+        # Local Z points from the duct centre to the eye. The upper side
+        # ear takes a vertical screw, the two end eyes take axial screws.
+        h=(41,40,35)[i]
+        web=box(6,23,h,(0,0,-h/2)).edges('|Z').fillet(2)
         for side in (-1,1):
-            gusset=(cq.Workplane('XZ',origin=(x,y+side*10+1.5,base))
-                    .polyline([(-15,0),(15,0),(7,height),(-7,height)])
-                    .close().extrude(3))
-            web=web.union(gusset)
-        boss=cyl(13,17,(x,y,z),'x').edges('%Circle').fillet(1)
-        lip=cyl(10,20,(x,y,z),'x').edges('%Circle').fillet(.6)
-        eye=web.union(boss).union(lip).cut(cyl(4.5,26,(x,y,z),'x'))
-        for side in (-1,1):
-            eye=eye.cut(oil_ring(16,13,2,(x+side*10,y,z),'x'))
-        if tilt:
-            eye=eye.rotate((x,y,z),(x+1,y,z),tilt)
-        q=q.union(eye)
-    # Offset transverse eye and the small two-hole attachment flange.
-    x,y,z=HOT_EYES[1]
-    arm=box(43,22,7,(x+21,y,z-3)).edges('|Z').fillet(3)
-    for side in (-1,1):
-        arm=arm.union(cq.Workplane('XZ',origin=(x,y+side*9+1.5,z))
-                      .polyline([(0,-4),(40,-4),(40,-23),(0,-9)]).close().extrude(3))
-    arm=arm.union(cyl(13,14,(x,y,z-3)).edges('%Circle').fillet(1))
-    arm=arm.union(cyl(9,17,(x,y,z-3))).cut(cyl(4.5,24,(x,y,z-3)))
-    q=q.union(arm)
-    tab=box(34,46,4,(307,48,-211)).edges('|Z').fillet(3)
-    for yy in (34,62):
-        tab=tab.cut(cyl(3,8,(316,yy,-211)))
-    for yy in (27,48,69):
-        tab=tab.union(cq.Workplane('XZ',origin=(0,yy+1,-211))
-                      .polyline([(292,1),(322,1),(292,14)]).close().extrude(2))
+            web=web.union(cq.Workplane('XZ',origin=(0,side*10+1.5,0))
+                          .polyline([(-7,0),(7,0),(14,-h),(-14,-h)])
+                          .close().extrude(3))
+        boss=cyl(13,17,(0,0,0),'x').edges('%Circle').fillet(1)
+        lip=cyl(10,20,(0,0,0),'x').edges('%Circle').fillet(.6)
+        eye=web.union(boss).union(lip).cut(cyl(4.5,26,(0,0,0),'x'))
+        if i==1:
+            eye=eye.rotate((0,0,0),(0,1,0),-90)
+        if i==2:
+            eye=eye.rotate((0,0,0),(1,0,0),-90)
+        q=q.union(eye.translate((x,y,z)))
+    x,ya,z=HOT_TAB[0]
+    y=ya+14
+    tab=box(31,46,4,(x+8,y,z)).edges('|Z').fillet(3)
+    for center in HOT_TAB:
+        tab=tab.cut(cyl(3,8,center))
+    for yy in (y-20,y,y+20):
+        tab=tab.union(cq.Workplane('XZ',origin=(x,yy+1,z))
+                      .polyline([(-5,1),(18,1),(18,12)]).close().extrude(2))
     return q.union(tab)
 
 @cached_shape
@@ -4703,7 +4697,7 @@ def turbo_oil_points(feed):
         # Pass above the 02Q flange and descend outside the starter
         # pocket. Keep both oil ports unchanged.
         return [(x,y,z+30),(x,y,z+64),(225,y,z+64),
-                (225,155,z+56),(225,100,210),(225,-216,210),
+                (225,155,z+56),(210,100,210),(210,-165,210),(225,-216,210),
                 (225,-216,-18),(155,-216,-18),(155,fy,-18),
                 (fx,fy,-18),(fx,fy,LM['filter_bottom']-12.5)]
     return [(x,y,z-32),(x,y,z-43),(x,130,z-43),

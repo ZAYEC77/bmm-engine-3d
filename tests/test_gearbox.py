@@ -80,18 +80,26 @@ def test_angle_drive_mating_faces(parts):
     assert bounds(parts['q02_right'])[0][0] == pytest.approx(Q_RIGHT_FACE)
 
 
-def test_charge_drop_in_front_of_angle_drive(parts):
+def test_charge_crossing_above_bell_and_inboard_of_selector(parts):
     from models.build import compressor_band, hot_sections
     housing = parts['q02_angle']
     for part in (hot_section(0), compressor_band(), hot_section(1)):
         assert part.val().distance(housing.val()) >= 5
     _, riser, _ = hot_sections()
-    # The vertical span passes ahead of the axle, then the pipe crosses
-    # below the joint before turning towards the front heat exchangers.
-    y, z = Q_AXLE
-    assert riser[1][1] < y and riser[1][2] > z > riser[2][2]
-    assert riser[2][0] < END_FACE < riser[3][0]
-    assert max(riser[2][2], riser[3][2]) + 22 < bounds(housing)[2][0]
+    # The first crossing of the mating plane is above the bevel drive.
+    assert riser[0][0] < END_FACE < riser[1][0]
+    assert min(p[2] for p in riser[:2]) - 22 > bounds(housing)[2][1] + 5
+    # Over the clutch, then ahead of the starter before dropping below Z=0.
+    top, front = riser[2:4]
+    assert top[1] > 0 > front[1]
+    assert min(top[2], front[2]) - 23 > 174 + 5
+    assert top[0] + 27 < bounds(parts['q02_selector'])[0][0]
+    assert all(y < Q_START[0]-40 for x,y,z in riser if z <= 0)
+    pipe = hot_section(1).val()
+    for name in ('q02_selector', 'q02_bleeder', 'q02_mount'):
+        assert pipe.distance(parts[name].val()) >= 5, name
+    assert pipe.distance(air_filter_to_turbo_duct().val()) >= 5
+    assert pipe.distance(turbo_oil_line(True).val()) >= 5
 
 
 @pytest.mark.parametrize('key', ['q02_angle', 'q02_prop', 'q02_right', 'q02_support'])

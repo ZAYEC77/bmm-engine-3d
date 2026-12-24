@@ -105,16 +105,10 @@ distinguishes the compressor connection (14) from the G31/G42 side
 illustrates the sender pipe for gearbox removal across variants. It does
 not locate the compressor pipe on this BMM.
 
-In this CAD revision only the hot leg crosses under the bell, at X=278,
-Z=−211. The cold leg goes around the timing end. The loose assembly with
-a red elbow and several tabs is consistent with the hot leg. Its bowed
-outline does not establish gravity or prove the mounting locations.
-A straight Ø44 test cylinder along Y=−165…165 at the same X and Z=200
-touches or intersects the filter-to-turbo duct. At Z=235 it also meets
-G62. These two trials do not exclude all upper routes. Retain the lower
-route as provisional pending a mounted BMM view with the sump, gearbox
-and pipe eyes identifiable. Neither the axle envelope nor a successful
-collision run verifies ground clearance.
+The hot leg now crosses **above** the bell and drops ahead of the starter
+pocket. The cold leg stays on the timing end. The [source notes](layout-verification.md#evidence-for-future-reconstructions)
+distinguish the mounted view from the exploded plate. They do not give
+vehicle-specific heights or the coordinates of the threaded seats.
 
 ## Head exterior registration
 
@@ -173,9 +167,8 @@ and the suspended long-block photos do not establish vehicle coordinates.
   [1K0 145 803 R family](https://www.skoda-parts.com/spare-part/1k0145803r-intercooler-2-0tdi-nissens-39557.html).
   VIN fitment, header depth, ±135 port heights relative to the core centre,
   bend radii and bracket positions remain estimates. Keep the short 3C0 145
-  828 K elbow separate. The low 3C0 145 840 C crossing by 02Q is provisional.
-  Neither the schematic nor an unidentified underside photo resolves its
-  height relative to the AWD angle drive.
+  828 K elbow separate. The upper crossing by 02Q uses the BMM service view.
+  The exact heights on the AWD installation remain provisional.
 * [Engine compartment](https://workshop-manuals.com/skoda/octavia-mk2/images/octavia-mk2-2095.png)
   and [head service view](https://workshop-manuals.com/skoda/octavia-mk2/images/octavia-mk2-1864.png).
   Filter ahead of the expansion tank on the timing side. The two flexible
@@ -227,14 +220,16 @@ drive. The following stations and all casting dimensions are estimates.
 | Through axis, right CV face | Y 200, Z −32, face X −34 |
 | Rear output | X 64, Z −32, face Y 356 |
 | Support on the rear skirt | X 74, Y 106.5, Z −11 and −78 |
-| Straight hot drop ahead of the input neck | X 151.5, Y 131.2 |
-| Turn under the joint | Z −168 to −161 before the descent to −211 |
+| Compressor cuff to rigid pipe | X 188.78, Y 197.98, Z 90.76 |
+| Upper run, bend intersections | X 274, Y 95 to −165, Z 205 |
+| Front drop, bend intersections | X 327, Y −225, Z 136 to −74 |
+| Joint with 3C0 145 832 D | X 388, Y −225, Z −74 |
 
-The short compressor elbow and both cooler ports stay fixed. Extending
-the initial sloping run by 13 mm moves the drop about 6.7 mm towards
-the block. The flange ribs end clear of the cuff and band. The 5 mm
-static regression margin is a model check only. The housing, flange
-profiles and carrier omit internal gearing, spline fit and fasteners.
+These are forming stations. Each bend uses a 35 mm centreline radius.
+The compressor face, intercooler ports and cold branch stay fixed.
+The air-filter duct passes outboard of the upper leg. The turbo oil
+feed passes inboard at X 210, Z 210 before returning to X 225.
+The lower cooler connection does not require travel beneath the gearbox.
 
 ## BMM 4×4 static packaging and 3C0145840C attachment study
 
@@ -246,12 +241,16 @@ part or proves they carry pipe loads. The selectable seats and screw
 envelopes below are hypotheses for visualization only. No measured
 02Q bosses, threads, torque, bolt size or drilling pattern are implied.
 
-| Location in owner's underside capture | Axis in model | Seating face on proposed 02Q support |
-| --- | --- | --- |
-| Top, differential end | +X | X 288, Y 232, Z −127 |
-| Left, flat tab | Two small Z holes | Unknown, leave free |
-| Bottom, radiator end | −X | X 299, Y −175, Z −110 |
-| Opposite side of belly, partly obscured | +Z | X 237, Y −35, Z −188.5 |
+| Feature | Eye centre X, Y, Z (mm) | Screw direction | Proposed seating face |
+| --- | --- | --- | --- |
+| Rear upper | 274, 71, 246 | −X | X 264 |
+| Centre upper | 234, 12, 205 | −Z | Z 195 |
+| Front lower | 327, −190, −39 | −X | X 317 |
+| Wiring tab (probable) | 238, −66 and −38, 205 | Two open holes | No structural fastener |
+
+The two upper screws and one lower screw reflect the BMM removal sequence.
+The exact correspondence of the eyes to individual callouts is inferred.
+The tab is consistent with a wiring clip. No specific loom is identified.
 
 [BMM AWD exhaust photos](https://www.abgastechnik-autoteile.de/dieselpartikelfilter-skoda-octavia-combi-2-0-tdi-4x4-1z5-sku-dpf-g3404.html)
 inform the end caps, offset inlet and downstream flex. The can placement,
@@ -262,20 +261,14 @@ The [BMM 4×4 driveshaft listing](https://www.auto-doc.ie/car-parts/drive-shaft-
 provides a candidate 601 mm length and Ø108 flange (GSP 203266).
 Wheel position, joint profiles, rib patterns and all body coordinates are assumed.
 
-Rigid duct surface distances in mm, excluding intended mounting contacts,
-are 5.99 to the angle unit, 6.72 to the bell, 97.63 to the revised centre casting,
-157.34 to the right shaft, 202.36 to DPF and 249.22 to the front pipe.
-The lowest point is Z −234.03 versus carrier −188 and sump −173.
-Keep the lower route provisional until verified against the undertray.
-
-With a level CAD frame, static height = loaded tyre radius + hub drop below
-output + 32 − 234.03. The [owner's 205/55 R16](https://github.com/ZAYEC77/skoda-octavia-history/blob/main/docs/vehicle.md)
-has nominal free radius 315.95 mm. At assumed loaded radius 300 mm,
-drops 0 / 30 / 45 / 60 give 98 / 128 / 143 / 158 mm respectively.
-Only the 45 mm case is drawn. A measured height from road to the right
-inner flange axis would replace both assumptions. Installed pitch and
-roll, guards, propshaft, tunnel, suspension travel, steering, engine motion,
-thermal clearance and ground impacts are outside this static check.
+Static CAD distances from the rigid duct in mm, excluding intended seat
+contacts, are 9.27 to the bell, 26.96 to the case, 12.11 to the angle
+drive, 11.39 to the clutch bleeder and 58.05 to the selector.
+The rigid part bottoms at Z −98, 90 mm above the carrier and 75 mm above
+the sump. At an assumed loaded radius of 300 mm and 45 mm hub drop,
+the rigid part alone is 300 + 45 + 32 − 98 = 279 mm above the datum road.
+This is not vehicle ground clearance. Installed tilt, engine movement,
+undertray, cable travel, thermal and suspension allowances are unknown.
 
 ## Three-piece front subframe and anti-roll bar
 
@@ -307,6 +300,6 @@ the side consoles and 19.2 to the right shaft. No dynamic or thermal
 margin is implied. The bolts, links, steering rack, suspension and body
 are outside this study.
 
-The hot duct has not been rerouted. The owner's video shows the upper
+The owner's video shows the upper
 elbow but does not trace the full rigid section to the intercooler.
 Clearance to this subframe cannot decide the upper versus lower route.

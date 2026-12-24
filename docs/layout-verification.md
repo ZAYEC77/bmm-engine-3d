@@ -289,7 +289,7 @@ The [pressure pipe listing](https://cbdily.cz/produkt/trubka-tlakova-3c0145840c-
 and [Volkswagen hose listing](https://www.volkswagen-classic-parts.com/catalog/en_global/part/3C0145832D)
 support BMM applicability. The references are engine-code matches.
 
-### Compressor elbow and rigid riser, Octavia II 2009 BMM 4×4
+### Compressor elbow and upper pressure pipe, Octavia II 2009 BMM 4×4
 
 [Škoda Parts](https://www.skoda-parts.com/spare-part/3c0145828k-pressure-hose-germany-21511.html)
 lists 3C0 145 828 K for the 103 kW BMM 4×4 from November 2008 to May 2010.
@@ -304,19 +304,18 @@ existing rotor, exhaust flange and oil connections in place.
 The casting sweeps to a face at (107.5, 217, 126.05) mm. The wire lock
 and radial seal use the same inclined axis as the removable metal insert.
 The distance along the curved bore from the socket face to the rigid
-pipe mouth is 101.38 mm, previously 420.53 mm. Neither figure includes
+pipe mouth is 99.26 mm. This excludes
 the overlap of the fittings. The 17 mm insert and 24 mm cuff overlap
-give about 142 mm overall along the centreline. These are reconstructed
+give about 140 mm overall along the centreline. These are reconstructed
 dimensions, not production measurements. The minimum bore remains 38 mm.
 
 The [oblique OE view](https://i.ebayimg.com/images/g/yTgAAOSwc-dkFITb/s-l1200.jpg)
 and [opposite view](https://i.ebayimg.com/images/g/-xwAAOSw7yVhFhlN/s-l1200.jpg)
 guide the widened body, projecting eyes and two-hole tab of 3C0 145 840 C.
-The upper rigid riser meets the cuff at X=151.5, Y=175.45, Z=51.47.
-It leans towards the block before passing the axle height at Y=137.89.
-The lower dogleg, mounting eyes, front hose and cooler retain
-their 02Q layout. Exact pipe routing, joint details and supports are
-estimated. The particle path follows the same bends as the CAD bores.
+The cuff points towards +X. The pipe climbs over the bell inboard of the
+selector and drops ahead of the clutch bleeder. See the [station and seat
+table](bmm-datums.md#bmm-44-static-packaging-and-3c0145840c-attachment-study).
+The hot bore, clips, collars and flow samples use the same joint coordinates.
 
 `test_hot_run_reserves_estimated_transmission_space` uses three provisional
 cylinders along +X, measured from the engine end face at X=199 mm.
@@ -357,14 +356,12 @@ There is no measured bolt pattern or vehicle installation drawing.
 
 The 146 mm inner radius encloses the 144 mm starter ring. The split is
 at X=315 and the outboard cover ends at X=496. The model includes the
-bevel drive register visible on the donor gearbox. The bevel unit,
-driveshafts, starter, clutch, shafts and internal gearing are outside
-this exterior model. Static envelope solids do not predict mass.
+bevel drive register visible on the donor gearbox. The separate angle unit and
+right driveshaft are static models. The starter pocket is empty. Internal gearing and clutch
+are outside this model. Static envelope solids do not predict mass.
 
-The rear eye of 3C0145840C moves down 6 mm with both hose joints fixed.
-Its minimum casting clearance increases from 1.13 to 6.72 mm. The
-turbo oil feed crosses at Z=210 and drops at Y=−216, clearing the
-starter pocket by 6 mm. The airbox moves by (+60, −12, 0) and the
+The turbo oil feed crosses at Z=210 and drops at Y=−216.
+The airbox moves by (+60, −12, 0) and the
 fuel canister by (+112, 0, 0) with their connected lines. The selector
 clears the inlet duct by 7.50 mm. These are nominal model clearances,
 without mount travel, manufacturing tolerances or bodywork.
@@ -374,10 +371,9 @@ without mount travel, manufacturing tolerances or bodywork.
 The additional underbody photograph has no verified engine or driveline
 identifier. Its central flex joint and threaded probe belong to the exhaust.
 The image does not locate the two charge pipes relative to the 02Q.
-Treat the route below the transmission as provisional. The rigid pipe
-reaches Z=−234 mm, about 61 mm below the modelled sump casting. No
-subframe, engine installation tilt, undertray or ground plane has been
-registered. Do not infer ground clearance from these model coordinates.
+Use the upper route based on the mounted BMM service view below.
+The subframe and right shaft are estimates. Do not infer vehicle ground
+clearance from the projected road plane.
 
 The [BMM turbo removal procedure](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/exhaust_turbocharger_g-charger/charge-air_system_with_exhaust_gas_turbocharger_part_2/removing_and_installing_exhaust_gas_turbocharger_for_engine_with_engine_identification_characters_bmm/)
 distinguishes the right flange shaft of the angle gearbox on 4×4 cars.
@@ -394,6 +390,35 @@ against measured BMM and 02Q references in a common coordinate frame.
   dowel centres and their offsets from the crank axis are also estimates.
 * Check crank-to-deck height, cylinder pitch, sump contour and axle offset.
   The casting profile originally used related BMP images for visual cues.
-* Register the installed angle drive, subframe and exhaust, then locate the
+* Measure the installed angle drive, subframe and exhaust, then locate the
   pipe mounting eyes and both cooler ports. A view from below alone cannot
   distinguish a pipe above the gearbox from one hidden behind it.
+
+### Evidence for future reconstructions
+
+1. Identify the [vehicle](https://github.com/ZAYEC77/skoda-octavia-history/blob/main/docs/vehicle.md)
+   first. Check engine code, build date, drive, gearbox code and PR codes
+   against the vehicle label and VIN-filtered Škoda parts catalogue. Record
+   the catalogue plate, item, variant and supersession. Part number alone
+   does not locate a component in space.
+2. Prefer the matching Škoda workshop procedure and mounted detail views.
+   Use the [Octavia BMM plate S21-0120](https://workshop-manuals.com/skoda/octavia-mk2/images/octavia-mk2-2060.png)
+   for circuit identity, the three item-13 fasteners and connector types.
+   Both pipes are labelled 11. Trace from 14 at the compressor. Do not
+   scale an exploded drawing or transpose its numbers to a parts catalogue.
+3. When the target view is absent, identify the donor explicitly. The
+   [SEAT Altea BMM turbo removal procedure](https://workshop-manuals.com/seat/altea/exhaust_turbocharger_g_charger/4_cylinder_tdi_diesel_engine_with_pump_injector_unit_2_0_lit/exhaust_gas_turbocharger_removing_and_installing/)
+   shows [A10-10211](https://workshop-manuals.com/seat/altea/assets/e838068cafd9a48fe6c0b08a817cc412395469a516bb8d9fe395296aabc59d3d.png)
+   after battery tray removal. Identify the shift turret below the pipe,
+   wiring clip 1, bolts 2 and 3 and turbo connection 4. From below,
+   [A21-0337](https://workshop-manuals.com/seat/altea/assets/78450867bf270813049cdc8cdbb8da7ccc5acd0d57c339cc0c5cde15ec8ff9c4.png)
+   shows the lower bolt 1 and cooler coupling 2. This supports topology.
+   Exact 1Z 4×4 bosses, cable paths and tray clearance remain unverified.
+4. Use opposite photographs of a marked original part for contour and
+   handedness. Prefer calibrated mounted views from above and the left
+   wheel arch for positioning. Register the crank axis, bell mating plane
+   and drive flange first. Log measured lengths separately from estimates.
+   Preserve evidence links and uncertainty in the part mapping and datums.
+5. Validate a change against the actual castings, neighbouring pipes,
+   intended contact faces, through holes, STEP round trips and the full
+   collision report. A clear static route cannot establish factory fit.

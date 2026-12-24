@@ -7240,7 +7240,7 @@
       "mesh_keys": [
         "charge_pipe_hot"
       ],
-      "mapping_note": "Photo-based moulded duct with three reinforced eyes, a two-hole flange, a rigid riser and two beaded ends. Estimated route below the transmission, mount locations and bore.",
+      "mapping_note": "Photo-based moulded duct with three reinforced eyes, a two-hole flange, an upper run above the bell and a front drop. BMM figures A10-10211 and A21-0337. Estimated 02Q seats, bore and bend positions.",
       "parent_id": "assembly.charge_air",
       "part_kind": "component",
       "applicability": {
@@ -7269,7 +7269,7 @@
         "compressor_hose",
         "compressor_ferrule"
       ],
-      "mapping_note": "Short red elbow with metal push-fit insert at the compressor and a clamped cuff on the rigid riser. Estimated dimensions from photos.",
+      "mapping_note": "Short red elbow with metal push-fit insert at the compressor and a clamped cuff facing the upper pressure pipe. Estimated dimensions from photos.",
       "parent_id": "assembly.charge_air",
       "part_kind": "component",
       "applicability": {
@@ -8738,7 +8738,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Proposed seat and fastener envelope only. Attachment to 02Q not verified."
+      "mapping_note": "Rear upper eye of the BMM pressure pipe. Estimated screw axis -X and proposed 02Q seat, not measured."
     },
     {
       "id": "remote.072",
@@ -8764,7 +8764,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Proposed seat and fastener envelope only. Attachment to 02Q not verified."
+      "mapping_note": "Centre upper eye of the BMM pressure pipe. Estimated screw axis -Z and proposed 02Q seat, not measured."
     },
     {
       "id": "remote.073",
@@ -8790,7 +8790,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Proposed seat and fastener envelope only. Attachment to 02Q not verified."
+      "mapping_note": "Lower front eye of the BMM pressure pipe. Estimated screw axis -X and proposed 02Q seat, not measured."
     },
     {
       "id": "remote.074",

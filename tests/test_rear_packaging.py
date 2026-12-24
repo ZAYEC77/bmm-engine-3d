@@ -43,12 +43,12 @@ def test_transverse_cooler_and_routes():
     assert cooler.val().distance(support.val()) == pytest.approx(0, abs=1e-6)
 
 
-def test_downward_charge_route_matches_viewer():
+def test_upper_charge_route_matches_viewer():
     points = charge_route_points(True)
     from models.build import outlet_axis, outlet_landmarks
     face, knee, _ = outlet_landmarks()
     assert points[1] == knee and knee[0] > face[0] and knee[2] < face[2]
-    assert points[2][0] == knee[0] and points[2][1] < knee[1] and points[2][2] < knee[2]
+    assert points[2][0] > knee[0] and points[2][2] > knee[2]
     graph = gas_flow_graph()
     assert graph['nodes']['hot_start'] == pytest.approx(points[0])
     assert graph['nodes']['compressor_out'] == pytest.approx(face)
