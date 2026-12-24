@@ -303,3 +303,15 @@ are outside this study.
 The owner's video shows the upper
 elbow but does not trace the full rigid section to the intercooler.
 Clearance to this subframe cannot decide the upper versus lower route.
+
+### Casting references · BMM short engine
+
+Compare the owner's N14 bare engine from both long sides with the following photographs.
+Keep +Y toward the manifolds. On that view the gearbox is on the left.
+Use the crank axis, deck and sump joint to align images before comparing silhouettes.
+
+* [Autokoma, bare BMM block](https://www.autokoma.sk/blok-motora-audi-skoda-seat-vw-2-0-tdi-bmm/) shows the coolant neck, projecting mounting lands and wide lower crankcase. N14 supplies the side views of the reinforcing web pattern.
+* [Pièces Okaz, BMM/BMP head](https://pieces-okaz.com/fr/culasse-arbre-a-cames-soupape-admission-echappement-poussoir-poulie-axe-moyeu-basculeur-coussinet-linguet/6476-culasse-2l-tdi-type-bmm-bmp-ref-038103373r-03g103351c-038103267x-038103265qx.html) shows the scalloped land around staggered port mouths. Use the BMM front view for the four plug stations.
+* [Autodoc BMM pan, inside](https://www.auto-doc.ie/car-parts/oil-pan-10589/vw/golf/golf-v-1k1/19961-2-0-tdi), [Octavia II used pan](https://lsgauto.bg/skoda-octavia-ii-1z-948269805) and [03G 103 603 underside](https://allegro.pl/oferta/audi-vw-oe-03g-103-603-miska-olejowa-12559649143) show open tool channels around the perimeter and a broad longitudinal step beside the sender. The latter two illustrate the casting family only. Confirm the suffix against the vehicle parts list before transferring dimensions.
+
+Photo-derived depths, draft, fillets and local contours are estimates. The service interfaces stay at the model datums. Confirm sender position, drain orientation and full pan depth on a BMM 4×4 before using these surfaces for packaging.

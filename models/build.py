@@ -1362,7 +1362,40 @@ def block(galleries=True):
     if galleries:
         for q in gallery_block_voids(): b=b.cut(q)
         b=b.cut(gallery_drain_void())
-    return service_registers(block_registers(jacket_detail(b)),galleries)
+    b=service_registers(block_registers(jacket_detail(b)),galleries)
+    return crankcase_fields(b)
+
+
+def crankcase_fields(skirt):
+    # Recesses on the N14 radiator side follow the triangular webs.
+    # Stop below the pressure drillings at Z=12 and 38. The 2.5 mm
+    # sink leaves 5.5 mm of backing on the nominal 8 mm skirt.
+    for outline in (
+        [(-109,-22),(-80,-22),(-109,-59)],
+        [(-98,-67),(-76,-40),(-68,-59),(-76,-67)],
+        [(-37,-67),(-51,-56),(-18,-52),(-9,-67)],
+        [(-47,-32),(-39,-5),(-8,-32)],
+        [(15,-62),(15,-43),(35,-27),(35,-62)],
+        [(60,-63),(60,-21),(98,-35)],
+        [(88,-68),(116,-46),(143,-68)],
+        [(139,-13),(175,-13),(175,-55),(139,-30)],
+        [(-180,-68),(-138,-68),(-138,-7),(-159,-7),(-180,-28)],
+    ):
+        pocket=(cq.Workplane('XZ',origin=(0,-92.5,0)).polyline(outline)
+                .close().extrude(4).edges('|Y').fillet(3).edges('>Y').fillet(1.6))
+        skirt=skirt.cut(pocket)
+    # The high horizontal rail frames the rear cast fields.
+    # Leave full wall behind the turbo support, fasteners and return union.
+    for outline in (
+        [(-146,5),(-112,5),(-146,35)],
+        [(-66,1),(-23,1),(-23,33)],
+        [(90,-1),(130,-1),(130,34)],
+    ):
+        panel=(cq.Workplane('XZ',origin=(0,97,0)).polyline(outline)
+               .close().extrude(4.5).edges('|Y').fillet(4).edges('<Y').fillet(1.5))
+        skirt=skirt.cut(panel)
+    return skirt
+
 
 PM=S['piston_model']
 PISTON_R=(S['bore']-S['piston_clearance'])/2
@@ -1964,6 +1997,30 @@ def cylinder_head(galleries=True,exhaust=True,intake=True):
     # gasket aperture to the flange without entering the cam space.
     q=q.cut(cyl(5,12,(176,-32,HEAD_Z+5)))
     q=q.cut(cyl(5,17,(183,-32,HEAD_Z+9),'x'))
+    return head_casting_fields(q)
+
+
+def head_casting_fields(q):
+    # N14 radiator face. Each glow-plug casting fans out towards the
+    # upper wall. End the cheeks above the oblique counterbores.
+    for x in XS:
+        cheek=(cq.Workplane('XZ',origin=(x,-65,HEAD_Z))
+               .polyline([(-11,31),(10,31),(21,60),(-23,60)])
+               .close().extrude(6).edges('|Y').fillet(5)
+               .edges('<Y').fillet(3))
+        q=q.union(cheek)
+    # Continuous cast edge below the cover with rounded returns
+    # at each end. Stop short of the machined end faces.
+    lip=box(365,5,6,(0,-67,HEAD_Z+91)).edges('|X').fillet(2)
+    q=q.union(lip.edges('|Y').fillet(1.5))
+    # Depressions under the high intake lands. The pockets stop short
+    # of the lower exhaust pads, the stud pilots and the deck strip.
+    for x in intake_port_xs():
+        half=11 if abs(x)>88 else 14
+        recess=(cq.Workplane('XZ',origin=(x,65,HEAD_Z))
+                .polyline([(-half,5),(half,5),(half-3,30),(-half+3,30)])
+                .close().extrude(3).edges('|Y').fillet(3).edges('<Y').fillet(1))
+        q=q.cut(recess)
     return q
 
 VM=S['valvetrain_model']
@@ -2718,23 +2775,47 @@ def oil_sump():
     q=q.union(cyl(LM['drain_head_diameter']/2+2,h,(x,y,bottom+h/2)))
     bore=(LM['drain_stem_diameter']+LM['drain_diametral_clearance'])/2
     q=q.cut(cyl(bore,h+2,(x,y,bottom+h/2)))
-    # Scalloped bolt wells backed by cast columns, leaving tool access
-    # from below. Extend each well through the ribs, up to the flange.
+    # Open spanner channels on the long sides widen towards the floor.
+    # Keep the two narrow columns flanking the dipstick and the end
+    # columns cylindrical. The draft is estimated from the 03G pan views.
     tools=[]
     for bx,by in PAN_FIXINGS:
         mid=(bx,by,bottom+lower_height/2)
-        q=q.union(cyl(11,lower_height,mid).intersect(lower))
-        tools.append(cyl(8,lower_height+1,(bx,by,mid[2]-.5)).val())
+        if abs(by)==89 and not (by<0 and abs(bx)==18):
+            foot=cq.Vector(bx,by,bottom)
+            backing=cq.Solid.makeCone(15,12,lower_height,foot)
+            q=q.union(lower.intersect(backing))
+            # Extend the cutter below the base so no thin floor survives.
+            tools.append(cq.Solid.makeCone(12+3/lower_height,9,lower_height+1,
+                                           cq.Vector(bx,by,bottom-1)))
+        else:
+            q=q.union(cyl(11,lower_height,mid).intersect(lower))
+            tools.append(cyl(8,lower_height+1,(bx,by,mid[2]-.5)).val())
     q=q.cut(cq.Compound.makeCompound(tools))
     q=pan_drillings(q,top-flange/2,flange+2)
-    # Raised runners on the underside with cast radii and unequal ends.
-    for y0,lo,hi in [(-65,-160,162),(-47,-145,138),(-27,-163,14),
-                     (-9,-146,7),(9,-146,7),(27,-163,14),(47,-145,138),(65,-160,162)]:
-        rib=box(hi-lo,5,4,((lo+hi)/2,y0,bottom-1))
-        q=q.union(rib.edges('|Z').fillet(2).edges('<Z').fillet(1.2))
-    for side in [-1,1]:
-        for bx in (-151,-100,-47,50,100,151):
-            q=q.union(box(5,6,57,(bx,side*95,-137.5)).edges('|Z').fillet(2))
+    # A single asymmetric casting step runs alongside the G266 seat.
+    # Leave a flat pad around the drain and a clear socket path at each bolt.
+    outline=[(-179,-67),(-154,-73),(-32,-73),(-18,-58),(10,-58),
+             (24,-71),(116,-71),(136,-53),(175,-53),(175,-24),
+             (112,-24),(88,-42),(29,-42),(12,2),(-179,2)]
+    step=(cq.Workplane('XY',origin=(0,0,bottom-3)).polyline(outline)
+          .close().extrude(4).edges('|Z').fillet(8).edges('<Z').fillet(2.7))
+    q=q.union(step)
+    # Short tapered stays cluster around the front socket.
+    for bx in (-47,50):
+        stay=(cq.Workplane('XZ',origin=(bx,-93,0))
+              .polyline([(-10,-109),(10,-109),(4,-162),(-4,-162)])
+              .close().extrude(5).edges('|Y').fillet(2))
+        q=q.union(stay)
+    # Inset the gearbox end between the two bolt towers. Back the
+    # sloping wall inside the pan before removing the outer wedge.
+    end=length/2
+    buttress=box(16,79,lower_height,(end-8,0,bottom+lower_height/2))
+    q=q.union(buttress.edges('|Z').fillet(4))
+    recess=(cq.Workplane('XZ',origin=(end,34,bottom))
+            .polyline([(3,-1),(-12,-1),(-12,15),(-6,46),(3,53)])
+            .close().extrude(68).edges('|Y').fillet(3).edges('|Z').fillet(3))
+    q=q.cut(recess)
     # G266 sensor pocket, three-point seat and dipstick socket.
     q=q.union(cyl(35,7,(60,0,bottom+.5))).cut(cyl(16,14,(60,0,bottom)))
     for bx,by in SENSOR_FEET:
