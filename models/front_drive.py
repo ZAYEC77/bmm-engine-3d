@@ -1,0 +1,165 @@
+"""Octavia II front wheel drives. Installed axes in the BMM frame, mm.
+
+The two different shaft lengths follow from the flange planes, track and
+assumed wheel offset. Outer joints sit below the differential at nominal
+ride height. Joint races, bearing internals and splines are simplified.
+"""
+import math
+from functools import lru_cache
+
+import cadquery as cq
+
+if __package__:
+    from . import awd
+else:
+    import awd
+
+SIDES = (('right', -1, 'Прав'), ('left', 1, 'Лів'))
+CV_LENGTH = 40
+BOOT_END = 123
+# GSP table, H measures the wheel-side pin including its plain lead.
+PIN_LENGTH = 40.5
+HUB_DEPTH = PIN_LENGTH + awd.TIP_RECESS
+PITCH = 45
+FLANGE_RADIUS = 53.5
+# Station from the cup face, boot radius and band width. The same gaiter
+# faces the opposite way at the outboard joint.
+BANDS = (('wide', 47, 36, 3), ('narrow', 117, 20, 4))
+LABELS = {}
+COLORS = {}
+for side, _, adj in SIDES:
+    for suffix, name, color in (
+        ('inner_cv', 'ий передній внутрішній ШРУС', '#88939b'),
+        ('inner_boot', 'ий передній пильник внутрішнього ШРУСа', '#31373e'),
+        ('halfshaft', 'а передня піввісь', '#43494d'),
+        ('outer_boot', 'ий передній пильник зовнішнього ШРУСа', '#31373e'),
+        ('outer_cv', 'ий передній зовнішній ШРУС із хвостовиком', '#83919d'),
+        ('wheel_hub', 'а маточина переднього колеса', '#b0bac1'),
+        ('hub_bolt', 'ий центральний болт передньої маточини', '#6a737d'),
+    ):
+        LABELS[side+'_'+suffix] = adj + name
+        COLORS[side+'_'+suffix] = color
+    for joint, where in (('inner', 'внутрішнього'), ('outer', 'зовнішнього')):
+        for size, *_ in BANDS:
+            key = f'{side}_{joint}_band_{size}'
+            width = 'Великий' if size == 'wide' else 'Малий'
+            LABELS[key] = f'{width} хомут пильника {adj.lower()}ого переднього {where} ШРУСа'
+            COLORS[key] = '#aaacae'
+    for i in range(6):
+        key = f'{side}_cv_bolt_{i+1}'
+        LABELS[key] = f'Болт {adj.lower()}ого переднього внутрішнього ШРУСа №{i+1}'
+        COLORS[key] = '#a7b1b7'
+
+
+def hub_face(m, sign):
+    return m.FRAME_X + sign * (awd.FRONT_TRACK/2 + awd.WHEEL_OFFSET)
+
+
+def inner_face(m, sign):
+    return m.Q_RIGHT_FACE if sign < 0 else m.Q_JOINT + m.Q_FLANGE_LENGTH
+
+
+def axes(m):
+    # The diagonal span is a plain cylinder trimmed in the two boot
+    # planes. Its occupied volume is independent of material rotation.
+    y, z = m.Q_AXLE
+    return {k: (0, y, z - (m.HUB_DROP if any(s in k for s in ('outer', 'hub')) else 0))
+            for k in LABELS if not k.endswith('halfshaft')}
+
+
+def turn(points):
+    return cq.Workplane('XY').polyline(points).close().revolve(360, (0, 0), (1, 0))
+
+
+def boot():
+    """Five convolutions between the rolled cup lip and the small clamp."""
+    points = [(CV_LENGTH, 0), (CV_LENGTH, 35), (44, 35), (45, 36), (49, 36)]
+    for i in range(5):
+        s, r = 50+12*i, 43-4*i
+        points += [(s, r-9), (s+5, r), (s+7, r)]
+    return turn(points+[(110, 19), (113, 19), (114, 20), (120, 20), (121, 19),
+                        (BOOT_END, 19), (BOOT_END, 0)])
+
+
+def cup(m):
+    q = turn([(0, 0), (0, FLANGE_RADIUS), (7, FLANGE_RADIUS),
+              (9, 52), (36, 52), (CV_LENGTH, 50), (CV_LENGTH, 0)])
+    for i in range(6):
+        a = math.radians(60*i)
+        q = q.cut(m.q_axial(-1, CV_LENGTH+1, 4.4, PITCH*math.cos(a), PITCH*math.sin(a)))
+    return q
+
+
+def hub(m):
+    # Local origin on the wheel mounting face. Ø57.1 pilot and five
+    # bolt seats on Ø112 are reference geometry, not service tolerances.
+    q = turn([(-HUB_DEPTH, 17.1), (-HUB_DEPTH, 30), (-34, 35), (-19, 35),
+              (-13, 43), (-13, 67), (-12, 68), (-1, 68), (0, 67),
+              (0, 28.55), (11, 28.55), (12, 27.55), (12, 23), (0, 23), (0, 17.1)])
+    for i in range(5):
+        a = math.radians(72*i)
+        q = q.cut(m.q_axial(-15, 2, 7, 56*math.cos(a), 56*math.sin(a)))
+    return q
+
+
+def bolt(m, centre):
+    if centre:
+        q = m.q_axial(-27, 0, 7.8).union(m.q_axial(0, 3, 20))
+        return q.union(cq.Workplane('YZ', origin=(3,0,0)).polygon(12, 27).extrude(13)
+                       .edges('>X').chamfer(1))
+    q = m.q_axial(-9, CV_LENGTH, 4).union(m.q_axial(CV_LENGTH, CV_LENGTH+2, 7.5))
+    q = q.union(m.q_axial(CV_LENGTH+2, CV_LENGTH+9, 6.5).edges('>X').fillet(.7))
+    return q.cut(cq.Workplane('YZ', origin=(CV_LENGTH+5,0,0)).polygon(6, 7).extrude(6))
+
+
+@lru_cache(maxsize=1)
+def shapes(m):
+    y, z = m.Q_AXLE
+    cv, gaiter, wheel = cup(m), boot(), hub(m)
+    fastener = m.cv_screw().mirror('YZ').translate((CV_LENGTH, 0, 0))
+    centre = bolt(m, True)
+    bands = {name: m.cv_band(r, w).translate((station, 0, 0))
+             for name, station, r, w in BANDS}
+    stub = turn([(-CV_LENGTH, 0), (-CV_LENGTH, 43), (-36, 46), (-17, 46),
+                 (-7, 39), (-3, 29.75), (0, 29.75), (0, 17), (PIN_LENGTH-1, 17),
+                 (PIN_LENGTH, 16),
+                 (PIN_LENGTH, 8), (7, 8), (7, 0)])
+    # Keep the 36 external lands on both wheel journals. Leave the first
+    # two millimetres uncut at the shoulder, with a cylindrical hub bore.
+    notch = (cq.Workplane('YZ', origin=(2, 0, 0))
+             .polyline([(15.5, -.45), (15.5, .45), (18, 1.2), (18, -1.2)])
+             .close().extrude(PIN_LENGTH))
+    tools = [notch.rotate((0,0,0), (1,0,0), 360*i/m.CV_TEETH).val()
+             for i in range(m.CV_TEETH)]
+    stub = stub.cut(cq.Compound.makeCompound(tools))
+    parts = {}
+    for side, sign, _ in SIDES:
+        face = inner_face(m, sign)
+        end = hub_face(m, sign)
+        length = abs(end-face)-HUB_DEPTH
+        # Trim the bar against both joint lands. The fixed centreline is
+        # oblique, so rotating the complete halfshaft about X would make
+        # the wheel centre orbit the differential.
+        slope = -m.HUB_DROP/(length-2*BOOT_END)
+        a = cq.Vector(BOOT_END-5, 0, -5*slope)
+        b = cq.Vector(length-BOOT_END+5, 0, -m.HUB_DROP+5*slope)
+        rod = cq.Workplane(obj=cq.Solid.makeCylinder(15, (b-a).Length, a, b-a))
+        rod = rod.intersect(m.box(length-2*BOOT_END, 50, m.HUB_DROP+50,
+                                  (length/2, 0, -m.HUB_DROP/2)))
+        phase = 30 if sign < 0 else 0
+        local = dict(inner_cv=cv.rotate((0,0,0), (1,0,0), phase), inner_boot=gaiter,
+                     halfshaft=rod, outer_boot=gaiter.mirror('YZ').translate((length,0,-m.HUB_DROP)),
+                     outer_cv=stub.translate((length,0,-m.HUB_DROP)),
+                     wheel_hub=wheel.translate((length+HUB_DEPTH,0,-m.HUB_DROP)),
+                     hub_bolt=centre.translate((length+HUB_DEPTH,0,-m.HUB_DROP)))
+        # Place the crimp ears between adjacent bolt heads.
+        for size, band in bands.items():
+            clamp = band.rotate((0,0,0), (1,0,0), phase)
+            local[f'inner_band_{size}'] = clamp
+            local[f'outer_band_{size}'] = clamp.mirror('YZ').translate((length, 0, -m.HUB_DROP))
+        for i in range(6):
+            angle = math.radians(phase + i*60)
+            local[f'cv_bolt_{i+1}'] = fastener.translate((0, PITCH*math.cos(angle), PITCH*math.sin(angle)))
+        for key, q in local.items():
+            parts[side+'_'+key] = (q if sign > 0 else q.mirror('YZ')).translate((face,y,z))
+    return parts

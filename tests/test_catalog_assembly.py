@@ -13,14 +13,13 @@ from models.collision_audit import overlap
 def test_every_service_template_is_located_and_catalogued():
     parts = json.loads((m.ROOT / 'specs/bmm-parts.json').read_text())['parts']
     rows = list(m.detail_poses())
-    assert len(rows) == len({name for _, name, _ in rows}) == 172
+    assert len(rows) == len({name for _, name, _ in rows}) == 162
     keys = Counter(key for key, _, _ in rows)
-    assert len(keys) == 115
+    assert len(keys) == 110
     assert keys.keys() <= {key for p in parts for key in p['mesh_keys']}
     assert all(len(loc) == 3 and all(map(math.isfinite, loc)) for _, _, loc in rows)
     assert keys['pipe_clip'] == keys['pipe_clip_bolt'] == keys['radiator_o_ring'] == 2
     assert keys['pd_upper_ring'] == keys['pd_lower_ring'] == keys['pd_middle_ring'] == 4
-    assert keys['cv_bolt'] == 6
     assert all(keys[k] == 1 for k in ('lead_g39','lead_g448','lead_g495','dpf_core',
                                       'pressure_stay','front_double_clamp'))
     assert keys['fan_main'] == keys['fan_right'] == 1
@@ -33,7 +32,7 @@ def test_manual_02q_and_equipment_options_are_distinct():
     assert excluded == {'remote.053', 'remote.054', 'cooling.018'}
     assert {k for p in parts if p['id'] in excluded for k in p['mesh_keys']} == optional
     assert optional.isdisjoint(m.vehicle_details.CONTEXT)
-    assert sum(k not in optional for k, _, _ in m.detail_poses()) == 168
+    assert sum(k not in optional for k, _, _ in m.detail_poses()) == 158
 
 
 def test_g70_clamps_the_straight_duct_and_clears_the_heater():

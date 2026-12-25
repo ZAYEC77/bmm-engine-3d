@@ -196,10 +196,6 @@ jobs:
     if: github.event_name == 'pull_request' && needs.detect-changes.outputs.mode == 'full'
     runs-on: ${{ fromJSON(vars.BMM_SELF_HOSTED == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","bmm-cad-isolated"]' || '["ubuntu-24.04"]') }}
     timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        sample: [static, '0', '180', '360', '540', '720']
     steps:
       - uses: actions/checkout@v4
       - name: Prepare RAM scratch
@@ -210,14 +206,12 @@ jobs:
       - uses: ./.github/actions/setup-cad
         with:
           local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
-      - name: Compute independent uncached reference sample
-        env:
-          SAMPLE: ${{ matrix.sample }}
-        run: python -m scripts.reference_samples sample "$SAMPLE" --output "reference-$SAMPLE.json"
+      - name: Compute all six independent samples from one uncached CAD build
+        run: python -m scripts.reference_samples batch --output reference-samples
       - uses: actions/upload-artifact@v4
         with:
-          name: equivalence-reference-${{ matrix.sample }}
-          path: reference-${{ matrix.sample }}.json
+          name: equivalence-reference-all
+          path: reference-samples/reference-*.json
           if-no-files-found: error
           retention-days: 3
       - name: Clean RAM scratch
@@ -290,9 +284,8 @@ jobs:
           local-env: ${{ vars.BMM_LOCAL_ENV || 'false' }}
       - uses: actions/download-artifact@v4
         with:
-          pattern: equivalence-reference-*
+          name: equivalence-reference-all
           path: reference-samples
-          merge-multiple: true
       - run: python -m scripts.reference_samples merge reference-samples --output reports/reference.json
       - uses: actions/download-artifact@v4
         with:

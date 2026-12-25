@@ -217,7 +217,7 @@ drive. The following stations and all casting dimensions are estimates.
 
 | Feature | Local coordinates in mm |
 | --- | --- |
-| Through axis, right CV face | Y 200, Z −32, face X −34 |
+| Through axis, right CV face | Y 200, Z −32, face X −133.5 |
 | Rear output | X 64, Z −32, face Y 356 |
 | Support on the rear skirt | X 74, Y 106.5, Z −11 and −78 |
 | Compressor cuff to rigid pipe | X 188.78, Y 197.98, Z 90.76 |
@@ -259,7 +259,9 @@ pressure taps, bends and front truncation at Y 635 are estimates. The
 is a visual reference for the centre section only, without variant confirmation.
 The [BMM 4×4 driveshaft listing](https://www.auto-doc.ie/car-parts/drive-shaft-10162/skoda/octavia/octavia-combi-1z5/19821-2-0-tdi-4x4)
 provides a candidate 601 mm length and Ø108 flange (GSP 203266).
-Wheel position, joint profiles, rib patterns and all body coordinates are assumed.
+The [4×4 drive study](octavia-4x4.md) uses the vehicle track and four GSP
+lengths to estimate the flange planes, with Ø107 mm front outputs per
+the 02Q workshop table. Offset, working plunge and joint profiles are estimated.
 
 Static CAD distances from the rigid duct in mm, excluding intended seat
 contacts, are 9.27 to the bell, 26.96 to the case, 12.11 to the angle

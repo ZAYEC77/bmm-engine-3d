@@ -5,12 +5,12 @@ from pathlib import Path
 import cadquery as cq
 if __package__:
     from models import (accessory_details, cooling_details, exhaust_details,
-                        heater_details, pd_details, vehicle_details)
+                        heater_details, pd_details, vehicle_details, front_drive, transaxle, drivetrain)
     from models.datums import EngineFrame
     from models.geometry_cache import cached_shape
     from models.timing_drive import layout, Arc, wheel_kinematics, tooth_offset, tooth_breakpoints, viewer_path_payload, solve_path
 else:
-    import accessory_details, cooling_details, exhaust_details, heater_details, pd_details, vehicle_details
+    import accessory_details, cooling_details, exhaust_details, heater_details, pd_details, vehicle_details, front_drive, transaxle, drivetrain
     from datums import EngineFrame
     from geometry_cache import cached_shape
     from timing_drive import layout, Arc, wheel_kinematics, tooth_offset, tooth_breakpoints, viewer_path_payload, solve_path
@@ -591,7 +591,7 @@ def flywheel_secondary():
                         (50,132),(51,131),(51,121),(52,120),(52,76),
                         (51,75),(47,75),(47,49),(46,46)])
     for i in range(6):
-        for offset,r,rad,depth in ((0,3.5,126,17),(15,6,61,18)):
+        for offset,r,rad,depth in ((0,3.5,126,20),(15,6,61,18)):
             a=math.radians(60*i+offset)
             q=q.cut(cyl(r,depth,(FLYWHEEL_FACE+42,rad*math.cos(a),rad*math.sin(a)),'x'))
         a=math.radians(60*i+15)
@@ -616,6 +616,8 @@ def flywheel_bolt():
 # +X is outboard. All cast features are referenced to the crank or axle.
 Q_AXLE=(200,-32)
 Q_JOINT=END_FACE+116
+Q_FLANGE_SEAT=Q_JOINT+73
+Q_FLANGE_LENGTH=103.5  # left face X=418.5, 486 mm to the wheel stub tip
 Q_EARS=((126,140),(-17,184),(-142,94),(-172,-24),
         (-142,-105),(-35,-170),(73,-160),(146,-94))
 # N34-11723, position 5. Estimated bottom pair registered to the two
@@ -646,7 +648,7 @@ def q_web(a,b,p,t,w):
     return (box(b-a,math.hypot(dy,dz),w,((a+b)/2,math.hypot(dy,dz)/2,0))
             .rotate((0,0,0),(1,0,0),math.degrees(math.atan2(dz,dy))).translate((0,y,z)))
 
-@cached_shape
+@lru_cache(maxsize=1)
 def q_bell():
     a,b=END_FACE,Q_JOINT
     y,z=Q_AXLE
@@ -673,10 +675,11 @@ def q_bell():
     walls.append(cyl(12,19,(278,-166,95)))
     shell=q_join(walls)
     # Hollow engine side. Keep the entire ring-gear sweep unobstructed.
-    pads=[q_axial(a+76,b,37),q_axial(a+66,a+83,20),
-          q_axial(a+81,b,42,67,49),q_axial(a+85,b,34,46,-58),
-          oil_ring(180,169,11,(a+92,0,0),'x')]
-    pads.extend(q_spokes(a+88,a+98,0,0,33,150,14,6))
+    # Leave the pressure-plate sweep and the CSC seat clear.
+    pads=[q_axial(a+102,b,37),
+          q_axial(a+96,b,42,67,49),q_axial(a+96,b,34,46,-58),
+          oil_ring(180,169,6,(a+99,0,0),'x')]
+    pads.extend(q_spokes(a+96,a+103,0,0,43,150,14,6))
     drills=[q_axial(a-1,a+28,7,*p) for p in Q_EARS if p not in PAN_BELL_SEATS]
     drills.extend(q_axial(a-1,a+PAN_BELL_DEPTH+1,5.5,*p) for p in PAN_BELL_SEATS)
     drills.extend([q_axial(a+27,a+98,5,-142,94),q_axial(a+4,a+98,5,-186,14)])
@@ -691,11 +694,12 @@ def q_bell():
     for dy,dz in Q_ANGLE_LUGS:
         diff.append(q_axial(a+5,a+43,11,y+dy,z+dz))
         drills.append(q_axial(a+3,a+46,5.5,y+dy,z+dz))
-    drills.extend([q_axial(a-2,a+44,22,y,z),q_axial(a+64,b+1,11)])
-    shell=q_join([shell]+diff).cut(q_axial(a-2,a+96,146))
+    drills.extend([q_axial(a-2,a+44,22,y,z),q_axial(a+64,b+1,14)])
+    shell=q_join([shell]+diff).cut(q_axial(a-2,a+102,146))
     casting=q_join([shell]+pads+seats).cut(q_axial(a-2,a+98,33,*Q_START))
     casting=casting.cut(q_axial(a+96,b+1,40,*Q_START))
-    return casting.cut(cq.Compound.makeCompound([p.val() for p in drills]))
+    body=casting.cut(cq.Compound.makeCompound([p.val() for p in drills]))
+    return transaxle.hollow_bell(sys.modules[__name__], body)
 
 Q_END=Q_JOINT+130
 Q_LOBES=((-52,-18,52),(28,17,62),(0,-69,48))
@@ -704,7 +708,7 @@ def q_bolt(a,y,z):
     return (cq.Workplane('YZ',origin=(a,y,z)).polygon(6,15).extrude(7)
             .edges('>X').chamfer(.8))
 
-@cached_shape
+@lru_cache(maxsize=1)
 def q_case():
     a,b=Q_JOINT,Q_END
     y,z=Q_AXLE
@@ -730,7 +734,8 @@ def q_case():
                  cyl(30,59,(369,-9,116.5))])
     # A local casting scallop continues the bellhousing starter seat.
     # Keep the estimated disengaged motor clear of the 02Q joint flange.
-    return q_join(cast).cut(q_axial(a-1,a+85,40,*Q_START))
+    body=q_join(cast).cut(q_axial(a-1,a+85,40,*Q_START))
+    return transaxle.hollow_case(sys.modules[__name__], body)
 
 @cached_shape
 def q_cover():
@@ -758,14 +763,15 @@ def q_cover():
 
 @cached_shape
 def q_flange():
-    a=Q_JOINT+73
+    a=Q_FLANGE_SEAT
     y,z=Q_AXLE
-    profile=[(0,11),(0,30),(20,30),(27,52),(36,52),(36,39),
-             (24,35),(17,22),(17,11)]
+    length=Q_JOINT+Q_FLANGE_LENGTH-a
+    profile=[(0,11),(0,30),(length-16,30),(length-9,front_drive.FLANGE_RADIUS),
+             (length,front_drive.FLANGE_RADIUS),(length,39),(length-9,35),(16,22),(16,11)]
     q=(cq.Workplane('XY').polyline(profile).close().revolve(360,(0,0),(1,0))
        .translate((a,y,z)))
     for i in range(6):
-        q=q.cut(q_axial(a+20,a+40,4.4,y+45*math.cos(i*math.pi/3),z+45*math.sin(i*math.pi/3)))
+        q=q.cut(q_axial(a+length-16,a+length+1,4.4,y+45*math.cos(i*math.pi/3),z+45*math.sin(i*math.pi/3)))
     return q
 
 @cached_shape
@@ -804,11 +810,11 @@ def q_bleeder():
 # axis. The front output passes through the casting towards negative X.
 Q_PROP_X=64
 Q_PROP_FACE=356
-Q_RIGHT_FACE=-34
+Q_RIGHT_FACE=-133.5  # 601 mm to the right wheel stub tip, see Octavia 4x4 datums
 Q_SUPPORT_X=74
 Q_SUPPORT_Z=(-11,-78)
 
-@cached_shape
+@lru_cache(maxsize=1)
 def q_angle():
     y,z=Q_AXLE
     a=END_FACE
@@ -849,17 +855,19 @@ def q_angle():
     for h in Q_SUPPORT_Z:
         walls.append(cyl(11,46,(Q_SUPPORT_X,144.5,h),'y'))
         drills.append(cyl(4.3,16,(Q_SUPPORT_X,128.5,h),'y'))
-    return q_join(walls).cut(cq.Compound.makeCompound([d.val() for d in drills]))
+    body=q_join(walls).cut(cq.Compound.makeCompound([d.val() for d in drills]))
+    return transaxle.hollow_angle(sys.modules[__name__], body)
 
 @cached_shape
 def q_right_drive():
     y,z=Q_AXLE
     a=Q_RIGHT_FACE
-    q=q_join([q_axial(a,a+10,54,y,z),q_taper(a+8,-8,49,30,y,z),
-              q_axial(-12,6,30,y,z),q_axial(0,5,34,y,z)])
+    q=q_join([q_axial(a,a+10,front_drive.FLANGE_RADIUS,y,z),q_taper(a+8,a+26,49,26,y,z),
+              q_axial(a+24,a+33,26,y,z),q_axial(a+30,-8,18,y,z),
+              q_taper(-20,-8,18,30,y,z),q_axial(-9,6,30,y,z),q_axial(0,5,34,y,z)])
     q=q.cut(q_axial(a-1,a+12,37,y,z)).cut(q_axial(a,7,11,y,z))
     for cy,cz in cv_holes():
-        q=q.cut(q_axial(a-1,-10,4.4,cy,cz))
+        q=q.cut(q_axial(a-1,a+24,4.4,cy,cz))
     return q
 
 @cached_shape
@@ -883,12 +891,9 @@ def q_angle_support():
     return q
 
 
-# Static packaging study. Coordinates in the powertrain frame, see bmm-datums.
+# Front CV interfaces, shared with front_drive. Dimensions in mm.
 HUB_DROP=45
 CV_TEETH=36
-# Estimated conical boot proportions, journal land stations measured from
-# the 02Q output. The bands and bolt pilots share the shaft datums.
-CV_BANDS=((50.5,44,5,0),(121,19,7,0),(445,20,6,HUB_DROP),(514,43,6,HUB_DROP))
 
 def cv_holes():
     for i in range(6):
@@ -910,49 +915,6 @@ def cv_screw():
         q=q.cut(socket.rotate((0,0,0),(1,0,0),a))
     return q
 
-def driveline_details():
-    return {'cv_bolt':cv_screw(),
-            **{f'cv_band_{i}':cv_band(r,w) for i,(_,r,w,_) in enumerate(CV_BANDS,1)}}
-
-def driveline_poses():
-    for i,(y,z) in enumerate(cv_holes(),1):
-        yield 'cv_bolt',f'cv_bolt_{i}',(Q_RIGHT_FACE-39,y,z)
-    for i,(d,_,_,drop) in enumerate(CV_BANDS,1):
-        key=f'cv_band_{i}'
-        yield key,key,(Q_RIGHT_FACE-d,Q_AXLE[0],Q_AXLE[1]-drop)
-
-
-@cached_shape
-def right_halfshaft():
-    y,z=Q_AXLE
-    # Distance from inboard mounting face, exterior radius. Include boot folds.
-    def turned(profile,height):
-        return (cq.Workplane('XY').polyline([(profile[0][0],0),*profile,(profile[-1][0],0)])
-                .close().revolve(360,(0,0),(1,0)).rotate((0,0,0),(0,0,1),180)
-                .translate((Q_RIGHT_FACE,y,height)))
-    inner=[(0,54),(8,54),(10,52),(37,52),(39,50),(39,36),(48,35),(48,44),(53,44)]
-    outer=[(441,20),(449,20)]
-    for i in range(5):
-        inner.extend([(54+12*i,34-4*i),(59+12*i,43-4*i),(61+12*i,43-4*i)])
-        outer.extend([(453+12*i,18+4*i),(459+12*i,27+4*i),(461+12*i,27+4*i)])
-    cup=turned(inner+[(116,19),(126,19)],z)
-    for cy,cz in cv_holes():
-        cup=cup.cut(q_axial(Q_RIGHT_FACE-45,Q_RIGHT_FACE+1,4.4,cy,cz))
-        cup=cup.cut(q_axial(Q_RIGHT_FACE-47.5,Q_RIGHT_FACE-39,7.8,cy,cz))
-    joint=turned(outer+[(510,43),(518,43),(519,46),(536,46),(551,39),(555,29.75),
-                        (563,29.75),(563,17),(599,17),(601,15)],z-HUB_DROP)
-    # Wheel spline lands, 36 teeth. The flank profile is illustrative.
-    notches=[]
-    for i in range(CV_TEETH):
-        cutter=(cq.Workplane('YZ',origin=(Q_RIGHT_FACE-602,0,0))
-                .polyline([(15.5,-.45),(15.5,.45),(18,1.2),(18,-1.2)])
-                .close().extrude(37))
-        notches.append(cutter.rotate((0,0,0),(1,0,0),360*i/CV_TEETH).val())
-    joint=joint.cut(cq.Compound.makeCompound(notches).translate((0,y,z-HUB_DROP)))
-    joint=joint.cut(q_axial(Q_RIGHT_FACE-602,Q_RIGHT_FACE-571,8,y,z-HUB_DROP))
-    a,b=[cq.Vector(Q_RIGHT_FACE-s,y,h) for s,h in [(120,z),(447,z-HUB_DROP)]]
-    rod=cq.Solid.makeCylinder(15,(b-a).Length,a,b-a)
-    return cup.union(rod).union(joint)
 
 @cached_shape
 def pipe_seat(i):
@@ -965,7 +927,8 @@ def pipe_seat(i):
         a=x-38 if i==0 else x-45
         seat=q_axial(a,x-10,11,y,z).union(q_web(a+1,a+11,(y,z),root,14))
         seat=seat.cut(q_axial(x-25,x-9,4.2,y,z))
-    return seat.cut(q_axial(198,296,146)).cut(q_bell())
+    # Keep the shared 02Q casting pristine when trimming the three pipe seats.
+    return seat.cut(q_axial(198,296,146)).cut(q_bell().translate((0,0,0)))
 
 @cached_shape
 def pipe_screw(i):
@@ -1159,7 +1122,7 @@ def frame_shapes():
 
 
 def vehicle_shapes():
-    parts=dict(right_halfshaft=right_halfshaft(),**frame_shapes(),
+    parts=dict(**frame_shapes(),
                dpf_body=dpf_body(),exhaust_front=exhaust_front())
     for i,side in enumerate(('rear','centre','front')):
         parts['pipe_seat_'+side]=pipe_seat(i)
@@ -6335,14 +6298,13 @@ DETAIL_MODULES=(accessory_details, cooling_details, exhaust_details,
 
 def detail_poses():
     """Single placement source for fixed service parts in CAD, audit and viewer."""
-    yield from driveline_poses()
     for module in DETAIL_MODULES:
         yield from module.poses(sys.modules[__name__],0)
 
 
 @lru_cache(maxsize=1)
 def detail_shapes():
-    parts=driveline_details()
+    parts={}
     for module in DETAIL_MODULES:
         additions=module.shapes(sys.modules[__name__])
         if parts.keys() & additions.keys():
@@ -6369,14 +6331,13 @@ def build():
     shapes.update(flywheel_shapes())
     gearbox=gearbox_shapes()
     gearbox.update(vehicle_shapes())
+    gearbox.update(drivetrain.shapes(sys.modules[__name__]))
+    colors.update(drivetrain.COLORS)
     shapes.update(gearbox)
-    colors.update(cv_bolt='#8c8987',cv_band_1='#aaacae',cv_band_2='#aaacae',
-                  cv_band_3='#aaacae',cv_band_4='#aaacae',
-                  dpf_core='#b6a388',front_double_clamp='#968d7c',pressure_stay='#96989a',
+    colors.update(dpf_core='#b6a388',front_double_clamp='#968d7c',pressure_stay='#96989a',
                   lead_g448='#57463b',lead_g495='#53585a',lead_g39='#302f2d',
                   pan_bell_screw='#a8abb0',cooler_plug_seal='#353330',cap_stem_seal='#282220')
-    colors.update(right_halfshaft='#43494d',
-                  front_carrier='#979d9f',
+    colors.update(front_carrier='#979d9f',
                   frame_insert='#343a40',
                   roll_bar='#404951',
                   frame_console_left='#9da3a7',
@@ -6708,7 +6669,9 @@ def build():
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))
     ass.export(str(ROOT/'exports/bmm.step'))
     (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'detail_poses':list(detail_poses()),
-        'context_keys':[*vehicle_details.CONTEXT,'cabin_core'],
+        'drivetrain':drivetrain.payload(sys.modules[__name__]),
+        'context_keys':[*vehicle_details.CONTEXT,'cabin_core',*drivetrain.awd.COLORS,
+                        *drivetrain.clutch_control.COLORS],
         'fuel_extensions':fuel_extensions(),
         'optional_keys':vehicle_details.OPTIONS,'instances':instances,'guard_poses':list(guard_poses()),'service_motion':list(timing_service_motion()),'oil_hardware':list(oil_hardware_poses()),'valve_stations':[valve_stations(x) for x in XS],'head_hardware':list(head_hardware_poses()),'block_fittings':list(block_fitting_poses()),'flywheel_poses':list(flywheel_poses(0)),'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)},'oil_flow':oil_flow_graph(),'fuel_paths':[fuel_line_samples(f) for f in (True,False)],'turbo_origin':turbine_center(),'gas_flow':gas_flow_graph()},separators=(',',':')))
     # Use the same standalone page builder as Pages, including catalog and runtime.

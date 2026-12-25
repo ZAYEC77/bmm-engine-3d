@@ -27,6 +27,10 @@ header{padding:11px 18px}h1{font-size:18px;margin:0}.header-info>small{font-size
 .opacity-row{display:flex;align-items:center;gap:8px}.opacity-row input{flex:1;width:60px}.opacity-row output{min-width:4ch;text-align:right}
 button:disabled{opacity:.5;cursor:default}
 .sim{padding:12px 0 18px;display:grid;gap:12px;font-size:14px;border-top:1px solid var(--line)}
+.driveViews{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.driveViews button{padding:8px 3px}
+.driveReadout{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center;color:#a7bacb;font-size:12px}
+.driveReadout output{display:block;color:#ecf3fa;font-size:16px;font-variant-numeric:tabular-nums;margin-top:3px}
 .sim h3{font-size:14px;color:var(--accent);margin:0}.sim label:has(input[type=range]){display:grid;gap:5px;grid-template-columns:1fr auto}
 .sim input[type=range]{grid-column:1/-1;grid-row:2;width:100%;margin:0}
 .sim input[type=checkbox]{width:17px;height:17px;margin-right:6px}input{accent-color:#65bafa}
@@ -57,6 +61,21 @@ button:disabled{opacity:.5;cursor:default}
 <template id="legacyVisibility"><details open><summary>Механіка двигуна</summary><div class="settings-group"><label>Блок <select id="block"><option value="hide">Прихований</option><option value="ghost">Прозорий</option><option value="solid" selected>Суцільний</option></select></label><label class="opacity-control" id="blockOpacityControl"><span>Прозорість <output id="blockOpacityValue" for="blockOpacity">82%</output></span><input id="blockOpacity" type="range" min="0" max="95" step="1" value="82" aria-label="Прозорість: Блок"></label><label><input type="checkbox" id="flywheel" checked> Двомасовий маховик і болти</label><label><input type="checkbox" id="oilJets" checked> Форсунки охолодження поршнів</label><label><input type="checkbox" id="bearings" checked> Корінні опори та болти</label><label><input type="checkbox" id="rodparts" checked> Втулки, вкладиші, кришки та болти шатунів</label><label><input type="checkbox" id="rings" checked> Поршневі та стопорні кільця</label></div></details><details open><summary>ГБЦ та ГРМ</summary><div class="settings-group"><label>ГБЦ <select id="head"><option value="solid" selected>Суцільна</option><option value="ghost">Прозора</option><option value="hide">Прихована</option></select></label><label class="opacity-control" id="headOpacityControl"><span>Прозорість <output id="headOpacityValue" for="headOpacity">78%</output></span><input id="headOpacity" type="range" min="0" max="95" step="1" value="78" aria-label="Прозорість: ГБЦ"></label><label>Клапанна кришка <select id="coverMode"><option value="solid" selected>Суцільна</option><option value="ghost">Прозора</option><option value="hide">Прихована</option></select></label><label class="opacity-control" id="coverModeOpacityControl"><span>Прозорість <output id="coverModeOpacityValue" for="coverModeOpacity">82%</output></span><input id="coverModeOpacity" type="range" min="0" max="95" step="1" value="82" aria-label="Прозорість: Клапанна кришка"></label><label><input type="checkbox" id="train" checked> Клапани та PD</label><label><input type="checkbox" id="timing" checked> ГРМ (рухомий ремінь)</label></div></details><details open><summary>Змащування</summary><div class="settings-group"><label><input type="checkbox" id="lubrication" checked> Змащування</label><label>Корпус масляного фільтра <select id="oilCanister"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label>Піддон <select id="sump"><option value="solid" selected>Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="sumpOpacityControl"><span>Прозорість <output id="sumpOpacityValue" for="sumpOpacity">76%</output></span><input id="sumpOpacity" type="range" min="0" max="95" step="1" value="76" aria-label="Прозорість: Піддон"></label></div></details><details open><summary>Впуск, випуск та наддув</summary><div class="settings-group"><label><input type="checkbox" id="exhaust" checked> Випуск / турбіна</label><label>Випускний колектор / турбінний корпус <select id="exhaustMode"><option value="solid" selected>Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="exhaustModeOpacityControl" hidden><span>Прозорість <output id="exhaustModeOpacityValue" for="exhaustModeOpacity">72%</output></span><input id="exhaustModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Випуск / турбіна"></label><label>Корпуси турбокомпресора <select id="turboMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="turboModeOpacityControl" hidden><span>Прозорість <output id="turboModeOpacityValue" for="turboModeOpacity">72%</output></span><input id="turboModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Корпуси турбокомпресора"></label><label><input type="checkbox" id="intake" checked> Впуск / EGR</label><label>Впускний колектор <select id="intakeMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="intakeModeOpacityControl" hidden><span>Прозорість <output id="intakeModeOpacityValue" for="intakeModeOpacity">72%</output></span><input id="intakeModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Впуск"></label><label>Клапан EGR <select id="egrValveMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="egrValveModeOpacityControl" hidden><span>Прозорість <output id="egrValveModeOpacityValue" for="egrValveModeOpacity">72%</output></span><input id="egrValveModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Клапан EGR"></label><label>Охолоджувач EGR <select id="egrCoolerMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="egrCoolerModeOpacityControl" hidden><span>Прозорість <output id="egrCoolerModeOpacityValue" for="egrCoolerModeOpacity">72%</output></span><input id="egrCoolerModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Охолоджувач EGR"></label><label><input type="checkbox" id="charge" checked> Інтеркулер / повітропроводи</label><label>Повітряний фільтр <select id="airboxMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="airboxModeOpacityControl" hidden><span>Прозорість <output id="airboxModeOpacityValue" for="airboxModeOpacity">82%</output></span><input id="airboxModeOpacity" type="range" min="0" max="95" step="1" value="82" aria-label="Прозорість: Повітряний фільтр"></label></div></details><details open><summary>Паливна система</summary><div class="settings-group"><label>Паливна система <select id="fuelMode"><option value="solid">Суцільна</option><option value="ghost">Прозора</option><option value="hide">Прихована</option></select></label><label class="opacity-control" id="fuelModeOpacityControl" hidden><span>Прозорість <output id="fuelModeOpacityValue" for="fuelModeOpacity">82%</output></span><input id="fuelModeOpacity" type="range" min="0" max="95" step="1" value="82" aria-label="Прозорість: Паливна система"></label></div></details><details open><summary>Навісне обладнання</summary><div class="settings-group"><label><input type="checkbox" id="accessories" checked> Навісне обладнання</label></div></details><small title="Передатне відношення 1:1 розрахункове; ланцюг показано суцільним контуром">Насос: ланцюговий привід (схема)</small></template>
 <aside id="settingsDrawer" hidden aria-label="Симуляції">
 <div class="drawer-header"><strong>Симуляції</strong><button id="settingsClose" aria-label="Закрити симуляції">×</button></div>
+<section class="sim"><h3>Трансмісія 4×4</h3>
+<div class="driveViews">
+<button data-drive-view="all">Весь привод</button><button data-drive-view="pedal">Педаль і гідропривід</button>
+<button data-drive-view="clutch">Зчеплення</button><button data-drive-view="gears">Вали та шестерні 02Q</button>
+<button data-drive-view="haldex">Муфта Haldex IV</button><button data-drive-view="final">Редуктор 0BR</button>
+</div>
+<label>Передача <select id="gear">
+<option value="R">R · задній хід</option><option value="N">N · нейтраль</option>
+<option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+<label><input type="checkbox" id="releaseClutch"> Натиснути педаль зчеплення</label>
+<label><input type="checkbox" id="haldex" checked> Замкнути муфту Haldex</label>
+<div class="driveReadout"><span>Передня вісь<output id="frontSpeed"></output></span>
+<span>Кардан<output id="propSpeed"></output></span><span>Задня вісь<output id="rearSpeed"></output></span></div>
+<small>Об/хв за заданої швидкості двигуна. Режим стенда без інерції та контакту коліс із дорогою. Розімкнена муфта зупиняє задню вісь. Автоматичне регулювання тиску Haldex не моделюється.</small>
+</section>
 <section class="sim"><h3>Потоки</h3><label><input type="checkbox" id="gasflow"> Газові потоки</label><small id="gasLegend" hidden>Синій — впуск; помаранчевий — нагріте після компресора повітря; червоний — вихлоп; фіолетовий — EGR; жовтий — умовне згоряння. Потік у ГБЦ залежить від підйому клапанів; дрібні частинки в циліндрах — умовне наповнення та стиснення, не виміряна густина. Пунктир — умовний маршрут (не CFD).</small><label><input type="checkbox" id="oilflow"> Потік мастила</label><small id="oilLegend" hidden>Блакитний — всмоктування; жовтий — подача; зелений — злив; пунктир — умовний маршрут (не CFD)</small>
 <label><input type="checkbox" id="fuelFlow"> Потік палива</label>
 <small id="fuelLegend" hidden>Бірюзовий — подача, рожевий — повернення. Щоб побачити шлях до бака через охолоджувач, увімкніть «Магістралі бака» в переліку деталей. Проходження крізь матеріал фільтра не моделюється.</small></section>
@@ -239,8 +258,8 @@ for(const [k,m] of Object.entries(await decodeMeshes(data))){
 delete data.buffers;
 const catalogMeshes=new Map();
 function engineFinish(k){
- const rubber=/^roll_bush_|^frame_insert$|^compressor_hose$|^q02_cap$|^vac_(pump|supply|vnt|bypass|vent|booster|reservoir)$|timing_upper|timing_middle|timing_lower|timing_back|grommet|belt|seal|gasket|hose|duct|charge_pipe|elastomer|filter_cap|valve_cover|level_sender|dip_funnel|oil_dipstick/.test(k);
- const cast=/^front_carrier$|^frame_console_|^q02_(bell|case|cover|mount|angle)$|housing|adapter|block|cylinder_head|sump|manifold|bracket|support/.test(k);
+ const rubber=/boot|_flex$|clutch_line|clutch_pedal|^roll_bush_|^frame_insert$|^compressor_hose$|^q02_cap$|^vac_(pump|supply|vnt|bypass|vent|booster|reservoir)$|timing_upper|timing_middle|timing_lower|timing_back|grommet|belt|seal|gasket|hose|duct|charge_pipe|elastomer|filter_cap|valve_cover|level_sender|dip_funnel|oil_dipstick/.test(k);
+ const cast=/^awd_.*case$|^front_carrier$|^frame_console_|^q02_(bell|case|cover|mount|angle)$|housing|adapter|block|cylinder_head|sump|manifold|bracket|support/.test(k);
  const polished=/shaft|bolt|screw|plate_cooler|washer|bearing|pulley|valve$/.test(k);
  const [metalness,roughness]=rubber?[.04,.62]:cast?[.48,.52]:polished?[.58,.32]:[.35,.43];
  return new THREE.MeshStandardMaterial({color:data.colors[k],metalness,roughness});
@@ -431,8 +450,70 @@ for(let i=0;i<4;i++){const x=(i-1.5)*s.pitch;for(const [k,dx] of data.valve_stat
 $('train').onchange=()=>{for(const m of train)m.visible=$('train').checked};
 const supports=[];for(let i=-2;i<=2;i++){for(const k of ['main_cap','main_shell_upper','main_shell_lower','main_bolt_neg','main_bolt_pos']){const m=add(k);m.position.x=i*s.pitch;supports.push(m)}}$('bearings').onchange=()=>{for(const m of supports)m.visible=$('bearings').checked};
 const encoder=add('crank_encoder'),encoderTrack=add('magnetic_track');
-['q02_bleeder', 'q02_bell', 'q02_case', 'q02_cover', 'q02_cap', 'q02_flange', 'q02_selector', 'q02_mount', 'q02_angle', 'q02_right', 'q02_prop', 'q02_support', 'right_halfshaft', 'front_carrier', 'frame_insert', 'roll_bar', 'frame_console_left', 'roll_bush_left', 'roll_clamp_left', 'frame_console_right', 'roll_bush_right', 'roll_clamp_right', 'dpf_body', 'exhaust_front', 'pipe_seat_rear', 'pipe_screw_rear', 'pipe_seat_centre', 'pipe_screw_centre', 'pipe_seat_front', 'pipe_screw_front'].forEach(k=>add(k));
+['q02_bleeder', 'q02_bell', 'q02_case', 'q02_cover', 'q02_cap', 'q02_flange', 'q02_selector', 'q02_mount', 'q02_angle', 'q02_right', 'q02_prop', 'q02_support', 'front_carrier', 'frame_insert', 'roll_bar', 'frame_console_left', 'roll_bush_left', 'roll_clamp_left', 'frame_console_right', 'roll_bush_right', 'roll_clamp_right', 'dpf_body', 'exhaust_front', 'pipe_seat_rear', 'pipe_screw_rear', 'pipe_seat_centre', 'pipe_screw_centre', 'pipe_seat_front', 'pipe_screw_front'].forEach(k=>add(k));
 const optionKeys=new Set(data.optional_keys), contextKeys=new Set(data.context_keys);
+// BEGIN drivetrain kinematics
+function driveRates(drive,gear,engaged,coupled){
+ const rates=engaged?drive.rates[gear]:drive.open_rates;
+ if(coupled)return rates;
+ const disconnected={...rates};
+ for(const key of drive.rear)disconnected[key]=0;
+ return disconnected;
+}
+function advanceTransmission(phases,rates,delta){
+ for(const key of Object.keys(rates))phases[key]=((phases[key]||0)-delta*rates[key])%360;
+}
+function springFlex(drive,r){
+ const [a,b,c,d]=drive.radii,clip=t=>Math.max(0,Math.min(t,1));
+ return drive.release.clutch_bearing*clip((b-r)/(b-a))+drive.release.clutch_pressure*clip((r-c)/(d-c));
+}
+// END drivetrain kinematics
+const drive=data.drivetrain;
+for(const key of drive.keys){
+ const m=add(key);m.name=key;m.visible=!contextKeys.has(key);
+}
+const driveMesh=key=>catalogMeshes.get(key)[0];
+const driveMovers=Object.entries(drive.axes).map(([key,[pivot,axis]])=>
+ ({key,mesh:driveMesh(key),pivot:new THREE.Vector3(...pivot),axis}));
+const phases={}, diaphragm=geometries.clutch_diaphragm;
+const originalSpring=diaphragm.attributes.position.array.slice();
+let priorDrive=0,ratios,release=false,shifts={};
+function orientPart(mesh,pivot,axis,degrees){
+ mesh.rotation[axis]=degrees*Math.PI/180;
+ mesh.position.copy(pivot).applyQuaternion(mesh.quaternion).negate().add(pivot);
+}
+function setDriveState(){
+ const gear=$('gear').value;
+ release=$('releaseClutch').checked;
+ ratios=driveRates(drive,gear,!release,$('haldex').checked);
+ shifts=drive.shifts[gear];
+ const attr=diaphragm.attributes.position;
+ for(let i=0;i<attr.count;i++){
+  const r=Math.hypot(attr.getY(i),attr.getZ(i));
+  attr.setX(i,originalSpring[3*i]+(release?springFlex(drive,r):0));
+ }
+ attr.needsUpdate=true;diaphragm.computeVertexNormals();diaphragm.computeBoundingSphere();
+ orientPart(driveMesh('clutch_pedal'),new THREE.Vector3(...drive.pedal),'x',release?drive.pedal_angle:0);
+ const rod=driveMesh('clutch_pushrod');
+ orientPart(rod,new THREE.Vector3(...drive.slider),'x',release?drive.rod[0]:0);
+ if(release)rod.position.y+=drive.rod[1];
+ const n=Number($('speed').value);
+ for(const [id,key] of [['frontSpeed','q02_right'],['propSpeed','q02_prop'],['rearSpeed','awd_crown']]){
+  $(id).textContent=(n*ratios[key]).toLocaleString('uk-UA',{maximumFractionDigits:2});
+ }
+}
+function poseDrive(angle){
+ advanceTransmission(phases,ratios,angle-priorDrive);
+ priorDrive=angle;
+ for(const {key,mesh,pivot,axis} of driveMovers){
+  orientPart(mesh,pivot,axis,phases[key]);
+  mesh.position.x+=(shifts[key]||0)-(drive.shifts[drive.initial][key]||0);
+  if(release)mesh.position.x+=drive.release[key]||0;
+ }
+}
+$('gear').value=drive.initial;
+for(const id of ['gear','releaseClutch','haldex','speed'])$(id).addEventListener('input',setDriveState);
+setDriveState();
 const detailMeshes=new Map();
 for(const [key,name,loc] of data.detail_poses||[]){
  const m=add(key);m.name=name;m.position.set(...loc);
@@ -510,7 +591,7 @@ const coverParts=['valve_cover','oil_filler_cap','crankcase_breather_hose',
  'cover_gasket','filler_seal','oil_separator','vent_regulator'].map(k=>add(k)).concat(coverScrews);
 function coverVisibility(){const mode=$('coverMode').value;for(const [i,m] of coverParts.entries()){m.visible=mode!=='hide';m.material.transparent=mode==='ghost'&&i===0;m.material.opacity=m.material.transparent?ghostOpacity('coverMode'):1;m.material.depthWrite=!m.material.transparent;}}
 bindOpacity('coverMode',coverVisibility);
-function pose(){poseTimingHardware(driveAngle);tandemDrive.rotation.x=-a*Math.PI/360;for(const [m,ratio] of unitMovers)m.rotation.x=(-ratio*driveAngle%360)*Math.PI/180;for(const m of accessoryParts)m.rotation.x=-a*Math.PI/180;for(const [m,phase,ratio] of pumpGears)m.rotation.x=(phase+ratio*a)*Math.PI/180;updateBelt(driveAngle);for(const [m,i,k,inner] of springs)updateSpring(m,vm.spring_height-lift(i,k),inner);for(const item of pd)pdPose(item);const t=a*Math.PI/180;crank.rotation.x=-t;encoder.rotation.x=encoderTrack.rotation.x=-t;for(const [m,phase] of flywheelParts)m.rotation.x=phase-t;cam.rotation.x=-t/2;for(const [k,m] of Object.entries(timingWheels)){const [phase,ratio]=data.timing_motion[k];m.rotation.x=((phase+ratio*driveAngle)%360)*Math.PI/180;}for(const [m,i,k,z] of top)m.position.z=z-lift(i,k);for(let i=0;i<4;i++){const phi=t+([0,Math.PI,Math.PI,0][i]),y=R*Math.sin(phi),z=R*Math.cos(phi),pin=z+Math.sqrt(L*L-y*y),x=(i-1.5)*s.pitch;rods[i].position.set(x,y,z);rods[i].rotation.x=Math.atan2(y,pin-z);for(const m of rodParts[i]){m.position.copy(rods[i].position);m.rotation.copy(rods[i].rotation)}pistons[i].position.set(x,0,pin);pins[i].position.copy(pistons[i].position);for(const m of rings[i])m.position.copy(pistons[i].position)}$('angle').value=a;$('deg').textContent=Math.round(a)+'°'}
+function pose(){poseDrive(driveAngle);poseTimingHardware(driveAngle);tandemDrive.rotation.x=-a*Math.PI/360;for(const [m,ratio] of unitMovers)m.rotation.x=(-ratio*driveAngle%360)*Math.PI/180;for(const m of accessoryParts)m.rotation.x=-a*Math.PI/180;for(const [m,phase,ratio] of pumpGears)m.rotation.x=(phase+ratio*a)*Math.PI/180;updateBelt(driveAngle);for(const [m,i,k,inner] of springs)updateSpring(m,vm.spring_height-lift(i,k),inner);for(const item of pd)pdPose(item);const t=a*Math.PI/180;crank.rotation.x=-t;encoder.rotation.x=encoderTrack.rotation.x=-t;for(const [m,phase] of flywheelParts)m.rotation.x=phase-t;cam.rotation.x=-t/2;for(const [k,m] of Object.entries(timingWheels)){const [phase,ratio]=data.timing_motion[k];m.rotation.x=((phase+ratio*driveAngle)%360)*Math.PI/180;}for(const [m,i,k,z] of top)m.position.z=z-lift(i,k);for(let i=0;i<4;i++){const phi=t+([0,Math.PI,Math.PI,0][i]),y=R*Math.sin(phi),z=R*Math.cos(phi),pin=z+Math.sqrt(L*L-y*y),x=(i-1.5)*s.pitch;rods[i].position.set(x,y,z);rods[i].rotation.x=Math.atan2(y,pin-z);for(const m of rodParts[i]){m.position.copy(rods[i].position);m.rotation.copy(rods[i].rotation)}pistons[i].position.set(x,0,pin);pins[i].position.copy(pistons[i].position);for(const m of rings[i])m.position.copy(pistons[i].position)}$('angle').value=a;$('deg').textContent=Math.round(a)+'°'}
 // Visual overlays are not mechanical meshes and never enter STEP/GLB.
 const oilGroup=new THREE.Group();scene.add(oilGroup);oilGroup.visible=false;
 const oilColors={suction:0x64b5f6,pressure:0xffc44d,return:0x71d5a0};
@@ -873,7 +954,7 @@ const titles={
  "group.oil": "Система мащення",
  "group.air_exhaust": "Впуск та випуск",
  "group.cooling": "Система охолодження",
- "group.accessory": "Навісне обладнання",
+ "group.accessory": "Навісне обладнання та трансмісія",
  "group.remote": "Системи автомобіля",
  "assembly.crankshaft": "Колінвал і корінні підшипники",
  "assembly.piston": "Поршнева група",
@@ -904,7 +985,7 @@ const titles={
  "assembly.compressor": "Компресор кондиціонера",
  "assembly.tensioner": "Натягувач ременя",
  "assembly.airbox": "Повітряний фільтр",
- "assembly.gearbox": "КПП 02Q 4×4",
+ "assembly.gearbox": "Трансмісія 4×4 · 02Q і 0BR",
  "assembly.charge_air": "Система наддуву",
  "assembly.fuel_supply": "Подача палива",
  "assembly.radiator": "Радіатор і вентилятори",
@@ -1172,7 +1253,7 @@ const titles={
  "accessory.026": "Картер коробки передач",
  "accessory.027": "Торцева кришка КПП",
  "accessory.028": "Заглушка торцевої кришки",
- "accessory.029": "Фланець лівої півосі",
+ "accessory.029": "Фланець лівої передньої півосі",
  "accessory.030": "Механізм вибору передач",
  "accessory.031": "Штуцер прокачування зчеплення",
  "accessory.032": "Кутовий редуктор 02Q",
@@ -1181,7 +1262,7 @@ const titles={
  "accessory.035": "Опора кутового редуктора",
  "remote.010": "Напірна труба від турбіни до інтеркулера",
  "remote.068": "Шланг виходу компресора",
- "accessory.036": "Права передня піввісь із ШРУСами",
+ "accessory.036": "Права передня піввісь",
  "remote.074": "Сайлентблок нижньої опори",
  "remote.075": "Передній стабілізатор поперечної стійкості",
  "remote.076": "Боковий кронштейн підрамника · лівий",
@@ -1251,7 +1332,129 @@ const titles={
  "remote.064": "Датчик зчеплення G476",
  "remote.065": "Індикатор K149",
  "remote.066": "Блок реле й запобіжників",
- "remote.067": "Тримач роз’ємів датчиків"
+ "remote.067": "Тримач роз’ємів датчиків",
+ "assembly.case": "Корпуси, опора та механізм вибору 02Q",
+ "assembly.clutch": "Сухе зчеплення Ø240 мм",
+ "assembly.release": "Педаль і гідропривід зчеплення",
+ "assembly.gearset": "Вали, шестерні й синхронізатори 02Q",
+ "assembly.front_diff": "Передній диференціал і кутова передача",
+ "assembly.front_axle": "Передні півосі, ШРУСи та маточини",
+ "assembly.prop": "Двосекційний карданний вал",
+ "assembly.haldex": "Муфта Haldex IV",
+ "assembly.rear_diff": "Задній редуктор і диференціал 0BR",
+ "assembly.rear_axle": "Задні півосі, ШРУСи та маточини",
+ "accessory.037": "Ведений диск зчеплення з заклепками",
+ "accessory.038": "Шліцьова маточина веденого диска",
+ "accessory.039": "Фрикційна накладка з боку маховика",
+ "accessory.040": "Фрикційна накладка з боку КПП",
+ "accessory.041": "Шліцьовий кінець первинного вала 02Q",
+ "accessory.042": "Кожух зчеплення з пружними пластинами",
+ "accessory.043": "Натискний диск зчеплення",
+ "accessory.044": "Діафрагмова пружина зчеплення",
+ "accessory.045": "Регулювальне кільце кошика зчеплення",
+ "accessory.046": "Болти кріплення кошика зчеплення",
+ "accessory.047": "Педаль зчеплення з накладкою",
+ "accessory.048": "Кронштейн осі педалі зчеплення",
+ "accessory.049": "Штовхач головного циліндра",
+ "accessory.050": "Головний циліндр зчеплення",
+ "accessory.051": "Трубка зчеплення зі шлангом і наконечниками",
+ "accessory.052": "Центральний робочий циліндр зчеплення з трубкою",
+ "accessory.053": "Витискний підшипник зчеплення",
+ "accessory.054": "Первинний вал 02Q",
+ "accessory.055": "Вторинний вал I · 1–4",
+ "accessory.056": "Вторинний вал II · 5, 6, R",
+ "accessory.057": "Проміжний вал заднього ходу",
+ "accessory.058": "Ведуча шестерня головної передачі I",
+ "accessory.059": "Ведуча шестерня головної передачі II",
+ "accessory.060": "Вінець головної передачі · 62 зубці",
+ "accessory.061": "Корпус переднього диференціала",
+ "accessory.062": "Вісь сателітів переднього диференціала",
+ "accessory.063": "Верхній сателіт переднього диференціала",
+ "accessory.064": "Нижній сателіт переднього диференціала",
+ "accessory.065": "Права півосьова шестерня з прохідним валом",
+ "accessory.066": "Ліва півосьова шестерня з валом фланця",
+ "accessory.067": "Порожнистий вал і конічне колесо відбору потужності",
+ "accessory.068": "Вихідна конічна шестерня привода кардана",
+ "accessory.069": "Ведуча шестерня · 1 і задній хід",
+ "accessory.070": "Ведуча шестерня · 2",
+ "accessory.071": "Ведуча шестерня · 3",
+ "accessory.072": "Ведуча шестерня · 4 і 6",
+ "accessory.073": "Ведуча шестерня · 5",
+ "accessory.074": "Вільна шестерня · 1",
+ "accessory.075": "Вільна шестерня · 2",
+ "accessory.076": "Вільна шестерня · 3",
+ "accessory.077": "Вільна шестерня · 4",
+ "accessory.078": "Вільна шестерня · 5",
+ "accessory.079": "Вільна шестерня · 6",
+ "accessory.080": "Вільна шестерня · R",
+ "accessory.081": "Синхронізатор · 1–2",
+ "accessory.082": "Синхронізатор · 3–4",
+ "accessory.083": "Синхронізатор · 5–6",
+ "accessory.084": "Синхронізатор · задній хід",
+ "accessory.085": "Правий передній внутрішній ШРУС",
+ "accessory.086": "Правий передній пильник внутрішнього ШРУСа",
+ "accessory.087": "Правий передній пильник зовнішнього ШРУСа",
+ "accessory.088": "Правий передній зовнішній ШРУС із хвостовиком",
+ "accessory.089": "Права маточина переднього колеса",
+ "accessory.090": "Правий центральний болт передньої маточини",
+ "accessory.091": "Болти правого внутрішнього ШРУСа",
+ "accessory.092": "Лівий передній внутрішній ШРУС",
+ "accessory.093": "Лівий передній пильник внутрішнього ШРУСа",
+ "accessory.094": "Ліва передня піввісь",
+ "accessory.095": "Лівий передній пильник зовнішнього ШРУСа",
+ "accessory.096": "Лівий передній зовнішній ШРУС із хвостовиком",
+ "accessory.097": "Ліва маточина переднього колеса",
+ "accessory.098": "Лівий центральний болт передньої маточини",
+ "accessory.099": "Болти лівого внутрішнього ШРУСа",
+ "accessory.100": "Передня еластична муфта карданного вала",
+ "accessory.101": "Передня труба карданного вала",
+ "accessory.102": "Нерозбірний центральний шарнір карданного вала",
+ "accessory.103": "Пильник центрального шарніра",
+ "accessory.104": "Задня труба карданного вала",
+ "accessory.105": "Задня еластична муфта карданного вала",
+ "accessory.106": "Гасник крутильних коливань задньої муфти",
+ "accessory.107": "Вхідний фланець муфти Haldex",
+ "accessory.108": "Ведуча маточина Haldex з фрикційними дисками",
+ "accessory.109": "Барабан Haldex зі сталевими й упорними дисками",
+ "accessory.110": "Ведуча шестерня задньої головної передачі",
+ "accessory.111": "Ведена шестерня задньої головної передачі",
+ "accessory.112": "Корпус заднього диференціала з віссю сателітів",
+ "accessory.113": "Верхній сателіт заднього диференціала",
+ "accessory.114": "Нижній сателіт заднього диференціала",
+ "accessory.115": "Ліва півосьова шестерня з вихідним фланцем",
+ "accessory.116": "Лівий задній внутрішній ШРУС",
+ "accessory.117": "Лівий задній внутрішній пильник ШРУСа",
+ "accessory.118": "Ліва задня піввісь",
+ "accessory.119": "Лівий задній зовнішній пильник ШРУСа",
+ "accessory.120": "Лівий задній зовнішній ШРУС",
+ "accessory.121": "Ліва маточина заднього колеса",
+ "accessory.122": "Права півосьова шестерня з вихідним фланцем",
+ "accessory.123": "Правий задній внутрішній ШРУС",
+ "accessory.124": "Правий задній внутрішній пильник ШРУСа",
+ "accessory.125": "Права задня піввісь",
+ "accessory.126": "Правий задній зовнішній пильник ШРУСа",
+ "accessory.127": "Правий задній зовнішній ШРУС",
+ "accessory.128": "Права маточина заднього колеса",
+ "accessory.129": "Проміжна опора карданного вала з підшипником",
+ "accessory.130": "Кронштейн проміжної опори карданного вала",
+ "accessory.131": "Корпус муфти Haldex IV",
+ "accessory.132": "Кільцевий робочий поршень муфти Haldex",
+ "accessory.133": "Тарілчаста пружина поршня Haldex",
+ "accessory.134": "Електронасос муфти Haldex V181",
+ "accessory.135": "Оливний фільтр муфти Haldex з кришкою",
+ "accessory.136": "Гідроакумулятор муфти Haldex",
+ "accessory.137": "Клапан керування муфтою Haldex N373",
+ "accessory.138": "Блок керування повним приводом J492",
+ "accessory.139": "Картер задньої головної передачі 0BR",
+ "accessory.140": "Передня опора заднього редуктора",
+ "accessory.141": "Ліва задня опора редуктора",
+ "accessory.142": "Права задня опора редуктора",
+ "accessory.143": "Правий центральний болт задньої маточини",
+ "accessory.144": "Болти правого заднього внутрішнього ШРУСа",
+ "accessory.145": "Лівий центральний болт задньої маточини",
+ "accessory.146": "Болти лівого заднього внутрішнього ШРУСа",
+ "accessory.147": "Хомути пильників правої передньої півосі",
+ "accessory.148": "Хомути пильників лівої передньої півосі"
 };
 const titleOf=item=>titles[item.id]||item.name;
 const eyeIcon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3L21 21"/></svg>';
@@ -1450,6 +1653,27 @@ $('showAll').onclick=()=>{
 $('solidAll').onclick=()=>{for(const m of pickableMeshes)setAlpha(m,0);updateActions();scheduleViewerSave()};
 const exitSolo=action($('view'),'Завершити ізоляцію ×',restoreCatalogIsolation);
 exitSolo.id='exitSolo';exitSolo.hidden=true;
+// Driveline views use the same temporary isolation as the part tree.
+// Removing the casting reveals the actual installed and moving meshes.
+const driveViews={
+ all:[/^(q02_|clutch_|gear_|awd_|flywheel_|starter_ring|(?:left|right)_(?:.*cv|.*boot|.*band|halfshaft|wheel_hub|hub_bolt))/,[-1,.28,.86]],
+ pedal:[/^(clutch_(pedal|master|line|bracket|pushrod|sender)|q02_bleeder)$/,[-1,-.28,.52]],
+ clutch:[/^(clutch_(?!pedal|master|line|bracket|pushrod|sender|cover)|flywheel_|starter_ring)/,[1,-.68,.44]],
+ gears:[/^gear_/,[.8,-.55,1]],
+ haldex:[/^awd_(?!haldex_case|final_case)(input|friction|cage|piston|spring|pump|filter|accumulator|valve|control)$/,[1,-.5,.72]],
+ final:[/^awd_(crown|pinion|carrier|upper|lower|output_)/,[-.78,-.75,.56]],
+};
+for(const btn of document.querySelectorAll('[data-drive-view]')){
+ btn.onclick=()=>{
+  const [pattern,back]=driveViews[btn.dataset.driveView];
+  selectCatalogPart(null);
+  preIsolationCamera=captureCamera();
+  isolatedCatalogMeshes=new Set(pickableMeshes.filter(m=>pattern.test(m.userData.catalogKey)));
+  $('exitSolo').hidden=false;
+  collapseMobile();controls.enabled=true;camera.up.set(0,0,1);$('layoutNote').hidden=true;
+  frameAssembly(new THREE.Vector3(...back));
+ };
+}
 const lights=scene.children.filter(m=>m.isLight).map(m=>[m,m.intensity]);
 function setSceneLight(color){
  if([...$('backdrop').options].some(o=>o.value===color))$('backdrop').value=color;
@@ -1587,13 +1811,14 @@ renderer.domElement.addEventListener('webglcontextlost',()=>{
 renderer.domElement.addEventListener('webglcontextrestored',()=>{firstFrame=true});
 // Restore only after all component handlers and meshes are ready.
 const visibilityInputs=[...legacy.querySelectorAll('select,input[type=checkbox],input[id$=Opacity]'),
- ...$('settingsDrawer').querySelectorAll('input'),$('lighting')];
+ ...$('settingsDrawer').querySelectorAll('input,select'),$('lighting')];
 const savedViewer=readViewerState();
 // Migrate shared casing settings once; explicit new settings take precedence.
 if(savedViewer.visibility){for(const [id,old] of Object.entries({turboMode:"exhaustMode",egrValveMode:"intakeMode",egrCoolerMode:"intakeMode"})){for(const suffix of ["","Opacity"]){const v=savedViewer.visibility;if(v[id+suffix]===undefined)v[id+suffix]=v[old+suffix];}}}
 restoreVisibility(visibilityInputs,savedViewer.visibility);
 for(const el of visibilityInputs)el.dispatchEvent(new Event('change'));
 for(const el of visibilityInputs)if(el.type==='range')el.dispatchEvent(new Event('input'));
+setDriveState();
 applyParts(savedViewer.parts);
 setSceneLight(savedViewer.background);
 renderCatalog();
