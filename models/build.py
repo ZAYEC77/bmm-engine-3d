@@ -3184,9 +3184,9 @@ def filter_return_drills():
     # perpendicular-cylinder fuse before subtracting from the casting.
     a=cyl(r,abs(y+95)+1,(x,(y-95)/2,level),'y')
     top=LM['filter_element_bottom']+6
-    # Extend the vertical drill below the transverse bore by 0.3 mm.
-    # A tangent seam here breaks the imported STEP face orientation.
-    low=level-r-.3
+    # Estimated drill overrun. Ending exactly at the cross-bore tangent
+    # left an unorientable cylindrical face after a STEP round trip.
+    low=level-r-1
     b=cyl(r+.2,top-low,(x,y,(low+top)/2))  # Avoid tangency with transverse drilling.
     return a,b
 

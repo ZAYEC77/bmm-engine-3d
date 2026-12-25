@@ -95,3 +95,12 @@ def test_coolant_service_step(parts,key,tmp_path):
     other=cq.importers.importStep(path)
     assert len(other.solids().vals())==1 and other.val().isValid()
     assert other.val().Volume(tol=1e-9)==pytest.approx(q.val().Volume(tol=1e-9),rel=1e-6)
+
+
+def test_g495_lead_clears_optional_heater_pipes(parts):
+    # Keep the optional geometry in the check even on the manual car.
+    path = m.exhaust_details.probe_paths(m)['lead_g495']
+    lead = m.exhaust_details.probe_lead(m, path)
+    for key in ('aux_supply', 'aux_return'):
+        assert lead.val().distance(parts[key].val()) > 5
+        assert overlap(lead, parts[key]) <= .001
