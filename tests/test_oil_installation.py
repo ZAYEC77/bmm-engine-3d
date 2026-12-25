@@ -96,3 +96,17 @@ def test_cooler_both_seals_and_separate_oil_and_coolant_ducts(parts):
         assert overlap(cooler, probe) <= .001
     partition = m.box(21, 3, 6, (100, -158, -57))
     assert overlap(cooler, partition) == pytest.approx(partition.val().Volume(), rel=1e-6)
+
+
+def test_filter_adapter_assembly_step(tmp_path):
+    # A tangent edge in the clean return passed the pre-export checks but
+    # invalidated the adapter in the assembled STEP after re-import.
+    adapter = m.oil_filter_adapter()
+    assembly = cq.Assembly(name='filter')
+    assembly.add(adapter, name='oil_filter_adapter')
+    step = str(tmp_path/'filter.step')
+    assembly.export(step)
+    readback = cq.importers.importStep(step).val()
+    assert readback.isValid() and len(readback.Solids()) == 1
+    assert readback.Volume(tol=1e-8) == pytest.approx(
+        adapter.val().Volume(tol=1e-8), rel=1e-6)

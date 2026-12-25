@@ -124,3 +124,7 @@ def test_sensor_leads_connect_distinct_partition_sockets(installed):
         leads.append(wire)
     # The former bend of G495 clipped the first crest of the flex link.
     assert installed['lead_g495'].val().distance(m.exhaust_front().val()) > 1
+    # Check both auxiliary lines, including the detached option in the audit.
+    heater = m.heater_details.shapes(m)
+    for key in ('aux_supply', 'aux_return'):
+        assert installed['lead_g495'].val().distance(heater[key].val()) > 3
