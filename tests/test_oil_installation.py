@@ -108,3 +108,40 @@ def test_filter_holder_return_bore_step(tmp_path):
     assert imported.val().Volume() == pytest.approx(adapter.val().Volume(), rel=1e-6)
     for bore in m.filter_return_drills():
         assert overlap(imported, bore) <= .001
+
+
+def test_pan_vertical_tool_paths_and_seal_backing():
+    pan = m.oil_sump()
+    assert len(set(m.PAN_FIXINGS)) == 20
+    assert sum(x == 193 for x, _ in m.PAN_FIXINGS) == 4
+    underside = m.sump_top() - m.LM['sump_flange_thickness']
+    height = underside - m.LM['sump_bottom'] + 12
+    tools = [m.cyl(7.5, height, (x, y, underside-height/2)).val()
+             for x, y in m.PAN_FIXINGS]
+    assert overlap(pan, cq.Workplane(obj=cq.Compound.makeCompound(tools))) <= .001
+    # The entire bead must be backed by the casting even at the returns.
+    imprint = m.oil_sump_gasket().translate((0, 0, -1.5))
+    assert overlap(pan, imprint) == pytest.approx(imprint.val().Volume(), rel=1e-6)
+
+
+def test_sender_pocket_and_hardware(parts):
+    pan = m.oil_sump()
+    sender = parts['level_sender']
+    x, y, z = m.LM['sender_xyz']
+    assert x > 0 and y > 0 and z > m.LM['sump_bottom']
+    contact(pan, sender)
+    for face in (pan, sender):
+        contact(face, parts['sender_seal'])
+    # The connector points toward the rear. The recess continues to
+    # the edge of the casting rather than trapping the mating plug.
+    assert sender.val().BoundingBox().ymax > y+50
+    assert overlap(pan, m.box(27, 54, 14, (x, y+55, z-11))) <= .001
+    for i, (u, v) in enumerate(m.SENSOR_FEET, 1):
+        screw = parts[f'sender_screw_{i}']
+        contact(screw, sender)
+        assert overlap(screw, pan) <= .001
+        assert pan.solids().val().isInside((u, v, z+25))
+    for clip in ('upper_clip', 'lower_clip'):
+        contact(pan, parts[clip])
+    contact(pan, parts['windage_tray'])
+    contact(m.oil_drain_plug(), parts['drain_washer'])

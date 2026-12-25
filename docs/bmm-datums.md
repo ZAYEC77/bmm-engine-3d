@@ -266,7 +266,7 @@ the 02Q workshop table. Offset, working plunge and joint profiles are estimated.
 Static CAD distances from the rigid duct in mm, excluding intended seat
 contacts, are 9.27 to the bell, 26.96 to the case, 12.11 to the angle
 drive, 11.39 to the clutch bleeder and 58.05 to the selector.
-The rigid part bottoms at Z −98, 90 mm above the carrier and 75 mm above
+The rigid part bottoms at Z −98, 90 mm above the carrier and 96 mm above
 the sump. At an assumed loaded radius of 300 mm and 45 mm hub drop,
 the rigid part alone is 300 + 45 + 32 − 98 = 279 mm above the datum road.
 This is not vehicle ground clearance. Installed tilt, engine movement,

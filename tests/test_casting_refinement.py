@@ -224,14 +224,15 @@ def test_sump_lower_corner_and_flange_land(sx,sy):
     q=oil_sump()
     x=sx*(c['rail_length']/2-.15)
     y=sy*(c['rail_width']/2-.15)
-    z=LM['sump_bottom']+10
-    corner=box(.2,.2,1,(x,y,z))
-    # Keep the complete probe inside the nominal outer wall.
-    backing=box(.4,.4,1,(sx*(c['rail_length']/2-2.5),sy*(c['rail_width']/2-.25),z))
-    flange=box(.2,.2,1,(x,y,sump_top()-1))
-    assert overlap(q,corner)<=.001
-    assert overlap(q,backing)==pytest.approx(volume(backing),rel=1e-6)
-    assert overlap(q,flange)==pytest.approx(volume(flange),rel=1e-6)
+    z=LM['sump_bottom']+24
+    # All four extremities of the old box are clear. The new flange
+    # turns a radius around the corner but retains its machined land.
+    solid=q.solids().val()
+    assert not solid.isInside((x,y,z))
+    assert not solid.isInside((x,y,sump_top()-1))
+    assert solid.isInside((sx*189,sy*85,sump_top()-1))
+    wall_x=-135 if sx<0 else 146
+    assert solid.isInside((wall_x,sy*(86 if sy<0 else 84),z))
     assert overlap(q,oil_sump_gasket())<=.001
     assert q.val().isValid()
     assert len(q.solids().vals())==1
@@ -240,15 +241,13 @@ def test_sump_lower_corner_and_flange_land(sx,sy):
 @pytest.mark.parametrize("side", (-1,1))
 def test_sump_floor_wall_reinforcement(side):
     from models.build import oil_sump, LM
-    c=S['cast_block_model']
-    q=oil_sump()
-    y=side*(c['rail_width']/2-LM['sump_wall']-2)
-    z=LM['sump_bottom']+LM['sump_floor']
-    rib=box(2,1,1,(0,y,z+2))
-    above=box(2,1,1,(0,y,z+5))
-    outside_end=box(2,1,1,(140,y,z+2))
-    assert overlap(q,rib)==pytest.approx(volume(rib),rel=1e-6)
-    assert overlap(q,above)<=.001
-    assert overlap(q,outside_end)<=.001
-    assert q.val().isValid()
-    assert len(q.solids().vals())==1
+    # The rolled heel bridges wall and floor on both levels of the pan.
+    floor=LM['sump_bottom'] + (12 if side<0 else 0)
+    edge=87 if side<0 else 85
+    s=oil_sump().solids().val()
+    assert not s.isInside((-115,side*(edge-1),floor+1))
+    assert s.isInside((-115,side*(edge-3.5),floor+4.5))
+    assert not s.isInside((-115,side*(edge-3.5),floor+10))
+    assert s.isInside((-115,side*(edge-1),floor+10))
+    assert s.isInside((-115,side*(edge-10),floor+2))
+    assert not s.isInside((-115,side*(edge-10),floor+6))

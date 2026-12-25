@@ -18,13 +18,19 @@ def test_head_cheeks_and_lower_intake_recesses():
         assert head.isInside((x,61,HEAD_Z+15))
 
 
-def test_pan_draft_step_and_inset_end():
+def test_pan_returns_shelf_and_recessed_end():
     pan=oil_sump().solids().val()
-    for side in (-1,1):
-        assert not pan.isInside((124,side*79,-159))
-        assert pan.isInside((124,side*76,-159))
-        assert pan.isInside((124,side*79,-114))
+    # Two deep rear channels separate three projections around the drain.
+    for x in (-38,14):
+        assert not pan.isInside((x,75,-151))
+        assert pan.isInside((x,69,-151))
+    for x in (-62,-12,35):
+        assert pan.isInside((x,102,-151))
+    # The end wall retreats between the lower gearbox mounts.
     assert not pan.isInside((197,0,-150))
-    assert pan.isInside((185,0,-150))
-    assert pan.isInside((-57,-34,-171))
-    assert not pan.isInside((-57,34,-171))
+    assert pan.isInside((177,0,-150))
+    # Continuous 4 mm floors either side of the rolled transition.
+    for y,z in [(-57,-182),(28,-194)]:
+        assert pan.isInside((-57,y,z+2))
+        assert not pan.isInside((-57,y,z-1))
+        assert not pan.isInside((-57,y,z+6))

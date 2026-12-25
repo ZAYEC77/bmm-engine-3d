@@ -402,6 +402,51 @@
       "id": "haldex4",
       "url": "https://superetka.com/ssp/pdf/414_en.pdf",
       "note": "VW SSP 414, pp. 8–14. Gen IV architecture. Housing dimensions and disc counts vary."
+    },
+    {
+      "id": "bmm_dipstick_1z",
+      "url": "https://oemwolf.com/skoda/czech_republic/octavia/2009_for_vins_from_1z_9_000_001/engine/oil_pump_filter_and_cooler_page_2.html",
+      "note": "Octavia II 2009. The BMM tube entry lists D7N. The plastic stick also names BMM but lists MS9, so verify the stick by VIN."
+    },
+    {
+      "id": "dipstick_topran",
+      "url": "https://www.autoersatzteile.de/oen-03g115611q",
+      "note": "TOPRAN 116 560, 616 mm overall including handle, aftermarket cross-reference for 03G115611Q."
+    },
+    {
+      "id": "dipstick_tube_ecs",
+      "url": "https://www.ecstuning.com/b-genuine-volkswagen-audi-parts/oil-dipstick-tube/03g103634af/",
+      "note": "03G103634AF seals to the block. Product photos show the bent guide, collar and mounting tab."
+    },
+    {
+      "id": "bmm_block_9287275",
+      "url": "https://www.autokoma.sk/blok-motora-audi-skoda-seat-vw-2-0-tdi-bmm/",
+      "note": "BMM bare block, Autokoma stock 9287275. External shape reference."
+    },
+    {
+      "id": "bmm_pan_1z",
+      "url": "https://www.skoda-dily.cz/nahradni-dil/03g103603ad-olejova-vana-tdi-skoda-10055.html",
+      "note": "BMM PD 4×4, 11/2008–05/2010. The listing supports this replacement family. The original casting suffix is unknown."
+    },
+    {
+      "id": "pan_03g_gallery",
+      "url": "https://www.europaparts.com/engine-oil-pan-03g103603ad.html",
+      "note": "03G103603AD gallery. Use for the end returns, drain and sensor recess."
+    },
+    {
+      "id": "pan_service_1z",
+      "url": "https://oemwolf.com/skoda/czech_republic/octavia/2009_for_vins_from_1z_9_000_001/engine/cylinder_block_and_head_page_4.html",
+      "note": "Octavia 1Z service parts. Observe the PR restrictions on the pan and blanking plate."
+    },
+    {
+      "id": "g266_screw",
+      "url": "https://www.ecstuning.com/b-genuine-volkswagen-audi-parts/bolt-priced-each/n91065201/",
+      "note": "M6×28 for level sensor or blanking plate."
+    },
+    {
+      "id": "g266_seal",
+      "url": "https://www.harryseuro.co.nz/products/oil-level-sensor-o-ring-038103196",
+      "note": "038103196, Elring replacement ring. Free section 4 mm and bore 41 mm."
     }
   ],
   "parts": [
@@ -420,6 +465,11 @@
           "source_id": "bmm_cooling_circuit",
           "locator": "Position 5",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_block_9287275",
+          "locator": "Bare BMM casting, long side views",
+          "claim": "component_presence"
         }
       ],
       "parent_id": "group.block",
@@ -428,7 +478,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Estimated jacket walls, skirt pockets, rib junctions and mounting pads for the belt tensioner and water pump. No measured casting profile."
+      "mapping_note": "Профіль водяної сорочки, литі переходи, дві бічні стінки з ребрами, арка під опорою фільтра та похиле гніздо щупа за фотографіями. Перерізи й товщини оцінкові."
     },
     {
       "id": "block.002",
@@ -3766,6 +3816,16 @@
           "source_id": "pd20_lubrication_service",
           "locator": "Position 13",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_pan_1z",
+          "locator": "2.0 TDI PD 103 kW 4×4 BMM, 11/2008–05/2010",
+          "claim": "oem_cross_reference"
+        },
+        {
+          "source_id": "pan_03g_gallery",
+          "locator": "Underside and gearbox end",
+          "claim": "component_presence"
         }
       ],
       "parent_id": "assembly.sump",
@@ -3774,7 +3834,17 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Estimated wet sump casting with scalloped bolt access, floor runners, G266 flange and dipstick port. OEM pan profile unverified."
+      "mapping_note": "Піддон із двома рівнями дна, бічним зливом, нішею G266 та опорами 02Q. За фото сервісної деталі для BMM 4×4. Суфікс заводського виливка і розміри не підтверджені.",
+      "oem_references": [
+        {
+          "number": "03G103603AD",
+          "quantity": 1,
+          "source_id": "bmm_pan_1z",
+          "locator": "2.0 TDI PD 103 kW 4×4 BMM, 11/2008–05/2010",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
     },
     {
       "id": "oil.002",
@@ -3821,6 +3891,11 @@
           "source_id": "pd20_lubrication_service",
           "locator": "Position 14",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "pan_service_1z",
+          "locator": "Oil drain plug M14×1.5×22",
+          "claim": "oem_cross_reference"
         }
       ],
       "parent_id": "assembly.sump",
@@ -3828,7 +3903,18 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "oem_references": [
+        {
+          "number": "N90813202",
+          "quantity": 1,
+          "source_id": "pan_service_1z",
+          "locator": "Oil drain plug M14×1.5×22",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ],
+      "mapping_note": "Бічна зливна пробка з буртом між двома глибокими пазами під ключ. Номінал M14×1,5×22. Різьбу умовно подано циліндром."
     },
     {
       "id": "oil.004",
@@ -3853,7 +3939,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Мідна шайба у вибірці під зливною пробкою. Геометрія оцінкова."
+      "mapping_note": "Ущільнювальна шайба у виточці бічної пробки. Геометрія оцінкова."
     },
     {
       "id": "oil.005",
@@ -3887,7 +3973,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Подовжена вертикальна ділянка перед плавним коліном. Вихід сполучено з отвором насоса. Довжина оцінкова."
     },
     {
       "id": "oil.006",
@@ -3911,7 +3998,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Сітка біля глибокої частини дна. Зазор у моделі 10 мм, вимір на автомобілі відсутній."
     },
     {
       "id": "oil.007",
@@ -4371,7 +4459,7 @@
       },
       "quantity_basis": "nominal_per_engine",
       "quantity_note": "20 pan-to-block screws per S17-0160 and two lower gearbox screws per 02Q-specific N34-11723, position 5.",
-      "mapping_note": "Twenty vertical screws pass through the flange into the block. Two horizontal M10 × 50 screws enter the end pads through the 02Q bellhousing. Boss coordinates, hole clearances and head profiles are estimated.",
+      "mapping_note": "20 вертикальних гвинтів спільного фланця. По сім на довгих стінках, два з боку ГРМ і чотири з боку КПП. Два горизонтальні болти 02Q входять у глухі гнізда. Координати оцінкові.",
       "evidence": [
         {
           "source_id": "pd20_sump_service",
@@ -4408,7 +4496,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Масловідбивна пластина з вікнами, ребрами та опорами. Геометрія оцінкова."
+      "mapping_note": "Пластина з отворами, двома вирізами біля припливу зливу та чотирма лапками під фланцем. Контур оцінковий."
     },
     {
       "id": "oil.023",
@@ -4554,6 +4642,11 @@
           "source_id": "pd20_lubrication_service",
           "locator": "Position 5",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_dipstick_1z",
+          "locator": "Oil dipstick, plastic, BMM designation with PR MS9",
+          "claim": "oem_cross_reference"
         }
       ],
       "parent_id": "group.oil",
@@ -4562,7 +4655,23 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Щуп із кільцевою ручкою і гнучким стрижнем. Геометрія оцінкова."
+      "mapping_note": "Щуп із кільцевою ручкою. Довжину 616 мм за аналогом TOPRAN відкладено вздовж осі до верху ручки. Номер потребує звірки за VIN. Рівні MIN/MAX не калібровано.",
+      "oem_references": [
+        {
+          "number": "03G115611Q",
+          "quantity": 1,
+          "source_id": "bmm_dipstick_1z",
+          "locator": "Oil dipstick, plastic, BMM designation with PR MS9",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ],
+      "reference_dimensions": {
+        "overall_length_mm": 616,
+        "source_ids": [
+          "dipstick_topran"
+        ]
+      }
     },
     {
       "id": "oil.028",
@@ -4579,6 +4688,16 @@
           "source_id": "pd20_lubrication_service",
           "locator": "Position 7",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_dipstick_1z",
+          "locator": "Tube for oil dipstick, PR D7N, BMM",
+          "claim": "oem_cross_reference"
+        },
+        {
+          "source_id": "dipstick_tube_ecs",
+          "locator": "Product description and mounting tab photo",
+          "claim": "component_presence"
         }
       ],
       "parent_id": "group.oil",
@@ -4587,7 +4706,17 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Вигнута напрямна трубка з посадковим буртом. Геометрія оцінкова."
+      "mapping_note": "Напрямна з буртом у похилому гнізді передньої стінки блока. Положення опорного вушка й вигини оцінено за фото. Верхню лійку показано окремо.",
+      "oem_references": [
+        {
+          "number": "03G103634AF",
+          "quantity": 1,
+          "source_id": "bmm_dipstick_1z",
+          "locator": "Tube for oil dipstick, PR D7N, BMM",
+          "confidence": "engine_code_match",
+          "scope": "assembly_containing_component"
+        }
+      ]
     },
     {
       "id": "oil.029",
@@ -4605,7 +4734,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Ущільнення в гнізді напрямної. Геометрія оцінкова."
+      "mapping_note": "Ущільнення між буртом напрямної та гніздом у блоці. Переріз і ступінь стиску оцінкові."
     },
     {
       "id": "oil.030",
@@ -4664,6 +4793,11 @@
           "source_id": "pd20_lubrication_service",
           "locator": "Position 16",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "g266_screw",
+          "locator": "Oil level sensor mounting screw M6×28",
+          "claim": "component_presence"
         }
       ],
       "parent_id": "assembly.sump",
@@ -4672,7 +4806,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Датчик G266 з трьома гвинтами, зондом та роз’ємом. Геометрія оцінкова."
+      "mapping_note": "G266 на трьох гвинтах у відкритій ніші дна. Ребриста кришка, зонд і роз’єм до задньої стінки. Координати та форма оцінкові."
     },
     {
       "id": "oil.032",
@@ -4689,6 +4823,11 @@
           "source_id": "pd20_lubrication_service",
           "locator": "Position 17",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "g266_seal",
+          "locator": "Oil level sensor ring 41×4",
+          "claim": "oem_cross_reference"
         }
       ],
       "parent_id": "assembly.sump",
@@ -4697,7 +4836,17 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Кільцеве ущільнення фланця G266. Геометрія оцінкова."
+      "mapping_note": "Кільце G266 із внутрішнім діаметром 41 мм. Висоту в стиснутому стані прийнято 3 мм.",
+      "oem_references": [
+        {
+          "number": "038103196",
+          "quantity": 1,
+          "source_id": "g266_seal",
+          "locator": "Oil level sensor ring 41×4",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
     },
     {
       "id": "oil.033",
@@ -4797,7 +4946,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Напрямна лійка з ущільнювальними ребрами. Геометрія оцінкова."
+      "mapping_note": "Верхня лійка напрямної 03G103634AF із кільцевими ребрами. Виділена для огляду. Окремого номера для замовлення не підтверджено."
     },
     {
       "id": "oil.037",
@@ -4822,7 +4971,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Верхня скоба кабелю G266 з відкритим затискачем. Геометрія оцінкова."
+      "mapping_note": "Верхня скоба біля заднього краю ніші G266. Розташування на припливі оцінкове."
     },
     {
       "id": "oil.038",
@@ -4847,7 +4996,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Нижня скоба кабелю G266 з відкритим затискачем. Геометрія оцінкова."
+      "mapping_note": "Нижня скоба на задній стінці над роз’ємом G266. Розташування оцінкове."
     },
     {
       "id": "oil.039",

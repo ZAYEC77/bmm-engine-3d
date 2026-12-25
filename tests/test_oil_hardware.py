@@ -33,7 +33,7 @@ def test_oil_installation(hardware):
 def test_service_seats(hardware):
     adapter, pan = oil_filter_adapter(), oil_sump()
     for name, seat in [('plate_cooler', adapter), ('switch_seal', adapter),
-                       ('level_sender', pan), ('drain_washer', pan), ('dip_guide', pan)]:
+                       ('level_sender', pan), ('drain_washer', pan), ('dip_guide', hardware['dip_seal'])]:
         assert hardware[name].val().distance(seat.val()) == pytest.approx(0, abs=1e-6)
     for key, name, loc in oil_hardware_poses():
         if key == 'holder_screw':
@@ -59,3 +59,42 @@ def test_pickup_seal_seats_between_pump_and_tube(hardware):
         assert overlap(part, seal) <= .001
         assert part.val().distance(seal.val()) == pytest.approx(0, abs=1e-6)
     assert overlap(pump_suction_void(), seal) <= .001
+
+
+def test_dipstick_runs_through_the_block_and_clears_tray_and_pan(hardware):
+    from models import build as m
+    from models.collision_audit import overlap
+
+    tip = m.dip_end(m.DIP_TIP_Z)
+    # Overall aftermarket reference follows the bent centerline to grip top.
+    stick = hardware['oil_dipstick']
+    top = stick.val().BoundingBox().zmax
+    assert m.dip_route(top, tip).Length() == pytest.approx(616, abs=.01)
+    assert stick.solids().val().isInside((tip.x, tip.y, tip.z + 1))
+    assert tip.z < hardware['windage_tray'].val().BoundingBox().zmin
+    for part in (hardware['dip_guide'], hardware['windage_tray'], m.oil_sump()):
+        assert overlap(stick, part) <= .001
+        assert part.val().distance(stick.val()) > .15
+    funnel = hardware['dip_funnel']
+    for part in (hardware['dip_guide'], stick):
+        assert overlap(part, funnel) <= .001
+        assert part.val().distance(funnel.val()) == pytest.approx(0, abs=1e-6)
+
+
+def test_guide_seats_at_two_crankcase_interfaces(hardware):
+    from models import build as m
+    from models.collision_audit import overlap, volume
+
+    # Inspect the front wall around the tilted bore and the drilled lug.
+    wall = m.block().intersect(m.box(54, 82, 188, (0, -92, -12)))
+    seal, guide = hardware['dip_seal'], hardware['dip_guide']
+    for part in (seal, guide):
+        assert overlap(wall, part) <= .001
+        assert part.val().distance(wall.val()) == pytest.approx(0, abs=1e-6)
+    seat = m.dip_section(9.6, 0, 5, 6.35)
+    assert overlap(wall, seat) == pytest.approx(volume(seat), rel=1e-6)
+    assert overlap(wall, m.dip_section(2, -4, 99)) <= .001
+    assert overlap(wall, hardware['oil_dipstick']) <= .001
+    pilot = m.cyl(3.2, 14, (4, -106, 52), 'y')
+    for part in (guide, wall):
+        assert overlap(part, pilot) <= .001

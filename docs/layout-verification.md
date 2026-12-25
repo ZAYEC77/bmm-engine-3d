@@ -625,3 +625,9 @@ The reference does not establish the VIN-specific housing. The lift unit, bracke
 і прохідність обох отворів.
 
 Перевірки монтажу наведені в `tests/test_oil_installation.py`.
+
+### Посадка напрямної щупа в блоці BMM
+
+[Каталог Octavia II 2009](https://oemwolf.com/skoda/czech_republic/octavia/2009_for_vins_from_1z_9_000_001/engine/oil_pump_filter_and_cooler_page_2.html) відносить 03G103634AF до BMM з PR D7N. [Опис ECS](https://www.ecstuning.com/b-genuine-volkswagen-audi-parts/oil-dipstick-tube/03g103634af/) вказує на ущільнення в блоці. За [фото напрямної](https://assets.ecstuning.com/product_library/606331_x800.jpg) та [виглядом передньої стінки](https://www.ekodiely.sk/galeria/produkty/max/2022/11/22/90340712826-1669128558.jpg) відтворено бурт, вигини й опорне вушко. Посадка в моделі оцінкова. Центр гнізда (4, −110,2, −20) мм, напрямок (0, 0,38, −1), центр вушка (4, −106,5, 52) мм. У піддон через цей канал заходить лише стрижень. Кріпильного болта вушка немає.
+
+Для пластикового щупа 03G115611Q у каталозі є позначення BMM, але запис має інший PR-код MS9. Потрібна звірка за VIN. Як орієнтир прийнято загальну довжину [аналога TOPRAN 116 560](https://www.autoersatzteile.de/oen-03g115611q) 616 мм уздовж осі від кінця щупа на Z = −164 мм до верху ручки. Точну форму стрижня та відмітки MIN/MAX за цими даними встановити неможливо.

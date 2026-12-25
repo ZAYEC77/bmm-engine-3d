@@ -90,3 +90,55 @@ ears. The seal pocket is machined after the crown joins the block.
 This does not implement the full fastening stack, lower starter mounts,
 intermediate plate or an 02E interface. Neither the gearbox variant code
 nor the fit of the charge pipes follows from this geometry.
+## Long faces and pan rail of the BMM block
+
+Catalog `block.001` remains one casting. In the owner's [N14 photos](../specs/bmm-photo-landmarks.json) the manifold side reads from +X to −X. The long upper ledge, diagonal rib from the gearbox end and four jacket fields are visible on that side. The radiator view shows the thermostat foot, rising fan of ribs, filter support and an arch in the lower return. Compare the [BMM bare block, Autokoma, stock 9287275](https://www.autokoma.sk/blok-motora-audi-skoda-seat-vw-2-0-tdi-bmm/) for the depth of the upper cast lands and the [EkoDíly front](https://www.ekodiely.sk/galeria/produkty/max/2022/11/22/90340712826-1669128558.jpg) and [oblique](https://www.ekodiely.sk/galeria/produkty/max/2022/11/22/86524600041-1669128586.jpg) views for the rib roots and lower arch. The [latter listing](https://www.ekodily.cz/e-shop/1532852-motor-regenerovano-20-tdi--bmp-bmm-brt-vw-seat/) covers BMP, BMM and BRT together and is only a visual cross-check.
+
+This revision supersedes the individual pocket outlines above. The areas between the webs now share recessed floors. From the nominal 8 mm wall the rear floor retains 5 mm, the lower radiator-side floor 5.5 mm. Its upper edge stays below the oil galleries. Drafted webs narrow towards their crests at |Y| = 101–102.5 mm. The front lower return rises to Z ≈ −71 mm around X ≈ 96 mm. The opposite return leaves a seat at Y = 95 mm for the turbo stay. The bevel-drive pads register at Y = 106.5 mm. The jacket feet rise from the shoulders to separate groups of posts. The sump joint remains at Z = −102 mm, with the same crank, deck, bore and core-plug datums. The junction near X = 4, Z = −42 carries the dipstick guide instead of a spare blind boss. All profile coordinates, drafts, radii and thicknesses are fitted estimates. These photographs cannot establish the foundry tooling, exact wall sections, casting revision or interior of the water jacket.
+
+## Oil pan and common joint
+
+This revision follows the owner's 1Z engine photographs, with +X towards
+the 02Q gearbox, −Y towards the radiator and +Y towards the manifolds.
+The [vehicle record](https://github.com/ZAYEC77/skoda-octavia-history/blob/main/docs/vehicle.md)
+identifies the 2009 BMM and QG1. The [Škoda parts listing](https://www.skoda-dily.cz/nahradni-dil/03g103603ad-olejova-vana-tdi-skoda-10055.html)
+includes BMM PD 4×4 from November 2008 to May 2010. We used 03G 103 603 AD
+as a service part shape reference. The [1Z catalog](https://oemwolf.com/skoda/czech_republic/octavia/2009_for_vins_from_1z_9_000_001/engine/cylinder_block_and_head_page_4.html)
+includes a QG2 restriction. That entry alone cannot establish the original
+suffix or a blanking plate on this car. The model retains G266.
+
+| View | Features transferred to the model |
+| --- | --- |
+| [Radiator side](https://assets.globalparts.co.uk/assets/jpg/2024/12/03g103603ad-1/oil-sump-pan-volkswagen-audi-seat-skoda-2-0-tdi-engine-sku-03g103603ad-photo-1.webp) | Short fins between shallow flutes, rounded heel and a higher section of floor |
+| [Underside with sensor](https://a.allegroimg.com/original/119dc8/57a81d2249ebbbf486778a946aa9/Audi-VW-OE-03G-103-603-miska-olejowa) and [manifold side](https://lsgauto.bg/image/cache/catalog/fu/2024/10/2/karter-skoda-octavia-ii-1z-0-804479567-800x800.JPG) | Two long tool channels, side drain, sensor in a horseshoe recess with the socket pointing towards +Y |
+| [End faces](https://www.europaparts.com/engine-oil-pan-03g103603ad.html) and [casting core](https://cdn.autoparts24.eu/images/F/0001/281582/647d4e8620bc2/preview.jpg) | Return at the pump end, shoulder below the gearbox, separate pillars for the three sender screws |
+
+**Estimated geometry in mm.** Use the crank centreline and the joint
+at Z −102 to compare views. The applied bead occupies 1 mm and the
+398 × 190 flange extends from Z −103 to −109. The 20 vertical fasteners
+share drilling centres across the flange, seal path and block. Seven run
+along each long face, two across the timing end and four across the 02Q
+end. The existing pair of 02Q horizontal lower bolts is retained. The
+additional corner web is undrilled pending evidence for this installation.
+
+The radiator shelf is at Z −182, the deep floor at −194. The rolled
+transition also appears on the inside. The strainer starts at Z −180,
+10 mm above the inner floor. The additional 24 mm of pickup tube is
+vertical. The pump port and bend stay fixed. The oil overlay takes both
+endpoints from the same dimensions. The baffle clears both drain returns.
+The dipstick enters through the front of the block, as described in the
+[installation notes](layout-verification.md#посадка-напрямної-щупа-в-блоці-bmm).
+
+The M14 × 1.5 × 22 drain plug seats at (−12, 109, −182) with the
+shank extending towards −Y. G266 seats at (100, 13, −174).
+The [service ring](https://www.harryseuro.co.nz/products/oil-level-sensor-o-ring-038103196)
+has a 41 mm bore and 4 mm free section. The installed height of 3 mm
+is estimated. The [three M6 × 28 screws](https://www.ecstuning.com/b-genuine-volkswagen-audi-parts/bolt-priced-each/n91065201/)
+enter blind posts. Screw drives and threads are schematic. The two
+loom clips sit on estimated raised pads. Wiring is outside this change.
+
+Check the sections, complete seal footprint, Ø15 vertical tool paths,
+blind holes, 02Q contact and pickup clearance in the casting and oil tests.
+Repeat the STEP round trip with a relative volume tolerance of 1e−6.
+The photo fits do not establish exact casting thickness, oil capacity,
+oil level marks, access with all vehicle equipment installed or road clearance.

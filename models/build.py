@@ -183,42 +183,113 @@ RADIATOR_WEBS=(
 
 
 def skirt_web(side, start, end, height):
+    """Drafted flank running between two cast junctions, in the crank frame."""
     x,z=start
     dx,dz=end[0]-x,end[1]-z
-    # Terminate the two diagonal legs inside the bosses, clear of the
-    # coincident end edges of the adjacent webs during the fuse.
-    inset=4 if (start,end) in (((74,-11),(-12,52)),((4,52),(46,-11))) else 0
-    bar=box(math.hypot(dx,dz)-2*inset,6,height).edges("|X").fillet(1.6)
+    # End the legs inside the feet. At the two diagonal crossings the
+    # narrow crest leaves a visible break between the ribs and the wall.
+    slim=(start,end) in (((74,-11),(-12,52)),((4,52),(46,-11)),
+                         ((-162,-78),(-91,-11)))
+    inset=4 if slim else 0
+    root,tip=(3.6,1.7) if slim else (height*.95,height*.42)
+    reach=102.5 if dz==0 else 101
+    length=math.hypot(dx,dz)-2*inset
+    bar=(cq.Workplane('YZ',origin=(-length/2,0,0))
+         .polyline([(side*90,-root),(side*90,root),
+                    (side*reach,tip),(side*reach,-tip)]).close().extrude(length)
+         .edges('|X').fillet(1.4))
     return (bar.rotate((0,0,0),(0,1,0),-math.degrees(math.atan2(dz,dx)))
-            .translate((x+dx/2,side*96,z+dz/2)))
+            .translate((x+dx/2,0,z+dz/2)))
+
+
+def cast_cheek(side, outline, inner, outer, corner, lip):
+    """Rounded cast land on a long face, distances measured from Y=0."""
+    pad=(cq.Workplane('XZ',origin=(0,side*outer,0))
+         .polyline(outline).close().extrude(side*(outer-inner))
+         .edges('|Y').fillet(corner))
+    return pad.edges('>Y' if side>0 else '<Y').fillet(lip) if lip else pad
+
+
+def skirt_shoulders(skirt):
+    # The front belt turns down at the filter and climbs again above the
+    # gearbox-end pan rail. The arched lower return is visible from below.
+    arc=(cq.Workplane('XZ',origin=(0,-90,0))
+         .moveTo(-183,-98).lineTo(-82,-98).lineTo(-71,-101)
+         .lineTo(43,-101).threePointArc((96,-86),(149,-97))
+         .lineTo(178,-99).lineTo(178,-87).lineTo(150,-84)
+         .threePointArc((96,-71),(39,-86)).lineTo(-70,-86)
+         .lineTo(-81,-89).lineTo(-183,-89).close().extrude(11)
+         .edges('|Y').fillet(4).edges('<Y').fillet(2.4))
+    skirt=skirt.union(arc)
+    for side,outline,reach in (
+        (-1,[(-132,80),(49,80),(49,55),(10,62),(-51,63),(-73,48),
+             (-109,48),(-132,58)],100),
+        (-1,[(-79,-13),(-78,50),(-60,61),(-60,-12)],102),
+        (-1,[(-128,-95),(-129,-74),(-112,-61),(-105,-94)],100),
+        (-1,[(-82,-97),(-74,-64),(-62,-69),(-54,-97)],103),
+        (-1,[(35,-97),(39,-68),(50,-58),(57,-90)],102),
+        (-1,[(155,-86),(157,-48),(178,-20),(178,-91)],101),
+        (-1,[(36,-10),(121,-24),(164,-24),(176,-8),(174,1),
+             (159,-12),(120,-13),(69,3),(37,5)],100),
+        (1,[(-179,-88),(-179,-99),(165,-99),(181,-88),(171,-81),
+            (121,-84),(84,-75),(-15,-85),(-87,-78)],101),
+        (1,[(-184,-91),(-177,66),(-155,78),(-156,52),
+            (-169,25),(-170,-48),(-152,-90)],100),
+        (1,[(138,-88),(148,-61),(154,-8),(173,27),(178,-68),(167,-89)],99),
+    ):
+        skirt=skirt.union(cast_cheek(side,outline,90,reach,4,1.8))
+    # The shelf edge runs almost parallel to the upper web. Keep the
+    # edge crisp to avoid a sliver on STEP reimport through this crossing.
+    shelf=[(-179,48),(-179,82),(-124,82),(-122,55),(-98,55),
+           (-96,82),(112,82),(166,67),(166,45),(23,47),
+           (-70,39),(-143,39)]
+    skirt=skirt.union(cast_cheek(1,shelf,90,99.5,4,0))
+    # Cast the timing-side return around the two gallery closures,
+    # leaving their circular sealing lands on the original Y=-95 plane.
+    cheek=cast_cheek(-1,[(-189,-3),(-187,65),(-164,52),(-165,6)],91,100,7,2)
+    for x,_,z in OIL_PLUG_SEATS:
+        cheek=cheek.cut(cyl(8,8,(x,-99,z),'y'))
+    return skirt.union(cheek)
 
 
 def cast_skirt(skirt):
-    # Shallow recessed panels below the manifold-side belt. Retain at
-    # least 5 mm of the 8 mm wall, leaving the opposite oil galleries intact.
-    for outline in (
-        [(-150,-65),(-107,-65),(-107,-34),(-139,-26)],
-        [(-77,-64),(-26,-64),(-26,-26),(-77,-26)],
-        [(3,-65),(107,-65),(63,-26),(3,-26)],
-        [(90,-27),(132,-27),(132,-63)],
-        [(19,39),(72,5),(110,39)],
+    # Sink the skin BEFORE joining the webs, so that the entire bay
+    # follows the web feet. The rear face retains 5 mm of iron and the
+    # oil galleries above the front bay retain their original backing.
+    for side,depth,outline in (
+        (1,3,[(-170,-76),(151,-76),(151,46),(-170,46)]),
+        (-1,2.5,[(-181,-73),(-123,-73),(-123,-9),(-163,-9),(-181,-27)]),
+        (-1,2.5,[(-116,-72),(177,-72),(177,-17),(114,-17),(50,-6),(-116,-6)]),
     ):
-        recess=cq.Workplane('XZ',origin=(0,97,0)).polyline(outline).close().extrude(5)
-        skirt=skirt.cut(recess.edges('|Y').fillet(6).edges('<Y').fillet(2))
+        pocket=(cq.Workplane('XZ',origin=(0,side*97,0)).polyline(outline)
+                .close().extrude(side*(2+depth)).edges('|Y').fillet(8)
+                .edges('<Y' if side>0 else '>Y').fillet(2.2))
+        skirt=skirt.cut(pocket)
+    skirt=skirt_shoulders(skirt)
     for side,paths in ((1,MANIFOLD_WEBS),(-1,RADIATOR_WEBS)):
         for i,path in enumerate(paths):
             for a,b in zip(path,path[1:]):
-                skirt=skirt.union(skirt_web(side,a,b,6.5 if i==0 else 5))
-    # Keep the existing blind seats, drill after joining all intersecting ribs.
+                skirt=skirt.union(skirt_web(side,a,b,8 if i==0 else 6))
+
+    # The flared roots vanish into the skirt. The spot faces retain the
+    # accessory and transfer-box datums. Bore only after joining the webs.
+    seats=[]
     for side,stations in ((1,[-162,-91,-12,74,145]),(-1,[-120,-68,4,46])):
         for i,x in enumerate(stations):
             for z in (-78,52 if i%2==0 else -11):
-                pad=cyl(9,13,(x,side*100,z),'y').edges('%Circle').fillet(.9)
-                skirt=skirt.union(pad).cut(cyl(4.3,12,(x,side*102,z),'y'))
-    for x,z in ((-56,-46),(4,-42),(119,-32),(166,-72)):
-        foot=cyl(11,14,(x,-102,z),'y').edges('<Y').fillet(1.1)
-        skirt=skirt.union(foot).cut(cyl(5,14,(x,-104,z),'y'))
-    return skirt
+                seats.append((x,side,z,9))
+    # The fourth junction (4,-42) carries the slanted dipstick guide.
+    seats.extend((x,-1,z,11) for x,z in ((-56,-46),(119,-32),(166,-72)))
+    holes=[]
+    for x,side,z,r in seats:
+        root=cq.Solid.makeCone(r+5.5,r-1,14,(x,side*90,z),(0,side,0))
+        end=106.5 if r==9 else 109
+        pad=cyl(r,end-94,(x,side*(end+94)/2,z),'y')
+        pad=pad.edges('>Y' if side>0 else '<Y').fillet(1)
+        skirt=skirt.union(pad.union(cq.Workplane(obj=root)))
+        holes.append((cyl(4.3,12,(x,side*102,z),'y') if r==9 else
+                      cyl(5,14,(x,-104,z),'y')).val())
+    return skirt.cut(cq.Compound.makeCompound(holes))
 
 
 def deck_windows():
@@ -1176,8 +1247,9 @@ def block_fitting_poses():
 
 # Estimated service positions in mm. Common tooling for the block,
 # pan, gasket and removable hardware.
-PAN_FIXINGS = [(x, y) for y in (-89,89) for x in (-175,-124,-74,-18,18,74,124,175)]
-PAN_FIXINGS += [(x,y) for x in (-193,193) for y in (-54,54)]
+PAN_FIXINGS = [(x,-89) for x in (-181,-145,-96,-41,13,76,131)]
+PAN_FIXINGS += [(x,89) for x in (-181,-144,-100,-38,14,69,122)]
+PAN_FIXINGS += [(-193,-54),(-193,54),(193,-68),(193,-14),(193,17),(193,54)]
 # Use the four blind seats on the machined land. The former upper
 # fasteners were driven into the recessed oil windows instead.
 FILTER_FIXINGS = [(63,23),(136,31),(62,94),(138,94)]
@@ -1256,7 +1328,47 @@ def gearbox_crown():
     return body
 
 
+def jacket_flanks(b):
+    """Photo-derived shoulders below the service posts, dimensions estimated."""
+    # The prominent rib from the thermostat drops steeply to the fan of
+    # webs at the accessory mount. Flatter cast pads back the other posts.
+    # On the opposite side a stepped band carries the four cup surrounds.
+    for side,outline,reach in (
+        (-1,[(-171,144),(-171,220),(-154,220),(-137,199),
+             (-137,159),(-120,137),(-154,128)],59),
+        (-1,[(-74,196),(-53,219),(-22,219),(-5,204),(-27,169),
+             (-38,169),(-38,198),(-53,198),(-53,168)],58),
+        (-1,[(-33,177),(-9,209),(19,222),(30,210),(24,175),
+             (15,153),(3,142),(-28,149)],55.5),
+        (-1,[(58,180),(66,211),(89,220),(111,216),(112,190),
+             (96,168),(61,168)],57),
+        (-1,[(115,164),(115,186),(139,186),(139,211),(168,211),
+             (168,144),(156,122),(140,157)],60),
+        (1,[(-171,123),(-171,145),(-94,145),(-78,139),(58,139),
+            (89,147),(165,147),(165,119),(113,119),(94,126),
+            (34,126),(11,115),(-92,115),(-116,123)],55),
+        (1,[(109,220),(167,220),(167,152),
+            (154,152),(150,197),(104,197)],56.5),
+    ):
+        b=b.union(cast_cheek(side,outline,47,reach,5,1.8))
+
+    # Wide drafted roots step back to the jacket above the skirt. Their
+    # tops blend into the cast lands without reaching the hose seats.
+    for side,x0,x1,top,reach in (
+        (-1,-79,-59,166,68),(-1,-26,-7,158,59),(-1,12,27,141,57),
+        (-1,150,165,153,63),(1,-161,-148,150,57),(1,-29,-16,132,56),
+        (1,62,78,149,59),(1,103,117,146,57),
+    ):
+        profile=[(side*y,z) for y,z in ((46,81),(89,81),(89,88),
+                 (reach+7,106),(reach,top),(46,top))]
+        foot=(cq.Workplane('YZ',origin=(x0,0,0))
+              .polyline(profile).close().extrude(x1-x0))
+        b=b.union(foot.edges('|X').fillet(3).edges('|Z').fillet(2))
+    return b
+
+
 def jacket_contours(b):
+    b=jacket_flanks(b)
     # The long side of the N14 block has four recessed fields separated
     # by cast columns. Their top edges turn inwards under the deck.
     for side in (-1,1):
@@ -1387,9 +1499,9 @@ def block(galleries=True):
         for x in XS:
             if side<0 and x>0:
                 continue  # separate filter landing and return passage
-            contour=[(side*y,z) for y,z in ((46,85),(80,85),(80,90),
-                     (64,96),(54,108),(49,119),(46,119))]
-            panel=cq.Workplane('YZ',origin=(x-35,0,0)).polyline(contour).close().extrude(70)
+            contour=[(side*y,z) for y,z in ((46,82),(91,82),(91,89),
+                     (75,94),(60,101),(53,110),(49,122),(46,122))]
+            panel=cq.Workplane('YZ',origin=(x-37,0,0)).polyline(contour).close().extrude(74)
             b=b.union(panel.edges('|X').fillet(1.4).edges('|Z').fillet(1))
     # Estimated cast bosses on the timing face, backed by the first web.
     # Use the solved belt centers, including the tensioner travel correction.
@@ -1417,38 +1529,7 @@ def block(galleries=True):
         for q in gallery_block_voids(): b=b.cut(q)
         b=b.cut(gallery_drain_void())
     b=service_registers(block_registers(jacket_detail(b)),galleries)
-    return crankcase_fields(b)
-
-
-def crankcase_fields(skirt):
-    # Recesses on the N14 radiator side follow the triangular webs.
-    # Stop below the pressure drillings at Z=12 and 38. The 2.5 mm
-    # sink leaves 5.5 mm of backing on the nominal 8 mm skirt.
-    for outline in (
-        [(-109,-22),(-80,-22),(-109,-59)],
-        [(-98,-67),(-76,-40),(-68,-59),(-76,-67)],
-        [(-37,-67),(-51,-56),(-18,-52),(-9,-67)],
-        [(-47,-32),(-39,-5),(-8,-32)],
-        [(15,-62),(15,-43),(35,-27),(35,-62)],
-        [(60,-63),(60,-21),(98,-35)],
-        [(88,-68),(116,-46),(143,-68)],
-        [(139,-13),(175,-13),(175,-55),(139,-30)],
-        [(-180,-68),(-138,-68),(-138,-7),(-159,-7),(-180,-28)],
-    ):
-        pocket=(cq.Workplane('XZ',origin=(0,-92.5,0)).polyline(outline)
-                .close().extrude(4).edges('|Y').fillet(3).edges('>Y').fillet(1.6))
-        skirt=skirt.cut(pocket)
-    # The high horizontal rail frames the rear cast fields.
-    # Leave full wall behind the turbo support, fasteners and return union.
-    for outline in (
-        [(-146,5),(-112,5),(-146,35)],
-        [(-66,1),(-23,1),(-23,33)],
-        [(90,-1),(130,-1),(130,34)],
-    ):
-        panel=(cq.Workplane('XZ',origin=(0,97,0)).polyline(outline)
-               .close().extrude(4.5).edges('|Y').fillet(4).edges('<Y').fillet(1.5))
-        skirt=skirt.cut(panel)
-    return skirt
+    return dipstick_register(b)
 
 
 PM=S['piston_model']
@@ -2818,95 +2899,138 @@ LM=S['lubrication_model']
 def sump_top():
     return S['cast_block_model']['rail_bottom']-LM['gasket_thickness']
 
-@cached_shape
-def oil_sump():
+def pan_blank(inner):
+    """Outside or casting core. X+ opens onto the lower 02Q ears."""
+    s=LM['sump_wall'] if inner else 0
+    floor=LM['sump_bottom']+(LM['sump_floor'] if inner else 0)
+    lip=sump_top()-LM['sump_flange_thickness']
+    x=END_FACE-s
+    w=87-s
+    a=178-s
+    b=85-s
+    c=104-s
+    # Two deep returns flank the drain. All other sockets break into
+    # shallow flutes or lie outside the reservoir in the end flanges.
+    r=11+s
+    q=(cq.Workplane('XY',origin=(0,0,floor))
+       .polyline([(-x,-34),(-182+s,-53),(-182+s,-71),(-166,-w),(154,-w),
+                  (a,-61),(a,59),(154,b),(48-s,b),(48-s,c),(14+r,c),(14+r,81)])
+       .threePointArc((14,81-r),(14-r,81)).lineTo(14-r,c).lineTo(-38+r,c).lineTo(-38+r,81)
+       .threePointArc((-38,81-r),(-38-r,81)).lineTo(-38-r,c)
+       .polyline([(-78+s,c),(-78+s,b),(-166,b),(-182+s,71),(-182+s,53),(-x,34)],includeCurrent=True)
+       .close().extrude(lip-floor))
+    flutes=[cyl(9+s,lip-floor+2,(u,v,(lip+floor)/2)).val()
+            for u,v in PAN_FIXINGS if v==-89 or u in (-144,-100,69,122)]
+    q=q.cut(cq.Compound.makeCompound(flutes)).edges('|Z').fillet(3.4 if inner else 5.6)
+    # The radiator-side shelf turns down through two tangent R10 arcs.
+    # Move the inner floor with it to keep a hollow pan under the tray.
+    dy=math.sqrt(10**2-4**2)
+    relief=(cq.Workplane('YZ',origin=(-211,0,floor)).moveTo(-120,-1)
+            .lineTo(-120,12).lineTo(-47,12).threePointArc((-43,2+dy),(-39,8))
+            .lineTo(-36,4).threePointArc((-32,10-dy),(-28,0)).lineTo(-28,-1).close().extrude(422))
+    return q.cut(relief).edges('<Z').fillet(4 if inner else 7)
+
+
+def sender_pocket(radius,roof,fillet):
+    # Open toward the loom, on the manifold side.
+    x,y,_=LM['sender_xyz']
+    z=LM['sump_bottom']-2
+    return (cq.Workplane('XY',origin=(x,y,z)).moveTo(-radius,100).lineTo(-radius,0)
+            .threePointArc((0,-radius),(radius,0)).lineTo(radius,100).close()
+            .extrude(roof-z).edges('>Z').fillet(fillet))
+
+
+def pan_flange(core):
     c=S['cast_block_model']
     length,width=c['rail_length'],c['rail_width']
-    top,bottom=sump_top(),LM['sump_bottom']
-    wall,floor=LM['sump_wall'],LM['sump_floor']
-    flange,border=LM['sump_flange_thickness'],LM['sump_flange_border']
-    # Open-top box casting, with a thicker continuous perimeter flange.
-    q=box(length,width,top-bottom,(0,0,(top+bottom)/2))
-    # Round the lower pan's vertical corners without altering the upper
-    # flange or gasket footprint. The radius stays below the wall thickness.
-    lower_height=top-bottom-flange
-    lower=box(length,width,lower_height,(0,0,bottom+lower_height/2))
-    q=q.cut(lower.cut(lower.edges('|Z').fillet(2)))
-    inner_z=bottom+floor
-    q=q.cut(box(length-2*wall,width-2*wall,top-flange-inner_z,
-                (0,0,(top-flange+inner_z)/2)))
-    q=q.cut(box(length-2*border,width-2*border,flange+2,
-                (0,0,top-flange/2+1)))
-    # Low internal longitudinal ribs reinforce the floor-to-wall junction.
-    # Stay clear of the central pickup, drain boss and pump envelope.
-    # Estimated geometry; outer sump and gasket footprint stay unchanged.
+    h,border=LM['sump_flange_thickness'],LM['sump_flange_border']
+    z=sump_top()-h/2
+    band=box(length,width,h,(0,0,z)).edges('|Z').fillet(12).edges('<Z').fillet(.8)
+    # Continue the cored profile up into the flange. A rectangular
+    # opening alone would break through the two receding end walls.
+    opening=box(length-2*border,width-2*border,h+2,(0,0,z))
+    opening=opening.intersect(core.translate((0,0,h+1)))
+    for x in TRAY_TABS:
+        for side in (-1,1):
+            opening=opening.cut(box(14,9,h+2,(x,side*83,z)).edges('|Z').fillet(3))
+    # A shallow scallop continues the inclined blade clearance below
+    # the block. Stop inboard of the sealant and the adjacent M6 hole.
+    band=band.cut(opening).cut(dip_section(3.5,84,98))
+    return pan_drillings(band,z,h+2)
+
+
+def pan_ribs(q):
+    lip=sump_top()-LM['sump_flange_thickness']
+    # Drafted fins run out into the front wall. Central webs are shorter.
+    for x,end in ((-158,-148),(-124,-180),(-83,-160),(25,-151),(65,-175),(102,-155),(114,-172)):
+        rib=(cq.Workplane('YZ',origin=(x-1.8,0,0))
+             .polyline([(-86,lip),(-94,lip),(-89,end),(-86,end-5)])
+             .close().extrude(3.6).edges('|X').fillet(1.1))
+        q=q.union(rib)
+    # Support the lower 02Q bosses with thin ribs, leaving the vertical
+    # sockets between them open. Two horizontal blind seats, N34-11723.
+    for y,z in PAN_BELL_SEATS:
+        start=159 if y>0 else 176
+        q=q.union(q_axial(start,END_FACE,10,y,z).edges('<X').fillet(2))
+        for sign in (-1,1):
+            wall=q_web(start,END_FACE-1,(y+sign*7,z),(y+sign*9,lip+1),3)
+            q=q.union(wall)
+        q=q.cut(q_axial(END_FACE-11,END_FACE+1,5.15,y,z))
+    # The front return has a cored gusset below the corner. Keep
+    # the third corner undrilled on this two-fastener installation.
+    return_pad=(cq.Workplane('XZ',origin=(0,-83,0))
+                .polyline([(149,lip),(END_FACE,lip),(END_FACE,-165),
+                           (185,-165),(173,-138),(149,-127)])
+                .close().extrude(10).edges('|Y').fillet(4))
+    window=(cq.Workplane('XZ',origin=(0,-80,0))
+            .polyline([(161,-115),(193,-115),(193,-151),(182,-131),(161,-123)])
+            .close().extrude(17).edges('|Y').fillet(2))
+    q=q.union(return_pad.cut(window))
+    # Timing end has a cast boss and short cast stays.
+    q=q.union(q_axial(-END_FACE,-188,9.5,32,-177))
     for side in (-1,1):
-        rib=box(260,5,4,(0,side*(width/2-wall-1.5),inner_z+1))
-        q=q.union(rib.edges('|Z').fillet(1))
-    # Local integral drain boss: the plug stem stays in this boss, not
-    # projecting into the reservoir. The bore opens into the pan cavity.
-    x,y=LM['drain_xy']
-    h=LM['drain_stem_length']
-    q=q.union(cyl(LM['drain_head_diameter']/2+2,h,(x,y,bottom+h/2)))
-    bore=(LM['drain_stem_diameter']+LM['drain_diametral_clearance'])/2
-    q=q.cut(cyl(bore,h+2,(x,y,bottom+h/2)))
-    # Open spanner channels on the long sides widen towards the floor.
-    # Keep the two narrow columns flanking the dipstick and the end
-    # columns cylindrical. The draft is estimated from the 03G pan views.
-    tools=[]
-    for bx,by in PAN_FIXINGS:
-        mid=(bx,by,bottom+lower_height/2)
-        if abs(by)==89 and not (by<0 and abs(bx)==18):
-            foot=cq.Vector(bx,by,bottom)
-            backing=cq.Solid.makeCone(15,12,lower_height,foot)
-            q=q.union(lower.intersect(backing))
-            # Extend the cutter below the base so no thin floor survives.
-            tools.append(cq.Solid.makeCone(12+3/lower_height,9,lower_height+1,
-                                           cq.Vector(bx,by,bottom-1)))
-        else:
-            q=q.union(cyl(11,lower_height,mid).intersect(lower))
-            tools.append(cyl(8,lower_height+1,(bx,by,mid[2]-.5)).val())
-    q=q.cut(cq.Compound.makeCompound(tools))
-    q=pan_drillings(q,top-flange/2,flange+2)
-    # A single asymmetric casting step runs alongside the G266 seat.
-    # Leave a flat pad around the drain and a clear socket path at each bolt.
-    outline=[(-179,-67),(-154,-73),(-32,-73),(-18,-58),(10,-58),
-             (24,-71),(116,-71),(136,-53),(175,-53),(175,-24),
-             (112,-24),(88,-42),(29,-42),(12,2),(-179,2)]
-    step=(cq.Workplane('XY',origin=(0,0,bottom-3)).polyline(outline)
-          .close().extrude(4).edges('|Z').fillet(8).edges('<Z').fillet(2.7))
-    q=q.union(step)
-    # Short tapered stays cluster around the front socket.
-    for bx in (-47,50):
-        stay=(cq.Workplane('XZ',origin=(bx,-93,0))
-              .polyline([(-10,-109),(10,-109),(4,-162),(-4,-162)])
-              .close().extrude(5).edges('|Y').fillet(2))
-        q=q.union(stay)
-    # Inset the gearbox end between the two bolt towers. Back the
-    # sloping wall inside the pan before removing the outer wedge.
-    end=length/2
-    buttress=box(16,79,lower_height,(end-8,0,bottom+lower_height/2))
-    q=q.union(buttress.edges('|Z').fillet(4))
-    recess=(cq.Workplane('XZ',origin=(end,34,bottom))
-            .polyline([(3,-1),(-12,-1),(-12,15),(-6,46),(3,53)])
-            .close().extrude(68).edges('|Y').fillet(3).edges('|Z').fillet(3))
-    q=q.cut(recess)
-    # Two horizontal blind seats at the 02Q lower ears. Share the crank
-    # datum with the bellhousing. The cast pads abut its machined face.
-    for by,bz in PAN_BELL_SEATS:
-        boss=q_axial(end-13,end,10,by,bz).edges('<X').fillet(1)
-        q=q.union(boss).cut(q_axial(end-11,end+1,5.15,by,bz))
-    # G266 sensor pocket, three-point seat and dipstick socket.
-    q=q.union(cyl(35,7,(60,0,bottom+.5))).cut(cyl(16,14,(60,0,bottom)))
+        gusset=(cq.Workplane('XZ',origin=(0,side*69+2,0))
+                .polyline([(-196,lip+1),(-179,lip+1),(-179,-169),(-186,-169)])
+                .close().extrude(4).edges('|Y').fillet(1.25))
+        q=q.union(gusset)
+    for y in (-4,7):
+        q=q.union(box(6,3,61,(180,y,lip-30)).edges('|Z').fillet(1))
+    return q
+
+
+@cached_shape
+def oil_sump():
+    # Close the tops of the three rear projections below the seal.
+    shoulder=(cq.Workplane('YZ',origin=(-90,0,0))
+              .polyline([(84,-106),(112,-106),(112,-124),(93,-116)])
+              .close().extrude(150))
+    core=pan_blank(True).cut(shoulder)
+    x,y,z=LM['sender_xyz']
+    # Back up the recessed pad inside the casting before cutting the
+    # connector channel. Keep each screw blind on its own domed post.
+    q=pan_blank(False).cut(core.cut(sender_pocket(45,z+6,5)))
+    q=q.union(pan_flange(core))
+    q=pan_ribs(q)
     for bx,by in SENSOR_FEET:
-        q=q.cut(cyl(2.65,10,(bx,by,bottom)))
-    q=q.union(cyl(11,14,(0,-98,-139),'y')).cut(cyl(6.2,20,(0,-98,-139),'y'))
-    q=q.cut(cyl(9,3,(0,-104.5,-139),'y'))
-    # Recess for the drain crush washer.
-    q=q.cut(cyl(10.2,2,(x,y,bottom)))
-    # Schematic pump shaft exit through the negative-X pan wall.
+        post=cyl(6,27,(bx,by,z+13.5)).edges('>Z').fillet(4)
+        q=q.union(post)
+    q=q.cut(sender_pocket(41.5,z,2.5)).cut(cyl(20,14,(x,y,z+4)))
+    for bx,by in SENSOR_FEET:
+        q=q.cut(cyl(3.15,25,(bx,by,z+11.5)))
+    # Two small lands pick up the service clips on the rear wall.
+    for height in CLIP_HEIGHTS:
+        pad=box(20,6,17,(x,86,height)).edges('|Y').fillet(3)
+        q=q.union(pad)
+    # Side drain is carried by the centre finger. Its bore opens to
+    # the wet side of the wall, with the washer recessed at the face.
+    x,y,z=LM['drain_xyz']
+    h=LM['drain_stem_length']
+    q=q.union(cyl(12,h,(x,y-h/2,z),'y').edges('<Y').fillet(2))
+    bore=(LM['drain_stem_diameter']+LM['drain_diametral_clearance'])/2
+    q=q.cut(cyl(bore,h+2,(x,y-h/2,z),'y')).cut(cyl(10.2,2,(x,y,z),'y'))
     _,py,pz=pump_centers()[0]
-    return q.cut(cyl(LM['oil_drive_pump_wall_bore_radius'],wall+2,(-length/2+wall/2,py,pz),'x'))
+    wall=LM['sump_wall']
+    return q.cut(cyl(LM['oil_drive_pump_wall_bore_radius'],wall+2,(-END_FACE+wall/2,py,pz),'x'))
 
 @cached_shape
 def oil_sump_gasket():
@@ -2927,15 +3051,15 @@ def oil_sump_gasket():
 
 @cached_shape
 def oil_drain_plug():
-    x,y=LM['drain_xy']
-    z=LM['sump_bottom']
+    x,y,z=LM['drain_xyz']
     h=LM['drain_stem_length']
     head=LM['drain_head_thickness']
-    # Integral stem and hex head; mating plane at pan underside.
-    stem=cyl(LM['drain_stem_diameter']/2,h,(x,y,z+h/2))
-    hexhead=(cq.Workplane('XY').polygon(6,LM['drain_head_diameter'])
-             .extrude(head).translate((x,y,z-head)))
-    return stem.union(hexhead.edges("<Z").chamfer(.6))
+    stem=cyl(LM['drain_stem_diameter']/2,h,(x,y-h/2,z),'y').edges('<Y').chamfer(.75)
+    seat=cyl(11.5,1.5,(x,y+.75,z),'y')
+    hexhead=(cq.Workplane('XZ',origin=(x,y+head,z)).polygon(6,LM['drain_head_diameter'])
+             .extrude(head-1).edges('>Y').chamfer(.6))
+    return stem.union(seat).union(hexhead)
+
 
 def pickup_centerline():
     """Tangent vertical leg, quarter-circle bend, horizontal outlet."""
@@ -3299,7 +3423,10 @@ def oil_filter():
     return q.cut(cyl(ri,h+2,(x,y,z+h/2)))
 
 # Oil service hardware. Shapes with several occurrences are built once.
-SENSOR_FEET=[(60+27*math.cos(a),27*math.sin(a)) for a in (math.pi,math.pi/3,-math.pi/3)]
+SENSOR_FEET=[(LM['sender_xyz'][0]+31*math.cos(a),LM['sender_xyz'][1]+31*math.sin(a))
+             for a in (-math.pi/2,math.pi/6,5*math.pi/6)]
+CLIP_HEIGHTS=(-122,-154)
+TRAY_TABS=(-122,95)
 
 def oil_ring(od,id_,h,loc,axis='z'):
     return cyl(od/2,h,loc,axis).cut(cyl(id_/2,h+1,loc,axis))
@@ -3315,56 +3442,144 @@ def oil_screw(r,length):
 
 @cached_shape
 def oil_level_sender():
-    q=cyl(21,5,(60,0,-175.5))
-    for x,y in SENSOR_FEET:
-        q=q.union(cyl(7,5,(x,y,-175.5))).cut(cyl(2.65,7,(x,y,-175.5)))
-    q=q.union(box(34,30,11,(63,0,-182)).edges('|Z').fillet(6))
-    q=q.union(box(30,22,10,(93,0,-184)).edges('|X').fillet(3))
-    q=q.cut(box(17,18,7,(101,0,-184)).edges('|X').fillet(2))
-    for y in (-5,0,5):
-        q=q.union(box(12,1,1,(98,y,-184)))
-    q=q.union(cyl(14,10,(60,0,-169))).union(cyl(9,38,(60,0,-146)))
-    for z in (-156,-149,-142,-135):
-        q=q.cut(box(22,9,3,(60,0,z)))
-    return q.cut(cyl(19,1.6,(60,0,-173))).union(cyl(14,6,(60,0,-173))).cut(cyl(5,36,(60,0,-144)))
+    """G266 with three ears, ribbed base and a rear-facing connector."""
+    x,y,z=LM['sender_xyz']
+    plate=(cq.Workplane('XY',origin=(x,y,z-5))
+           .polyline([(-34,21),(-31,-24),(-6,-38),(6,-38),(31,-24),
+                      (34,21),(16,28),(-16,28)])
+           .close().extrude(5).edges('|Z').fillet(8).edges('<Z').fillet(1))
+    # The compressed 038 103 196 sits in a rebate in the sensor flange.
+    q=plate.cut(cyl(24.7,4,(x,y,z-1))).union(cyl(20.2,4,(x,y,z-2)))
+    for u,v in SENSOR_FEET:
+        q=q.cut(cyl(3.2,8,(u,v,z-3)))
+    cover=box(49,39,5,(x,y-3,z-7.5)).edges('|Z').fillet(4).edges('<Z').fillet(1.5)
+    q=q.union(cover)
+    for dy in (-19,-15.5,-12,-8.5,-5):
+        fin=box(45,1.6,2.5,(x,y+dy,z-11)).edges('|X and <Z').fillet(.7)
+        q=q.union(fin)
+    # The socket shell extends down the open side of the recessed pad.
+    socket=box(23,43,12,(x,y+32,z-10.5)).edges('|Y').fillet(3)
+    socket=socket.cut(box(19,22,8,(x,y+46,z-10.5)).edges('|Y').fillet(2))
+    q=q.union(socket)
+    for dx in (-5,0,5):
+        q=q.union(box(1,14,1.2,(x+dx,y+41,z-10.5)))
+    q=q.union(cyl(17,10,(x,y,z+5))).union(cyl(10,44,(x,y,z+31)).edges('>Z').fillet(2))
+    for dz in (16,23,30,37,44):
+        q=q.cut(box(22,9,3,(x,y,z+dz)))
+    for u,v in SENSOR_FEET:
+        q=q.cut(cyl(6.8,15,(u,v,z-12.5)))
+    return q.cut(cyl(6,43,(x,y,z+32)))
 
-def dip_path(radius,tip,end):
-    path=rounded_oil_route([(0,tip,-139),(0,-156,-139),(0,-156,end)],28)
-    return cq.Workplane('XZ',origin=(0,tip,-139)).circle(radius).sweep(path)
+
+# 03G 103 634 AF. The bore, tube, seal and blade share one tilted axis.
+# Dimensions are estimated except the replacement stick length (incl. grip).
+DIP_TOP_XY = (-136, -176)
+DIP_LENGTH = 616
+DIP_TIP_Z = -164
+
+
+def dip_axis():
+    direction = cq.Vector(0, .38, -1).normalized()
+    return cq.Vector(4, -110.2, -20), direction
+
+
+def dip_section(radius, start, end, inner=0):
+    """Signed distances along the bore, zero on the machined seat."""
+    face, direction = dip_axis()
+    plane = cq.Plane(origin=face + direction * start, normal=direction)
+    section = cq.Workplane(plane).circle(radius)
+    if inner:
+        section = section.circle(inner)
+    return section.extrude(end - start)
+
+
+def dipstick_register(body):
+    casting = body.union(dip_section(11, 0, 54))
+    # The sleeve stops in the counterbore. Only the blade enters the pan.
+    drill = dip_section(6.15, -3, 44).union(dip_section(2.7, 43, 98))
+    return casting.cut(drill)
+
+
+def dip_end(z):
+    face, direction = dip_axis()
+    return face + direction * ((z - face.z) / direction.z)
+
+
+def dip_route(top_z, end):
+    # Tangent bends in front of G83 and the lower radiator hose.
+    return formed_hose([(*DIP_TOP_XY, top_z), (*DIP_TOP_XY, 254),
+                        (-38, -176, 175), dip_end(0).toTuple(),
+                        end.toTuple()], 54)
+
+
+def dip_height():
+    # Vary just the straight upper run, measuring along the neutral axis.
+    reference = 410
+    length = dip_route(reference, dip_end(DIP_TIP_Z)).Length()
+    return reference + DIP_LENGTH - length
+
+
+def dip_path(radius, top_z, end):
+    return (cq.Workplane('XY', origin=(*DIP_TOP_XY, top_z)).circle(radius)
+            .sweep(dip_route(top_z, end), isFrenet=False))
+
+
+def dip_tab():
+    # Estimated attachment to the existing radiator-side boss at X4/Z52.
+    eye = cyl(7.8, 5, (4, -109, 52), 'y')
+    web = (cq.Workplane('XY', origin=(0, 0, 47))
+           .polyline([(-2.3, -107), (2, -107), (-6.8, -135), (-11.6, -135)])
+           .close().extrude(10).edges('|Z').fillet(.8))
+    rib = (cq.Workplane('XY', origin=(0, 0, 51))
+           .polyline([(-2, -108), (-6, -110), (-13, -134), (-9, -134)])
+           .close().extrude(2))
+    return eye.union(web).union(rib).cut(cyl(3.4, 9, (4, -110, 52), 'y'))
+
 
 @cached_shape
 def dip_guide():
-    q=dip_path(6,-91,65).union(cyl(10,4,(0,-107,-139),'y'))
-    q=q.union(cyl(8,8,(0,-156,61)))
-    return q.cut(dip_path(4,-90,66))
+    face, direction = dip_axis()
+    z = dip_height() - 95
+    shell = dip_path(6, z, face + direction * 40)
+    shell = shell.union(dip_section(10, -4.5, -1)).union(dip_tab())
+    shell = shell.union(cyl(8, 8, (*DIP_TOP_XY, z-4)))
+    return shell.cut(dip_path(4, z+1, face + direction * 41))
+
 
 @cached_shape
 def dip_funnel():
-    q=cyl(8,74,(0,-156,102))
-    for z in (67,72,128,134):
-        q=q.union(cyl(10,3,(0,-156,z)).edges('%Circle').fillet(1))
-    return q.cut(cyl(4,78,(0,-156,102)))
+    # Show the formed upper neck separately for catalog inspection.
+    z = dip_height() - 95
+    q = cyl(8, 48, (*DIP_TOP_XY, z+24))
+    for dz in (2, 7, 37, 43):
+        q = q.union(cyl(10, 3, (*DIP_TOP_XY, z+dz)).edges('%Circle').fillet(1))
+    return q.cut(cyl(4, 52, (*DIP_TOP_XY, z+24)))
+
 
 @cached_shape
 def oil_dipstick():
-    q=dip_path(1.6,-56,141)
-    q=q.union(cyl(9,13,(0,-156,145.5)).edges('>Z').fillet(2))
-    loop=cq.Solid.makeTorus(16,4,(0,-156,166),(0,1,0))
-    return q.union(loop)
+    z = dip_height()
+    q = dip_path(1.6, z-45, dip_end(DIP_TIP_Z))
+    grip = cyl(9, 13, (*DIP_TOP_XY, z-40.5)).edges('>Z').fillet(2)
+    loop = cq.Solid.makeTorus(16, 4, (*DIP_TOP_XY, z-20), (0, 1, 0))
+    return q.union(grip).union(loop)
+
 
 @cached_shape
 def oil_baffle():
-    q=box(344,144,2,(10,0,-111)).edges('|Z').fillet(12)
-    for x in (-120,-50,20,90,160):
+    q=box(318,144,2,(-3,0,-111)).edges('|Z').fillet(12)
+    for x in (-120,-50,20,83,133):
         for y in (-44,44):
             q=q.cut(box(43,17,5,(x,y,-111)).edges('|Z').fillet(8))
-    for y in (-68,68):
-        q=q.union(box(332,3,5,(10,y,-109)))
+    for y in (-68,62):
+        q=q.union(box(303,3,5,(0,y,-109)))
+    for x in (-38,14):
+        q=q.cut(cyl(15,10,(x,81,-110)))
     for y in (-16,16):
         q=q.union(cyl(6,8,(-163,y,-110))).cut(cyl(2.7,10,(-163,y,-110)))
-    for x in (-95,95):
+    for x in TRAY_TABS:
         for sign in (-1,1):
-            q=q.union(box(10,17,4,(x,sign*79,-111)))
+            q=q.union(box(10,11,4,(x,sign*75,-111)))
     return q
 
 def pump_registers(q):
@@ -3388,11 +3603,12 @@ def tension_spring():
     return coil.rotate((0,0,0),(0,1,0),90)
 
 def sender_clip(upper):
-    # Folded flanges against the front pan wall, with open cable saddles.
-    z=-117 if upper else -158
-    tab=box(16,2,16,(111,-96,z)).edges('|Y').fillet(2)
-    eye=oil_ring(13,9,9,(111,-102,z),'x')
-    return tab.union(eye).cut(box(13,6,7,(111,-109,z)))
+    # Two vertical cable saddles against the rear lands above the socket.
+    z=CLIP_HEIGHTS[0 if upper else 1]
+    x=LM['sender_xyz'][0]
+    tab=box(16,2,16,(x,90,z)).edges('|Y').fillet(2)
+    eye=oil_ring(13,9,9,(x,96,z))
+    return tab.union(eye).cut(box(6,7,13,(x,103,z)))
 
 
 @cached_shape
@@ -3487,7 +3703,7 @@ def pan_bell_screw():
 
 def oil_hardware():
     return dict(
-        drain_washer=oil_ring(20,14.2,1,(150,0,-169.5)),
+        drain_washer=oil_ring(20,14.2,1,LM['drain_xyz'],'y').translate((0,-.5,0)),
         pump_relief=oil_relief(), pickup_seal=oil_ring(17.4,15.4,1.25,LM['pickup_outlet_xyz'],'x').translate((-.625,0,0)),
         pump_screw=oil_screw(2.5,49), pan_screw=oil_screw(3,15),
         pan_bell_screw=pan_bell_screw(),
@@ -3498,15 +3714,15 @@ def oil_hardware():
         cap_seal=oil_ring(82.8,78.2,2.4,(100,-145,178)),
         holder_seal=filter_holder_gasket(),
         oil_dipstick=oil_dipstick(), dip_guide=dip_guide(),
-        dip_seal=oil_ring(17.8,12.2,2,(0,-104,-139),'y'),
+        dip_seal=dip_section(8.9, -1, 0, 6.1),
         pressure_switch=pressure_switch(), level_sender=oil_level_sender(),
-        sender_seal=oil_ring(37.8,28.2,.8,(60,0,-173.4)),
+        sender_seal=oil_ring(49,41,3,LM['sender_xyz']).translate((0,0,-1.5)),
         pump_dowel=oil_ring(6,3,8,(0,0,0),'x'),
         tension_spring=tension_spring(), dip_funnel=dip_funnel(),
         upper_clip=sender_clip(True),lower_clip=sender_clip(False),
         filter_check=filter_check_valve(),switch_seal=oil_ring(16,10.1,1,(47.5,-145,55),'x'),
         cooler_plug=oil_cooler_plug(),holder_screw=oil_screw(3.5,22).rotate((0,0,0),(1,0,0),-90),
-        sender_screw=oil_screw(2.5,12))
+        sender_screw=oil_screw(3,28))
 
 def oil_hardware_poses():
     for k in ('drain_washer','pump_relief','pickup_seal','windage_tray','plate_cooler',
@@ -3530,7 +3746,7 @@ def oil_hardware_poses():
     for i,(x,z) in enumerate(FILTER_FIXINGS,1):
         yield 'holder_screw',f'holder_screw_{i}',(x,-110,z)
     for i,(x,y) in enumerate(SENSOR_FEET,1):
-        yield 'sender_screw',f'sender_screw_{i}',(x,y,-178)
+        yield 'sender_screw',f'sender_screw_{i}',(x,y,LM['sender_xyz'][2]-5)
 
 def lubrication_shapes():
     """Fixed physical solids in engine coordinates."""
@@ -3556,7 +3772,9 @@ def oil_flow_graph():
     z=lm['filter_bottom']; dz=lm['gallery_dirty_z']; cz=lm['gallery_clean_z']; start=lm['gallery_x_min']
     hy=-abs(lm['gallery_head_y']); hz=HEAD_Z+lm['gallery_head_z_offset']; he=lm['gallery_head_x_extent']
     dx,dy=lm['gallery_drain_xy']
-    sump=(-55,0,-161); pickup=(-55,0,-144); outlet=tuple(lm['pickup_outlet_xyz'])
+    sump=(*lm['pickup_strainer_xy'],lm['pickup_strainer_bottom']-5)
+    pickup=(*lm['pickup_strainer_xy'],lm['pickup_inlet_z'])
+    outlet=tuple(lm['pickup_outlet_xyz'])
     discharge=(lm['pump_gear_x'],0,lm['pump_center'][2]-lm['pump_dimensions'][2]/2)
     edge('sump','pickup',[sump,pickup],'suction',True)
     # Use samples of the actual swept tube centerline.
@@ -6417,10 +6635,10 @@ def build():
     colors.update(drain_washer='#bf804d', pump_relief='#9d8458', pickup_seal='#372b23',
                   pump_screw='#767875',pan_screw='#696a67',windage_tray='#8b9090',
                   plate_cooler='#b6b8b6',cooler_seal='#34302d',cap_seal='#282220',
-                  holder_seal='#413127',oil_dipstick='#ff9209',dip_guide='#938775',
-                  dip_seal='#282422',pressure_switch='#454c50',level_sender='#272b2e',
+                  holder_seal='#413127',oil_dipstick='#ff9209',dip_guide='#383b40',
+                  dip_seal='#282422',pressure_switch='#454c50',level_sender='#a2a39d',
                   sender_seal='#8d5033',pump_dowel='#9da09e',tension_spring='#706c64',
-                  dip_funnel='#f57903',upper_clip='#75777a',lower_clip='#75777a',
+                  dip_funnel='#35383d',upper_clip='#75777a',lower_clip='#75777a',
                   filter_check='#9c8251',switch_seal='#b2744d',cooler_plug='#686969',
                   holder_screw='#676b6c',sender_screw='#9b9a95',pump_sprocket_bolt='#72767a')
 
@@ -6478,7 +6696,7 @@ def build():
     colors.update(oil_filter_adapter='#aaa9a3',oil_filter='#c6a65e',oil_filter_cap='#24272b')
     shapes.update(pump_shapes())
     colors.update(oil_pump_housing='#73818e',oil_pump_cover='#8594a0',oil_pump_drive_gear='#c2a773',oil_pump_driven_gear='#c2a773',oil_drive_crank_sprocket='#9fa9b2',oil_drive_pump_sprocket='#9fa9b2',oil_drive_chain='#545d66',oil_drive_chain_tensioner='#b19c75')
-    colors.update(oil_sump='#898983',oil_sump_gasket='#373a40',oil_drain_plug='#a4a9af',oil_pickup_tube='#b0a17e',oil_pickup_strainer='#a5b2bb')
+    colors.update(oil_sump='#999b97',oil_sump_gasket='#373a40',oil_drain_plug='#a4a9af',oil_pickup_tube='#b0a17e',oil_pickup_strainer='#a5b2bb')
     colors.update(timing_crank_sprocket='#a2a9ae',timing_cam_sprocket='#a2a9ae',
                   timing_tensioner='#929da8',timing_idler='#929da8',
                   timing_water_pump='#8298aa',timing_belt='#30363b')
@@ -6602,6 +6820,11 @@ def build():
         cq.exporters.export(q,str(ROOT/'exports'/f'{k}.step'))
     ass=cq.Assembly(name='BMM_MVP'); scene=trimesh.Scene(); data={}
     for k,q in shapes.items(): data[k]=mesh(q)
+    # G266 stays one service part. Partition its socket and probe at
+    # the flange shoulders on the original indexed mesh for GLB and WebGL.
+    _,sy,sz=LM['sender_xyz']
+    sender_plastic=[i for i,(_,y,z) in enumerate(data['level_sender']['vertices'])
+                    if y>sy+28.01 or (y>=sy+15.99 and z<sz-5.01) or z>sz+.01]
     instances={}
     def add(k,name,loc=(0,0,0),angle=0,shape=None):
         if name in instances: raise ValueError(name)
@@ -6609,7 +6832,13 @@ def build():
         color=colors[k]; rgb=[int(color[j:j+2],16) for j in (1,3,5)]
         ass.add(shapes[k] if shape is None else shape,name=name,loc=cq.Location(cq.Vector(*loc),cq.Vector(1,0,0),angle),color=cq.Color(*(c/255 for c in rgb)))
         payload=data[k] if shape is None else mesh(shape)
-        m=trimesh.Trimesh(vertices=payload['vertices'],faces=payload['faces'],process=False); m.visual.face_colors=rgb+[255]
+        m=trimesh.Trimesh(vertices=payload['vertices'],faces=payload['faces'],process=False)
+        if k=='level_sender':
+            tint=np.tile(np.array(rgb+[255],dtype=np.uint8),(len(m.vertices),1))
+            tint[sender_plastic]=[37,42,47,255]
+            m.visual.vertex_colors=tint
+        else:
+            m.visual.face_colors=rgb+[255]
         tf=trimesh.transformations.rotation_matrix(math.radians(angle),[1,0,0]); tf[:3,3]=loc
         scene.add_geometry(m,node_name=name,geom_name=name,transform=tf)
     add('block','block'); add('crankshaft','crankshaft')
@@ -6669,6 +6898,7 @@ def build():
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))
     ass.export(str(ROOT/'exports/bmm.step'))
     (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'detail_poses':list(detail_poses()),
+        'sender_plastic':sender_plastic,
         'drivetrain':drivetrain.payload(sys.modules[__name__]),
         'context_keys':[*vehicle_details.CONTEXT,'cabin_core',*drivetrain.awd.COLORS,
                         *drivetrain.clutch_control.COLORS],

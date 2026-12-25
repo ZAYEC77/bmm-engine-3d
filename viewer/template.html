@@ -253,15 +253,23 @@ for(const [k,m] of Object.entries(await decodeMeshes(data))){
  g.setAttribute('position',new THREE.BufferAttribute(m.vertices,3));
  g.setIndex(new THREE.BufferAttribute(m.indices,1));
  g.computeVertexNormals();
+ if(k==='level_sender' && data.sender_plastic){
+  const rgb=new Float32Array(m.vertices.length), metal=new THREE.Color(data.colors[k]);
+  for(let i=0;i<rgb.length;i+=3)metal.toArray(rgb,i);
+  const plastic=new THREE.Color('#252a2f');
+  for(const i of data.sender_plastic)plastic.toArray(rgb,3*i);
+  g.setAttribute('color',new THREE.BufferAttribute(rgb,3));
+ }
  geometries[k]=g;
 }
 delete data.buffers;
 const catalogMeshes=new Map();
 function engineFinish(k){
- const rubber=/boot|_flex$|clutch_line|clutch_pedal|^roll_bush_|^frame_insert$|^compressor_hose$|^q02_cap$|^vac_(pump|supply|vnt|bypass|vent|booster|reservoir)$|timing_upper|timing_middle|timing_lower|timing_back|grommet|belt|seal|gasket|hose|duct|charge_pipe|elastomer|filter_cap|valve_cover|level_sender|dip_funnel|oil_dipstick/.test(k);
+ const rubber=/boot|_flex$|clutch_line|clutch_pedal|^roll_bush_|^frame_insert$|^compressor_hose$|^q02_cap$|^vac_(pump|supply|vnt|bypass|vent|booster|reservoir)$|timing_upper|timing_middle|timing_lower|timing_back|grommet|belt|seal|gasket|hose|duct|charge_pipe|elastomer|filter_cap|valve_cover|dip_guide|dip_funnel|oil_dipstick/.test(k);
  const cast=/^awd_.*case$|^front_carrier$|^frame_console_|^q02_(bell|case|cover|mount|angle)$|housing|adapter|block|cylinder_head|sump|manifold|bracket|support/.test(k);
  const polished=/shaft|bolt|screw|plate_cooler|washer|bearing|pulley|valve$/.test(k);
  const [metalness,roughness]=rubber?[.04,.62]:cast?[.48,.52]:polished?[.58,.32]:[.35,.43];
+ if(geometries[k]?.getAttribute('color'))return new THREE.MeshStandardMaterial({vertexColors:true,metalness,roughness});
  return new THREE.MeshStandardMaterial({color:data.colors[k],metalness,roughness});
 }
 function add(k){const m=new THREE.Mesh(geometries[k],engineFinish(k));m.userData.catalogKey=k;if(!catalogMeshes.has(k))catalogMeshes.set(k,[]);catalogMeshes.get(k).push(m);scene.add(m);return m}const block=add('block'),crank=add('crankshaft');
