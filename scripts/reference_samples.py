@@ -1,12 +1,14 @@
 """Independent reference samples; no optimized sharding or result reuse.
 
-Each sample uses the original serial reference scan. Aggregation deliberately
+Each scan measures each placed shape once. Aggregation deliberately
 does not use audit_schedule or merge_collision_reports, which are under test.
 """
 import argparse
+import itertools
 import json
 import math
 import os
+from time import perf_counter
 from pathlib import Path
 
 STEP = 180
@@ -14,18 +16,74 @@ THRESHOLD = .001
 SAMPLES = ('static', '0', '180', '360', '540', '720')
 
 
+def reference_scan(fixed, movers, static):
+    """Independent exhaustive enumeration. Never reuse an intersection result."""
+    from models.collision_audit import bounds, volume
+
+    start = perf_counter()
+    # Keep bounds next to the shape, independent of the candidate's name cache.
+    def measure(parts):
+        return [(name, q, bounds(q)) for name, q in parts.items()]
+
+    stationary = measure(fixed)
+    moving = [] if static else measure(movers)
+    measured = perf_counter()
+    if static:
+        pairs = itertools.combinations(stationary, 2)
+        expected = math.comb(len(stationary), 2)
+    else:
+        pairs = itertools.chain(itertools.product(stationary, moving),
+                                itertools.combinations(moving, 2))
+        expected = len(stationary)*len(moving) + math.comb(len(moving), 2)
+
+    # Preserve the serial reference's operand order and strict box boundaries.
+    tested = 0
+    candidates = []
+    for (a, left, box_a), (b, right, box_b) in pairs:
+        tested += 1
+        if all(min(hi_a, hi_b) > max(lo_a, lo_b)
+               for (lo_a, hi_a), (lo_b, hi_b) in zip(box_a, box_b)):
+            candidates.append((a, left, b, right))
+    if tested != expected:
+        raise RuntimeError(f'Incomplete pair coverage: {tested} of {expected}')
+    filtered = perf_counter()
+    hits = []
+    for a, left, b, right in candidates:
+        v = volume(left.intersect(right))
+        if v > THRESHOLD:
+            hits.append([sorted((a, b)), v])
+    print(f'boxes={len(stationary)+len(moving)} ({measured-start:.2f}s) '
+          f'pairs={tested} ({filtered-measured:.2f}s) '
+          f'intersections={len(candidates)} ({perf_counter()-filtered:.2f}s) '
+          f'hits={len(hits)}', flush=True)
+    return hits
+
+
+def samples(names):
+    """One isolated CAD build, fresh OCCT topology for every sample."""
+    os.environ.pop('BMM_CAD_CACHE', None)
+    os.environ.pop('BMM_COLLISION_CACHE', None)
+    from models.collision_audit import audit_instances, prepare, moving
+    start = perf_counter()
+    fixed, templates, shaft = prepare()
+    print(f'Reference CAD preparation: {perf_counter()-start:.2f}s', flush=True)
+    for name in names:
+        start = perf_counter()
+        static = name == 'static'
+        movers = moving(templates, shaft, 0 if static else int(name))
+        # OCCT booleans can modify their inputs. Keep the common build pristine.
+        stationary = audit_instances(fixed)
+        moving_parts = {} if static else audit_instances(movers)
+        print(f'Reference {name}: placement={perf_counter()-start:.2f}s', flush=True)
+        hits = reference_scan(stationary, moving_parts, static)
+        yield {'sample': name, 'components': len(fixed)+len(movers), 'hits': hits}
+        del stationary, moving_parts, movers
+
+
 def sample(name):
     if name not in SAMPLES:
         raise ValueError(f'unknown sample: {name}')
-    os.environ.pop('BMM_CAD_CACHE', None)
-    os.environ.pop('BMM_COLLISION_CACHE', None)
-    from models.collision_audit import prepare, moving, scan
-    fixed, templates, shaft = prepare()
-    movers = moving(templates, shaft, 0 if name == 'static' else int(name))
-    hits = scan(fixed, {} if name == 'static' else movers, THRESHOLD,
-                reference=True, static=name == 'static')
-    return {'sample': name, 'components': len(fixed)+len(movers),
-            'hits': [[list(pair), volume] for pair, volume in hits]}
+    return next(samples([name]))
 
 
 def merge(samples):
@@ -69,11 +127,19 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     run = sub.add_parser('sample')
     run.add_argument('name', choices=SAMPLES)
+    batch = sub.add_parser('batch')
+    batch.add_argument('--output', type=Path, required=True)
     combine = sub.add_parser('merge')
     combine.add_argument('directory', type=Path)
     for command in (run, combine):
         command.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
+    if args.command == 'batch':
+        args.output.mkdir(parents=True, exist_ok=True)
+        for row in samples(SAMPLES):
+            path = args.output / f"reference-{row['sample']}.json"
+            path.write_text(json.dumps(row, indent=2)+'\n')
+        return
     if args.command == 'sample':
         result = sample(args.name)
     else:
