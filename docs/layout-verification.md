@@ -354,9 +354,7 @@ There is no measured bolt pattern or vehicle installation drawing.
 
 The 146 mm inner radius encloses the 144 mm starter ring. The split is
 at X=315 and the outboard cover ends at X=496. The model includes the
-bevel drive register visible on the donor gearbox. The separate angle unit and
-right driveshaft are static models. The starter pocket is empty. Internal gearing and clutch
-are outside this model. Static envelope solids do not predict mass.
+bevel drive register visible on the donor gearbox. The later [4×4 assembly](octavia-4x4.md) adds the clutch and gearing, replaces the right shaft envelope and connects the moving front and rear outputs. Static envelope solids do not predict mass.
 
 The turbo oil feed crosses at Z=210 and drops at Y=−216.
 The airbox moves by (+60, −12, 0) and the
@@ -524,17 +522,17 @@ through the front bellows. The revised bend crosses above the flex pipe.
 See `tests/test_exhaust_details.py` for the socket, stay, passage and lead
 checks.
 
-### Right driveshaft
+### Wheel drives
 
 The [GSP replacement catalog](https://www.gspglobal.com/SITEDATA/CATALOG/GSP%20PREMIUM%20DRIVE%20SHAFTS%20CATALOGUE%202026.pdf#page=215)
-lists 2032660L for the six-speed Octavia estate 4WD BMM. The modeled
-wheel end has 36 spline lands and a 59.5 mm seal land. The 601 mm axial
-envelope is retained. The shaft is a static fit study at 45 mm hub drop.
-The six socket screws use the same axes as the flange and inner joint.
-Four separate bands surround the boot lands. Moving the inner strap
-2 mm outboard clears the socket heads. The flank shape, bolt pattern,
-clamp profiles and installed wheel centre need physical confirmation.
-See `tests/test_vehicle_packaging.py`.
+lists both front and rear drives for the six-speed Octavia estate 4WD BMM.
+The [4×4 study](octavia-4x4.md) preserves the right 601 mm envelope,
+36 spline lands and 59.5 mm seal land. The front output flange locations
+follow the track and replacement drives at an estimated 45 mm hub drop.
+Six socket screws share each front flange pattern. Four moving straps
+seat on each front pair of boots. The torsional response, installed plunge
+and suspension travel remain unknown. See the vehicle packaging and AWD
+tests for the length, fastener and journal checks.
 
 ### Clean air and brake servo
 

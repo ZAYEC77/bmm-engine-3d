@@ -6,6 +6,8 @@ Parametric educational reconstruction of the VW EA188 2.0 TDI PD BMM engine (Šk
 
 [Методика моделювання механізмів](docs/modeling-methodology.md) · [Паспорт BMM і порядок перевірок](docs/bmm-modeling.md)
 
+[Зчеплення, 02Q та повний привод Octavia II Combi 4×4](docs/octavia-4x4.md)
+
 ## Build
 
 Python 3.11 (or another version supported by CadQuery wheels).
@@ -44,5 +46,6 @@ Parameter provenance is in `specs/bmm.json`.
 
 - **Деталі** combines the assembly tree and catalog. Search by Ukrainian or English name, ID, OEM or supplier number. Select a group, part or individual instance to adjust transparency. Click the eye to switch visibility. Use **Опційне обладнання** for [detached studies](docs/layout-verification.md#catalog-assembly). Focus or isolate a hidden part to inspect it. The initial view hides the underbody fuel runs and cabin equipment.
 - Click the model to locate a part or right-click for actions. With a selection, **F** focuses, **I** isolates and **H** toggles visibility. **Esc** closes the menu, exits isolation or clears the selection.
+- **Симуляції → Трансмісія 4×4** opens the whole drive and five inspection views. Select R, N or 1–6, press the clutch pedal or disconnect Haldex. Read the two axle speeds and propshaft speed in rpm.
 - **Симуляції** controls gas, oil and low-pressure fuel markers, turbo speed and EGR. Fuel markers illustrate feed and return between the filter and tandem pump. Flow markers are qualitative. Playback, crank angle and speed remain accessible below the model.
 - **Вигляд** controls lighting, background and fullscreen. Named views store the camera, appearance and visible parts locally in the browser.

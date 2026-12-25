@@ -298,7 +298,7 @@
       "id": "gsp_4wd_6mt",
       "kind": "manufacturer_catalog",
       "url": "https://www.gspglobal.com/SITEDATA/CATALOG/GSP%20PREMIUM%20DRIVE%20SHAFTS%20CATALOGUE%202026.pdf#page=215",
-      "note": "Octavia Estate 4WD BMM, 6MT, front right, 2032660L. Replacement reference, no VIN confirmation."
+      "note": "GSP Premium Drive Shafts 2026, p. 215. Estate 4WD BMM 6MT (10/2006–05/2010). Replacement shaft dimensions A, C, H and L. Installed plunge and offset estimated."
     },
     {
       "id": "pd20_sump_service",
@@ -342,6 +342,66 @@
       "kind": "supplier_photo",
       "url": "https://shop.ahw-shop.de/original-vw-luftmassenmesser-luftmassensensor-luftmengenmesser-luftfilter-074906461b",
       "note": "Housing shoulders and sensor ear reference only. No claim of VIN-specific fitment."
+    },
+    {
+      "id": "02q_4wd",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/power_transmission/gearbox_02q/technical_data/identification_of_the_gearbox/identification_characters_aggregate_assignment_ratios_filling_capacities_%28octavia_ii%29/",
+      "note": "KXU gearing, front 107 mm flanges, assignment to 0BR (KMC / MMK), rear 100 mm outputs."
+    },
+    {
+      "id": "02q_luk",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/power_transmission/gearbox_02q/clutch_control/repairing_clutch/removing_and_installing_clutch_make_quot%3Blukquot%3B/install/",
+      "note": "LuK pressure plate, drive plate and flywheel, self-adjusting mechanism."
+    },
+    {
+      "id": "02q_pedal",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/power_transmission/gearbox_02q/clutch_control/repairing_clutch_control/summary_of_components_foot_controls/",
+      "note": "Pedal, cylinder, sender G476, tube-hose line."
+    },
+    {
+      "id": "02q_240",
+      "url": "https://www.autodoc.co.uk/car-parts/repair-kit-clutch-complete-10151/skoda/octavia/octavia-combi-1z5/19821-2-0-tdi-4x4",
+      "note": "BMM 4x4 application example F1W205NX, 240 mm, 23 splines. Supplier variant remains open."
+    },
+    {
+      "id": "02q_csc",
+      "url": "https://www.skoda-parts.com/spare-part/0a5141671g-clutch-throwout-bearing-with-hydraulic-control-luk-6929.html",
+      "note": "BMM 4x4 concentric release bearing with hydraulic actuator."
+    },
+    {
+      "id": "02q_layout",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/power_transmission/gearbox_02q/gearbox_mechanicsoperation_constructiondiff./disassembling_and_assembling_the_gearbox/gearbox_overview/four-wheel_drive/",
+      "note": "02Q AWD mechanical arrangement and shafts."
+    },
+    {
+      "id": "02m_arch",
+      "url": "https://www.volkspage.net/technik/ssp/ssp/SSP_205.pdf",
+      "note": "VW SSP 205, pp. 9–13. Predecessor used for shaft and gear topology only."
+    },
+    {
+      "id": "1z_track",
+      "url": "https://www.carmanualsonline.info/skoda-octavia-2010-2-g-1z-owner-s-manual/24",
+      "note": "Škoda owner manual p.239, COMBI 4x4, wheelbase and track."
+    },
+    {
+      "id": "1z_wheel",
+      "url": "https://kataloge.weltderautoteile.de/lieferant/Alcar_Winterraeder_2013_14/files/assets/common/downloads/Alcar-Winterraeder.pdf#page=148",
+      "note": "1Z Combi 4x4 compatible 6½Jx16 ET50, wheel 9915."
+    },
+    {
+      "id": "0br",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/power_transmission/gearbox_02q/technical_data/identification_of_the_gearbox/identification_of_rear_final_drive/",
+      "note": "Rear final drive 0BR and generation IV coupling."
+    },
+    {
+      "id": "1z_prop",
+      "url": "https://www.manualslib.com/manual/2924556/Skoda-Octavia-Ii-2004.html?page=23",
+      "note": "Octavia II propshaft, as of June 2007."
+    },
+    {
+      "id": "haldex4",
+      "url": "https://superetka.com/ssp/pdf/414_en.pdf",
+      "note": "VW SSP 414, pp. 8–14. Gen IV architecture. Housing dimensions and disc counts vary."
     }
   ],
   "parts": [
@@ -7087,13 +7147,13 @@
       "mesh_keys": [
         "q02_mount"
       ],
-      "parent_id": "assembly.gearbox",
+      "parent_id": "assembly.case",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. No internal gearing or verified fit."
+      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. Estimated 02Q interfaces."
     },
     {
       "id": "accessory.024",
@@ -7124,13 +7184,13 @@
       "mesh_keys": [
         "q02_bell"
       ],
-      "parent_id": "assembly.gearbox",
+      "parent_id": "assembly.case",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. No internal gearing or verified fit. The pilot continues into a 20 mm clearance scallop on the starter side of the 02Q joint."
+      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. Estimated 02Q interfaces. The pilot continues into a 20 mm clearance scallop on the starter side of the 02Q joint."
     },
     {
       "id": "accessory.026",
@@ -7142,13 +7202,13 @@
       "mesh_keys": [
         "q02_case"
       ],
-      "parent_id": "assembly.gearbox",
+      "parent_id": "assembly.case",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Joint flange includes a local clearance scallop for the disengaged starter motor. Estimated, no gearbox internals."
+      "mapping_note": "Joint flange includes a local clearance scallop for the disengaged starter motor. Estimated internal cavities and shaft seats."
     },
     {
       "id": "accessory.027",
@@ -7160,13 +7220,13 @@
       "mesh_keys": [
         "q02_cover"
       ],
-      "parent_id": "assembly.gearbox",
+      "parent_id": "assembly.case",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. No internal gearing or verified fit."
+      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. Estimated 02Q interfaces."
     },
     {
       "id": "accessory.028",
@@ -7178,13 +7238,13 @@
       "mesh_keys": [
         "q02_cap"
       ],
-      "parent_id": "assembly.gearbox",
+      "parent_id": "assembly.case",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. No internal gearing or verified fit."
+      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. Estimated 02Q interfaces."
     },
     {
       "id": "accessory.029",
@@ -7196,13 +7256,13 @@
       "mesh_keys": [
         "q02_flange"
       ],
-      "parent_id": "assembly.gearbox",
+      "parent_id": "assembly.front_axle",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. No internal gearing or verified fit."
+      "mapping_note": "Left drive flange meets the casting at X = 388 mm. Estimated face X = 418.5 mm follows the 486 mm drive."
     },
     {
       "id": "accessory.030",
@@ -7214,13 +7274,13 @@
       "mesh_keys": [
         "q02_selector"
       ],
-      "parent_id": "assembly.gearbox",
+      "parent_id": "assembly.case",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. No internal gearing or verified fit."
+      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. Estimated 02Q interfaces."
     },
     {
       "id": "accessory.031",
@@ -7232,13 +7292,13 @@
       "mesh_keys": [
         "q02_bleeder"
       ],
-      "parent_id": "assembly.gearbox",
+      "parent_id": "assembly.release",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. No internal gearing or verified fit."
+      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. Estimated 02Q interfaces."
     },
     {
       "id": "accessory.032",
@@ -7250,7 +7310,7 @@
       "mesh_keys": [
         "q02_angle"
       ],
-      "parent_id": "assembly.gearbox",
+      "parent_id": "assembly.front_diff",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
@@ -7275,7 +7335,7 @@
       "mesh_keys": [
         "q02_right"
       ],
-      "parent_id": "assembly.gearbox",
+      "parent_id": "assembly.front_axle",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
@@ -7288,7 +7348,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Photo and service layout estimate. No verified spline, gearing or vehicle dimensions."
+      "mapping_note": "Right flange at X = -133.5 mm. Extension to original seal estimated from wheel plane and 601 mm drive."
     },
     {
       "id": "accessory.034",
@@ -7300,7 +7360,7 @@
       "mesh_keys": [
         "q02_prop"
       ],
-      "parent_id": "assembly.gearbox",
+      "parent_id": "assembly.front_diff",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
@@ -7325,7 +7385,7 @@
       "mesh_keys": [
         "q02_support"
       ],
-      "parent_id": "assembly.gearbox",
+      "parent_id": "assembly.front_diff",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
@@ -9189,20 +9249,15 @@
     {
       "id": "accessory.036",
       "group": "accessory",
-      "scope": "attached",
-      "name": "Front right halfshaft",
+      "scope": "vehicle",
+      "name": "Right front shaft",
       "quantity": 1,
       "status": "represented",
       "mesh_keys": [
-        "right_halfshaft",
-        "cv_bolt",
-        "cv_band_1",
-        "cv_band_2",
-        "cv_band_3",
-        "cv_band_4"
+        "right_halfshaft"
       ],
-      "parent_id": "assembly.gearbox",
-      "part_kind": "service_assembly",
+      "parent_id": "assembly.front_axle",
+      "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
@@ -9214,12 +9269,23 @@
           "claim": "component_presence"
         },
         {
+          "source_id": "1z_track",
+          "locator": "p. 239, COMBI 4x4, front track",
+          "claim": "component_presence"
+        },
+        {
           "source_id": "gsp_4wd_6mt",
-          "locator": "p. 215, Octavia 2.0 103 kW Estate 4WD BMM 6MT front right 2032660L",
+          "locator": "Estate 4WD BMM 6MT, 2032660L, L=601, A=36, C=59.5, H=40.5",
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "601 mm axial envelope, 36 outer spline lands and a 59.5 mm seal land per GSP reference. Six socket bolts share the output flange pilots. Four boot straps. Tooth shape, flange pattern and static hub drop estimated. Suspension travel not simulated."
+      "mapping_note": "The 601 mm reference covers the complete drive from inner mounting face to wheel pin tip. Boots and joint housings have separate keys.",
+      "reference_dimensions": {
+        "complete_shaft_length_mm": 601,
+        "source_ids": [
+          "gsp_4wd_6mt"
+        ]
+      }
     },
     {
       "id": "remote.070",
@@ -9467,6 +9533,2929 @@
       },
       "quantity_basis": "nominal_per_engine",
       "mapping_note": "Owner reference photograph of the disassembled carrier and stabilizer. Approximate static envelope."
+    },
+    {
+      "id": "accessory.037",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Driven plate with rivets",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "clutch_disc"
+      ],
+      "parent_id": "assembly.clutch",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Сухе зчеплення Ø240 мм.",
+      "evidence": [
+        {
+          "source_id": "02q_240",
+          "locator": "Ø240 / 23 splines",
+          "claim": "component_presence"
+        }
+      ],
+      "reference_dimensions": {
+        "diameter_mm": 240,
+        "spline_count": 23,
+        "source_ids": [
+          "02q_240"
+        ]
+      }
+    },
+    {
+      "id": "accessory.038",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Splined clutch hub",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "clutch_hub"
+      ],
+      "parent_id": "assembly.clutch",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Сухе зчеплення Ø240 мм.",
+      "evidence": [
+        {
+          "source_id": "02q_240",
+          "locator": "Ø240 / 23 splines",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.039",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Flywheel friction facing",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "clutch_lining_front"
+      ],
+      "parent_id": "assembly.clutch",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Сухе зчеплення Ø240 мм.",
+      "evidence": [
+        {
+          "source_id": "02q_luk",
+          "locator": "LuK clutch, installation and cover",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.040",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Pressure plate friction facing",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "clutch_lining_rear"
+      ],
+      "parent_id": "assembly.clutch",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Сухе зчеплення Ø240 мм.",
+      "evidence": [
+        {
+          "source_id": "02q_luk",
+          "locator": "LuK clutch, installation and cover",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.041",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "02Q input shaft nose",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "clutch_input"
+      ],
+      "parent_id": "assembly.clutch",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Сухе зчеплення Ø240 мм.",
+      "evidence": [
+        {
+          "source_id": "02q_240",
+          "locator": "Ø240 / 23 splines",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.042",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Clutch cover and straps",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "clutch_cover"
+      ],
+      "parent_id": "assembly.clutch",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Сухе зчеплення Ø240 мм.",
+      "evidence": [
+        {
+          "source_id": "02q_luk",
+          "locator": "LuK clutch, installation and cover",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.043",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Pressure plate",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "clutch_pressure"
+      ],
+      "parent_id": "assembly.clutch",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Сухе зчеплення Ø240 мм.",
+      "evidence": [
+        {
+          "source_id": "02q_luk",
+          "locator": "LuK clutch, installation and cover",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.044",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Diaphragm spring",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "clutch_diaphragm"
+      ],
+      "parent_id": "assembly.clutch",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Сухе зчеплення Ø240 мм.",
+      "evidence": [
+        {
+          "source_id": "02q_luk",
+          "locator": "LuK clutch, installation and cover",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.045",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Self-adjusting fulcrum ring",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "clutch_adjuster"
+      ],
+      "parent_id": "assembly.clutch",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Сухе зчеплення Ø240 мм.",
+      "evidence": [
+        {
+          "source_id": "02q_luk",
+          "locator": "LuK clutch, installation and cover",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.046",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Clutch cover screws",
+      "quantity": 6,
+      "status": "represented",
+      "mesh_keys": [
+        "clutch_bolt_1",
+        "clutch_bolt_2",
+        "clutch_bolt_3",
+        "clutch_bolt_4",
+        "clutch_bolt_5",
+        "clutch_bolt_6"
+      ],
+      "parent_id": "assembly.clutch",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Сухе зчеплення Ø240 мм.",
+      "evidence": [
+        {
+          "source_id": "02q_luk",
+          "locator": "Pressure plate attachment",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.047",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Clutch pedal and pad",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "clutch_pedal"
+      ],
+      "parent_id": "assembly.release",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Педаль і гідропривід зчеплення.",
+      "evidence": [
+        {
+          "source_id": "02q_pedal",
+          "locator": "Foot controls and hydraulic connection",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.048",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Pedal bracket and pivot",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "clutch_bracket"
+      ],
+      "parent_id": "assembly.release",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Педаль і гідропривід зчеплення.",
+      "evidence": [
+        {
+          "source_id": "02q_pedal",
+          "locator": "Foot controls and hydraulic connection",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.049",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Master cylinder pushrod",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "clutch_pushrod"
+      ],
+      "parent_id": "assembly.release",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Педаль і гідропривід зчеплення.",
+      "evidence": [
+        {
+          "source_id": "02q_pedal",
+          "locator": "Foot controls and hydraulic connection",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.050",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Clutch master cylinder",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "clutch_master"
+      ],
+      "parent_id": "assembly.release",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Педаль і гідропривід зчеплення.",
+      "evidence": [
+        {
+          "source_id": "02q_pedal",
+          "locator": "Foot controls and hydraulic connection",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.051",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Tube and hose assembly",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "clutch_line"
+      ],
+      "parent_id": "assembly.release",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Педаль і гідропривід зчеплення.",
+      "evidence": [
+        {
+          "source_id": "02q_pedal",
+          "locator": "Foot controls and hydraulic connection",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.052",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Clutch slave cylinder",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "clutch_slave"
+      ],
+      "parent_id": "assembly.release",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Педаль і гідропривід зчеплення.",
+      "evidence": [
+        {
+          "source_id": "02q_csc",
+          "locator": "Hydraulic release assembly",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.053",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Release bearing",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "clutch_bearing"
+      ],
+      "parent_id": "assembly.release",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Педаль і гідропривід зчеплення.",
+      "evidence": [
+        {
+          "source_id": "02q_csc",
+          "locator": "Hydraulic release assembly",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.054",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Input shaft",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_input"
+      ],
+      "parent_id": "assembly.gearset",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Вали, шестерні й синхронізатори 02Q.",
+      "evidence": [
+        {
+          "source_id": "02q_layout",
+          "locator": "02Q AWD, gearbox overview",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.055",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Output shaft I",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_out_1"
+      ],
+      "parent_id": "assembly.gearset",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Вали, шестерні й синхронізатори 02Q.",
+      "evidence": [
+        {
+          "source_id": "02q_layout",
+          "locator": "02Q AWD, gearbox overview",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.056",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Output shaft II",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_out_2"
+      ],
+      "parent_id": "assembly.gearset",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Вали, шестерні й синхронізатори 02Q.",
+      "evidence": [
+        {
+          "source_id": "02q_layout",
+          "locator": "02Q AWD, gearbox overview",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.057",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Compound reversing shaft",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_reverse"
+      ],
+      "parent_id": "assembly.gearset",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Вали, шестерні й синхронізатори 02Q.",
+      "evidence": [
+        {
+          "source_id": "02q_layout",
+          "locator": "02Q AWD, gearbox overview",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.058",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Final pinion I",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_final_1"
+      ],
+      "parent_id": "assembly.front_diff",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передній диференціал і кутова передача.",
+      "evidence": [
+        {
+          "source_id": "02q_layout",
+          "locator": "02Q AWD, gearbox overview",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.059",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Final pinion II",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_final_2"
+      ],
+      "parent_id": "assembly.front_diff",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передній диференціал і кутова передача.",
+      "evidence": [
+        {
+          "source_id": "02q_layout",
+          "locator": "02Q AWD, gearbox overview",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.060",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Front crown wheel",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_ring"
+      ],
+      "parent_id": "assembly.front_diff",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передній диференціал і кутова передача.",
+      "evidence": [
+        {
+          "source_id": "02q_layout",
+          "locator": "02Q AWD, gearbox overview",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.061",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Front differential carrier",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_carrier"
+      ],
+      "parent_id": "assembly.front_diff",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передній диференціал і кутова передача.",
+      "evidence": [
+        {
+          "source_id": "02q_layout",
+          "locator": "02Q AWD, gearbox overview",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.062",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Spider cross pin",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_cross"
+      ],
+      "parent_id": "assembly.front_diff",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передній диференціал і кутова передача.",
+      "evidence": [
+        {
+          "source_id": "02q_layout",
+          "locator": "02Q AWD, gearbox overview",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.063",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Upper planet gear",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_sat_a"
+      ],
+      "parent_id": "assembly.front_diff",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передній диференціал і кутова передача.",
+      "evidence": [
+        {
+          "source_id": "02q_layout",
+          "locator": "02Q AWD, gearbox overview",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.064",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Lower planet gear",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_sat_b"
+      ],
+      "parent_id": "assembly.front_diff",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передній диференціал і кутова передача.",
+      "evidence": [
+        {
+          "source_id": "02q_layout",
+          "locator": "02Q AWD, gearbox overview",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.065",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Right side gear and through-shaft",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_right"
+      ],
+      "parent_id": "assembly.front_diff",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передній диференціал і кутова передача.",
+      "evidence": [
+        {
+          "source_id": "02q_layout",
+          "locator": "02Q AWD, gearbox overview",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.066",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Left side gear and flange shaft",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_left"
+      ],
+      "parent_id": "assembly.front_diff",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передній диференціал і кутова передача.",
+      "evidence": [
+        {
+          "source_id": "02q_layout",
+          "locator": "02Q AWD, gearbox overview",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.067",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Hollow shaft and angle drive gear",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_bevel_ring"
+      ],
+      "parent_id": "assembly.front_diff",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передній диференціал і кутова передача.",
+      "evidence": [
+        {
+          "source_id": "02q_layout",
+          "locator": "02Q AWD, gearbox overview",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.068",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Propshaft bevel pinion",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_bevel_pinion"
+      ],
+      "parent_id": "assembly.front_diff",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передній диференціал і кутова передача.",
+      "evidence": [
+        {
+          "source_id": "02q_layout",
+          "locator": "02Q AWD, gearbox overview",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.069",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Fixed input gear 1",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_fixed_1"
+      ],
+      "parent_id": "assembly.gearset",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Вали, шестерні й синхронізатори 02Q.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "KXU, 103 kW PD, 4x4",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.070",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Fixed input gear 2",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_fixed_2"
+      ],
+      "parent_id": "assembly.gearset",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Вали, шестерні й синхронізатори 02Q.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "KXU, 103 kW PD, 4x4",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.071",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Fixed input gear 3",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_fixed_3"
+      ],
+      "parent_id": "assembly.gearset",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Вали, шестерні й синхронізатори 02Q.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "KXU, 103 kW PD, 4x4",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.072",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Fixed input gear 4",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_fixed_4"
+      ],
+      "parent_id": "assembly.gearset",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Вали, шестерні й синхронізатори 02Q.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "KXU, 103 kW PD, 4x4",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.073",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Fixed input gear 5",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_fixed_5"
+      ],
+      "parent_id": "assembly.gearset",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Вали, шестерні й синхронізатори 02Q.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "KXU, 103 kW PD, 4x4",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.074",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Free gear 1",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_free_1"
+      ],
+      "parent_id": "assembly.gearset",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Вали, шестерні й синхронізатори 02Q.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "KXU, 103 kW PD, 4x4",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.075",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Free gear 2",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_free_2"
+      ],
+      "parent_id": "assembly.gearset",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Вали, шестерні й синхронізатори 02Q.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "KXU, 103 kW PD, 4x4",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.076",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Free gear 3",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_free_3"
+      ],
+      "parent_id": "assembly.gearset",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Вали, шестерні й синхронізатори 02Q.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "KXU, 103 kW PD, 4x4",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.077",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Free gear 4",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_free_4"
+      ],
+      "parent_id": "assembly.gearset",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Вали, шестерні й синхронізатори 02Q.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "KXU, 103 kW PD, 4x4",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.078",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Free gear 5",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_free_5"
+      ],
+      "parent_id": "assembly.gearset",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Вали, шестерні й синхронізатори 02Q.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "KXU, 103 kW PD, 4x4",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.079",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Free gear 6",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_free_6"
+      ],
+      "parent_id": "assembly.gearset",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Вали, шестерні й синхронізатори 02Q.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "KXU, 103 kW PD, 4x4",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.080",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Free gear R",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_free_R"
+      ],
+      "parent_id": "assembly.gearset",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Вали, шестерні й синхронізатори 02Q.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "KXU, 103 kW PD, 4x4",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.081",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Synchroniser sleeve 12",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_sync_12"
+      ],
+      "parent_id": "assembly.gearset",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Вали, шестерні й синхронізатори 02Q.",
+      "evidence": [
+        {
+          "source_id": "02m_arch",
+          "locator": "SSP 205, pp. 9–13",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.082",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Synchroniser sleeve 34",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_sync_34"
+      ],
+      "parent_id": "assembly.gearset",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Вали, шестерні й синхронізатори 02Q.",
+      "evidence": [
+        {
+          "source_id": "02m_arch",
+          "locator": "SSP 205, pp. 9–13",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.083",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Synchroniser sleeve 56",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_sync_56"
+      ],
+      "parent_id": "assembly.gearset",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Вали, шестерні й синхронізатори 02Q.",
+      "evidence": [
+        {
+          "source_id": "02m_arch",
+          "locator": "SSP 205, pp. 9–13",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.084",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Synchroniser sleeve R",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "gear_sync_R"
+      ],
+      "parent_id": "assembly.gearset",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Вали, шестерні й синхронізатори 02Q.",
+      "evidence": [
+        {
+          "source_id": "02m_arch",
+          "locator": "SSP 205, pp. 9–13",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.085",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Right front inner CV joint",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "right_inner_cv"
+      ],
+      "parent_id": "assembly.front_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "shaft_4wd",
+          "locator": "Octavia 1Z5 4x4 driveshaft assembly",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.086",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Right front inner CV boot",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "right_inner_boot"
+      ],
+      "parent_id": "assembly.front_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "shaft_4wd",
+          "locator": "Octavia 1Z5 4x4 driveshaft assembly",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.087",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Right front outer CV boot",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "right_outer_boot"
+      ],
+      "parent_id": "assembly.front_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "shaft_4wd",
+          "locator": "Octavia 1Z5 4x4 driveshaft assembly",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.088",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Right front outer CV joint and stub",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "right_outer_cv"
+      ],
+      "parent_id": "assembly.front_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Wheel pin with 36 simplified lands and a 2 mm lead. Hub bore is cylindrical with 0.1 mm radial clearance.",
+      "evidence": [
+        {
+          "source_id": "shaft_4wd",
+          "locator": "Octavia 1Z5 4x4 driveshaft assembly",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "gsp_4wd_6mt",
+          "locator": "Estate 4WD BMM 6MT, 2032660L, L=601, A=36, C=59.5, H=40.5",
+          "claim": "component_presence"
+        }
+      ],
+      "reference_dimensions": {
+        "spline_count": 36,
+        "seal_diameter_mm": 59.5,
+        "wheel_pin_length_mm": 40.5,
+        "source_ids": [
+          "gsp_4wd_6mt"
+        ]
+      }
+    },
+    {
+      "id": "accessory.089",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Right front wheel hub",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "right_wheel_hub"
+      ],
+      "parent_id": "assembly.front_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "1z_wheel",
+          "locator": "1Z Combi 4x4 wheel interface",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.090",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Right front hub bolt",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "right_hub_bolt"
+      ],
+      "parent_id": "assembly.front_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "1z_wheel",
+          "locator": "1Z Combi 4x4 wheel interface",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.091",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Right front CV screws",
+      "quantity": 6,
+      "status": "represented",
+      "mesh_keys": [
+        "right_cv_bolt_1",
+        "right_cv_bolt_2",
+        "right_cv_bolt_3",
+        "right_cv_bolt_4",
+        "right_cv_bolt_5",
+        "right_cv_bolt_6"
+      ],
+      "parent_id": "assembly.front_axle",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "KXU output flange, estimated hole pattern",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.092",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Left front inner CV joint",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "left_inner_cv"
+      ],
+      "parent_id": "assembly.front_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "shaft_4wd",
+          "locator": "Octavia 1Z5 4x4 driveshaft assembly",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.093",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Left front inner CV boot",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "left_inner_boot"
+      ],
+      "parent_id": "assembly.front_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "shaft_4wd",
+          "locator": "Octavia 1Z5 4x4 driveshaft assembly",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.094",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Left front shaft",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "left_halfshaft"
+      ],
+      "parent_id": "assembly.front_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "The 486 mm reference covers the complete drive from inner mounting face to wheel pin tip. Boots and joint housings have separate keys.",
+      "evidence": [
+        {
+          "source_id": "shaft_4wd",
+          "locator": "Octavia 1Z5 4x4 driveshaft assembly",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "gsp_4wd_6mt",
+          "locator": "Estate 4WD BMM 6MT, 2032950L, L=486, A=36, C=59.5, H=40.5",
+          "claim": "component_presence"
+        }
+      ],
+      "reference_dimensions": {
+        "complete_shaft_length_mm": 486,
+        "source_ids": [
+          "gsp_4wd_6mt"
+        ]
+      }
+    },
+    {
+      "id": "accessory.095",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Left front outer CV boot",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "left_outer_boot"
+      ],
+      "parent_id": "assembly.front_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "shaft_4wd",
+          "locator": "Octavia 1Z5 4x4 driveshaft assembly",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.096",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Left front outer CV joint and stub",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "left_outer_cv"
+      ],
+      "parent_id": "assembly.front_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Wheel pin with 36 simplified lands and a 2 mm lead. Hub bore is cylindrical with 0.1 mm radial clearance.",
+      "evidence": [
+        {
+          "source_id": "shaft_4wd",
+          "locator": "Octavia 1Z5 4x4 driveshaft assembly",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "gsp_4wd_6mt",
+          "locator": "Estate 4WD BMM 6MT, 2032950L, L=486, A=36, C=59.5, H=40.5",
+          "claim": "component_presence"
+        }
+      ],
+      "reference_dimensions": {
+        "spline_count": 36,
+        "seal_diameter_mm": 59.5,
+        "wheel_pin_length_mm": 40.5,
+        "source_ids": [
+          "gsp_4wd_6mt"
+        ]
+      }
+    },
+    {
+      "id": "accessory.097",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Left front wheel hub",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "left_wheel_hub"
+      ],
+      "parent_id": "assembly.front_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "1z_wheel",
+          "locator": "1Z Combi 4x4 wheel interface",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.098",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Left front hub bolt",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "left_hub_bolt"
+      ],
+      "parent_id": "assembly.front_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "1z_wheel",
+          "locator": "1Z Combi 4x4 wheel interface",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.099",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Left front CV screws",
+      "quantity": 6,
+      "status": "represented",
+      "mesh_keys": [
+        "left_cv_bolt_1",
+        "left_cv_bolt_2",
+        "left_cv_bolt_3",
+        "left_cv_bolt_4",
+        "left_cv_bolt_5",
+        "left_cv_bolt_6"
+      ],
+      "parent_id": "assembly.front_axle",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "KXU output flange, estimated hole pattern",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.100",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Two-piece propshaft · front flex",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_front_flex"
+      ],
+      "parent_id": "assembly.prop",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Двосекційний карданний вал.",
+      "evidence": [
+        {
+          "source_id": "1z_prop",
+          "locator": "Propshaft, p. 23",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.101",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Two-piece propshaft · front tube",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_front_tube"
+      ],
+      "parent_id": "assembly.prop",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Двосекційний карданний вал.",
+      "evidence": [
+        {
+          "source_id": "1z_prop",
+          "locator": "Propshaft, p. 23",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.102",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Two-piece propshaft · centre cv",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_centre_cv"
+      ],
+      "parent_id": "assembly.prop",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Двосекційний карданний вал.",
+      "evidence": [
+        {
+          "source_id": "1z_prop",
+          "locator": "Propshaft, p. 23",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.103",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Two-piece propshaft · centre boot",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_centre_boot"
+      ],
+      "parent_id": "assembly.prop",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Двосекційний карданний вал.",
+      "evidence": [
+        {
+          "source_id": "1z_prop",
+          "locator": "Propshaft, p. 23",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.104",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Two-piece propshaft · rear tube",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_rear_tube"
+      ],
+      "parent_id": "assembly.prop",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Двосекційний карданний вал.",
+      "evidence": [
+        {
+          "source_id": "1z_prop",
+          "locator": "Propshaft, p. 23",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.105",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Two-piece propshaft · rear flex",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_rear_flex"
+      ],
+      "parent_id": "assembly.prop",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Двосекційний карданний вал.",
+      "evidence": [
+        {
+          "source_id": "1z_prop",
+          "locator": "Propshaft, p. 23",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.106",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Two-piece propshaft · damper",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_damper"
+      ],
+      "parent_id": "assembly.prop",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Двосекційний карданний вал.",
+      "evidence": [
+        {
+          "source_id": "1z_prop",
+          "locator": "Propshaft, p. 23",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.107",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Haldex IV multi-plate coupling · input",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_input"
+      ],
+      "parent_id": "assembly.haldex",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Муфта Haldex IV.",
+      "evidence": [
+        {
+          "source_id": "haldex4",
+          "locator": "SSP 414, pp. 8–14",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.108",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Haldex IV multi-plate coupling · friction",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_friction"
+      ],
+      "parent_id": "assembly.haldex",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Муфта Haldex IV.",
+      "evidence": [
+        {
+          "source_id": "haldex4",
+          "locator": "SSP 414, pp. 8–14",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.109",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Haldex IV multi-plate coupling · cage",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_cage"
+      ],
+      "parent_id": "assembly.haldex",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Муфта Haldex IV.",
+      "evidence": [
+        {
+          "source_id": "haldex4",
+          "locator": "SSP 414, pp. 8–14",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.110",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Rear final drive 0BR · pinion",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_pinion"
+      ],
+      "parent_id": "assembly.rear_diff",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Задній редуктор і диференціал 0BR.",
+      "evidence": [
+        {
+          "source_id": "0br",
+          "locator": "0BR with Haldex IV",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.111",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Rear final drive 0BR · crown",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_crown"
+      ],
+      "parent_id": "assembly.rear_diff",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Задній редуктор і диференціал 0BR.",
+      "evidence": [
+        {
+          "source_id": "0br",
+          "locator": "0BR with Haldex IV",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.112",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Rear final drive 0BR · carrier",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_carrier"
+      ],
+      "parent_id": "assembly.rear_diff",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Задній редуктор і диференціал 0BR.",
+      "evidence": [
+        {
+          "source_id": "0br",
+          "locator": "0BR with Haldex IV",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.113",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Rear final drive 0BR · upper",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_upper"
+      ],
+      "parent_id": "assembly.rear_diff",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Задній редуктор і диференціал 0BR.",
+      "evidence": [
+        {
+          "source_id": "0br",
+          "locator": "0BR with Haldex IV",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.114",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Rear final drive 0BR · lower",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_lower"
+      ],
+      "parent_id": "assembly.rear_diff",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Задній редуктор і диференціал 0BR.",
+      "evidence": [
+        {
+          "source_id": "0br",
+          "locator": "0BR with Haldex IV",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.115",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Rear final drive 0BR · output left",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_output_left"
+      ],
+      "parent_id": "assembly.rear_diff",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Задній редуктор і диференціал 0BR.",
+      "evidence": [
+        {
+          "source_id": "0br",
+          "locator": "0BR with Haldex IV",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.116",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Rear driveshafts and hubs · inner left",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_inner_left"
+      ],
+      "parent_id": "assembly.rear_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Задні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "0BR, 100 mm rear outputs",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.117",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Rear driveshafts and hubs · boot in left",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_boot_in_left"
+      ],
+      "parent_id": "assembly.rear_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Задні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "0BR, 100 mm rear outputs",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.118",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Rear driveshafts and hubs · shaft left",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_shaft_left"
+      ],
+      "parent_id": "assembly.rear_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "The 594 mm reference covers the complete drive from inner mounting face to wheel pin tip. Boots and joint housings have separate keys.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "0BR, 100 mm rear outputs",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "gsp_4wd_6mt",
+          "locator": "Estate 4WD BMM 6MT, 2612840L, L=594, A=36, C=59.5, H=40",
+          "claim": "component_presence"
+        }
+      ],
+      "reference_dimensions": {
+        "complete_shaft_length_mm": 594,
+        "source_ids": [
+          "gsp_4wd_6mt"
+        ]
+      }
+    },
+    {
+      "id": "accessory.119",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Rear driveshafts and hubs · boot out left",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_boot_out_left"
+      ],
+      "parent_id": "assembly.rear_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Задні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "0BR, 100 mm rear outputs",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.120",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Rear driveshafts and hubs · outer left",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_outer_left"
+      ],
+      "parent_id": "assembly.rear_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Wheel pin with 36 simplified lands and a 2 mm lead. Hub bore is cylindrical with 0.1 mm radial clearance.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "0BR, 100 mm rear outputs",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "gsp_4wd_6mt",
+          "locator": "Estate 4WD BMM 6MT, 2612840L, L=594, A=36, C=59.5, H=40",
+          "claim": "component_presence"
+        }
+      ],
+      "reference_dimensions": {
+        "spline_count": 36,
+        "seal_diameter_mm": 59.5,
+        "wheel_pin_length_mm": 40,
+        "source_ids": [
+          "gsp_4wd_6mt"
+        ]
+      }
+    },
+    {
+      "id": "accessory.121",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Rear driveshafts and hubs · hub left",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_hub_left"
+      ],
+      "parent_id": "assembly.rear_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Задні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "0BR, 100 mm rear outputs",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.122",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Rear final drive 0BR · output right",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_output_right"
+      ],
+      "parent_id": "assembly.rear_diff",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Задній редуктор і диференціал 0BR.",
+      "evidence": [
+        {
+          "source_id": "0br",
+          "locator": "0BR with Haldex IV",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.123",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Rear driveshafts and hubs · inner right",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_inner_right"
+      ],
+      "parent_id": "assembly.rear_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Задні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "0BR, 100 mm rear outputs",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.124",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Rear driveshafts and hubs · boot in right",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_boot_in_right"
+      ],
+      "parent_id": "assembly.rear_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Задні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "0BR, 100 mm rear outputs",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.125",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Rear driveshafts and hubs · shaft right",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_shaft_right"
+      ],
+      "parent_id": "assembly.rear_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "The 631 mm reference covers the complete drive from inner mounting face to wheel pin tip. Boots and joint housings have separate keys.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "0BR, 100 mm rear outputs",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "gsp_4wd_6mt",
+          "locator": "Estate 4WD BMM 6MT, 2612930L, L=631, A=36, C=59.5, H=40",
+          "claim": "component_presence"
+        }
+      ],
+      "reference_dimensions": {
+        "complete_shaft_length_mm": 631,
+        "source_ids": [
+          "gsp_4wd_6mt"
+        ]
+      }
+    },
+    {
+      "id": "accessory.126",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Rear driveshafts and hubs · boot out right",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_boot_out_right"
+      ],
+      "parent_id": "assembly.rear_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Задні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "0BR, 100 mm rear outputs",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.127",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Rear driveshafts and hubs · outer right",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_outer_right"
+      ],
+      "parent_id": "assembly.rear_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Wheel pin with 36 simplified lands and a 2 mm lead. Hub bore is cylindrical with 0.1 mm radial clearance.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "0BR, 100 mm rear outputs",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "gsp_4wd_6mt",
+          "locator": "Estate 4WD BMM 6MT, 2612930L, L=631, A=36, C=59.5, H=40",
+          "claim": "component_presence"
+        }
+      ],
+      "reference_dimensions": {
+        "spline_count": 36,
+        "seal_diameter_mm": 59.5,
+        "wheel_pin_length_mm": 40,
+        "source_ids": [
+          "gsp_4wd_6mt"
+        ]
+      }
+    },
+    {
+      "id": "accessory.128",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Rear driveshafts and hubs · hub right",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_hub_right"
+      ],
+      "parent_id": "assembly.rear_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Задні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "0BR, 100 mm rear outputs",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.129",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Two-piece propshaft · bearing",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_bearing"
+      ],
+      "parent_id": "assembly.prop",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Двосекційний карданний вал.",
+      "evidence": [
+        {
+          "source_id": "1z_prop",
+          "locator": "Propshaft, p. 23",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.130",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Two-piece propshaft · hanger",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_hanger"
+      ],
+      "parent_id": "assembly.prop",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Двосекційний карданний вал.",
+      "evidence": [
+        {
+          "source_id": "1z_prop",
+          "locator": "Propshaft, p. 23",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.131",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Haldex IV multi-plate coupling · haldex case",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_haldex_case"
+      ],
+      "parent_id": "assembly.haldex",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Муфта Haldex IV.",
+      "evidence": [
+        {
+          "source_id": "haldex4",
+          "locator": "SSP 414, pp. 8–14",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.132",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Haldex IV multi-plate coupling · piston",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_piston"
+      ],
+      "parent_id": "assembly.haldex",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Муфта Haldex IV.",
+      "evidence": [
+        {
+          "source_id": "haldex4",
+          "locator": "SSP 414, pp. 8–14",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.133",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Haldex IV multi-plate coupling · spring",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_spring"
+      ],
+      "parent_id": "assembly.haldex",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Муфта Haldex IV.",
+      "evidence": [
+        {
+          "source_id": "haldex4",
+          "locator": "SSP 414, pp. 8–14",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.134",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Haldex IV multi-plate coupling · pump",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_pump"
+      ],
+      "parent_id": "assembly.haldex",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Муфта Haldex IV.",
+      "evidence": [
+        {
+          "source_id": "haldex4",
+          "locator": "SSP 414, pp. 8–14",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.135",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Haldex IV multi-plate coupling · filter",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_filter"
+      ],
+      "parent_id": "assembly.haldex",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Муфта Haldex IV.",
+      "evidence": [
+        {
+          "source_id": "haldex4",
+          "locator": "SSP 414, pp. 8–14",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.136",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Haldex IV multi-plate coupling · accumulator",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_accumulator"
+      ],
+      "parent_id": "assembly.haldex",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Муфта Haldex IV.",
+      "evidence": [
+        {
+          "source_id": "haldex4",
+          "locator": "SSP 414, pp. 8–14",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.137",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Haldex IV multi-plate coupling · valve",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_valve"
+      ],
+      "parent_id": "assembly.haldex",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Муфта Haldex IV.",
+      "evidence": [
+        {
+          "source_id": "haldex4",
+          "locator": "SSP 414, pp. 8–14",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.138",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Haldex IV multi-plate coupling · control",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_control"
+      ],
+      "parent_id": "assembly.haldex",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Муфта Haldex IV.",
+      "evidence": [
+        {
+          "source_id": "haldex4",
+          "locator": "SSP 414, pp. 8–14",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.139",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Rear final drive 0BR · final case",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_final_case"
+      ],
+      "parent_id": "assembly.rear_diff",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Задній редуктор і диференціал 0BR.",
+      "evidence": [
+        {
+          "source_id": "0br",
+          "locator": "0BR with Haldex IV",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.140",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Rear final drive 0BR · mount front",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_mount_front"
+      ],
+      "parent_id": "assembly.rear_diff",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Задній редуктор і диференціал 0BR.",
+      "evidence": [
+        {
+          "source_id": "0br",
+          "locator": "0BR with Haldex IV",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.141",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Rear final drive 0BR · mount left",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_mount_left"
+      ],
+      "parent_id": "assembly.rear_diff",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Задній редуктор і диференціал 0BR.",
+      "evidence": [
+        {
+          "source_id": "0br",
+          "locator": "0BR with Haldex IV",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.142",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Rear final drive 0BR · mount right",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_mount_right"
+      ],
+      "parent_id": "assembly.rear_diff",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Задній редуктор і диференціал 0BR.",
+      "evidence": [
+        {
+          "source_id": "0br",
+          "locator": "0BR with Haldex IV",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.143",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Right rear hub bolt",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_hub_bolt_right"
+      ],
+      "parent_id": "assembly.rear_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Задні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "1z_wheel",
+          "locator": "Rear wheel interface, hardware estimated",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.144",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Right rear CV screws",
+      "quantity": 6,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_cv_bolt_right_1",
+        "awd_cv_bolt_right_2",
+        "awd_cv_bolt_right_3",
+        "awd_cv_bolt_right_4",
+        "awd_cv_bolt_right_5",
+        "awd_cv_bolt_right_6"
+      ],
+      "parent_id": "assembly.rear_axle",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Задні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "0BR, Ø100 flange, estimated hole pattern",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.145",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Left rear hub bolt",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_hub_bolt_left"
+      ],
+      "parent_id": "assembly.rear_axle",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Задні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "1z_wheel",
+          "locator": "Rear wheel interface, hardware estimated",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.146",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Left rear CV screws",
+      "quantity": 6,
+      "status": "represented",
+      "mesh_keys": [
+        "awd_cv_bolt_left_1",
+        "awd_cv_bolt_left_2",
+        "awd_cv_bolt_left_3",
+        "awd_cv_bolt_left_4",
+        "awd_cv_bolt_left_5",
+        "awd_cv_bolt_left_6"
+      ],
+      "parent_id": "assembly.rear_axle",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Задні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "02q_4wd",
+          "locator": "0BR, Ø100 flange, estimated hole pattern",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.147",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Right front CV boot bands",
+      "quantity": 4,
+      "status": "represented",
+      "mesh_keys": [
+        "right_inner_band_wide",
+        "right_inner_band_narrow",
+        "right_outer_band_wide",
+        "right_outer_band_narrow"
+      ],
+      "parent_id": "assembly.front_axle",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "shaft_4wd",
+          "locator": "Front driveshaft boots, estimated clamps",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.148",
+      "group": "accessory",
+      "scope": "vehicle",
+      "name": "Left front CV boot bands",
+      "quantity": 4,
+      "status": "represented",
+      "mesh_keys": [
+        "left_inner_band_wide",
+        "left_inner_band_narrow",
+        "left_outer_band_wide",
+        "left_outer_band_narrow"
+      ],
+      "parent_id": "assembly.front_axle",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова геометрія для Octavia II Combi 4×4, модельний рік 2010. Передні півосі, ШРУСи та маточини.",
+      "evidence": [
+        {
+          "source_id": "shaft_4wd",
+          "locator": "Front driveshaft boots, estimated clamps",
+          "claim": "component_presence"
+        }
+      ]
     }
   ],
   "nodes": [
@@ -9791,6 +12780,76 @@
       "parent_id": "group.remote",
       "kind": "assembly",
       "group": "remote"
+    },
+    {
+      "id": "assembly.case",
+      "name": "02Q castings and controls",
+      "parent_id": "assembly.gearbox",
+      "kind": "assembly",
+      "group": "accessory"
+    },
+    {
+      "id": "assembly.clutch",
+      "name": "Single dry clutch",
+      "parent_id": "assembly.gearbox",
+      "kind": "assembly",
+      "group": "accessory"
+    },
+    {
+      "id": "assembly.release",
+      "name": "Clutch controls and hydraulics",
+      "parent_id": "assembly.gearbox",
+      "kind": "assembly",
+      "group": "accessory"
+    },
+    {
+      "id": "assembly.gearset",
+      "name": "02Q gear train",
+      "parent_id": "assembly.gearbox",
+      "kind": "assembly",
+      "group": "accessory"
+    },
+    {
+      "id": "assembly.front_diff",
+      "name": "Front differential and angle gearbox",
+      "parent_id": "assembly.gearbox",
+      "kind": "assembly",
+      "group": "accessory"
+    },
+    {
+      "id": "assembly.front_axle",
+      "name": "Front driveshafts and hubs",
+      "parent_id": "assembly.gearbox",
+      "kind": "assembly",
+      "group": "accessory"
+    },
+    {
+      "id": "assembly.prop",
+      "name": "Two-piece propshaft",
+      "parent_id": "assembly.gearbox",
+      "kind": "assembly",
+      "group": "accessory"
+    },
+    {
+      "id": "assembly.haldex",
+      "name": "Haldex IV multi-plate coupling",
+      "parent_id": "assembly.gearbox",
+      "kind": "assembly",
+      "group": "accessory"
+    },
+    {
+      "id": "assembly.rear_diff",
+      "name": "Rear final drive 0BR",
+      "parent_id": "assembly.gearbox",
+      "kind": "assembly",
+      "group": "accessory"
+    },
+    {
+      "id": "assembly.rear_axle",
+      "name": "Rear driveshafts and hubs",
+      "parent_id": "assembly.gearbox",
+      "kind": "assembly",
+      "group": "accessory"
     }
   ],
   "source_review": {

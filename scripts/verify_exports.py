@@ -11,8 +11,8 @@ base_names = ("block", "crankshaft", "piston_34", "jet_ball", "jet_spring", "mag
 catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
 data = json.loads((ROOT / "viewer/geometry.json").read_text())
 expected = {k for part in catalog["parts"] for k in part["mesh_keys"]}
-assert len(catalog["parts"]) == 340 and all(p["mesh_keys"] for p in catalog["parts"])
-assert len(expected) == 427 and expected == data["meshes"].keys() == data["colors"].keys()
+assert len(catalog["parts"]) == 452 and all(p["mesh_keys"] for p in catalog["parts"])
+assert len(expected) == 565 and expected == data["meshes"].keys() == data["colors"].keys()
 assert set(base_names) - {"bmm"} <= expected
 for name in sorted(expected | {"bmm"}):
     path = exports / f"{name}.step"
@@ -25,9 +25,9 @@ scene = trimesh.load(exports / "bmm.glb", force="scene")
 # Exclude only the four optional studies from the installed manual GLB.
 options = set(data["optional_keys"])
 assert options == {"atf_exchanger", "aux_heater", "aux_supply", "aux_return"}
-assert len(data["detail_poses"]) == 172
+assert len(data["detail_poses"]) == 162
 assert set(data["instances"]) == set(scene.graph.nodes_geometry)
-assert len(data["instances"]) == 740
+assert len(data["instances"]) == 873
 assert {row[0] for row in data["instances"].values()} == expected - options
 counts = Counter(row[0] for row in data["instances"].values())
 counts.update(k for k, _, _ in data["detail_poses"] if k in options)
@@ -64,11 +64,17 @@ for name, (key, loc, angle) in data["instances"].items():
         vertices = np.asarray(template["vertices"])
         np.testing.assert_allclose(geometry.bounds*scale*1000,
                                    [vertices.min(0), vertices.max(0)], atol=.001, err_msg=name)
-# X limits now run from the underbody fuel cooler to the snorkel.
-np.testing.assert_allclose(scene.bounds[:, 0]*1000, [-661, 812], atol=.1)
+# The hub bolt heads extend 16 mm beyond the ET50 wheel mounting faces.
+# Rear casting limits include the two mounting eyes, 132 mm aft of axle.
+drive = data["drivetrain"]
+assert len(drive["keys"]) == len(set(drive["keys"])) == 144
+assert all(data["instances"][key] == [key, [0, 0, 0], 0] for key in drive["keys"])
+assert set(drive["axes"]) <= set(data["instances"])
+assert all(set(speeds) == set(drive["axes"]) for speeds in drive["rates"].values())
+np.testing.assert_allclose(scene.bounds[:, 0]*1000, [-751.5, 921.5], atol=.1)
 np.testing.assert_allclose(scene.bounds[0, 1]*1000, -189, atol=.15)
-# Lift pump rear face at Y=1997, charge pipe lock at Y=-403.8.
-np.testing.assert_allclose(scene.extents*1000, [1473, 631, 2400.8], atol=.15)
+# Rear casting at Y=2910, charge pipe lock at Y=-403.8.
+np.testing.assert_allclose(scene.extents*1000, [1673, 631, 3313.8], atol=.15)
 # Each oil seal has its own seat. The charge seal is already
 # in assembly coordinates. Confirm actual GLB placement after mm -> m and
 # the viewer's -90 degree X rotation, independently of the collision audit.

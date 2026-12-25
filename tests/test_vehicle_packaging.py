@@ -4,6 +4,7 @@ import math
 import cadquery as cq
 import pytest
 
+from models import build as m, front_drive
 from models.build import (HUB_DROP, Q_AXLE, Q_RIGHT_FACE, cyl,
                           exhaust_manifold_turbine_housing, hot_section,
                           q_bell, q_right_drive, vehicle_shapes)
@@ -12,7 +13,7 @@ from models.collision_audit import bounds, overlap
 
 @pytest.fixture(scope='module')
 def parts():
-    return vehicle_shapes()
+    return {**vehicle_shapes(), **front_drive.shapes(m)}
 
 
 def mating(a,b):
@@ -23,7 +24,7 @@ def mating(a,b):
 def test_exhaust_and_drive(parts):
     mating(exhaust_manifold_turbine_housing(), parts['dpf_body'])
     mating(parts['dpf_body'], parts['exhaust_front'])
-    shaft=parts['right_halfshaft']
+    shaft=parts['right_inner_cv']
     mating(q_right_drive(), shaft)
     y,z=Q_AXLE
     for i in range(6):
@@ -31,7 +32,8 @@ def test_exhaust_and_drive(parts):
         gauge=cyl(4.3,50,(Q_RIGHT_FACE-16,y+45*math.cos(a),z+45*math.sin(a)),'x')
         assert overlap(shaft,gauge) <= .001
         assert overlap(q_right_drive(),gauge) <= .001
-    assert bounds(shaft)[0] == pytest.approx((-635,-34))
+    assert bounds(shaft)[0] == pytest.approx((-173.5,-133.5))
+    assert bounds(parts['right_outer_cv'])[0] == pytest.approx((-734.5,-654))
 
 
 @pytest.mark.parametrize('side',['rear','centre','front'])
@@ -48,7 +50,7 @@ def test_proposed_pipe_supports(parts,side):
 
 def test_road_scenarios(parts):
     pipe=hot_section(1)
-    for k in ('front_carrier','right_halfshaft','dpf_body','exhaust_front'):
+    for k in ('front_carrier','dpf_body','exhaust_front',*front_drive.COLORS):
         assert pipe.val().distance(parts[k].val()) >= 5
     # Assumed loaded radius and flange-to-hub offsets, all in mm.
     low=bounds(pipe)[2][0]
@@ -94,28 +96,36 @@ def test_carrier_mount_and_static_gaps(parts):
     mating(parts['front_carrier'],parts['frame_insert'])
     bar=parts['roll_bar']
     for key in ('frame_console_right','frame_console_left','front_carrier',
-                'right_halfshaft','exhaust_front'):
+                'exhaust_front',*front_drive.COLORS):
         assert bar.val().distance(parts[key].val()) >= 5, key
     pipe=hot_section(1)
     for key in frame_shapes():
         assert parts[key].val().distance(pipe.val()) >= 5, key
 
 
-def test_cv_service_fittings(parts):
-    from models import build as m
-    from models.collision_audit import placed
-    shapes = m.driveline_details()
-    fittings = {name: placed(shapes[key], pos) for key, name, pos in m.driveline_poses()}
+@pytest.mark.parametrize('side,sign',[('left',1),('right',-1)])
+def test_cv_service_fittings(parts,side,sign):
+    fittings = {k: v for k,v in parts.items() if k.startswith(side+'_')
+                and ('_band_' in k or '_cv_bolt_' in k)}
     assert len(fittings) == 10
-    shaft = parts['right_halfshaft']
+    flange = q_right_drive() if sign < 0 else m.q_flange()
     for name, part in fittings.items():
         assert len(part.solids().vals()) == 1 and part.val().isValid()
-        mating(part, shaft)
-        if name.startswith('cv_bolt'):
-            assert part.val().distance(fittings['cv_band_1'].val()) >= .99
-            assert part.val().distance(q_right_drive().val()) == pytest.approx(.4, abs=1e-5)
+        if '_cv_bolt_' in name:
+            mating(part, parts[side+'_inner_cv'])
+            assert part.val().distance(fittings[side+'_inner_band_wide'].val()) >= .99
+            assert part.val().distance(flange.val()) == pytest.approx(.4, abs=1e-5)
+        else:
+            mating(part, parts[name.split('_band_')[0]+'_boot'])
+    tip = bounds(parts[side+'_outer_cv'])[0][int(sign > 0)]
+    length = abs(tip-front_drive.inner_face(m,sign))
+    assert length == pytest.approx(486 if sign > 0 else 601)
     # Section of the 36-tooth wheel end between the crest and root circles.
-    x = Q_RIGHT_FACE - 580
+    x = front_drive.hub_face(m,sign) - sign*20
     y, z = Q_AXLE
+    stub = parts[side+'_outer_cv'].val()
+    assert stub.isInside((tip-sign*40.6, y+29.74, z-HUB_DROP))
+    assert not stub.isInside((tip-sign*40.6, y+29.76, z-HUB_DROP))
+    assert not stub.isInside((tip-sign*40.4, y+25, z-HUB_DROP))
     annulus = m.oil_ring(34.2, 33, 1, (x, y, z-HUB_DROP), 'x')
-    assert len(shaft.intersect(annulus).solids().vals()) == 36
+    assert len(parts[side+'_outer_cv'].intersect(annulus).solids().vals()) == 36
