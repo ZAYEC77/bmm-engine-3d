@@ -221,6 +221,13 @@ assert.deepEqual(state(),[false,false,true,true]);
         helper = source.split("// BEGIN drive clock", 1)[1].split("// END drive clock", 1)[0]
         checks = """
 const assert=require('node:assert/strict');
+// First paint and an RAF timestamp older than startup must not rewind
+// either the crank or particles (negative fractions break CurvePath).
+assert.equal(frameDelta(null, null), 0);
+assert.equal(frameDelta(400, null), 0);
+assert.equal(frameDelta(400, 1125), 0);
+assert.equal(frameDelta(416.5, 400), 16.5);
+assert.equal(frameDelta(2500, 400), 100);
 for(const ratio of [1, .5, 2.35, -1.73]){
  const before=719.9,after=advanceDriveAngle(before, 10, 30);
  assert.ok(cycleAngle(after)<2);
@@ -232,6 +239,8 @@ drive=advanceDriveAngle(drive,10,30);
 assert.ok(drive>1440 && cycleAngle(drive)<2);
 """
         subprocess.run([node, "-e", helper + checks], check=True)
+        self.assertIn("const dt=frameDelta(now,last)", source)
+        self.assertIn("frame(null)", source)
         self.assertIn("ratio*driveAngle", source)
         self.assertIn("updateBelt(driveAngle)", source)
         self.assertIn("a=cycleAngle(driveAngle)", source)
