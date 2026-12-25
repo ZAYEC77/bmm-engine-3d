@@ -19,6 +19,7 @@ import trimesh
 ROOT=Path(__file__).resolve().parents[1]
 S=json.loads((ROOT/'specs/bmm.json').read_text())
 FRAME=EngineFrame.from_spec(S)
+TANDEM_FIXINGS=pd_details.PUMP_FIXINGS
 R=FRAME.crank_radius; L=S['rod_length']; P=S['pitch']; D=FRAME.deck_z
 XS=list(FRAME.cylinder_x)
 PH=[0,math.pi,math.pi,0]
@@ -1911,8 +1912,9 @@ def head_end_relief(q,timing):
         lands=[([(-57,83),(-36,51),(21,43),(54,69),(43,83),(-15,88)],6),
                ([(-33,57),(-12,26),(23,18),(31,27),(24,55)],4),
                ([(-56,-2),(-56,15),(-44,21),(-16,21),(-6,14),(-6,-2)],4)]
-        pilots=[(y,HEAD_Z+dz,4.2 if dz in (75,68) else 3.1) for y,dz in
-                ((-49,75),(-27,54),(39,68),(18,46),(-48,9),(-16,9))]
+        pilots=[(y,HEAD_Z+dz,r+(.2 if r==4 else .1))
+                for y,dz,r,_ in TANDEM_FIXINGS.values()]
+        pilots.extend((y,HEAD_Z+9,3.1) for y in (-48,-16))
         # Keep the pump drive and the mixing-tube drilling distinct.
         # Shallow spot faces stop in the web, ahead of the gallery.
         q=q.cut(cyl(6,3,(face,RAIL_Y,RAIL_Z),'x'))
@@ -5654,7 +5656,11 @@ def tandem_pump_housing():
     q=q.cut(cyl(5,23,(face+9,0,CAM_Z+30),'x'))
     # Recess the pressed gasket without moving either cam or hose port.
     q=q.cut(box(1.2,121,29,(x+.4,0,HEAD_Z+70)))
-    for y,dz,r,depth in [(-49,75,4,6),(39,68,4,30),(-27,54,3,42),(18,46,3,42)]:
+    # Carry the inner M8 through a cast ear to the cover face. A deep
+    # counterbore here would break through the adjacent fuel port land.
+    y,dz,r,depth=TANDEM_FIXINGS['tandem_upper_inner']
+    q=q.union(cyl(r+3,depth-3,(x+(depth+3)/2,y,HEAD_Z+dz),'x'))
+    for y,dz,r,depth in TANDEM_FIXINGS.values():
         z=HEAD_Z+dz
         q=q.cut(cyl(r+.2,depth+2,(x+depth/2,y,z),'x'))
         q=q.cut(cyl(r+3.6,60,(x+depth+30,y,z),'x'))

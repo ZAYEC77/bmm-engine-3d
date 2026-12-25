@@ -58,3 +58,16 @@ def test_tandem_registers(installed):
         assert overlap(pump[a],pump[b])<=.001,(a,b)
     assert overlap(installed["tandem_vacuum_stage"],
                    placed(m.tandem_pump_drive(),m.tandem_drive_origin()))<=.001
+
+
+def test_tandem_inner_screw_clears_fuel_land(installed):
+    y, dz, radius, reach = pd.PUMP_FIXINGS["tandem_upper_inner"]
+    assert reach == m.AM["tandem_length"]
+    z = m.HEAD_Z + dz
+    port_z = m.CAM_Z + m.AM["tandem_fuel_port_z_offset"]
+    # The through ear must leave the Ø18 port recess entirely unobstructed.
+    spacing = ((y - m.AM["tandem_fuel_port_y"])**2 + (z - port_z)**2)**.5
+    assert spacing > 9 + radius + 3
+    screw = installed["tandem_upper_inner"]
+    assert screw.val().distance(m.tandem_pump_housing().val()) < 1e-6
+    assert screw.val().distance(m.fuel_line(True).val()) > 1

@@ -491,3 +491,11 @@ outer ribs and sits 2.5 mm outboard of the arm centreline toward −Y. The
 local solid check measured contact with the arm, 3.01 mm to the block and
 0.67 mm to the alternator casting. These are modeled static clearances.
 The real spring housing and its working travel need measurements.
+
+For the tandem pump, the first inner M8 counterbore cut through the
+Ø18 mm feed-port land. The corrected study uses a through ear reaching
+the cover face, with the axis 2 mm farther toward +Y. The cylinder head,
+pressed gasket and housing use the same four estimated fixing stations
+as the screws. The fuel ports and hose seats stay at the prior datums.
+Verify this ear and bolt reach on an original pump before using them as
+reference dimensions.

@@ -12,7 +12,7 @@ import cadquery as cq
 # y, height above deck, nominal thread radius, distance from gasket plane
 PUMP_FIXINGS = {
     'tandem_upper_outer': (-49, 75, 4, 6),
-    'tandem_upper_inner': (39, 68, 4, 30),
+    'tandem_upper_inner': (41, 68, 4, 55),
     'tandem_lower': (-27, 54, 3, 42),
     'tandem_lower_right': (18, 46, 3, 42),
 }
