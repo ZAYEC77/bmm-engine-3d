@@ -135,8 +135,81 @@ def pressure_line(m, z, x):
     return q.cut(m.service_sweep(path, 2, 6))
 
 
+def wall_flow_core(m):
+    """Section study. Alternate blind cells, exaggerated pitch for the viewer."""
+    lo, hi = m.DPF_CORE_Z
+    core = m.cyl(m.DPF_CORE_RADIUS, hi-lo, (-94, SENSOR_Y, (hi+lo)/2))
+    # A coarse grid distinguishes wall flow from a through-flow catalyst.
+    # No actual channel density, coating or flow resistance is inferred.
+    cells = []
+    for i in range(-5, 6):
+        for j in range(-5, 6):
+            if i*i + j*j <= 30:
+                z = (hi+lo)/2 + (2 if (i+j)%2 else -2)
+                cells.append(m.box(8, 8, hi-lo-2, (-94+10*i, SENSOR_Y+10*j, z)).val())
+    return core.cut(cq.Compound.makeCompound(cells))
+
+
+def pressure_stay(m):
+    """S26-0297 items 2–4. Folded common clip and captive radial screw."""
+    y, z = SENSOR_Y, 101
+    # The low tube crosses this level, the hot side starts higher up.
+    pad = m.box(5, 21, 18, (-172.5, y+1, z)).edges('|X').fillet(3)
+    leg = m.box(5, 4, 60, (-172.5, y+11, 128))
+    bridge = m.box(32, 7, 12, (-186, y+8, 152)).edges('|Y').fillet(1)
+    q = pad.union(leg).union(bridge)
+    for _, x in TAPS:
+        clip = m.oil_ring(11, 7, 12, (x, y, 152))
+        q = q.union(clip).cut(m.box(1.4, 6, 14, (x, y-5, 152)))
+    bolt = _hex(m, 9, 4, 0).rotate((0,0,0), (0,1,0), -90)
+    q = q.union(m.q_axial(-176, -175, 6, y, z)).union(bolt.translate((-176, y, z)))
+    return q.union(m.q_axial(-170, -162, 3, y, z))
+
+
+def sleeve_clamp(m):
+    """Front double clamp at the join to the omitted centre exhaust."""
+    x, y, z = m.DPF_EXIT[-1]
+    q = m.oil_ring(56, 52, 72, (x, y, z), 'y')
+    for dy in (-21, 21):
+        q = q.union(m.oil_ring(61, 56, 18, (x, y+dy, z), 'y'))
+        for side in (-1, 1):
+            lug = m.box(16, 16, 6, (x+34, y+dy, z+side*7)).edges('|Z').fillet(3)
+            q = q.union(lug)
+        q = q.union(m.cyl(4, 33, (x+36, y+dy, z)))
+        q = q.union(m.cyl(6, 4, (x+36, y+dy, z-12)))
+        q = q.union(_hex(m, 12, 6, 10).translate((x+36, y+dy, z)))
+    return q
+
+
+# A10-10030 lists the three connectors. Paths and the spacing of the five
+# sockets on the common rail are estimates. The other two slots stay free.
+def probe_paths(m):
+    z = m.turbine_center()[2]
+    return {
+        'lead_g39': [(-94,251,z+77.5), (-94,251,317), (-132,308,338),
+                     (-190,332,349), (-190,367,349), (-190,367,374),
+                     (-190,375.5,374)],
+        'lead_g448': [(-155,279,z), (-187,279,z), (-214,306,310),
+                      (-214,332,344), (-214,367,344), (-214,367,374),
+                      (-214,375.5,374)],
+        'lead_g495': [(-31,404,-69), (-17,404,-69), (-17,433,7),
+                      (-158,433,19), (-241,427,88), (-286,381,213),
+                      (-286,339,303), (-286,339,374), (-286,375.5,374)],
+    }
+
+
+def probe_lead(m, path):
+    q = m.service_sweep(path, 2.25, 6)
+    x,y,z = path[-1]
+    return q.union(m.cyl(4.8, 6, (x,y-3,z), 'y').edges('%Circle').fillet(.7))
+
+
 def shapes(m):
     return {
+        'dpf_core': wall_flow_core(m),
+        'pressure_stay': pressure_stay(m),
+        'front_double_clamp': sleeve_clamp(m),
+        **{key: probe_lead(m, path) for key, path in probe_paths(m).items()},
         'turbo_journal': journal(m),
         'turbo_end_seal': m.oil_ring(14, 8.4, 2, (0, 0, 0), 'x'),
         'turbo_feed_washer': m.oil_ring(11, 8, 1, (0, 0, 0)),
@@ -186,7 +259,8 @@ def poses(m, deg):
         'probe_heater_z19': (-94, 251, z+34),
     }
     for name in ('intake_brace', 'intake_saddle', 'dp_sender_g450',
-                 'dpf_high_line', 'dpf_low_line'):
+                 'dpf_high_line', 'dpf_low_line', 'dpf_core', 'pressure_stay',
+                 'front_double_clamp', *probe_paths(m)):
         offsets[name] = (0, 0, 0)
     for key, point in offsets.items():
         yield key, key, point

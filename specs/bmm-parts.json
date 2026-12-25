@@ -281,6 +281,67 @@
       "id": "duct_photo",
       "url": "https://www.ebay.com/itm/325578678819",
       "note": "Eye and perforated tab shapes only, no mounting coordinates"
+    },
+    {
+      "id": "bmm_exhaust_4wd",
+      "kind": "workshop_manual",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/exhaust_system/removing_and_installing_parts_of_the_exhaust_system/exhaust_system_for_vehicles_with_four-wheel_drive_overview_of_components/",
+      "note": "S26-0297, 4WD pre-exhaust assembly, pressure pipe stay, probes and front coupling."
+    },
+    {
+      "id": "bmm_exhaust_wiring",
+      "kind": "workshop_manual",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/exhaust_system/removing_and_installing_parts_of_the_exhaust_system/removing_and_installing_pre-exhaust_pipe_with_diesel_particle_filter/",
+      "note": "Removal procedure. G495, G448 and G39 connectors listed together before the split by drive type."
+    },
+    {
+      "id": "gsp_4wd_6mt",
+      "kind": "manufacturer_catalog",
+      "url": "https://www.gspglobal.com/SITEDATA/CATALOG/GSP%20PREMIUM%20DRIVE%20SHAFTS%20CATALOGUE%202026.pdf#page=215",
+      "note": "Octavia Estate 4WD BMM, 6MT, front right, 2032660L. Replacement reference, no VIN confirmation."
+    },
+    {
+      "id": "pd20_sump_service",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/engine_lubrication/removing_and_installing_parts_of_the_lubrication_system/removing_and_installing_oil_pan/",
+      "kind": "workshop_manual",
+      "note": "Octavia II 2.0 PD, common oil pan instructions after the BKD/AZV-only step. S17-0160 labels 20 block fixings, S17-0124 shows the inboard bead."
+    },
+    {
+      "id": "octavia_02q_bolts",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/power_transmission/gearbox_02q/gearbox_mechanicsoperation_constructiondiff./removing_and_installing_the_gearbox/installing_gearbox_front-wheel_drive_and_four-wheel_drive_%28octavia_ii_and_superb_ii%29/tightening_torques/",
+      "kind": "workshop_manual",
+      "note": "N34-11723 position 5 identifies two lower M10 x 50 screws on the Octavia II 02Q flange for FWD and 4x4. Use this gearbox diagram for the lower pair rather than the generic oil pan illustration."
+    },
+    {
+      "id": "mann_pu936_1x",
+      "kind": "manufacturer_catalog",
+      "url": "https://www.mann-filter.com/uk-en/catalogue/search-results/product.html/pu936/1x_mann-filter.html"
+    },
+    {
+      "id": "octavia_pd_filter",
+      "kind": "workshop_manual",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/fuel_supply_gas_operation/removing_and_installing_parts_of_the_fuel_supply_system/removing_and_installing_fuel_filter/"
+    },
+    {
+      "id": "octavia_pd_tank_4x4",
+      "kind": "workshop_manual",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/fuel_supply_gas_operation/removing_and_installing_parts_of_the_fuel_supply_system/fuel_tank_with_component_parts_for_vehicles_with_four-wheel_drive/"
+    },
+    {
+      "id": "octavia_pd_cooler",
+      "kind": "workshop_manual",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/fuel_supply_gas_operation/removing_and_installing_parts_of_the_fuel_supply_system/removing_and_installing_fuel_cooler/"
+    },
+    {
+      "id": "bmm_g70",
+      "kind": "workshop_manual",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/fuel_preparation_system_diesel_injection/repairing_diesel_direct_injection_system/removing_and_installing_air_filter_for_engine_with_engine_identification_characters_bmm/"
+    },
+    {
+      "id": "g70_body_photo",
+      "kind": "supplier_photo",
+      "url": "https://shop.ahw-shop.de/original-vw-luftmassenmesser-luftmassensensor-luftmengenmesser-luftfilter-074906461b",
+      "note": "Housing shoulders and sensor ear reference only. No claim of VIN-specific fitment."
     }
   ],
   "parts": [
@@ -3661,7 +3722,7 @@
       "scope": "core",
       "name": "Sump silicone sealing interface",
       "quantity": 1,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "oil_sump_gasket"
       ],
@@ -3670,9 +3731,14 @@
           "source_id": "pd20_lubrication_service",
           "locator": "Position 13 (silicone sealant)",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "pd20_sump_service",
+          "locator": "S17-0124, installation and sealant application",
+          "claim": "component_presence"
         }
       ],
-      "mapping_note": "Workshop specifies applied sealant D 176 404 A2; existing solid gasket is a schematic interface, not a separate OEM gasket.",
+      "mapping_note": "Applied D 176 404 A2 silicone. A continuous rounded bead passes inside all 20 fixings. The 2–3 mm workshop application size precedes compression. The displayed 2.4 × 1 mm section is estimated.",
       "parent_id": "assembly.sump",
       "part_kind": "material_interface",
       "applicability": {
@@ -4052,7 +4118,7 @@
       "scope": "core",
       "name": "Oil filter housing or adapter",
       "quantity": 1,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "oil_filter_adapter"
       ],
@@ -4063,7 +4129,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Estimated ribbed housing with a separate retaining valve, cooler saddle and lower take-off to turbo. Hydraulic continuity through the cooler remains unverified.",
+      "mapping_note": "Ribbed canister, four flange bosses matched to the machined block seats, lower socket for the cap stem, separate cooler oil bores and turbo outlet. Passages and saddle dimensions estimated. No pressure or filtration simulation.",
       "parent_id": "assembly.filter",
       "part_kind": "component",
       "applicability": {
@@ -4140,7 +4206,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Cap and integral perforated standpipe fitted into the lower canister socket. Estimated port pattern and diameters."
     },
     {
       "id": "oil.018",
@@ -4231,19 +4298,32 @@
       "group": "oil",
       "scope": "core",
       "name": "Sump fasteners",
-      "quantity": null,
-      "status": "partial",
+      "quantity": 22,
+      "status": "represented",
       "mesh_keys": [
-        "pan_screw"
+        "pan_screw",
+        "pan_bell_screw"
       ],
       "parent_id": "assembly.sump",
-      "part_kind": "component",
+      "part_kind": "component_family",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
-      "mapping_note": "Двадцять гвинтів із внутрішнім шестигранником. Кількість і розміщення припущені. Геометрія оцінкова."
+      "quantity_basis": "nominal_per_engine",
+      "quantity_note": "20 pan-to-block screws per S17-0160 and two lower gearbox screws per 02Q-specific N34-11723, position 5.",
+      "mapping_note": "Twenty vertical screws pass through the flange into the block. Two horizontal M10 × 50 screws enter the end pads through the 02Q bellhousing. Boss coordinates, hole clearances and head profiles are estimated.",
+      "evidence": [
+        {
+          "source_id": "pd20_sump_service",
+          "locator": "S17-0160, block screws numbered 1–20",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_02q_bolts",
+          "locator": "N34-11723 position 5 and screw table, two M10 x 50",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "oil.022",
@@ -4276,7 +4356,7 @@
       "scope": "core",
       "name": "Oil cooler heat exchanger",
       "quantity": 1,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "plate_cooler"
       ],
@@ -4303,48 +4383,28 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Пластинчастий теплообмінник із патрубками. Внутрішні контури умовні. Геометрія оцінкова."
+      "mapping_note": "Stamped plate envelope with two connected coolant necks, separate oil crossover, plug boss and keyed face seal. Internal transfer passages are schematic. Plate channels and heat transfer unverified."
     },
     {
       "id": "oil.024",
       "group": "oil",
       "scope": "core",
       "name": "Oil cooler seals",
-      "quantity": null,
+      "quantity": 2,
       "status": "represented",
       "mesh_keys": [
-        "cooler_seal"
+        "cooler_seal",
+        "cooler_plug_seal"
       ],
       "evidence": [
         {
           "source_id": "pd20_oil_filter_service",
           "locator": "Position 4",
           "claim": "component_presence"
-        }
-      ],
-      "parent_id": "assembly.filter",
-      "part_kind": "component",
-      "applicability": {
-        "status": "reference_configuration"
-      },
-      "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
-      "mapping_note": "Два ущільнення масляних каналів теплообмінника. Геометрія оцінкова."
-    },
-    {
-      "id": "oil.025",
-      "group": "oil",
-      "scope": "core",
-      "name": "Oil filter cap O-ring",
-      "quantity": 1,
-      "status": "represented",
-      "mesh_keys": [
-        "cap_seal"
-      ],
-      "evidence": [
+        },
         {
           "source_id": "pd20_oil_filter_service",
-          "locator": "Position 10",
+          "locator": "S17-0162, items 4 and 2 at the cooler and screw plug. S17-0163, retaining tabs.",
           "claim": "component_presence"
         }
       ],
@@ -4354,7 +4414,40 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Кільце в кільцевій канавці кришки. Геометрія оцінкова."
+      "quantity_note": "One seal per side of the plate pack in S17-0162.",
+      "mapping_note": "One upper gasket keyed to the lugs on the plate pack and a lower seal under the flanged screw plug. Groove dimensions estimated."
+    },
+    {
+      "id": "oil.025",
+      "group": "oil",
+      "scope": "core",
+      "name": "Oil filter cap O-rings",
+      "quantity": 2,
+      "status": "represented",
+      "mesh_keys": [
+        "cap_seal",
+        "cap_stem_seal"
+      ],
+      "evidence": [
+        {
+          "source_id": "pd20_oil_filter_service",
+          "locator": "Position 10",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "pd20_oil_filter_service",
+          "locator": "S17-0162, both item 10 callouts",
+          "claim": "component_presence"
+        }
+      ],
+      "parent_id": "assembly.filter",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Large lid seal and smaller standpipe O-ring at the bottom socket. Estimated groove geometry.",
+      "quantity_note": "One cap and one stem O-ring in S17-0162."
     },
     {
       "id": "oil.026",
@@ -4362,7 +4455,7 @@
       "scope": "core",
       "name": "Oil filter housing gasket",
       "quantity": 1,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "holder_seal"
       ],
@@ -4371,6 +4464,11 @@
           "source_id": "pd20_oil_filter_service",
           "locator": "Position 2",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "pd20_oil_filter_service",
+          "locator": "S17-0162, upper item 2 at the block",
+          "claim": "component_presence"
         }
       ],
       "parent_id": "assembly.filter",
@@ -4379,7 +4477,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Два контурні ущільнення отворів у площині стику з блоком. Геометрія оцінкова."
+      "mapping_note": "Single profiled sheet in a recessed seat with four screw holes, four windows and separate feed and return apertures. Outline and compressed thickness estimated from the model ports."
     },
     {
       "id": "oil.027",
@@ -4764,7 +4862,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Центральна гвинтова пробка пакета теплообмінника. Геометрія оцінкова."
+      "mapping_note": "Long through plug with a broad sealing flange and external hex below the plate pack. Estimated seat and shank sizes."
     },
     {
       "id": "oil.042",
@@ -4781,6 +4879,11 @@
           "source_id": "pd20_oil_filter_service",
           "locator": "Position 5",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "pd20_oil_filter_service",
+          "locator": "S17-0162, item 5 and four corner holes in gasket 2",
+          "claim": "component_presence"
         }
       ],
       "parent_id": "assembly.filter",
@@ -4790,7 +4893,7 @@
       },
       "quantity_basis": "unresolved",
       "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
-      "mapping_note": "Чотири фланцеві гвинти кріплення корпусу до блока. Геометрія оцінкова."
+      "mapping_note": "Four flanged screws share the bolt pattern of the block, profiled gasket and housing. Upper pair moved clear of the two oil windows. Coordinates estimated."
     },
     {
       "id": "air_exhaust.001",
@@ -5554,7 +5657,7 @@
       "scope": "core",
       "name": "EGR cooler coolant hoses",
       "quantity": 2,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "egr_coolant_feed",
         "egr_coolant_return"
@@ -5578,7 +5681,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Two hollow hoses from the cooler to the water jacket via estimated formed pipes. No calibrated hydraulic circuit."
+      "mapping_note": "Hollow hoses between the EGR cooler and the jacket feed or cabin heater inlet. S19-0302 items 2–3 establish the series connection, diameters and bends are estimates."
     },
     {
       "id": "air_exhaust.029",
@@ -6143,7 +6246,7 @@
       "mesh_keys": [
         "coolant_bypass"
       ],
-      "mapping_note": "Estimated external geometry and interfaces. See docs/layout-verification.md.",
+      "mapping_note": "Main bypass between top radiator hose and regulator, with an open takeoff for the oil cooler. The casting-side branches are schematic.",
       "evidence": [
         {
           "source_id": "bmm_cooling_engine",
@@ -6207,7 +6310,7 @@
       },
       "quantity_basis": "unresolved",
       "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
-      "mapping_note": "Estimated engine-side coolant connections to two jacket drillings. Only the EGR branch is modeled."
+      "mapping_note": "Two estimated engine-side formed pipes with open jacket seats. One feeds EGR, the other receives cabin heater return. Full hose count unresolved."
     },
     {
       "id": "cooling.009",
@@ -6215,7 +6318,7 @@
       "scope": "core",
       "name": "Oil cooler coolant hoses",
       "quantity": null,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "oil_coolant_feed",
         "oil_coolant_return"
@@ -6227,7 +6330,7 @@
       },
       "quantity_basis": "unresolved",
       "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
-      "mapping_note": "Hollow runs from the cooler spigots to the upper and return branches. Tee bores end at the hose skin."
+      "mapping_note": "Two beaded hollow lines. The upper bypass supplies the plate cooler and the outlet joins the lower radiator hose. Both host walls are open, with estimated takeoff positions."
     },
     {
       "id": "cooling.010",
@@ -6249,7 +6352,7 @@
       },
       "quantity_basis": "unresolved",
       "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
-      "mapping_note": "Estimated clip and distributor geometry. Individual end beads also remain on the hoses."
+      "mapping_note": "Two cover clamps with screw holes, a return tee and stepped heater couplings. Counts, locking hardware and molded hose-end bands remain schematic."
     },
     {
       "id": "cooling.011",
@@ -6257,7 +6360,7 @@
       "scope": "core",
       "name": "Coolant pipe retaining bolts",
       "quantity": null,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "pipe_clip_bolt"
       ],
@@ -6275,7 +6378,7 @@
       },
       "quantity_basis": "unresolved",
       "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
-      "mapping_note": "Pair of external pipe clamp screws. Support geometry and count estimated."
+      "mapping_note": "Two hex-flange screws pass through clamp eyes into blind cover bosses. S19-0301 specifies the cover attachment. Screw positions, count and dimensions are estimated."
     },
     {
       "id": "cooling.012",
@@ -6333,7 +6436,7 @@
       "scope": "core",
       "name": "Upper coolant pipe",
       "quantity": 1,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "upper_pipe"
       ],
@@ -6350,7 +6453,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Rigid tube on the shared upper circuit. Continuous bore and liner on coolant_bypass."
+      "mapping_note": "Rigid bleed pipe seated across the front of the valve cover between the expansion tank hose and the upper hose distributor. Route and diameters estimated from S19-0301 items 1–2."
     },
     {
       "id": "cooling.015",
@@ -6358,7 +6461,7 @@
       "scope": "core",
       "name": "Coolant distributor fitting",
       "quantity": 1,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "coolant_tee"
       ],
@@ -6375,13 +6478,13 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Branch saddle on the straight upper run. No CFD continuity through the host wall."
+      "mapping_note": "Distributor with an open takeoff between the upper radiator hose and the rigid bleed pipe. Branch angle and fitting dimensions estimated from S19-0301 and S19-0302."
     },
     {
       "id": "cooling.016",
       "group": "cooling",
       "scope": "core",
-      "name": "Coolant pipe sealing ring",
+      "name": "Coolant outlet sender sealing ring",
       "quantity": 1,
       "status": "represented",
       "mesh_keys": [
@@ -6400,7 +6503,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Estimated sealing section at the timing end of the upper pipe."
+      "mapping_note": "S19-0301 item 17. Radial ring between G83 and the lower hose socket. The historic upper_pipe_seal key is retained. Seal dimensions estimated."
     },
     {
       "id": "cooling.017",
@@ -6408,7 +6511,7 @@
       "scope": "core",
       "name": "Radiator outlet temperature sender G83",
       "quantity": 1,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "g83"
       ],
@@ -6440,7 +6543,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Keyed two-pin outlet sender and collar on the return. Probe depth unresolved."
+      "mapping_note": "Probe through the lower hose wall at the regulator end, recessed radial seal, shoulder, keyed plug and two terminals. Diameter, clocking and insertion depth estimated."
     },
     {
       "id": "cooling.018",
@@ -7327,7 +7430,7 @@
       "scope": "vehicle",
       "name": "Mass airflow sensor G70",
       "quantity": 1,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "maf"
       ],
@@ -7341,6 +7444,11 @@
           "source_id": "electrical",
           "locator": "BMM fitting locations 14",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_g70",
+          "locator": "Item 2, G70 on the clean side of the air cleaner",
+          "claim": "component_presence"
         }
       ],
       "parent_id": "assembly.airbox",
@@ -7349,7 +7457,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "G70 electrical socket and collar on the filtered side of the duct. Insert omitted."
+      "mapping_note": "Clean-side G70 cartridge in an opened duct seat, housing steps, fixing ears and a sampling window facing the stream. Profile from 074 906 461 B photos, insertion depth and angle estimated."
     },
     {
       "id": "remote.006",
@@ -7615,7 +7723,15 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "evidence": [
+        {
+          "source_id": "octavia_pd_filter",
+          "locator": "S20-0318, item 11",
+          "claim": "component_presence"
+        }
+      ],
+      "mapping_note": "Canister with integral carrier, two pierced tabs and a lower cartridge seat. Dimensions and body-side fastening locations estimated."
     },
     {
       "id": "remote.015",
@@ -7623,7 +7739,7 @@
       "scope": "vehicle",
       "name": "Fuel filter element",
       "quantity": 1,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "fuel_filter_element",
         "fuel_filter_core"
@@ -7634,7 +7750,19 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Estimated pleated cartridge and integrated hollow support tube; no verified media, end seals or filtration performance."
+      "mapping_note": "PU 936/1 x reference cartridge for 1K0 127 400 K. Outer diameter 84 mm, bore 19 mm and overall height 116 mm from MANN. End plates, raised lip, support perforations and pleat pattern estimated. Media impermeable in CAD.",
+      "evidence": [
+        {
+          "source_id": "mann_pu936_1x",
+          "locator": "Dimensions A, B, H and Octavia II 2.0 TDI (1Z3, 1Z5), BMM, MANN+HUMMEL housing",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_pd_filter",
+          "locator": "S20-0318, item 10",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.016",
@@ -7653,7 +7781,14 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "mapping_note": "Estimated formed rim and five socket details, two pump seats and two open vehicle-side barbs. Seal omitted."
+      "mapping_note": "Captive radial seal, four hose ports, centre register and a dedicated return passage. Estimated fixed return state. The integrated preheating valve and individual lid screws remain schematic.",
+      "evidence": [
+        {
+          "source_id": "octavia_pd_filter",
+          "locator": "S20-0318, items 4, 7 and 9",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.017",
@@ -7671,7 +7806,14 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Under-seat lift module and hose outlets. Tank position approximate."
+      "mapping_note": "Lift unit with stepped basket, guide posts, lock ring, electrical socket and two open hose fittings. Estimated under-seat position and dimensions. Level sender and saddle-tank transfer system omitted.",
+      "evidence": [
+        {
+          "source_id": "octavia_pd_tank_4x4",
+          "locator": "S20-0227, items 4 and 5",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.018",
@@ -7679,7 +7821,7 @@
       "scope": "vehicle",
       "name": "Fuel tank lines",
       "quantity": null,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "tank_feed",
         "tank_return_fuel"
@@ -7691,7 +7833,19 @@
       },
       "quantity_basis": "unresolved",
       "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
-      "mapping_note": "Estimated paired vehicle runs to the filter lid with solid line envelopes."
+      "mapping_note": "Hollow supply and return runs with end sockets on the tank and filter. The return includes the liner through the cooler. Tube dimensions, body tracks and attachment points are estimated.",
+      "evidence": [
+        {
+          "source_id": "octavia_pd_tank_4x4",
+          "locator": "S20-0227, items 1 and 2",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_pd_filter",
+          "locator": "S20-0318, items 1 and 2",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.019",
@@ -7699,7 +7853,7 @@
       "scope": "vehicle",
       "name": "Fuel cooler if equipped",
       "quantity": null,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "diesel_cooler"
       ],
@@ -7711,7 +7865,19 @@
       },
       "quantity_basis": "unresolved",
       "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
-      "mapping_note": "Underbody finned cooler study. Equipment and exact routing unresolved."
+      "mapping_note": "Finned return cooler with two same-end unions and two fixing ears. The supply bypasses the exchanger. Estimated envelope and U-shaped liner route. Confirm the installed variant on the car.",
+      "evidence": [
+        {
+          "source_id": "octavia_pd_tank_4x4",
+          "locator": "S20-0227, item 17",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_pd_cooler",
+          "locator": "S20-0225, underfloor return line",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.020",
@@ -7741,7 +7907,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Estimated external geometry and interfaces. See docs/layout-verification.md."
+      "mapping_note": "Two tank radiator with top and bottom hose seats. Bleed line tees off the upper hose in the BMM reference. Dimensions estimated."
     },
     {
       "id": "remote.021",
@@ -7755,7 +7921,7 @@
         "tank_return",
         "tank_vent"
       ],
-      "mapping_note": "Estimated external geometry and interfaces. See docs/layout-verification.md.",
+      "mapping_note": "Top vent to the cover pipe and bottom hose to the return circuit. Tank position and lower junction location are estimates.",
       "evidence": [
         {
           "source_id": "bmm_cooling_circuit",
@@ -7811,7 +7977,7 @@
       "scope": "vehicle",
       "name": "Heater hoses",
       "quantity": null,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "heater_supply",
         "heater_back"
@@ -7830,7 +7996,7 @@
       },
       "quantity_basis": "unresolved",
       "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
-      "mapping_note": "Paired firewall pipes at the heater matrix. Estimated path, external saddles."
+      "mapping_note": "S19-0302 items 2–3. Hollow supply from EGR cooler to the cabin core and separate return to the jacket pipe. Firewall datums, reducer profiles and bends estimated."
     },
     {
       "id": "remote.024",
@@ -7964,7 +8130,7 @@
       "scope": "vehicle",
       "name": "Brake booster vacuum hose",
       "quantity": 1,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "vac_booster"
       ],
@@ -7972,6 +8138,11 @@
         {
           "source_id": "bmm_head_service",
           "locator": "diagram position 1",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_vacuum_service",
+          "locator": "Servo branch, item 5",
           "claim": "component_presence"
         }
       ],
@@ -7981,7 +8152,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Partial servo hose ending at the vehicle boundary. Booster omitted."
+      "mapping_note": "Hollow ID10 servo line between the non-return valve and brake booster. Beaded connector surrounding the spigot with an open path into the shell. Bends and servo location estimated."
     },
     {
       "id": "remote.029",
@@ -7989,14 +8160,21 @@
       "scope": "vehicle",
       "name": "Diesel particulate filter",
       "quantity": 1,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
-        "dpf_body"
+        "dpf_body",
+        "dpf_core",
+        "pressure_stay"
       ],
       "evidence": [
         {
           "source_id": "bmm_turbo_service",
           "locator": "Position 8–9",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_exhaust_4wd",
+          "locator": "S26-0297, items 2–7",
           "claim": "component_presence"
         }
       ],
@@ -8006,7 +8184,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Estimated front exhaust envelope only, truncated after flex section."
+      "mapping_note": "Hollow inlet and cone, high and low pressure chambers, rolled can seams, common pipe stay and an illustrative wall-flow section with alternating plugged cells. Dimensions and cell pitch estimated."
     },
     {
       "id": "remote.030",
@@ -8014,14 +8192,20 @@
       "scope": "vehicle",
       "name": "Exhaust downpipe",
       "quantity": 1,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
-        "exhaust_front"
+        "exhaust_front",
+        "front_double_clamp"
       ],
       "evidence": [
         {
           "source_id": "bmm_vacuum_service",
           "locator": "Position / diagram 13",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_exhaust_4wd",
+          "locator": "S26-0297, items 7–10",
           "claim": "component_presence"
         }
       ],
@@ -8031,7 +8215,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Estimated front exhaust envelope only, truncated after flex section."
+      "mapping_note": "Open elbow, G495 seat, swaged flex link and double sleeve at the centre exhaust interface. Ends at the coupling. The hanger, centre and rear exhaust are outside this front-pipe study."
     },
     {
       "id": "remote.031",
@@ -8105,7 +8289,14 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Independent formed pressure pipes and hose tails from both DPF bosses to G450. Bends and lengths are estimated."
+      "mapping_note": "Two independent tubes entering the chambers on opposite sides of the filter core, held in a common stay. Bends and hose lengths estimated.",
+      "evidence": [
+        {
+          "source_id": "bmm_exhaust_4wd",
+          "locator": "S26-0297, items 1–4",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.034",
@@ -8167,7 +8358,10 @@
       "quantity": 1,
       "status": "partial",
       "mesh_keys": [
-        "loom"
+        "loom",
+        "lead_g39",
+        "lead_g448",
+        "lead_g495"
       ],
       "parent_id": "assembly.electronics",
       "part_kind": "component",
@@ -8175,7 +8369,14 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Partition to J248 trunk. Branches and all individual pin connections remain schematic."
+      "mapping_note": "ECU trunk and G450 branch with three distinct leads between exhaust probes and the partition rail. Connector order, routing and lengths estimated. Other engine wiring and pin assignments incomplete.",
+      "evidence": [
+        {
+          "source_id": "bmm_exhaust_wiring",
+          "locator": "Plug positions 2, 3 and 4 before right wheel removal",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.037",
@@ -8590,7 +8791,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Cabin heat exchanger and forward nipples. Approximate firewall datum."
+      "mapping_note": "Cabin heat exchanger with two formed necks on one header. The two-pass core, position and bore are estimated."
     },
     {
       "id": "remote.053",
@@ -8728,7 +8929,7 @@
       "scope": "vehicle",
       "name": "Fuel temperature sender G81",
       "quantity": 1,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "g81"
       ],
@@ -8736,6 +8937,11 @@
         {
           "source_id": "electrical",
           "locator": "BMM fitting locations 18",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_pd_filter",
+          "locator": "S20-0318, items 5, 6 and 8",
           "claim": "component_presence"
         }
       ],
@@ -8745,7 +8951,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Return-line temperature sender with connector, external envelope only."
+      "mapping_note": "G81 fitting on the tandem pump return hose, clip, two-pin socket and probe entering the open return bore. Position along the hose and insertion depth estimated."
     },
     {
       "id": "remote.059",
@@ -8956,7 +9162,7 @@
       "scope": "vehicle",
       "name": "Partition wall sensor connector carrier",
       "quantity": 1,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "bulkhead_plugs"
       ],
@@ -8964,6 +9170,11 @@
         {
           "source_id": "electrical",
           "locator": "BMM fitting locations 13",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "bmm_exhaust_wiring",
+          "locator": "G495, G448, G39 connector group",
           "claim": "component_presence"
         }
       ],
@@ -8973,7 +9184,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Partition rail and five keyed connector housings. Assignment estimated."
+      "mapping_note": "Five keyed sockets, three with estimated lead positions at the partition, one trunk and one spare. Carrier geometry and pin assignments unverified."
     },
     {
       "id": "accessory.036",
@@ -8981,9 +9192,14 @@
       "scope": "attached",
       "name": "Front right halfshaft",
       "quantity": 1,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
-        "right_halfshaft"
+        "right_halfshaft",
+        "cv_bolt",
+        "cv_band_1",
+        "cv_band_2",
+        "cv_band_3",
+        "cv_band_4"
       ],
       "parent_id": "assembly.gearbox",
       "part_kind": "service_assembly",
@@ -8996,9 +9212,14 @@
           "source_id": "shaft_4wd",
           "locator": "GSP 203266, nominal envelope only",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "gsp_4wd_6mt",
+          "locator": "p. 215, Octavia 2.0 103 kW Estate 4WD BMM 6MT front right 2032660L",
+          "claim": "component_presence"
         }
       ],
-      "mapping_note": "Assumed static wheel centre, no suspension motion."
+      "mapping_note": "601 mm axial envelope, 36 outer spline lands and a 59.5 mm seal land per GSP reference. Six socket bolts share the output flange pilots. Four boot straps. Tooth shape, flange pattern and static hub drop estimated. Suspension travel not simulated."
     },
     {
       "id": "remote.070",

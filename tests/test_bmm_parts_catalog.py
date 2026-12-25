@@ -160,7 +160,7 @@ def test_lubrication_reference_inventory():
     for part_id in ("oil.033", "oil.035", "oil.039"):
         assert parts[part_id]["status"] in ("partial", "represented")
         assert parts[part_id]["evidence"]
-    assert parts["oil.002"]["status"] == "partial"
+    assert parts["oil.002"]["status"] == "represented"
     assert parts["oil.002"]["mesh_keys"] == ["oil_sump_gasket"]
 
 

@@ -2,6 +2,7 @@ import math
 import pytest
 import cadquery as cq
 from models.build import AM,accessory_shapes,accessory_poses,damper_groove_centers,crank,cyl
+from expected_assembly import AUDIT_INSTANCES
 from models.collision_audit import prepare,moving,placed,overlap,volume
 
 def test_damper_single_solids():
@@ -38,7 +39,7 @@ def test_damper_crank_kinematics_and_bom():
     for deg in (0,15,180,360,720):
         transforms={}
         parts=moving(templates,shaft,deg,transforms)
-        assert len(fixed)+len(parts) == 726
+        assert len(fixed)+len(parts) == AUDIT_INSTANCES
         for k,name,loc,angle in accessory_poses(deg):
             if k not in accessory_shapes(): continue
             assert transforms[name]==(loc,angle)

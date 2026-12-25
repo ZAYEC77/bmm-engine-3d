@@ -4,6 +4,7 @@ from itertools import combinations
 from models.build import (TM,charge_shapes,charge_core_channels,charge_tank_voids,
     charge_sweep,cyl,turbo_compressor_housing,intake_flap_housing,
     charge_route,charge_route_points)
+from expected_assembly import AUDIT_INSTANCES
 from models.collision_audit import overlap,prepare,moving,bounds,boxes_overlap,volume
 
 def test_charge_core_passage_connectivity():
@@ -76,7 +77,7 @@ def test_charge_static_clearance(charge_audit_geometry):
 def test_charge_clearance_and_bom(charge_audit_geometry,deg):
     fixed,templates,shaft,parts,bb=charge_audit_geometry
     movers=moving(templates,shaft,deg)
-    assert len(fixed)+len(movers) == 726
+    assert len(fixed)+len(movers) == AUDIT_INSTANCES
     moving_bb={name:bounds(q) for name,q in movers.items()}
     for name,q in parts.items():
         for other,v in movers.items():

@@ -4,6 +4,7 @@ import cadquery as cq
 from models.build import (AM,accessory_belt_layout,accessory_belt,accessory_motion,
     accessory_fixed_shapes,accessory_unit_moving_shapes,accessory_shapes,
     damper_groove_centers,belt_wire)
+from expected_assembly import AUDIT_INSTANCES
 from models.collision_audit import overlap,volume,placed,prepare,moving
 
 def test_accessory_path_closure_and_tangency():
@@ -60,7 +61,7 @@ def test_accessory_tensioner_mount_and_clearance():
 def test_accessory_belt_pulley_clearance_and_bom():
     fixed,templates,shaft=prepare()
     parts=moving(templates,shaft,0)
-    assert len(fixed)+len(parts) == 726
+    assert len(fixed)+len(parts) == AUDIT_INSTANCES
     belt=fixed['accessory_belt']
     for name in ['accessory_crank_damper_ring','alternator_pulley','ac_compressor_pulley']:
         q=parts[name]

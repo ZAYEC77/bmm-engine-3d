@@ -79,3 +79,48 @@ def test_folded_brace_interfaces(installed):
     fitted(installed['intake_saddle'], m.air_filter_to_turbo_duct())
     assert overlap(installed['intake_brace'], m.intake_manifold()) <= .001
     assert overlap(installed['intake_saddle'], m.turbo_oil_line(True)) <= .001
+
+
+def test_filter_chambers_and_alternate_wall_flow_cells(installed):
+    body = m.dpf_body()
+    core = installed['dpf_core']
+    fitted(core, body)
+    # Probe through both complete ferrules. The previous blind drills passed
+    # a gauge at the outer face while the inside remained solid.
+    for (z, _), station in zip(details.TAPS, m.DPF_TAP_Z, strict=True):
+        assert station == z
+        gauge = m.q_axial(-175, -94, 1.9, details.SENSOR_Y, z)
+        for part in (body, core):
+            assert overlap(part, gauge) <= .001
+    for z0, z1, radius in [(3, 43, 22.8), (121, 158, 19.8)]:
+        bore = m.cyl(radius, z1-z0, (-94, details.SENSOR_Y, (z1+z0)/2))
+        assert overlap(body, bore) <= .001
+    lo, hi = m.DPF_CORE_Z
+    for i, closed in enumerate([hi-1, lo+1]):
+        x = -94 + 10*i
+        assert overlap(core, m.cyl(2, 1, (x, details.SENSOR_Y, closed))) > 12
+        assert overlap(core, m.cyl(2, 1, (x, details.SENSOR_Y, lo+hi-closed))) <= .001
+
+
+def test_pressure_stay_and_centre_pipe_socket(installed):
+    stay = installed['pressure_stay']
+    for other in (installed['dpf_high_line'], installed['dpf_low_line'], m.dpf_body()):
+        fitted(stay, other)
+    clamp = installed['front_double_clamp']
+    fitted(clamp, m.exhaust_front())
+    assert overlap(clamp, m.cyl(25.9, 73, m.DPF_EXIT[-1], 'y')) <= .001
+
+
+def test_sensor_leads_connect_distinct_partition_sockets(installed):
+    rail = m.vehicle_details.electrics(m)['bulkhead_plugs']
+    leads = []
+    for lead, probe in [('lead_g39', 'lambda_g39'), ('lead_g448', 'egt_g448'),
+                        ('lead_g495', 'egt_g495')]:
+        wire = installed[lead]
+        fitted(wire, installed[probe])
+        fitted(wire, rail)
+        for other in leads:
+            assert overlap(wire, other) <= .001
+        leads.append(wire)
+    # The former bend of G495 clipped the first crest of the flex link.
+    assert installed['lead_g495'].val().distance(m.exhaust_front().val()) > 1

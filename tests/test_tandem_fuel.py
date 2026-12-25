@@ -3,6 +3,7 @@ import cadquery as cq
 from models.build import (AM,CAM_Z,HM,tandem_fuel_shapes,tandem_pump_drive,
     tandem_drive_origin,tandem_mount_x,accessory_motion,fuel_line_sweep,
     fuel_line_points,camshaft,cylinder_head,cyl,charge_shapes,intake_shapes,air_filter_shapes)
+from expected_assembly import AUDIT_INSTANCES
 from models.collision_audit import overlap,volume,placed,prepare,moving
 
 def test_tandem_mount_and_cam_coupling():
@@ -35,7 +36,7 @@ def test_fuel_line_ports_and_lumens():
 
 def test_fuel_packaging_and_bom():
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0)) == 726
+    assert len(fixed)+len(moving(templates,shaft,0)) == AUDIT_INSTANCES
     for name,q in tandem_fuel_shapes().items():
         for other,v in {**charge_shapes(),**intake_shapes(),**air_filter_shapes()}.items():
             assert overlap(q,v)<=.001,(name,other)

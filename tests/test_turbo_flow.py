@@ -3,6 +3,7 @@ import cadquery as cq
 from models.build import (TM,turbo_service_shapes,turbo_oil_points,turbo_oil_sweep,
     turbo_block_return_void,turbo_center_housing,oil_sump,block,
     exhaust_manifold_turbine_housing,gas_flow_graph,turbine_center)
+from expected_assembly import AUDIT_INSTANCES
 from models.collision_audit import overlap,volume,prepare,moving
 
 def test_turbo_oil_ports_and_lumens():
@@ -48,7 +49,7 @@ def test_gas_graph_reachability():
 
 def test_turbo_service_bom():
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0)) == 726
+    assert len(fixed)+len(moving(templates,shaft,0)) == AUDIT_INSTANCES
     assert not set(gas_flow_graph()['nodes']) & set(fixed)
     assert turbine_center()[1]==195
 

@@ -2,6 +2,7 @@ import pytest
 import cadquery as cq
 from models.build import (AM,accessory_fixed_shapes,accessory_unit_moving_shapes,
     accessory_motion,block)
+from expected_assembly import AUDIT_INSTANCES
 from models.collision_audit import prepare,moving,overlap,volume,placed
 
 def test_unit_mounts():
@@ -24,7 +25,7 @@ def unit_shapes():
 def test_unit_bom():
     fixed,templates,shaft=prepare()
     parts=moving(templates,shaft,0)
-    assert len(fixed)+len(parts) == 726
+    assert len(fixed)+len(parts) == AUDIT_INSTANCES
 
 @pytest.mark.parametrize('deg',[0,15,90,180,360,720])
 def test_unit_clearance(deg,unit_shapes):

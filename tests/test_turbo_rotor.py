@@ -3,6 +3,7 @@ import cadquery as cq
 from models.build import (TM,turbo_rotor,turbo_fixed_shapes,turbo_swept_envelope,
     turbo_pose,turbo_advance,turbo_world,exhaust_manifold_turbine_housing,
     compressor_voids)
+from expected_assembly import AUDIT_INSTANCES
 from models.collision_audit import prepare,moving,placed,overlap,volume
 from itertools import combinations
 
@@ -67,7 +68,7 @@ def test_turbo_rotor_independent_kinematics(assembly):
         transforms={}
         parts=moving(templates,shaft,deg,transforms)
         assert transforms['turbo_rotor']==turbo_pose(0)
-        assert len(parts)+len(fixed) == 726
+        assert len(parts)+len(fixed) == AUDIT_INSTANCES
 
 def test_turbo_gas_path():
     cavity,inlet,shaft,outlet=compressor_voids()

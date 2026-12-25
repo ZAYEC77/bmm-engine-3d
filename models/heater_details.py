@@ -2,34 +2,61 @@
 import cadquery as cq
 
 
-def branch(m,x,y,z,radius):
-    # Hose-side spigot on a split saddle. The bore terminates at the hose skin.
-    q=m.oil_ring(2*radius+5,2*radius,22,(x,y,z),'y')
-    q=q.union(m.cyl(9,19,(x+radius+7,y,z),'x'))
-    q=q.cut(m.cyl(radius,30,(x,y,z),'y'))
-    return q.cut(m.cyl(6,23,(x+radius+7,y,z),'x'))
+def heater_paths(m):
+    x,y,z=m.egr_coolant_points(1)[-1]
+    a,b,c=m.jacket_pipe_points(1)[0]
+    return {
+        'heater_supply':[(x,y+18,z),(x,264,z),(x,264,272),(x,430,272)],
+        'heater_back':[(a,b+18,c),(a,220,c),(38,220,c),(38,346,c),(38,346,272),(38,430,272)]}
+
+
+def reducer(m,base):
+    # Beaded transitions between the illustrated Ø6 jacket and Ø12 heater bores.
+    profile=[(6,0),(6,4),(9,11),(10.5,11),(10.5,14),(9,14),
+             (9,18),(6,18),(6,12),(3,5),(3,0)]
+    return (cq.Workplane('XY').polyline(profile).close().revolve(360,(0,0),(0,1))
+            .edges('%Circle').fillet(.4).translate(base))
+
+
+def matrix_necks(m):
+    x=m.egr_coolant_points(1)[-1][0]
+    return [[(a,430,272),(a,445,272),(-91,445,z),(-91,487,z)]
+            for a,z in ((x,288),(38,235))]
+
+
+def matrix(m):
+    """Estimated two-pass matrix with both formed tails on one side."""
+    core=m.box(172,34,156,(0,487,227)).edges('|X').fillet(1.5)
+    for x in (-91,91):
+        header=m.box(24,42,157,(x,487,227)).edges('|Z').fillet(7)
+        core=core.union(header).union(m.box(3,45,157,(x*.895,487,227)))
+    rows=range(157,298,10)
+    fins=[m.box(160,38,2,(0,487,z)).val() for z in rows]
+    core=core.union(cq.Compound.makeCompound(fins))
+    necks=matrix_necks(m)
+    for pts in necks:
+        core=core.union(m.service_sweep(pts,8.5,11))
+        x,_,z=pts[0]
+        core=core.union(m.cyl(11,5,(x,433,z),'y').edges('%Circle').fillet(.7))
+    # The inlet and return share a divided tank. The far tank links them.
+    for x,z,h in ((-91,281,42),(-91,203,102),(91,227,150)):
+        core=core.cut(m.box(14,32,h,(x,487,z)).edges('|Z').fillet(3))
+    for pts in necks:
+        core=core.cut(m.service_sweep(pts,6,11))
+    channels=[m.box(182,26,3,(0,487,z)).val() for z in rows if z!=257]
+    return core.cut(cq.Compound.makeCompound(channels))
 
 
 def shapes(m):
-    d={}
-    core=m.box(206,42,157,(0,487,227)).edges('|Y').fillet(7)
-    for i in range(15):
-        core=core.union(m.box(175,45,3,(0,487,157+10*i)))
-    for x in (-38,38):
-        core=core.union(m.cyl(11,36,(x,448,272),'y'))
-    d['cabin_core']=core
-    d['heater_takeoff']=branch(m,244,-282,292,14)
-    collar=m.oil_ring(27,22,21,(-20,-106,222),'x')
-    collar=collar.union(m.cyl(9,23,(-20,-125,222),'y')).cut(m.cyl(11,30,(-20,-106,222),'x'))
-    d['heater_collar']=collar.cut(m.cyl(6,25,(-20,-125,222),'y'))
-    paths={
-        'heater_supply':[(274.5,-282,292),(425,-282,292),(425,200,292),
-                         (279,200,292),(279,367,292),(38,367,272),(38,430,272)],
-        'heater_back':[(-20,-136.5,222),(-20,-255,222),(395,-255,222),
-                       (395,-255,263),(395,164,263),(300,164,263),(300,342,263),
-                       (-38,342,272),(-38,430,272)]}
-    for key,pts in paths.items():
-        d[key]=m.service_sweep(pts,9,18).cut(m.service_sweep(pts,6,18))
+    d={'cabin_core':matrix(m)}
+    d['heater_takeoff']=reducer(m,m.egr_coolant_points(1)[-1])
+    d['heater_collar']=reducer(m,m.jacket_pipe_points(1)[0])
+    for key,pts in heater_paths(m).items():
+        q=m.service_sweep(pts,9,16)
+        for pos,offset in ((pts[0],4),(pts[-1],-4)):
+            x,y,z=pos
+            q=q.union(m.cyl(10.5,5,(x,y+offset,z),'y').edges('%Circle').fillet(.65))
+        d[key]=q.cut(m.service_sweep(pts,6,16))
     # Separate optional models for inspection, never attached to a manual box.
     atf=m.box(99,72,54,(616,119,75)).edges('|Z').fillet(12)
     for i in range(9):

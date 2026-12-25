@@ -12,7 +12,7 @@ catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
 data = json.loads((ROOT / "viewer/geometry.json").read_text())
 expected = {k for part in catalog["parts"] for k in part["mesh_keys"]}
 assert len(catalog["parts"]) == 340 and all(p["mesh_keys"] for p in catalog["parts"])
-assert len(expected) == 413 and expected == data["meshes"].keys() == data["colors"].keys()
+assert len(expected) == 427 and expected == data["meshes"].keys() == data["colors"].keys()
 assert set(base_names) - {"bmm"} <= expected
 for name in sorted(expected | {"bmm"}):
     path = exports / f"{name}.step"
@@ -25,9 +25,9 @@ scene = trimesh.load(exports / "bmm.glb", force="scene")
 # Exclude only the four optional studies from the installed manual GLB.
 options = set(data["optional_keys"])
 assert options == {"atf_exchanger", "aux_heater", "aux_supply", "aux_return"}
-assert len(data["detail_poses"]) == 156
+assert len(data["detail_poses"]) == 172
 assert set(data["instances"]) == set(scene.graph.nodes_geometry)
-assert len(data["instances"]) == 722
+assert len(data["instances"]) == 740
 assert {row[0] for row in data["instances"].values()} == expected - options
 counts = Counter(row[0] for row in data["instances"].values())
 counts.update(k for k, _, _ in data["detail_poses"] if k in options)
@@ -69,19 +69,22 @@ np.testing.assert_allclose(scene.bounds[:, 0]*1000, [-661, 812], atol=.1)
 np.testing.assert_allclose(scene.bounds[0, 1]*1000, -189, atol=.15)
 # Lift pump rear face at Y=1997, charge pipe lock at Y=-403.8.
 np.testing.assert_allclose(scene.extents*1000, [1473, 631, 2400.8], atol=.15)
-# Oil seals are local templates placed twice. The charge seal is already
+# Each oil seal has its own seat. The charge seal is already
 # in assembly coordinates. Confirm actual GLB placement after mm -> m and
 # the viewer's -90 degree X rotation, independently of the collision audit.
 for key, center, size in [
-    ('cooler_seal', (0, 0, 0), (17.8, 17.8, 1.5)),
+    ('cooler_seal', (0, 0, 0), (46, 46, 1.5)),
+    ('cooler_plug_seal', (0, 0, 0), (36.8, 36.8, 1)),
+    ('cap_stem_seal', (0, 0, 0), (20.3, 20.3, 2.4)),
     ('cooler_face_seal', (-436.5, -230, 215), (43, 2, 43)),
 ]:
     vertices = np.asarray(data['meshes'][key]['vertices'])
     np.testing.assert_allclose((vertices.min(0) + vertices.max(0))/2, center, atol=.1)
     np.testing.assert_allclose(np.ptp(vertices, axis=0), size, atol=.15)
 for node, expected in [
-    ('cooler_seal_1', (82, -36.25, 120)),
-    ('cooler_seal_2', (118, -36.25, 120)),
+    ('cooler_seal', (100, -36.25, 134)),
+    ('cooler_plug_seal', (100, -76.5, 134)),
+    ('cap_stem_seal', (100, 37, 145)),
     ('cooler_face_seal', (-436.5, 215, 230)),
 ]:
     transform, geometry = scene.graph[node]

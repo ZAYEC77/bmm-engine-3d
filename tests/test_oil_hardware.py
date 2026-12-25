@@ -17,11 +17,14 @@ def test_oil_installation(hardware):
     poses = list(oil_hardware_poses())
     counts = Counter(k for k, _, _ in poses)
     assert set(counts) == set(hardware)
-    assert len(poses) == len({n for _, n, _ in poses}) == 54
+    assert len(poses) == len({n for _, n, _ in poses}) == 56
     assert counts['pan_screw'] == 20
     assert counts['holder_screw'] == 4
     assert counts['sender_screw'] == 3
-    assert counts['pump_dowel'] == counts['cooler_seal'] == 2
+    assert counts['pump_dowel'] == 2
+    assert counts['pan_bell_screw'] == 2
+    assert counts['cooler_seal'] == counts['cooler_plug_seal'] == 1
+    assert counts['cap_stem_seal'] == counts['cap_seal'] == counts['holder_seal'] == 1
     for name, q in hardware.items():
         assert q.val().isValid(), name
         assert len(q.solids().vals()) == 1, name

@@ -4,6 +4,7 @@ from models.build import (TM,XS,cylinder_head,intake_shapes,intake_voids,
     intake_head_ports,intake_egr_port,exhaust_egr_port,egr_lumen,
     exhaust_manifold_turbine_housing,gallery_head_voids,gallery_drain_void,
     oil_filter_adapter)
+from expected_assembly import AUDIT_INSTANCES
 from models.collision_audit import overlap,prepare,moving
 
 def test_intake_solid_validity():
@@ -11,7 +12,7 @@ def test_intake_solid_validity():
         assert q.val().isValid(),name
         assert len(q.solids().vals())==1,name
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0)) == 726
+    assert len(fixed)+len(moving(templates,shaft,0)) == AUDIT_INSTANCES
 
 def test_intake_manifold_connectivity():
     q=intake_shapes()['intake_manifold']

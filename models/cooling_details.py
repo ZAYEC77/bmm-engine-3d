@@ -37,7 +37,68 @@ def shroud(m):
 
 
 def hose(m,pts,r,bend):
-    return m.service_sweep(pts,r,bend).cut(m.service_sweep(pts,r-2,bend))
+    q=m.service_sweep(pts,r,bend)
+    # Crimp cuffs on the straight lands, clear of the bends.
+    for end,other in ((pts[0],pts[1]),(pts[-1],pts[-2])):
+        axis=(cq.Vector(*other)-cq.Vector(*end)).normalized()
+        cuff=cq.Solid.makeCylinder(r+1.3,5,cq.Vector(*end)+axis*2,axis)
+        q=q.union(cq.Workplane(obj=cuff).edges('%Circle').fillet(.6))
+    return q.cut(m.service_sweep(pts,r-2,bend))
+
+
+def outlet_sender(m):
+    """G83 in the lower hose at the regulator end, S19-0301 item 18."""
+    # The nose passes through the return wall. A radial seal sits in
+    # the barrel groove below the stop flange.
+    q=m.cyl(4,16,(0,0,9.5)).edges('<Z').fillet(1)
+    q=q.union(m.cyl(9.95,10,(0,0,20)))
+    q=q.cut(m.oil_ring(22,17,2.4,(0,0,19)))
+    q=q.union(m.cyl(11,3,(0,0,26.5)).edges('%Circle').fillet(.6))
+    q=q.union(m.cyl(8,5,(0,0,29)))
+    socket=m.box(18,15,18,(0,0,38)).edges('|Z').fillet(4)
+    socket=socket.cut(m.box(13,10,14,(0,0,42)).edges('|Z').fillet(2))
+    q=q.union(socket).union(m.box(3,7,8,(9,0,39)).edges('|X').fillet(1))
+    for x in (-3,3):
+        q=q.union(m.box(1,2,10,(x,0,39)).edges('>Z').chamfer(.35))
+    return q.translate(m.G83_SEAT)
+
+
+def bleed_parts(m):
+    path=m.upper_pipe_path()
+    x,y,z=m.G83_SEAT
+    tube=m.service_sweep(path,5,11)
+    tube=tube.union(m.cyl(7.5,3,(-135.5,m.VENT_Y,m.VENT_Z),'x').edges('%Circle').fillet(.55))
+    tube=tube.union(m.cyl(6.5,4,(213,-131,m.WATER_Z+26)).edges('%Circle').fillet(.55))
+    tube=tube.cut(m.service_sweep(path,3,11))
+    # Both ears bear against the blind bosses on the valve cover.
+    depth=-76-(m.VENT_Y-1)
+    ear=m.box(14,depth,17,(0,depth/2-1,11)).edges('|Y').fillet(3)
+    clip=m.cyl(7.5,10,axis='x').union(ear).cut(m.cyl(5,20,axis='x'))
+    clip=clip.cut(m.cyl(2.85,depth+2,(0,depth/2-1,12.5),'y'))
+    screw=m.cyl(2.5,depth+7,(0,(depth+7)/2,0),'y').edges('>Y').chamfer(.4)
+    screw=screw.union(m.cyl(4.95,1.4,(0,-.7,0),'y'))
+    head=cq.Workplane('XZ',origin=(0,-1.4,0)).polygon(6,9).extrude(3.7)
+    return dict(upper_pipe=tube,
+                # Historical key, S19-0301 places item 17 on G83.
+                upper_pipe_seal=m.oil_ring(20,17,2.4,(x,y,z+19)).edges('%Circle').fillet(.55),
+                pipe_clip=clip,pipe_clip_bolt=screw.union(head.edges('<Y').chamfer(.4)))
+
+
+def distributor(m):
+    """Air bleed off the upper radiator hose at the gearbox end."""
+    q=m.oil_ring(33,28,16,(0,0,0),'y')
+    q=q.union(m.cyl(6,23,(0,0,11.5)))
+    q=q.union(m.cyl(7,3,(0,0,20)).edges('%Circle').fillet(.5))
+    q=q.cut(m.cyl(14,22,axis='y')).cut(m.cyl(3,25,(0,0,12)))
+    return q.translate((213,-131,m.WATER_Z))
+
+
+def oil_return(m):
+    q=m.oil_ring(33,28,22,(0,0,0))
+    q=q.union(m.cyl(8,30.5,(15.25,0,0),'x'))
+    q=q.union(m.cyl(9.3,3,(26.5,0,0),'x').edges('%Circle').fillet(.6))
+    q=q.cut(m.cyl(14,32)).cut(m.cyl(6,32,(15.25,0,0),'x'))
+    return q.translate(m.OIL_WATER_RETURN)
 
 
 def shapes(m):
@@ -51,28 +112,14 @@ def shapes(m):
     parts['fan_driver']=driver.union(m.box(18,9,12,(129,y+71,88)))
     # Collars butt against rolled radiator connections on the hose side.
     parts['radiator_o_ring']=m.oil_ring(31,28,3,(0,0,0)).edges('%Circle').fillet(.6)
-    # G83 on the transverse outlet section, below the lower tank tee.
-    sender=m.oil_ring(35,28,19,(-168,y,-120),'x')
-    sender=sender.union(m.cyl(10,19,(-168,y+21,-120),'y'))
-    sender=sender.union(m.box(18,19,14,(-168,y+38,-120)).edges('|Y').fillet(3))
-    parts['g83']=sender.cut(m.box(12,13,8,(-168,y+42,-120))).cut(m.cyl(14,28,(-168,y,-120),'x'))
-    # Sleeve on the straight part of the bypass. Keep the hose bore open.
-    parts['upper_pipe']=m.oil_ring(22,18,116,(-6,-106,222),'x')
-    parts['upper_pipe_seal']=m.oil_ring(22,18,3,(-65.5,-106,222),'x').edges('%Circle').fillet(.55)
-    parts['pipe_clip']=m.oil_ring(26,22,9,(0,0,0),'x').union(m.box(9,14,5,(0,0,14)))
-    parts['pipe_clip_bolt']=m.cyl(3,6,(0,0,0),'y').union(
-        cq.Workplane('XZ',origin=(0,-3,0)).polygon(6,8).extrude(3))
-    # Split sleeves and branch stubs seated against the host pipes.
-    tee=m.oil_ring(27,22,21,(16,-106,222),'x')
-    tee=tee.union(m.cyl(8,23,(16,-125,222),'y')).cut(m.cyl(11,30,(16,-106,222),'x'))
-    parts['coolant_tee']=tee.cut(m.cyl(6,25,(16,-125,222),'y'))
+    parts.update(bleed_parts(m))
+    parts['g83']=outlet_sender(m)
+    parts['coolant_tee']=distributor(m)
     parts['oil_coolant_feed']=hose(m,[(77,-170,-16.5),(77,-170,6),(77,-222,6),
         (16,-222,6),(16,-222,222),(16,-136.5,222)],8,13)
-    outlet=m.oil_ring(33,28,22,(-68,-211,-23))
-    outlet=outlet.union(m.cyl(8,20,(-47,-211,-23),'x')).cut(m.cyl(14,30,(-68,-211,-23)))
-    parts['coolant_return_tee']=outlet.cut(m.cyl(6,28,(-47,-211,-23),'x'))
+    parts['coolant_return_tee']=oil_return(m)
     parts['oil_coolant_return']=hose(m,[(123,-170,-16.5),(123,-170,7),(123,-211,7),
-        (123,-211,-23),(-37,-211,-23)],8,11)
+        (123,-211,-23),(-37.5,-211,-23)],8,11)
     return parts
 
 
@@ -83,6 +130,6 @@ def poses(m,deg):
         yield k,k,(0,0,0)
     for i,side in enumerate((-1,1),1):
         yield 'radiator_o_ring',f'radiator_o_ring_{i}',(244*side,m.RAD_Y,105+161.5*side)
-        x=-42 if side<0 else 40
-        yield 'pipe_clip',f'pipe_clip_{i}',(x,-106,222)
-        yield 'pipe_clip_bolt',f'pipe_clip_bolt_{i}',(x,-116,236)
+        x=m.VENT_CLIPS[i-1]
+        yield 'pipe_clip',f'pipe_clip_{i}',(x,m.VENT_Y,m.VENT_Z)
+        yield 'pipe_clip_bolt',f'pipe_clip_bolt_{i}',(x,m.VENT_Y-1,m.VENT_Z+12.5)

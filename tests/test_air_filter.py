@@ -3,6 +3,7 @@ import cadquery as cq
 from models.build import (AM,TM,airbox_layout,air_filter_shapes,air_filter_duct_profile,
     turbo_compressor_housing,charge_shapes,intake_shapes,box,cyl,
     air_filter_bend_points,turbine_center,gas_flow_graph)
+from expected_assembly import AUDIT_INSTANCES
 from models.collision_audit import overlap,volume,prepare,moving
 
 def test_air_filter_mount_and_seal():
@@ -30,7 +31,7 @@ def test_air_filter_open_ports_and_duct():
 
 def test_air_filter_packaging_and_bom():
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0)) == 726
+    assert len(fixed)+len(moving(templates,shaft,0)) == AUDIT_INSTANCES
     for name,q in air_filter_shapes().items():
         for other,v in {**charge_shapes(),**intake_shapes()}.items():
             assert overlap(q,v)<=.001,(name,other)

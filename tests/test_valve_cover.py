@@ -3,6 +3,7 @@ import cadquery as cq
 from models.build import (AM,HM,HEAD_Z,TM,cover_shapes,cover_roof_z,breather_points,
     breather_sweep,air_filter_to_turbo_duct,cylinder_head,egr_lumen,egr_centerline,
     egr_valve_and_pipe,cyl,box)
+from expected_assembly import AUDIT_INSTANCES
 from models.collision_audit import overlap,volume,prepare,moving
 
 def test_cover_mount_and_cap():
@@ -37,7 +38,7 @@ def assembly():
 def test_cover_moving_clearance(deg,assembly):
     fixed,templates,shaft=assembly
     parts=moving(templates,shaft,deg)
-    assert len(fixed)+len(parts) == 726
+    assert len(fixed)+len(parts) == AUDIT_INSTANCES
     q=fixed['valve_cover']
     # Explicit positive clearance for both previously intersecting shafts.
     for name in ('camshaft','rocker_axis'):

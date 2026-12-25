@@ -8,6 +8,7 @@ from models.build import (
     egr_valve_and_pipe, turbo_support, turbine_center, turbo_swept_envelope,
     turbo_world, turbo_center_housing, oil_sump_gasket,
 )
+from expected_assembly import AUDIT_INSTANCES
 from models.collision_audit import overlap, volume, prepare, moving
 
 
@@ -67,7 +68,7 @@ def test_refined_assembly_inventory_and_layout(angle):
     fixed, templates, shaft = prepare()
     movers = moving(templates, shaft, angle)
     assert not set(fixed) & set(movers)
-    assert len(fixed) + len(movers) == 726
+    assert len(fixed) + len(movers) == AUDIT_INSTANCES
     assert set(REFINED) <= set(fixed)
     assert turbine_center()[1] == 195
     assert fixed["oil_filter_adapter"].val().BoundingBox().ymax < 0

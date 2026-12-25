@@ -99,3 +99,23 @@ def test_carrier_mount_and_static_gaps(parts):
     pipe=hot_section(1)
     for key in frame_shapes():
         assert parts[key].val().distance(pipe.val()) >= 5, key
+
+
+def test_cv_service_fittings(parts):
+    from models import build as m
+    from models.collision_audit import placed
+    shapes = m.driveline_details()
+    fittings = {name: placed(shapes[key], pos) for key, name, pos in m.driveline_poses()}
+    assert len(fittings) == 10
+    shaft = parts['right_halfshaft']
+    for name, part in fittings.items():
+        assert len(part.solids().vals()) == 1 and part.val().isValid()
+        mating(part, shaft)
+        if name.startswith('cv_bolt'):
+            assert part.val().distance(fittings['cv_band_1'].val()) >= .99
+            assert part.val().distance(q_right_drive().val()) == pytest.approx(.4, abs=1e-5)
+    # Section of the 36-tooth wheel end between the crest and root circles.
+    x = Q_RIGHT_FACE - 580
+    y, z = Q_AXLE
+    annulus = m.oil_ring(34.2, 33, 1, (x, y, z-HUB_DROP), 'x')
+    assert len(shaft.intersect(annulus).solids().vals()) == 36

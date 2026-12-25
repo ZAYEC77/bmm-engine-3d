@@ -16,7 +16,7 @@ def test_cooling_interfaces(parts):
     for chain in (
         'flange_seal coolant_flange radiator_upper radiator radiator_lower thermostat_housing',
         'thermostat_housing coolant_bypass radiator_upper',
-        'radiator tank_vent expansion_tank tank_return radiator_lower',
+        'tank_vent expansion_tank tank_return radiator_lower',
         'tank_cap expansion_tank',
         'coolant_flange g62_seal g62 g62_clip',
         'thermostat_housing thermostat thermostat_seal',

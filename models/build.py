@@ -254,10 +254,11 @@ def filter_ports(b):
     # both gallery mouths and between the two independent circuits.
     for x,z,w,h in ((79,80,34,19),(121,80,34,19),(119,54,20,16),(86,54,23,12)):
         b=b.cut(box(w,4,h,(x,-94,z)).edges('|Y').fillet(4))
-    for x,z in ((62,94),(138,94),(63,23),(136,31)):
-        b=b.cut(cyl(3.4,7,(x,-93,z),'y'))
+    for x,z in FILTER_FIXINGS:
         b=b.cut(cyl(5,2,(x,-95,z),'y'))
-    return b
+    # The pressed sheet nests in an estimated half-millimetre rebate.
+    # The bosses and port lands still register on the original Y=-95 face.
+    return b.cut(filter_holder_gasket())
 
 def jacket_bands(b):
     # Join the barrel lands with long rounded strips. Keep the radial
@@ -616,7 +617,11 @@ def flywheel_bolt():
 Q_AXLE=(200,-32)
 Q_JOINT=END_FACE+116
 Q_EARS=((126,140),(-17,184),(-142,94),(-172,-24),
-        (-142,-105),(-49,-169),(96,-153),(146,-94))
+        (-142,-105),(-35,-170),(73,-160),(146,-94))
+# N34-11723, position 5. Estimated bottom pair registered to the two
+# lower pan pads. Leave room for the vertical sockets on the end towers.
+PAN_BELL_SEATS=Q_EARS[5:7]
+PAN_BELL_DEPTH=40
 Q_START=(-166,52)
 Q_ANGLE_LUGS=((70,59),(7,75),(57,-64),(-27,-74))
 
@@ -653,6 +658,9 @@ def q_bell():
     for u,v in Q_EARS:
         walls.extend([q_axial(a,a+24,14,u,v),
                       q_web(a,a+10,(u,v),(.8*u,.8*v),23)])
+    for u,v in PAN_BELL_SEATS:
+        walls.append(q_axial(a+22,a+PAN_BELL_DEPTH,12,u,v))
+        walls.append(q_web(a+9,a+PAN_BELL_DEPTH-3,(u,v),(.87*u,.87*v),6))
     walls.append(q_web(a,a+11,Q_EARS[0],Q_EARS[1],10))
     for u in (28,73,114):
         walls.append(q_web(a,a+10,(u,179-.306*u),(.76*u,104),5))
@@ -669,7 +677,8 @@ def q_bell():
           q_axial(a+81,b,42,67,49),q_axial(a+85,b,34,46,-58),
           oil_ring(180,169,11,(a+92,0,0),'x')]
     pads.extend(q_spokes(a+88,a+98,0,0,33,150,14,6))
-    drills=[q_axial(a-1,a+28,7,*p) for p in Q_EARS]
+    drills=[q_axial(a-1,a+28,7,*p) for p in Q_EARS if p not in PAN_BELL_SEATS]
+    drills.extend(q_axial(a-1,a+PAN_BELL_DEPTH+1,5.5,*p) for p in PAN_BELL_SEATS)
     drills.extend([q_axial(a+27,a+98,5,-142,94),q_axial(a+4,a+98,5,-186,14)])
     seats=[]
     for _,u,v in GEARBOX_SEATS:
@@ -849,9 +858,8 @@ def q_right_drive():
     q=q_join([q_axial(a,a+10,54,y,z),q_taper(a+8,-8,49,30,y,z),
               q_axial(-12,6,30,y,z),q_axial(0,5,34,y,z)])
     q=q.cut(q_axial(a-1,a+12,37,y,z)).cut(q_axial(a,7,11,y,z))
-    for i in range(6):
-        phi=math.radians(30+60*i)
-        q=q.cut(q_axial(a-1,-10,4.4,y+45*math.cos(phi),z+45*math.sin(phi)))
+    for cy,cz in cv_holes():
+        q=q.cut(q_axial(a-1,-10,4.4,cy,cz))
     return q
 
 @cached_shape
@@ -877,6 +885,42 @@ def q_angle_support():
 
 # Static packaging study. Coordinates in the powertrain frame, see bmm-datums.
 HUB_DROP=45
+CV_TEETH=36
+# Estimated conical boot proportions, journal land stations measured from
+# the 02Q output. The bands and bolt pilots share the shaft datums.
+CV_BANDS=((50.5,44,5,0),(121,19,7,0),(445,20,6,HUB_DROP),(514,43,6,HUB_DROP))
+
+def cv_holes():
+    for i in range(6):
+        angle=math.radians(30+60*i)
+        yield Q_AXLE[0]+45*math.cos(angle), Q_AXLE[1]+45*math.sin(angle)
+
+def cv_band(radius,width):
+    strap=oil_ring(2*radius+2.4,2*radius,width,(0,0,0),'x')
+    ear=box(width,9,4,(0,0,radius+2)).edges('|X').fillet(1)
+    return strap.union(ear).cut(box(width+1,5,1.5,(0,0,radius+2.4)))
+
+def cv_screw():
+    # Captive spline socket fixing. Origin on the inner joint back face.
+    q=q_axial(0,52,4).edges('>X').chamfer(.6)
+    q=q.union(q_axial(-8,0,6.3).edges('<X').chamfer(.65))
+    q=q.union(q_axial(-1.6,0,7.5))
+    socket=cq.Workplane('YZ',origin=(-9,0,0)).rect(5.5,5.5).extrude(6)
+    for a in (0,30,60):
+        q=q.cut(socket.rotate((0,0,0),(1,0,0),a))
+    return q
+
+def driveline_details():
+    return {'cv_bolt':cv_screw(),
+            **{f'cv_band_{i}':cv_band(r,w) for i,(_,r,w,_) in enumerate(CV_BANDS,1)}}
+
+def driveline_poses():
+    for i,(y,z) in enumerate(cv_holes(),1):
+        yield 'cv_bolt',f'cv_bolt_{i}',(Q_RIGHT_FACE-39,y,z)
+    for i,(d,_,_,drop) in enumerate(CV_BANDS,1):
+        key=f'cv_band_{i}'
+        yield key,key,(Q_RIGHT_FACE-d,Q_AXLE[0],Q_AXLE[1]-drop)
+
 
 @cached_shape
 def right_halfshaft():
@@ -886,18 +930,26 @@ def right_halfshaft():
         return (cq.Workplane('XY').polyline([(profile[0][0],0),*profile,(profile[-1][0],0)])
                 .close().revolve(360,(0,0),(1,0)).rotate((0,0,0),(0,0,1),180)
                 .translate((Q_RIGHT_FACE,y,height)))
-    inner=[(0,54),(8,54),(10,52),(37,52),(40,49),(44,49),(46,44),(51,44)]
+    inner=[(0,54),(8,54),(10,52),(37,52),(39,50),(39,36),(48,35),(48,44),(53,44)]
     outer=[(441,20),(449,20)]
     for i in range(5):
         inner.extend([(54+12*i,34-4*i),(59+12*i,43-4*i),(61+12*i,43-4*i)])
         outer.extend([(453+12*i,18+4*i),(459+12*i,27+4*i),(461+12*i,27+4*i)])
     cup=turned(inner+[(116,19),(126,19)],z)
-    for i in range(6):
-        a=math.radians(30+60*i)
-        cup=cup.cut(q_axial(Q_RIGHT_FACE-45,Q_RIGHT_FACE+1,4.4,y+45*math.cos(a),z+45*math.sin(a)))
-    joint=turned(outer+[(513,43),(517,46),(536,46),(551,39),(555,29.75),
+    for cy,cz in cv_holes():
+        cup=cup.cut(q_axial(Q_RIGHT_FACE-45,Q_RIGHT_FACE+1,4.4,cy,cz))
+        cup=cup.cut(q_axial(Q_RIGHT_FACE-47.5,Q_RIGHT_FACE-39,7.8,cy,cz))
+    joint=turned(outer+[(510,43),(518,43),(519,46),(536,46),(551,39),(555,29.75),
                         (563,29.75),(563,17),(599,17),(601,15)],z-HUB_DROP)
-    joint=joint.cut(q_axial(-636,-605,8,y,z-HUB_DROP))
+    # Wheel spline lands, 36 teeth. The flank profile is illustrative.
+    notches=[]
+    for i in range(CV_TEETH):
+        cutter=(cq.Workplane('YZ',origin=(Q_RIGHT_FACE-602,0,0))
+                .polyline([(15.5,-.45),(15.5,.45),(18,1.2),(18,-1.2)])
+                .close().extrude(37))
+        notches.append(cutter.rotate((0,0,0),(1,0,0),360*i/CV_TEETH).val())
+    joint=joint.cut(cq.Compound.makeCompound(notches).translate((0,y,z-HUB_DROP)))
+    joint=joint.cut(q_axial(Q_RIGHT_FACE-602,Q_RIGHT_FACE-571,8,y,z-HUB_DROP))
     a,b=[cq.Vector(Q_RIGHT_FACE-s,y,h) for s,h in [(120,z),(447,z-HUB_DROP)]]
     rod=cq.Solid.makeCylinder(15,(b-a).Length,a,b-a)
     return cup.union(rod).union(joint)
@@ -929,10 +981,15 @@ def dpf_inlet():
     return [(-25,y,z),(-94,y,z),(-94,342,z),(-94,342,158)]
 
 DPF_EXIT=[(-94,342,4),(-94,342,-69),(-94,635,-69)]
+# The section and tap heights are estimates. Keep the pressure chambers
+# outside the two monolith faces, with no axial bypass along the can.
+DPF_CORE_RADIUS=62
+DPF_CORE_Z=(48,117)
+DPF_TAP_Z=(127,38)
 
 @cached_shape
 def dpf_body():
-    # Rolled end seams, tapered caps and pressure takeoffs. External envelope.
+    # S26-0297, item 7. Rolled seams, tapered caps and two pressure chambers.
     profile=[(0,4),(29,4),(56,17),(66,26),(69,26),(69,31),(65,31),
              (65,135),(69,135),(69,140),(65,140),(57,147),(28,158),(0,158)]
     shell=(cq.Workplane('XZ').polyline(profile).close().revolve(360,(0,0),(0,1))
@@ -943,22 +1000,33 @@ def dpf_body():
     _,y,z=turbine_center()
     neck=neck.union(cyl(12,11,(-94,251,z+24.5)))
     neck=neck.union(q_axial(-123,-113,9,279,z))
+    # Welded land for the pressure pipe stay, with a blind radial fixing.
+    shell=shell.union(q_axial(-170,-152,9,342,101))
+    shell=shell.cut(q_axial(-171,-161,3,342,101))
+    void=[(0,3),(23,3),(23,5),(54,19),(DPF_CORE_RADIUS,27),
+          (DPF_CORE_RADIUS,138),(55,144),(26,155),(20,155),(20,160),(0,160)]
+    cavity=(cq.Workplane('XZ').polyline(void).close().revolve(360,(0,0),(0,1))
+            .translate((-94,342,0)))
     q=shell.union(neck).cut(service_sweep(dpf_inlet(),20,44))
+    q=q.cut(cavity)
     q=q.cut(cyl(8.2,14,(-94,251,z+25)))
     q=q.cut(q_axial(-124,-113,5.2,279,z))
     q=q.cut(oil_ring(52,42,2,(-25,y,z),'x'))
-    for z in (38,127):
-        q=q.union(q_axial(-174,-154,8,342,z)).cut(q_axial(-175,-162,4,342,z))
+    for z in DPF_TAP_Z:
+        q=q.union(q_axial(-174,-158,8,342,z)).cut(q_axial(-175,-151,4,342,z))
     return q
 
 @cached_shape
 def exhaust_front():
     q=service_sweep(DPF_EXIT,26,48)
-    for y in (423,547,627):
-        q=q.union(cyl(29,12,(-94,y,-69),'y'))
-    q=q.union(cyl(34,112,(-94,485,-69),'y'))
-    for i in range(14):
-        q=q.union(cyl(36,4,(-94,433+8*i,-69),'y'))
+    # Swaged ferrules and continuous rolled crests of the flexible joint.
+    profile=[(0,417),(29,417),(30,420),(30,428),(32,429)]
+    for y in range(429,541,8):
+        profile.extend([(36,y+3),(36,y+5),(32,y+8)])
+    profile.extend([(30,542),(30,550),(29,553),(0,553)])
+    flex=(cq.Workplane('XY').polyline(profile).close().revolve(360,(0,0),(0,1))
+          .translate((-94,0,-69)))
+    q=q.union(flex)
     # G495 seat before the flexible link.
     q=q.union(q_axial(-72,-63,9,404,-69))
     return q.cut(service_sweep(DPF_EXIT,23,48)).cut(q_axial(-73,-62,5.2,404,-69))
@@ -1147,7 +1215,9 @@ def block_fitting_poses():
 # pan, gasket and removable hardware.
 PAN_FIXINGS = [(x, y) for y in (-89,89) for x in (-175,-124,-74,-18,18,74,124,175)]
 PAN_FIXINGS += [(x,y) for x in (-193,193) for y in (-54,54)]
-FILTER_FIXINGS = [(64,41),(136,41),(64,81),(136,81)]
+# Use the four blind seats on the machined land. The former upper
+# fasteners were driven into the recessed oil windows instead.
+FILTER_FIXINGS = [(63,23),(136,31),(62,94),(138,94)]
 
 def pan_drillings(q, z, depth):
     return q.cut(cq.Compound.makeCompound([
@@ -1285,6 +1355,9 @@ def block(galleries=True):
     for side in [-1,1]:
         b=b.union(box(length,52,14,(0,side*64,bottom+5)))
         b=b.union(box(c['rail_length'],12,c['rail_thickness'],(0,side*(c['rail_width']/2-6),rail_z)))
+        # Support the inboard silicone run around both end pairs of screws.
+        # The original skirt ended 2 mm short of the pan's machined land.
+        b=b.union(box(12,174,6,(side*(c['rail_length']/2-6),0,c['rail_bottom']+3)))
     b=pan_drillings(b.union(skirt),-98,10)
     # End and intermediate bearing webs, locally reinforced above the saddles.
     for x in MAIN_XS:
@@ -2855,6 +2928,11 @@ def oil_sump():
             .polyline([(3,-1),(-12,-1),(-12,15),(-6,46),(3,53)])
             .close().extrude(68).edges('|Y').fillet(3).edges('|Z').fillet(3))
     q=q.cut(recess)
+    # Two horizontal blind seats at the 02Q lower ears. Share the crank
+    # datum with the bellhousing. The cast pads abut its machined face.
+    for by,bz in PAN_BELL_SEATS:
+        boss=q_axial(end-13,end,10,by,bz).edges('<X').fillet(1)
+        q=q.union(boss).cut(q_axial(end-11,end+1,5.15,by,bz))
     # G266 sensor pocket, three-point seat and dipstick socket.
     q=q.union(cyl(35,7,(60,0,bottom+.5))).cut(cyl(16,14,(60,0,bottom)))
     for bx,by in SENSOR_FEET:
@@ -2870,11 +2948,19 @@ def oil_sump():
 @cached_shape
 def oil_sump_gasket():
     c=S['cast_block_model']
-    l,w=c['rail_length'],c['rail_width']
+    # S17-0124 shows a continuous silicone bead inboard of the fasteners.
+    # The workshop's 2–3 mm refers to application. This compressed section
+    # and the small menisci retain the existing estimated 1 mm joint.
     h=LM['gasket_thickness']
-    b=LM['sump_flange_border']
     z=c['rail_bottom']-h/2
-    return pan_drillings(box(l,w,h,(0,0,z)).cut(box(l-2*b,w-2*b,h+2,(0,0,z))),z,h+1)
+    def bead_boundary(inset):
+        x=c['rail_length']-12-2*inset
+        y=c['rail_width']-12-2*inset
+        q=box(x,y,h,(0,0,z)).edges('|Z').fillet(4-inset)
+        tools=[cyl(3.45+inset,h+2,(x0,y0,z)).val() for x0,y0 in PAN_FIXINGS]
+        return q.cut(cq.Compound.makeCompound(tools)).edges('|Z').fillet(2+inset)
+    bead=bead_boundary(0).cut(bead_boundary(2.4))
+    return bead.edges('not |Z').fillet(.28)
 
 @cached_shape
 def oil_drain_plug():
@@ -3146,6 +3232,28 @@ def filter_return_void():
     return a.union(b)
 
 @cached_shape
+def filter_holder_gasket():
+    # S17-0162 item 2. Single pressed web with asymmetric clipped corners,
+    # four fixing holes and separated windows. Adapted to the model's ports.
+    outline=[(57,98),(143,98),(143,27),(121,15),(90,11),(57,19)]
+    q=(cq.Workplane('XZ',origin=(0,-94.5,0)).polyline(outline)
+       .close().extrude(.5).edges('|Y').fillet(3))
+    for x,z in FILTER_FIXINGS:
+        q=q.cut(cyl(3.75,2,(x,-95,z),'y'))
+    for x,z,w,h in ((79,80,35,20),(121,80,35,20),(119,54,21,17),(86,54,24,13)):
+        q=q.cut(box(w,2,h,(x,-95,z)).edges('|Y').fillet(4))
+    for key in ('filter_feed_x_offset','filter_return_x_offset'):
+        x=LM['filter_xy'][0]+LM[key]
+        q=q.cut(cyl(6.5,2,(x,-95,LM['filter_bottom']),'y'))
+    return q
+
+
+# Local oil cooler interface in the estimated saddle below the canister.
+COOLER_CENTER=(100,-134)
+COOLER_PORTS=((86,-132),(114,-132))
+
+
+@cached_shape
 def oil_filter_adapter():
     """Integrated reusable canister and side mounting foot."""
     x,y=LM['filter_xy']
@@ -3161,7 +3269,13 @@ def oil_filter_adapter():
     q=q.union(foot)
     # Cast saddle between the block, canister and cooler. Keep both
     # galleries open and leave a tunnel around the turbo feed elbow.
-    q=q.union(box(87,11,72,(100,-102.5,56)).edges('|Y').fillet(9))
+    q=q.union(box(87,11,79,(100,-102.5,59.5)).edges('|Y').fillet(9))
+    # Machined edges of the mounting face and cross ribs over its windows.
+    for sx in (61.5,138.5):
+        q=q.union(box(10,9,62,(sx,-99.5,60)).edges('|Y').fillet(3))
+    for sz in (38,66,94):
+        q=q.union(box(78,10,5,(100,-100,sz)).edges('|Y').fillet(2))
+    q=q.union(box(6,10,60,(100,-100,65)).edges('|Y').fillet(2))
     q=q.union(box(54,22,76,(100,-122,1)).edges('|Z').fillet(6))
     q=q.union(box(68,36,7,(100,-129,-33.5)).edges('|Z').fillet(8))
     for x0,z0 in FILTER_FIXINGS:
@@ -3176,13 +3290,24 @@ def oil_filter_adapter():
     q=q.union(cyl(11,17,(56.5,y,55),'x'))
     q=q.cut(cyl(5.1,21,(57,y,55),'x'))
     q=q.cut(oil_ring(83,78,2.4,(x,y,z+h)))
-    for x0 in (76,100):
-        q=q.cut(oil_ring(18,15,3,(x0,-95,z),'y'))
-    for x0 in (82,118):
-        q=q.cut(cyl(5,59,(x0,-120,-8)))
-        q=q.cut(oil_ring(18,12,3,(x0,-120,-37)))
-    q=q.cut(cyl(6,21,(100,-120,-28)))
+    # One circular seating land encloses both oil ports. Keep a separate
+    # blind boss for the through plug, clear of the turbo feed pipe.
+    q=q.union(cyl(25,7,(*COOLER_CENTER,-33.5)).edges('>Z').fillet(1))
+    q=q.union(cyl(8,19,(*COOLER_CENTER,-27)))
+    q=q.cut(oil_ring(46.4,37.5,3,(*COOLER_CENTER,-37)))
+    q=q.cut(cyl(6,20,(*COOLER_CENTER,-28)))
+    for x0,y0 in COOLER_PORTS:
+        q=q.union(cyl(7.5,54,(x0,y0,-4)))
+        q=q.cut(cyl(4.5,60,(x0,y0,-8)))
+    # Dirty side via the retaining valve and the cooler. The return rises
+    # separately to a shallow distribution pocket below the pleats.
+    q=q.cut(cyl(3.5,12,(81,-132,22),'x'))
+    q=q.cut(cyl(4.5,15,(114,-132,25)))
+    q=q.cut(cyl(8,4,(118,-129,31)))
     q=q.cut(cyl(r-w,h-6+1,(x,y,z+6+(h-6+1)/2)))
+    # Socket for the filter cap's lower O-ring and perforated standpipe.
+    q=q.union(cyl(13,16,(x,y,z+12)).edges('>Z').fillet(1))
+    q=q.cut(cyl(10.15,18,(x,y,z+13)))
     # Take clean oil from the center drilling through a bottom connection.
     q=q.union(cyl(9,15,(x,y,z-5)))
     q=q.cut(cyl(TM['turbo_oil_feed_id']/2,17,(x,y,z-6)))
@@ -3315,7 +3440,15 @@ def oil_filter_cap():
     for i in range(16):
         a=i*math.pi/8
         q=q.union(cyl(2.3,6,(x+39*math.cos(a),y+39*math.sin(a),z+5)).edges('>Z').fillet(1))
-    return q.cut(oil_ring(83,78,2.4,(x,y,z)))
+    # The second O-ring in S17-0162 sits on a stem inside the cartridge.
+    # Retain a through bore with radial ports above the lower socket.
+    tip=LM['filter_bottom']+6
+    stem=cyl(10,z-tip+1,(x,y,(tip+z+1)/2)).edges('<Z').chamfer(.8)
+    stem=stem.cut(cyl(6.5,z-tip+1,(x,y,(tip+z-1)/2)))
+    stem=stem.cut(oil_ring(21,16,2.6,(x,y,37)))
+    for i,level in enumerate(range(54,168,16)):
+        stem=stem.cut(cyl(4,23,(x,y,level),'xy'[i%2]))
+    return q.union(stem).cut(oil_ring(83,78,2.4,(x,y,z)))
 
 @cached_shape
 def plate_cooler():
@@ -3328,9 +3461,40 @@ def plate_cooler():
         q=q.union(cyl(8,21,(x,-170,-27)))
         q=q.union(cyl(9,3,(x,-170,-21)).edges('%Circle').fillet(.8))
         q=q.cut(cyl(6,45,(x,-170,-36)))
-    for x in (82,118):
-        q=q.cut(cyl(5,37,(x,-120,-54)))
-    return q.cut(cyl(6,42,(100,-120,-57)))
+    # A transverse coolant passage joins the necks. The two oil drillings
+    # meet on a different side of the pack, bypassing the central plug.
+    q=q.cut(cyl(6,46,(100,-170,-52),'x'))
+    q=q.union(cyl(25,5,(*COOLER_CENTER,-39.5)))
+    q=q.union(cyl(22,4,(*COOLER_CENTER,-75)))
+    for x,y in COOLER_PORTS:
+        q=q.cut(cyl(4.5,32,(x,y,-52)))
+        q=q.cut(cyl(4,17,(x,-140,-62),'y'))
+    q=q.cut(cyl(4,28,(100,-148,-62),'x'))
+    for i in range(8):
+        lug=box(2.5,3,2,(20.5,0,-37)).edges('|Z').fillet(.6)
+        q=q.union(lug.rotate((0,0,0),(0,0,1),i*45).translate((*COOLER_CENTER,0)))
+    q=q.cut(oil_ring(37,31,2,(*COOLER_CENTER,-77)))
+    return q.cut(cyl(6,42,(*COOLER_CENTER,-57)))
+
+
+@cached_shape
+def cooler_face_gasket():
+    # S17-0163. Recesses in the relieved inner circumference fit
+    # around the retaining tabs. Positive clearance for the oil ducts.
+    q=oil_ring(46,40,1.5,(0,0,0))
+    for i in range(8):
+        notch=box(3.2,3.4,3,(20.4,0,0)).edges('|Z').fillet(.6)
+        q=q.cut(notch.rotate((0,0,0),(0,0,1),i*45))
+    return q
+
+
+@cached_shape
+def oil_cooler_plug():
+    # Flanged retaining bolt with external hex, integral stem and lower seat.
+    q=cyl(5.8,54,(0,0,27)).edges('>Z').chamfer(.6)
+    q=q.union(cyl(20,3,(0,0,-1.5)).edges('<Z').fillet(1.2))
+    head=cq.Workplane('XY').polygon(6,26).extrude(9).edges('<Z').chamfer(1)
+    return q.union(head.translate((0,0,-11)))
 
 @cached_shape
 def pressure_switch():
@@ -3347,15 +3511,27 @@ def filter_check_valve():
     q=q.union(cyl(3.4,3,(76,-128,25),'y'))
     return q.cut(cyl(2,12,(76,-120,25),'x'))
 
+@cached_shape
+def pan_bell_screw():
+    # Nominal M10 x 50 from the 02Q flange table. Head details estimated.
+    stem=q_axial(-50,0,5).edges('<X').chamfer(.7)
+    flange=q_axial(0,2,10.5).edges('>X').fillet(.6)
+    head=cq.Workplane('YZ',origin=(1,0,0)).polygon(6,18.5).extrude(8)
+    return stem.union(flange).union(head.edges('>X').chamfer(.9))
+
+
 def oil_hardware():
     return dict(
         drain_washer=oil_ring(20,14.2,1,(150,0,-169.5)),
         pump_relief=oil_relief(), pickup_seal=oil_ring(17.4,15.4,1.25,LM['pickup_outlet_xyz'],'x').translate((-.625,0,0)),
         pump_screw=oil_screw(2.5,49), pan_screw=oil_screw(3,15),
+        pan_bell_screw=pan_bell_screw(),
         windage_tray=oil_baffle(), plate_cooler=plate_cooler(),
-        cooler_seal=oil_ring(17.8,12.2,1.5,(0,0,0)),
+        cooler_seal=cooler_face_gasket(),
+        cooler_plug_seal=oil_ring(36.8,31.2,1,(0,0,0)),
+        cap_stem_seal=oil_ring(20.3,16,2.4,(0,0,0)).edges('%Circle').fillet(.65),
         cap_seal=oil_ring(82.8,78.2,2.4,(100,-145,178)),
-        holder_seal=oil_ring(17.8,15.2,1.5,(0,0,0),'y'),
+        holder_seal=filter_holder_gasket(),
         oil_dipstick=oil_dipstick(), dip_guide=dip_guide(),
         dip_seal=oil_ring(17.8,12.2,2,(0,-104,-139),'y'),
         pressure_switch=pressure_switch(), level_sender=oil_level_sender(),
@@ -3364,7 +3540,7 @@ def oil_hardware():
         tension_spring=tension_spring(), dip_funnel=dip_funnel(),
         upper_clip=sender_clip(True),lower_clip=sender_clip(False),
         filter_check=filter_check_valve(),switch_seal=oil_ring(16,10.1,1,(47.5,-145,55),'x'),
-        cooler_plug=oil_screw(5.8,54),holder_screw=oil_screw(3.5,22).rotate((0,0,0),(1,0,0),-90),
+        cooler_plug=oil_cooler_plug(),holder_screw=oil_screw(3.5,22).rotate((0,0,0),(1,0,0),-90),
         sender_screw=oil_screw(2.5,12))
 
 def oil_hardware_poses():
@@ -3374,14 +3550,18 @@ def oil_hardware_poses():
               'filter_check','switch_seal'):
         yield k,k,(0,0,0)
     yield 'tension_spring','tension_spring',(-221,oil_drive_layout()[1][2][0],-91)
-    yield 'cooler_plug','cooler_plug',(100,-120,-77)
+    yield 'cooler_plug','cooler_plug',(*COOLER_CENTER,-77)
+    yield 'cooler_plug_seal','cooler_plug_seal',(*COOLER_CENTER,-76.5)
+    yield 'cooler_seal','cooler_seal',(*COOLER_CENTER,-36.25)
+    yield 'cap_stem_seal','cap_stem_seal',(*LM['filter_xy'],37)
+    yield 'holder_seal','holder_seal',(0,0,0)
     for i,sign in enumerate((-1,1),1):
         yield 'pump_screw',f'pump_screw_{i}',(-163,sign*16,-156)
         yield 'pump_dowel',f'pump_dowel_{i}',(-189,sign*21,-149)
-        yield 'cooler_seal',f'cooler_seal_{i}',(100+18*sign,-120,-36.25)
-        yield 'holder_seal',f'holder_seal_{i}',(88+12*sign,-95.75,25)
     for i,(x,y) in enumerate(PAN_FIXINGS,1):
         yield 'pan_screw',f'pan_screw_{i}',(x,y,sump_top()-LM['sump_flange_thickness'])
+    for i,(y,z) in enumerate(PAN_BELL_SEATS,1):
+        yield 'pan_bell_screw',f'pan_bell_screw_{i}',(END_FACE+PAN_BELL_DEPTH,y,z)
     for i,(x,z) in enumerate(FILTER_FIXINGS,1):
         yield 'holder_screw',f'holder_screw_{i}',(x,-110,z)
     for i,(x,y) in enumerate(SENSOR_FEET,1):
@@ -4162,8 +4342,10 @@ def egr_cooler():
 def egr_coolant_points(side):
     x,y,z=egr_cooler_center()
     start=y+TM['egr_cooler_radius']+TM['egr_coolant_spigot_length']
-    # Hose ends meet the formed jacket pipes ahead of the skirt.
+    # The cooler outlet feeds the cabin heater (S19-0302, items 2 and 3).
     px=x+side*25
+    if side>0:
+        return [(px,start,z),(px,start+32,z)]
     low=z-36+side*4
     return [(px,start,z),(px,start+18,z),(px,start+18,low),(px,142,low)]
 
@@ -4176,13 +4358,16 @@ def egr_coolant_sweep(side,radius):
 @cached_shape
 def egr_coolant_hose(side):
     q=egr_coolant_sweep(side,TM['egr_coolant_od']/2)
-    for pos,offset in ((0,5),(-1,6)):
+    for pos,offset in ((0,5),(-1,-6 if side>0 else 6)):
         x,y,z=egr_coolant_points(side)[pos]
         q=q.union(cyl(6.3,5,(x,y+offset,z),'y').edges('%Circle').fillet(.6))
     return q.cut(egr_coolant_sweep(side,TM['egr_coolant_id']/2))
 
 def jacket_pipe_points(side):
     x,y,z=egr_coolant_points(side)[-1]
+    if side>0:
+        # Return to the jacket after the heater. Separate from the EGR outlet.
+        y,z=142,z-32
     a,b,c=jacket_takeoff(side)
     return [(x,y,z),(x,120,z),(x,95,122),(x,83,136),(a,83,c),(a,b,c)]
 
@@ -4978,10 +5163,15 @@ def vacuum_check(servo):
 
 @cached_shape
 def booster_stub():
-    # Boundary at the vehicle-side hose, outside the modeled engine.
+    # Estimated ID10 trunk with a stepped sleeve seated on the servo nipple.
     z=vacuum_takeoff()[2]
     pts=[(330,0,z),(369,0,z),(369,93,z),(398,217,z-28),(398,304,z-28)]
-    return service_sweep(pts,7,23).cut(service_sweep(pts,5,23))
+    tube=service_sweep(pts,7,23)
+    sleeve=cyl(10.5,21,(398,297.5,z-28),'y').edges('%Circle').fillet(1.5)
+    for y in (289,296,302):
+        sleeve=sleeve.union(cyl(11.5,2,(398,y,z-28),'y').edges('%Circle').fillet(.65))
+    tube=tube.union(sleeve).cut(service_sweep(pts,5,23))
+    return tube.cut(cyl(7,6,(398,307,z-28),'y'))
 
 @cached_shape
 def vacuum_valve(n75):
@@ -5039,6 +5229,13 @@ def auxiliary_shapes():
 # existing casting seats. The thermostat is shown in a fixed open state.
 WATER_Z=HEAD_Z+9
 RAD_Y=TM['charge_core_center'][1]+43
+# S19-0301, items 1/2 and 18. Positions on the cover and return are estimates.
+VENT_Y=-94
+VENT_Z=HEAD_SEAT+28
+VENT_CLIPS=(-105,105)
+G83_SEAT=(-94,-155,162)
+OIL_WATER_FEED=(16,-106,222)
+OIL_WATER_RETURN=(-68,-211,-23)
 
 @cached_shape
 def head_outlet():
@@ -5115,12 +5312,11 @@ def engine_radiator():
         q=q.union(cyl(15,4,(x,y,105+side*155)).edges('%Circle').fillet(.8))
     for i in range(34):
         q=q.union(box(456,26,2,(0,y,-27+i*8)).edges('|X').fillet(.8))
-    q=q.union(cyl(6,24,(-267,y,219),'x'))
     for side in (-1,1):
         q=q.cut(box(25,22,272,(244*side,y,105)).edges('|Z').fillet(5))
         q=q.cut(cyl(11,36,(244*side,y,105+side*144)))
     holes=[box(474,15,4,(0,y,-27+8*i)).val() for i in range(34)]
-    return q.cut(cq.Compound.makeCompound(holes)).cut(cyl(3,30,(-266,y,219),'x'))
+    return q.cut(cq.Compound.makeCompound(holes))
 
 TANK_X,TANK_Y=-472,65
 
@@ -5145,6 +5341,12 @@ def pressure_cap():
         q=q.union(cyl(1.8,9,(x+dx,y+dy,394)))
     return q.union(box(36,8,5,(x,y,402)).edges('|Z').fillet(3))
 
+def upper_pipe_path():
+    # Rigid bleed line from the expansion hose to the high point of the
+    # radiator supply, clearing the fuel lines and the G81 socket.
+    return [(-148,VENT_Y,VENT_Z),(152,VENT_Y,VENT_Z),(213,-148,VENT_Z),
+            (213,-148,303),(213,-131,289),(213,-131,WATER_Z+23)]
+
 def coolant_paths():
     y=RAD_Y
     z=WATER_Z
@@ -5153,7 +5355,7 @@ def coolant_paths():
         'radiator_lower':[(-244,y,-55),(-244,y,-120),(-68,y,-120),(-68,-211,-120),
                           (-68,-211,122),(-94,-178,162),(-94,-132,162)],
         'coolant_bypass':[(186,-106,z),(144,-106,z),(71,-106,222),(-94,-106,222),(-94,-106,189)],
-        'tank_vent':[(-279,y,219),(-312,y,219),(-338,-207,262),(-405,-120,365),
+        'tank_vent':[upper_pipe_path()[0],(-166,VENT_Y,VENT_Z),(-219,-112,VENT_Z),(-405,-120,365),
                      (TANK_X,-75,365),(TANK_X,-30,343),(TANK_X,TANK_Y-58,343)],
         'tank_return':[(TANK_X,TANK_Y,270.5),(TANK_X,TANK_Y,110),(-486,-99,57),
                        (-424,-213,-87),(-329,y,-87),(-273,y,-87)]
@@ -5168,15 +5370,35 @@ def coolant_line(name):
         q=service_sweep(pts,r,bend)
         if name=='radiator_upper':
             q=q.union(cyl(6 if bore else 9,27,(199.5,-106,WATER_Z),'x'))
+        if name=='coolant_bypass':
+            x,y,z=OIL_WATER_FEED
+            q=q.union(cyl(6 if bore else 8,30.5,(x,y-15.25,z),'y'))
         if name=='radiator_lower':
             q=q.union(cyl(5 if bore else 8,29,(-258.5,RAD_Y,-87),'x'))
+            if not bore:
+                x,y,z=G83_SEAT
+                q=q.union(cyl(12.5,22,(x,y,z+14)))
+                q=q.union(cyl(13.5,3,(x,y,z+22)).edges('%Circle').fillet(.5))
         return q
     q=body(outer,False)
     for a,b in [(pts[0],pts[1]),(pts[-1],pts[-2])]:
         direction=(cq.Vector(*b)-cq.Vector(*a)).normalized()
         band=cq.Solid.makeCylinder(outer+1.7,6,cq.Vector(*a)+direction*4,direction)
         q=q.union(cq.Workplane(obj=band).edges('%Circle').fillet(.7))
-    return q.cut(body(inner,True))
+    q=q.cut(body(inner,True))
+    if name=='coolant_bypass':
+        x,y,z=OIL_WATER_FEED
+        q=q.union(oil_ring(18.6,16,3,(x,y-26.5,z),'y').edges('%Circle').fillet(.6))
+    if name=='radiator_upper':
+        q=q.cut(cyl(3,20,(213,-131,WATER_Z+10)))
+    if name=='radiator_lower':
+        x,y,z=OIL_WATER_RETURN
+        q=q.cut(cyl(6,20,(x+10,y,z),'x'))
+        x,y,z=G83_SEAT
+        q=q.cut(cyl(4.1,20,(x,y,z+10))).cut(cyl(10,15,(x,y,z+22.5)))
+    if name=='tank_vent':
+        q=q.union(oil_ring(16,10,11,(-142.5,VENT_Y,VENT_Z),'x'))
+    return q
 
 def cooling_shapes():
     return dict(coolant_flange=head_outlet(),flange_seal=oil_ring(18,12,2,(191,-32,WATER_Z),'x'),
@@ -5576,6 +5798,10 @@ def air_filter_bend_points(inner=False):
     return [(turn-r-11,ty,z),(turn,ty,z),(turn,y,z),
             (x-AM['airbox_size'][0]/2+(1 if inner else 0),y,z)]
 
+def maf_datum():
+    x,y,z,_=airbox_layout()
+    return x-AM['airbox_size'][0]/2-37,y,z
+
 @cached_shape
 def air_filter_to_turbo_duct():
     _,y,z=turbine_center()
@@ -5594,7 +5820,10 @@ def air_filter_to_turbo_duct():
     # Clean-side reference air for the two vacuum solenoids.
     outer=outer.union(cyl(4,16,(163,y+34,z),'y'))
     outer=outer.cut(cyl(1.6,20,(163,y+34,z),'y'))
-    return outer.cut(air_filter_duct_profile(True)).cut(box(18,18,h-20+2,(x,y,z+(h+20)/2)))
+    duct=outer.cut(air_filter_duct_profile(True)).cut(box(18,18,h-20+2,(x,y,z+(h+20)/2)))
+    # The G70 cartridge enters the clean-air lumen from the inboard side.
+    ax,ay,az=maf_datum()
+    return duct.cut(box(16,18,10,(ax,ay+31,az)).edges('|Y').fillet(2))
 
 def air_filter_shapes():
     return {'air_filter_box':air_filter_box(),'air_filter_lid':air_filter_lid(),
@@ -5677,30 +5906,45 @@ def fuel_filter_center():
     return (AM['fuel_filter_x'],AM['fuel_filter_y'],
             AM['fuel_filter_top']-AM['fuel_filter_height']/2)
 
+def fuel_filter_cap_levels():
+    """PU 936/1 x. Height includes both ends and the projecting upper lip."""
+    _,_,z=fuel_filter_center()
+    h=AM['fuel_filter_element_height']
+    bottom,top=z-h/2,z+h/2
+    return bottom,bottom+2.5,top-5.5,top
+
+
 @cached_shape
 def fuel_filter_housing():
     x,y,z=fuel_filter_center();h=AM['fuel_filter_height']
     r=AM['fuel_filter_diameter']/2;t=AM['fuel_filter_wall']
-    # Estimated pressed canister profile: rounded lower rim and two
-    # shallow circumferential reliefs below the future lid split.
-    # Keep the top plane and the original cylindrical inner cavity.
+    # Estimated pressed canister profile with an integral folded carrier.
     q=cyl(r,h,(x,y,z)).edges('<Z and %Circle').fillet(2)
     for offset in (-h/2+12,h/2-18):
         profile=[(r+1,offset-1.5),(r-.6,offset-1.5),
                  (r-.6,offset+1.5),(r+1,offset+1.5)]
         groove=cq.Workplane('XZ').polyline(profile).close().revolve(360,(0,0),(0,1))
         q=q.cut(groove.translate((x,y,z)))
+    q=q.union(box(5,26,124,(x-r-1,y,z)).edges('|Z').fillet(1))
+    for dz in (-60,60):
+        foot=box(32,26,4,(x-r-15,y,z+dz)).edges('|Z').fillet(6)
+        q=q.union(foot.cut(cyl(4.5,6,(x-r-21,y,z+dz))))
     q=q.cut(cyl(r-t,h-2*t,(x,y,z)))
-    # Split at the underside of the original lid; retain the open canister.
-    return q.cut(cyl(r+1,t+1,(x,y,z+h/2-t/2+.5)))
+    q=q.cut(cyl(r+1,t+1,(x,y,z+h/2-t/2+.5)))
+    # Lower seat against the cartridge end plate. The old insert floated
+    # between the bottom and lid with no axial restraint.
+    seat=fuel_filter_cap_levels()[0]
+    base=z-h/2+t-1
+    return q.union(cyl(18,seat-base,(x,y,(base+seat)/2)).edges('>Z').fillet(.8))
+
 
 @cached_shape
 def fuel_filter_lid():
-    x,y,z=fuel_filter_center()
+    x,y,_=fuel_filter_center()
     t=AM['fuel_filter_wall'];r=AM['fuel_filter_diameter']/2
-    q=cyl(r,t,(x,y,AM['fuel_filter_top']-t/2))
-    # Pressed lid, annular bead and five captive socket reliefs.
     top=AM['fuel_filter_top']
+    q=cyl(r,t,(x,y,top-t/2))
+    # Pressed lid, annular bead and five captive socket reliefs.
     q=q.union(cyl(r,2,(x,y,top+.5)).cut(cyl(r-3,4,(x,y,top+.5))))
     q=q.union(cyl(20,4,(x-13,y,top+1)).edges('>Z').fillet(2))
     for i in range(5):
@@ -5708,42 +5952,69 @@ def fuel_filter_lid():
         px,py=x+42*math.cos(a),y+42*math.sin(a)
         q=q.union(cyl(4.8,4,(px,py,top+1.5)).edges('>Z').fillet(.65))
         q=q.cut(cq.Workplane('XY').polygon(6,4.4).extrude(4).translate((px,py,top+1)))
-    # Keep the original engine-side hose seats and add the tank-side nipples.
+    # Radial seal captive on the register, compressed against the inner
+    # canister wall. The lid and its seal are one catalog service set.
+    seat=r-t
+    q=q.union(oil_ring(2*(seat-2),2*(seat-4),8,(x,y,top-t-3.5)))
+    band=oil_ring(2*seat,2*(seat-3),3.5,(x,y,top-t-4))
+    q=q.union(band.edges('%Circle').fillet(.9))
+    span=AM['tandem_fuel_port_y']
+    bore=AM['fuel_line_id']/2
     for sign in (-1,1):
-        py=y+sign*AM['tandem_fuel_port_y']
+        py=y+sign*span
         q=q.union(cyl(8,2,(x,py,top+.5)).cut(cyl(5.3,4,(x,py,top+.5))))
         q=q.union(cyl(7,5,(x+22,py,top+2)))
         q=q.union(cyl(5,16,(x+22,py,top+9)))
         for dz in (10,15):
             q=q.union(cyl(5.8,1.5,(x+22,py,top+dz)))
-    # Two upper pump connections and two open vehicle-side interfaces.
+    # Nominal fixed through-return state. Feed from the tank opens to the
+    # outside of the media. Filtered fuel leaves via the centre register.
+    lip=fuel_filter_cap_levels()[-1]
+    q=q.union(cyl(14,top-lip-1,(x,y,(top-1+lip)/2)))
+    q=q.union(cyl(AM['fuel_filter_element_inner_radius']-2,5,(x,y,lip-1.5)))
+    for w,d,px,py in ((12,span+12,x,y+span/2),(34,12,x+11,y-span)):
+        q=q.union(box(w,d,11,(px,py,top-6.5)).edges('|Z').fillet(5))
     for dx in (0,22):
         for side in (-1,1):
-            q=q.cut(cyl(AM['fuel_line_id']/2,26,
-                (x+dx,y+side*AM['tandem_fuel_port_y'],top+8)))
-    return q
+            q=q.cut(cyl(bore,30,(x+dx,y+side*span,top+5)))
+    q=q.cut(cyl(bore,24,(x,y,top-17)))
+    q=q.cut(cyl(bore+.2,span+4,(x,y+span/2,top-6),'y'))
+    return q.cut(cyl(bore+.2,26,(x+11,y-span,top-6),'x'))
+
 
 @cached_shape
 def fuel_filter_element():
-    """Estimated pleated cartridge envelope, not porous-media geometry."""
-    x,y,z=fuel_filter_center()
-    h=AM['fuel_filter_element_height'];r=AM['fuel_filter_element_radius']
+    """Pleated media between the two support end plates, no permeability."""
+    x,y,_=fuel_filter_center()
+    _,lower,upper,_=fuel_filter_cap_levels()
+    r=AM['fuel_filter_element_radius']
     ri=AM['fuel_filter_element_inner_radius'];n=AM['fuel_filter_pleats']
     points=[]
     for j in range(2*n):
         a=math.pi*j/n
         rr=r if j%2==0 else r-AM['fuel_filter_pleat_depth']
         points.append((rr*math.cos(a),rr*math.sin(a)))
-    q=cq.Workplane('XY').polyline(points).close().extrude(h).translate((x,y,z-h/2))
-    return q.cut(cyl(ri,h+2,(x,y,z)))
+    q=cq.Workplane('XY').polyline(points).close().extrude(upper-lower).translate((x,y,lower))
+    return q.cut(cyl(ri,upper-lower+2,(x,y,(upper+lower)/2)))
+
 
 @cached_shape
 def fuel_filter_core():
-    """Schematic hollow support tube integrated into the service cartridge."""
+    """Perforated support with end plates and projecting annular top lip."""
     x,y,z=fuel_filter_center()
-    h=AM['fuel_filter_element_height']
+    bottom,lower,upper,top=fuel_filter_cap_levels()
     r=AM['fuel_filter_element_inner_radius']
-    return cyl(r,h,(x,y,z)).cut(cyl(r-2,h+2,(x,y,z)))
+    outer=AM['fuel_filter_element_radius']
+    q=cyl(r,top-bottom,(x,y,z))
+    for station in (bottom,upper):
+        q=q.union(cyl(outer,2.5,(x,y,station+1.25)).edges('%Circle').fillet(.35))
+    q=q.union(cyl(14.5,4,(x,y,top-2)).edges('>Z').fillet(.85))
+    q=q.cut(cyl(r-2,top-bottom+2,(x,y,z)))
+    for station in range(5):
+        level=lower+(upper-lower)*(station+1)/6
+        for axis in ('x','y'):
+            q=q.cut(cyl(3.5,2*r+2,(x,y,level),axis))
+    return q
 
 def fuel_line_points(feed):
     side=1 if feed else -1
@@ -5758,6 +6029,11 @@ def fuel_line_points(feed):
             (-239,track,level),(-332,track+22,level+9),
             (x,fy+y,level),(x,fy+y,AM['fuel_filter_top'])]
 
+def fuel_sender_center():
+    # Fitting on the straight return leg, upstream of the filter.
+    _,y,z=fuel_line_points(False)[2]
+    return 22,y,z
+
 def fuel_line_wire(feed):
     return formed_hose(fuel_line_points(feed),AM['fuel_line_bend'])
 
@@ -5768,6 +6044,22 @@ def fuel_line_samples(feed):
     ends=fuel_line_points(feed)
     pts[0],pts[-1]=ends[0],ends[-1]
     return pts
+
+def fuel_extensions():
+    """Additional viewer tracks. Never draw a line across solid filter media."""
+    x,y,_=fuel_filter_center()
+    top=AM['fuel_filter_top']
+    span=AM['tandem_fuel_port_y']
+    depth=top-6
+    clean=[(x,y+span,top),(x,y+span,depth),(x,y,depth),
+           (x,y,fuel_filter_cap_levels()[-1]-5)]
+    dirty=[(x+22,y+span,top-8),(x+22,y+span,top+17)]
+    back=[(x,y-span,top),(x,y-span,depth),
+          (x+22,y-span,depth),(x+22,y-span,top+17)]
+    return [('fuel_filter_lid',True,clean),('fuel_filter_lid',True,dirty),
+            ('fuel_filter_lid',False,back),
+            ('tank_feed',True,vehicle_details.tank_line_samples(sys.modules[__name__],True)),
+            ('tank_return_fuel',False,vehicle_details.tank_line_samples(sys.modules[__name__],False))]
 
 def fuel_line_sweep(feed,radius):
     return service_sweep(fuel_line_points(feed),radius,AM['fuel_line_bend'])
@@ -5790,6 +6082,9 @@ def fuel_line(feed):
         collar=cyl(radius,length,center.toTuple(),axis).cut(
             cyl(inner,length+2,center.toTuple(),axis))
         q=q.union(collar)
+    if not feed:
+        x,y,z=fuel_sender_center()
+        q=q.cut(cyl(2,outer+1,(x,y,z+(outer+1)/2)))
     return q
 
 def tandem_fuel_shapes():
@@ -5807,6 +6102,10 @@ def cover_moulding(q, bottom, roof):
     lip=box(380,137,3,(0,0,bottom+5)).edges('|Z').fillet(6)
     lip=lip.cut(box(376,128,5,(0,0,bottom+5)))
     q=q.union(lip)
+    # Blind screw bosses for the two bleed-pipe clamps on the front skirt.
+    for x in VENT_CLIPS:
+        q=q.union(cyl(6.5,11,(x,-70.5,VENT_Z+12.5),'y'))
+        q=q.cut(cyl(2.7,10,(x,-72,VENT_Z+12.5),'y'))
     for x in (-166,-114,-73,-19,31,88,133,169):
         fin=(cq.Workplane('YZ',origin=(x-1.5,0,bottom))
              .polyline([(-65,6),(-71,6),(-66,43),(-65,43)])
@@ -6034,13 +6333,14 @@ DETAIL_MODULES=(accessory_details, cooling_details, exhaust_details,
 
 def detail_poses():
     """Single placement source for fixed service parts in CAD, audit and viewer."""
+    yield from driveline_poses()
     for module in DETAIL_MODULES:
         yield from module.poses(sys.modules[__name__],0)
 
 
 @lru_cache(maxsize=1)
 def detail_shapes():
-    parts={}
+    parts=driveline_details()
     for module in DETAIL_MODULES:
         additions=module.shapes(sys.modules[__name__])
         if parts.keys() & additions.keys():
@@ -6068,6 +6368,11 @@ def build():
     gearbox=gearbox_shapes()
     gearbox.update(vehicle_shapes())
     shapes.update(gearbox)
+    colors.update(cv_bolt='#8c8987',cv_band_1='#aaacae',cv_band_2='#aaacae',
+                  cv_band_3='#aaacae',cv_band_4='#aaacae',
+                  dpf_core='#b6a388',front_double_clamp='#968d7c',pressure_stay='#96989a',
+                  lead_g448='#57463b',lead_g495='#53585a',lead_g39='#302f2d',
+                  pan_bell_screw='#a8abb0',cooler_plug_seal='#353330',cap_stem_seal='#282220')
     colors.update(right_halfshaft='#43494d',
                   front_carrier='#979d9f',
                   frame_insert='#343a40',
@@ -6402,6 +6707,7 @@ def build():
     ass.export(str(ROOT/'exports/bmm.step'))
     (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'detail_poses':list(detail_poses()),
         'context_keys':[*vehicle_details.CONTEXT,'cabin_core'],
+        'fuel_extensions':fuel_extensions(),
         'optional_keys':vehicle_details.OPTIONS,'instances':instances,'guard_poses':list(guard_poses()),'service_motion':list(timing_service_motion()),'oil_hardware':list(oil_hardware_poses()),'valve_stations':[valve_stations(x) for x in XS],'head_hardware':list(head_hardware_poses()),'block_fittings':list(block_fitting_poses()),'flywheel_poses':list(flywheel_poses(0)),'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)},'oil_flow':oil_flow_graph(),'fuel_paths':[fuel_line_samples(f) for f in (True,False)],'turbo_origin':turbine_center(),'gas_flow':gas_flow_graph()},separators=(',',':')))
     # Use the same standalone page builder as Pages, including catalog and runtime.
     import runpy

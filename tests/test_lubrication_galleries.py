@@ -3,6 +3,7 @@ from models.build import (LM,D,HEAD_Z,block,cylinder_head,head_gasket,
     gallery_block_voids,gallery_head_voids,gallery_drain_void,
     gallery_block_routes,gallery_drill,oil_flow_graph,filter_feed_void,
     filter_return_void,pump_discharge_void,oil_pickup_tube,lubrication_shapes)
+from expected_assembly import AUDIT_INSTANCES
 from models.collision_audit import overlap,volume,prepare,moving
 
 @pytest.mark.parametrize('generator,void_generator',[
@@ -69,7 +70,7 @@ def test_oil_graph_reachable_and_returns_to_sump():
 
 def test_flow_overlay_not_counted_as_component():
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0)) == 726
+    assert len(fixed)+len(moving(templates,shaft,0)) == AUDIT_INSTANCES
     assert not set(oil_flow_graph()['nodes']) & set(lubrication_shapes())
 
 

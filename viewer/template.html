@@ -59,7 +59,7 @@ button:disabled{opacity:.5;cursor:default}
 <div class="drawer-header"><strong>Симуляції</strong><button id="settingsClose" aria-label="Закрити симуляції">×</button></div>
 <section class="sim"><h3>Потоки</h3><label><input type="checkbox" id="gasflow"> Газові потоки</label><small id="gasLegend" hidden>Синій — впуск; помаранчевий — нагріте після компресора повітря; червоний — вихлоп; фіолетовий — EGR; жовтий — умовне згоряння. Потік у ГБЦ залежить від підйому клапанів; дрібні частинки в циліндрах — умовне наповнення та стиснення, не виміряна густина. Пунктир — умовний маршрут (не CFD).</small><label><input type="checkbox" id="oilflow"> Потік мастила</label><small id="oilLegend" hidden>Блакитний — всмоктування; жовтий — подача; зелений — злив; пунктир — умовний маршрут (не CFD)</small>
 <label><input type="checkbox" id="fuelFlow"> Потік палива</label>
-<small id="fuelLegend" hidden>Бірюзовий — подача від фільтра до тандемного насоса. Рожевий — повернення. Маркери показують напрямок крізь стінки трубок.</small></section>
+<small id="fuelLegend" hidden>Бірюзовий — подача, рожевий — повернення. Щоб побачити шлях до бака через охолоджувач, увімкніть «Магістралі бака» в переліку деталей. Проходження крізь матеріал фільтра не моделюється.</small></section>
 <section class="sim"><h3>Наддув та EGR</h3><label>Турбіна (демо об/хв) <input id="turboSpeed" type="range" min="0" max="600" value="120"><span id="turboRpm">120</span></label><label>Відкриття EGR <input id="egrStroke" type="range" min="0" max="100" value="50" step="1"></label><label>Байпас EGR <input id="egrBypass" type="range" min="0" max="90" value="0" step="1"></label><button id="chargeCamera">Камера наддуву</button></section>
 <p class="hint">Пуск, пауза, кут колінвала й оберти доступні внизу екрана. Потоки ілюструють напрямок руху середовища.</p>
 </aside>
@@ -703,25 +703,30 @@ function updateGas(dt){
  }
 }
 // Catalog navigation is independent of visibility and animation controls.
-// CAD exports each line from the tandem pump to the filter.
+// The tank, canister and pump legs are sampled from the installed CAD routes.
 const fuelGroup=new THREE.Group(),fuelTracks=[];
 scene.add(fuelGroup);
-for(const feed of [true,false]){
- const points=data.fuel_paths[feed?0:1].map(p=>new THREE.Vector3(...p));
+const fuelRoutes=[['fuel_supply_line',true,data.fuel_paths[0]],['fuel_return_line',false,data.fuel_paths[1]],...(data.fuel_extensions||[])];
+const fuelParticleGeometry=new THREE.SphereGeometry(1.8,8,6);
+for(const [key,feed,samples] of fuelRoutes){
+ const owner=detailMeshes.get(key)||fuelParts.find(m=>m.userData.catalogKey===key);
+ const points=samples.map(p=>new THREE.Vector3(...p));
  if(feed)points.reverse();
  const path=new THREE.CurvePath();
  for(let n=1;n<points.length;n++)path.add(new THREE.LineCurve3(points[n-1],points[n]));
  const material=new THREE.MeshBasicMaterial({color:feed?0x4ffad0:0xff8cae,depthTest:false,depthWrite:false,transparent:true});
- const dots=new THREE.InstancedMesh(oilParticleGeometry,material,10);
+ const dots=new THREE.InstancedMesh(fuelParticleGeometry,material,Math.ceil(path.getLength()/95));
  dots.frustumCulled=false;dots.renderOrder=20;fuelGroup.add(dots);
- fuelTracks.push({dots,path,length:path.getLength()});
+ fuelTracks.push({dots,path,owner,length:path.getLength()});
 }
 let fuelDistance=0;
 function updateFuel(dt){
  fuelGroup.visible=$('fuelFlow').checked;$('fuelLegend').hidden=!fuelGroup.visible;
  if(!fuelGroup.visible)return;
  if(playing)fuelDistance+=dt*Number($('speed').value)*.002;
- for(const {dots,path,length} of fuelTracks){
+ for(const {dots,path,length,owner} of fuelTracks){
+  dots.visible=owner.visible;
+  if(!dots.visible)continue;
   for(let j=0;j<dots.count;j++){
    oilDummy.position.copy(path.getPointAt((fuelDistance/length+j/dots.count)%1));
    oilDummy.updateMatrix();dots.setMatrixAt(j,oilDummy.matrix);
@@ -1051,7 +1056,7 @@ const titles={
  "oil.022": "Масловідбивач",
  "oil.023": "Масляний теплообмінник",
  "oil.024": "Ущільнення теплообмінника",
- "oil.025": "Кільце кришки фільтра",
+ "oil.025": "Кільця кришки та штока фільтра",
  "oil.026": "Прокладка корпусу фільтра",
  "oil.027": "Масляний щуп",
  "oil.028": "Трубка щупа",
@@ -1124,7 +1129,7 @@ const titles={
  "cooling.013": "Фіксатор датчика G62",
  "cooling.014": "Верхня трубка",
  "cooling.015": "Розподільний штуцер",
- "cooling.016": "Ущільнення трубки",
+ "cooling.016": "Ущільнення датчика G83",
  "cooling.017": "Датчик G83",
  "cooling.018": "Трубки додаткового обігрівача",
  "accessory.001": "Маточина демпфера",
