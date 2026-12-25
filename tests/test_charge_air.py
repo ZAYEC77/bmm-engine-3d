@@ -76,7 +76,7 @@ def test_charge_static_clearance(charge_audit_geometry):
 def test_charge_clearance_and_bom(charge_audit_geometry,deg):
     fixed,templates,shaft,parts,bb=charge_audit_geometry
     movers=moving(templates,shaft,deg)
-    assert len(fixed)+len(movers)==570
+    assert len(fixed)+len(movers) == 726
     moving_bb={name:bounds(q) for name,q in movers.items()}
     for name,q in parts.items():
         for other,v in movers.items():
@@ -118,8 +118,8 @@ def test_separate_crossflow_and_timing_side_return():
     assert overlap(core,probe)==pytest.approx(depth*3,abs=.001)
     points = charge_route_points(False)
     hot=charge_route_points(True)[-1]
-    assert points[0] == (-372.5,-300,215)
-    assert hot == (372.5,-300,-55)
+    assert points[0] == (-372.5,-376,215)
+    assert hot == (372.5,-376,-55)
     assert hot[2]<z<points[0][2]
     assert max(p[2] for p in points) == points[-1][2]
     assert points[-1][0] == TM['intake_flap_x']-TM['intake_flap_length']/2

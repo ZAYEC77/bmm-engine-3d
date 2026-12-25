@@ -1,12 +1,16 @@
 """BMM educational reconstruction. X crank axis, Y lateral, Z up; mm."""
-import json, math
+import json, math, sys
+from functools import lru_cache
 from pathlib import Path
 import cadquery as cq
 if __package__:
+    from models import (accessory_details, cooling_details, exhaust_details,
+                        heater_details, pd_details, vehicle_details)
     from models.datums import EngineFrame
     from models.geometry_cache import cached_shape
     from models.timing_drive import layout, Arc, wheel_kinematics, tooth_offset, tooth_breakpoints, viewer_path_payload, solve_path
 else:
+    import accessory_details, cooling_details, exhaust_details, heater_details, pd_details, vehicle_details
     from datums import EngineFrame
     from geometry_cache import cached_shape
     from timing_drive import layout, Arc, wheel_kinematics, tooth_offset, tooth_breakpoints, viewer_path_payload, solve_path
@@ -680,6 +684,7 @@ def q_bell():
     drills.extend([q_axial(a-2,a+44,22,y,z),q_axial(a+64,b+1,11)])
     shell=q_join([shell]+diff).cut(q_axial(a-2,a+96,146))
     casting=q_join([shell]+pads+seats).cut(q_axial(a-2,a+98,33,*Q_START))
+    casting=casting.cut(q_axial(a+96,b+1,40,*Q_START))
     return casting.cut(cq.Compound.makeCompound([p.val() for p in drills]))
 
 Q_END=Q_JOINT+130
@@ -713,7 +718,9 @@ def q_case():
     # Machined pads for the mount and selector.
     cast.extend([box(55,127,59,(b-27.5,23,94.5)).edges('|Z').fillet(10),
                  cyl(30,59,(369,-9,116.5))])
-    return q_join(cast)
+    # A local casting scallop continues the bellhousing starter seat.
+    # Keep the estimated disengaged motor clear of the 02Q joint flange.
+    return q_join(cast).cut(q_axial(a-1,a+85,40,*Q_START))
 
 @cached_shape
 def q_cover():
@@ -930,7 +937,15 @@ def dpf_body():
     shell=(cq.Workplane('XZ').polyline(profile).close().revolve(360,(0,0),(0,1))
            .translate((-94,342,0)))
     neck=service_sweep(dpf_inlet(),24,44).union(q_axial(-31,-25,28,*turbine_center()[1:]))
+    # Estimated sensor seats on the straight section after the turbine bend.
+    # Keep the gas path open at the welded saddle and the gasket counterbore.
+    _,y,z=turbine_center()
+    neck=neck.union(cyl(12,11,(-94,251,z+24.5)))
+    neck=neck.union(q_axial(-123,-113,9,279,z))
     q=shell.union(neck).cut(service_sweep(dpf_inlet(),20,44))
+    q=q.cut(cyl(8.2,14,(-94,251,z+25)))
+    q=q.cut(q_axial(-124,-113,5.2,279,z))
+    q=q.cut(oil_ring(52,42,2,(-25,y,z),'x'))
     for z in (38,127):
         q=q.union(q_axial(-174,-154,8,342,z)).cut(q_axial(-175,-162,4,342,z))
     return q
@@ -943,7 +958,9 @@ def exhaust_front():
     q=q.union(cyl(34,112,(-94,485,-69),'y'))
     for i in range(14):
         q=q.union(cyl(36,4,(-94,433+8*i,-69),'y'))
-    return q.cut(service_sweep(DPF_EXIT,23,48))
+    # G495 seat before the flexible link.
+    q=q.union(q_axial(-72,-63,9,404,-69))
+    return q.cut(service_sweep(DPF_EXIT,23,48)).cut(q_axial(-73,-62,5.2,404,-69))
 
 # Photo traced in plan, front towards -Y. Scale and installed Z are estimates.
 FRAME_X=85
@@ -1894,7 +1911,7 @@ def head_end_relief(q,timing):
         lands=[([(-57,83),(-36,51),(21,43),(54,69),(43,83),(-15,88)],6),
                ([(-33,57),(-12,26),(23,18),(31,27),(24,55)],4),
                ([(-56,-2),(-56,15),(-44,21),(-16,21),(-6,14),(-6,-2)],4)]
-        pilots=[(y,HEAD_Z+dz,3.1) for y,dz in
+        pilots=[(y,HEAD_Z+dz,4.2 if dz in (75,68) else 3.1) for y,dz in
                 ((-49,75),(-27,54),(39,68),(18,46),(-48,9),(-16,9))]
         # Keep the pump drive and the mixing-tube drilling distinct.
         # Shallow spot faces stop in the web, ahead of the gallery.
@@ -1997,6 +2014,9 @@ def cylinder_head(galleries=True,exhaust=True,intake=True):
     # gasket aperture to the flange without entering the cam space.
     q=q.cut(cyl(5,12,(176,-32,HEAD_Z+5)))
     q=q.cut(cyl(5,17,(183,-32,HEAD_Z+9),'x'))
+    # Estimated blind fixings on the upper casting. Stop well above the ports.
+    for x in XS:
+        q=q.cut(cyl(3.6,11,(x+24,40,HEAD_Z+72)))
     return head_casting_fields(q)
 
 
@@ -2219,14 +2239,26 @@ def top_shape_at(shapes,k,name,deg):
 
 @cached_shape
 def injector():
-    q=cyl(4,18,(0,0,9)).union(cyl(VM['injector_radius'],34,(0,0,35)))
-    q=q.union(box(12,16,14,(0,8,44)))
+    # Separate nozzle, needle, valve and seal meshes fill these registers.
+    q=cyl(VM['injector_radius'],34,(0,0,35)).edges('%Circle').chamfer(.5)
+    for z in (21,27,33):
+        q=q.cut(oil_ring(20,16,2.4,(0,0,z)))
+    # Slender neck beneath the clamp, raised spring seat above it.
+    q=q.union(cyl(8,24,(0,0,64))).union(cyl(9.75,2,(0,0,75)))
+    q=q.union(cyl(8,5,(0,0,78.5))).union(cyl(9.25,2,(0,0,81)))
+    q=q.cut(cyl(5.1,32,(0,0,67)))
     depth=VM['plunger_bore_depth']
     return q.cut(cyl(VM['plunger_bore_radius'],depth+1,(0,0,52-depth/2+.5)))
 
 @cached_shape
 def injector_plunger():
-    return cyl(5,VM['plunger_length'],(0,0,VM['plunger_length']/2))
+    # Captive ball pin and its seat move with the plunger. Keep the
+    # existing contact height and a flat land for the spherical rocker shoe.
+    length=VM['plunger_length']
+    q=cyl(5,length-5,(0,0,(length-5)/2))
+    q=q.union(cyl(7,2,(0,0,length-6)).edges('%Circle').fillet(.45))
+    q=q.union(cyl(3.2,4,(0,0,length-3)))
+    return q.union(cyl(5,3,(0,0,length-1.5)).edges('<Z').fillet(1.45))
 
 def pd_linkage(deg,i):
     """External tangency between eccentric PD cam and rocker roller."""
@@ -2265,6 +2297,11 @@ def rocker():
     q=q.union(box(8,length,4,(0,length/2,0)).rotate(
         (0,0,0),(1,0,0),math.degrees(math.atan2(z,y))))
     q=q.union(cyl(v['rocker_shoe_radius'],8,(0,y,z),'x'))
+    # Captured adjuster and locknut share the lever transform in the viewer.
+    screw=cyl(2.5,13,(0,y,z+6)).edges('>Z').chamfer(.4)
+    screw=screw.cut(box(6,1,3,(0,y,z+12.5)))
+    nut=cq.Workplane('XY').polygon(6,10).extrude(4).edges('>Z').chamfer(.5)
+    q=q.union(screw).union(nut.translate((0,y,z+4)))
     return q.cut(cyl(v['rocker_bore_radius'],15,axis='x'))
 
 @cached_shape
@@ -3474,6 +3511,21 @@ def port_flange(intake,t,gasket=False):
             q=q.cut(passage([mouth_wire(intake,x,y+d) for d in (-t,t)]))
     return q
 
+def exhaust_stud_xs():
+    # Existing lower blind pilots on the head, in the crank frame.
+    return (-131,-85,85,131)
+
+
+def exhaust_stud_lands(q,gasket=False):
+    t=TM['exhaust_gasket_thickness' if gasket else 'exhaust_flange_thickness']
+    y=-66-t/2 if gasket else -67-t/2
+    for x in exhaust_stud_xs():
+        pad=cyl(7.5,t,(x,y,HEAD_Z+13),'y')
+        root=box(14,t,14,(x,y,HEAD_Z+20))
+        q=q.union(pad).union(root).cut(cyl(3.4,t+2,(x,y,HEAD_Z+13),'y'))
+    return q
+
+
 def exhaust_runner_points(x):
     # Retain the collector stations while moving the flange ends outboard.
     sign=1 if x<0 else -1
@@ -3544,7 +3596,7 @@ def exhaust_collector_casting_blank():
 def _legacy_exhaust_manifold_turbine_housing():
     z=collector_z()
     f=TM['exhaust_flange_thickness']
-    q=port_flange(False,f)
+    q=exhaust_stud_lands(port_flange(False,f))
     collector=exhaust_collector_casting_blank()
     # Taper the firewall side into the turbine neck. Stay above the
     # support pad and inside the return pipe at the outer runner.
@@ -3585,6 +3637,13 @@ def _legacy_exhaust_manifold_turbine_housing():
         housing=housing.union(boss).cut(cyl(3.2,9,(x-21,y+dy,tz+dz),'x'))
     q=q.union(housing)
     for void in exhaust_gas_voids(): q=q.cut(void)
+    # Machine the nut pockets after casting the runners onto the flange.
+    # Keep the outer pair short so their bores stay outside the exhaust gas.
+    for x in exhaust_stud_xs():
+        q=q.cut(cyl(5.8,5.5,(x,-73.75,HEAD_Z+13),'y'))
+        q=q.cut(cyl(3.4,12,(x,-72,HEAD_Z+13),'y'))
+    # G235 uses the first collector boss upstream of the turbine.
+    q=q.cut(cyl(3,18,(-55,TM['collector_y']-22,collector_z()+6),'y'))
     # Former roof takeoff is closed; EGR now feeds through the cooler.
     # P5a: dedicated cooler-feed takeoff through the negative-X collector
     # end wall. Preserve the original local EGR link until rerouting.
@@ -3595,7 +3654,7 @@ def _legacy_exhaust_manifold_turbine_housing():
 
 @cached_shape
 def _legacy_exhaust_manifold_gasket():
-    return port_flange(False,TM['exhaust_gasket_thickness'],True)
+    return exhaust_stud_lands(port_flange(False,TM['exhaust_gasket_thickness'],True),True)
 
 def exhaust_shapes():
     return {'exhaust_manifold_turbine_housing':exhaust_manifold_turbine_housing(),
@@ -3609,6 +3668,9 @@ def turbo_center_housing():
     x=TM['turbo_center_x']; h=TM['turbo_center_length']
     q=cyl(TM['turbo_center_radius'],h,(x,0,0),'x')
     q=q.cut(cyl(TM['turbo_shaft_bore_radius'],h+2,(x,0,0),'x'))
+    # Estimated journals and end seals, leaving the radial oil drilling clear.
+    for sign in (-1,1):
+        q=q.cut(cyl(7,12,(x+sign*12,0,0),'x'))
     # Integral flat-faced oil connection bosses; preserve axial bearing bore.
     q=q.union(cyl(5,5,(x,0,27.5))).union(cyl(10,7,(x,0,-28.5)))
     q=q.cut(cyl(2.5,31,(x,0,15.5))).cut(cyl(4,33,(x,0,-16.5)))
@@ -3936,6 +3998,7 @@ def _legacy_intake_flap_housing():
     q=q.union(box(27,25,4,(x,y,z+44)).edges('|Z').fillet(5))
     q=q.cut(cyl(TM['intake_flap_bore'],h+2,(x,y,z),'x'))
     q=q.cut(cyl(TM['intake_flap_shaft_radius']+.2,61,(x,y,z)))
+    q=q.cut(oil_ring(49,43,3,(x+h/2,y,z),'x'))
     return q
 
 @cached_shape
@@ -4457,7 +4520,7 @@ def charge_route_points(hot):
         turn=cq.Vector(*knee)+riser_direction()*((HOT_X-knee[0])/riser_direction().x)
         return [start.toTuple(),knee,turn.toTuple(),(HOT_X,95,HOT_Z),
                 (HOT_X,-165,HOT_Z),(327,-225,136),(327,-225,-74),
-                (448,-225,-74),(448,-300,-55),charge_port(1)]
+                (448,-225,-74),(448,charge_port(1)[1],-55),charge_port(1)]
     # The open V157 mouth faces the timing belt in the BMM photos.
     # Stay outside the accessory belt instead of crossing under the engine.
     mouth=TM['intake_flap_x']-TM['intake_flap_length']/2
@@ -4808,7 +4871,9 @@ def turbo_oil_line(feed):
     else:
         x,y,z=turbo_oil_points(False)[-1]
         q=q.union(cyl(12,6,(x,y+3,z),'y'))
-        q=q.union(cq.Workplane('XZ',origin=(x,y+11,z)).polygon(6,22).extrude(5))
+        # Recess the O-ring into the block face. The surrounding hollow
+        # union screw is installed as a separate service component.
+        q=q.cut(oil_ring(22,18,3,(x,y,z),'y'))
         x,y,z=turbo_oil_points(False)[3]
         for i in range(5):
             q=q.union(cyl(11,3,(x,y,z+33+i*5)).edges('%Circle').fillet(1))
@@ -4971,7 +5036,7 @@ def auxiliary_shapes():
 # Cooling package. Estimated external dimensions in mm, based on the
 # existing casting seats. The thermostat is shown in a fixed open state.
 WATER_Z=HEAD_Z+9
-RAD_Y=-257
+RAD_Y=TM['charge_core_center'][1]+43
 
 @cached_shape
 def head_outlet():
@@ -5245,7 +5310,7 @@ def accessory_crank_damper_hub():
     # Blind bore opens toward engine; flat bottom seats against crank extension.
     q=q.cut(cyl(AM['damper_bore_radius'],w/2+1,(w/4+.5,0,0),'x'))
     q=q.cut(cyl(7.3,w+2,axis='x'))
-    # Four blind fastener-seat impressions, not through-holes or loose bolts.
+    # Four socket heads stay with the spinning hub in all exchange formats.
     for i in range(4):
         a=math.pi/4+i*math.pi/2
         y,z=25*math.cos(a),25*math.sin(a)
@@ -5253,6 +5318,9 @@ def accessory_crank_damper_hub():
         # Estimated shallow counterbore for the fastener head seating face.
         # Keep the original blind pocket depth and all mounting interfaces.
         q=q.cut(cyl(6,2,(-w/2,y,z),'x'))
+        head=cyl(7,5,(-w/2-2.5,y,z),'x').edges('<X').chamfer(.7)
+        drive=cq.Workplane('YZ',origin=(-w/2-6,y,z)).polygon(6,7).extrude(4)
+        q=q.union(head.cut(drive))
     return q
 
 @cached_shape
@@ -5349,6 +5417,8 @@ def ac_compressor_housing():
             pockets.append(pocket.rotate((0,0,0),(1,0,0),angle).translate((0,y,z)).val())
     q=q.cut(cq.Compound.makeCompound(pockets))
     q=q.cut(cyl(AM['ac_bore_radius'],AM['ac_length']+2,(x,y,z),'x'))
+    # Estimated cylinder barrel seat, concentric to the pulley shaft.
+    q=q.cut(cyl(37,100,(x,y,z),'x'))
     q=q.union(box(24,30,18,(-150,-120,-65)).edges('|Y').fillet(1.5))
     return q
 
@@ -5365,7 +5435,10 @@ def accessory_mount_bracket():
     # Radiator-side skirt contact at Y=-95. Retain the original bracket
     # envelope and continuous rear mounting face; soften only the four
     # longitudinal edges parallel to Y, away from the planar contact core.
-    return box(24,10,148,(-150,-100,0)).edges('|Y').fillet(2)
+    q=box(24,10,148,(-150,-100,0)).edges('|Y').fillet(2)
+    for z in (-25,25):
+        q=q.cut(cyl(4.2,12,(-150,-100,z),'y'))
+    return q
 
 def accessory_belt_layout():
     v=AM
@@ -5578,7 +5651,16 @@ def tandem_pump_housing():
     q=q.union(cyl(7,18,(face+8,0,CAM_Z+30),'x'))
     for d in (7,14):
         q=q.union(cyl(7.9,2,(face+d,0,CAM_Z+30),'x'))
-    return q.cut(cyl(5,23,(face+9,0,CAM_Z+30),'x'))
+    q=q.cut(cyl(5,23,(face+9,0,CAM_Z+30),'x'))
+    # Recess the pressed gasket without moving either cam or hose port.
+    q=q.cut(box(1.2,121,29,(x+.4,0,HEAD_Z+70)))
+    for y,dz,r,depth in [(-49,75,4,6),(39,68,4,30),(-27,54,3,42),(18,46,3,42)]:
+        z=HEAD_Z+dz
+        q=q.cut(cyl(r+.2,depth+2,(x+depth/2,y,z),'x'))
+        q=q.cut(cyl(r+3.6,60,(x+depth+30,y,z),'x'))
+    # Section envelopes only, see models/pd_details.py.
+    q=q.cut(cyl(7.5,12,(x+19,0,CAM_Z-28),'x'))
+    return q.cut(cyl(4.2,10,(face-13,25,CAM_Z-20),'x'))
 
 @cached_shape
 def tandem_pump_drive():
@@ -5940,6 +6022,30 @@ def mesh(q):
     v,f=q.val().tessellate(.35,.15)
     return {'vertices':[[round(c,5) for c in a.toTuple()] for a in v], 'faces':[list(t) for t in f]}
 
+DETAIL_MODULES=(accessory_details, cooling_details, exhaust_details,
+                heater_details, pd_details, vehicle_details)
+
+
+def detail_poses():
+    """Single placement source for fixed service parts in CAD, audit and viewer."""
+    for module in DETAIL_MODULES:
+        yield from module.poses(sys.modules[__name__],0)
+
+
+@lru_cache(maxsize=1)
+def detail_shapes():
+    parts={}
+    for module in DETAIL_MODULES:
+        additions=module.shapes(sys.modules[__name__])
+        if parts.keys() & additions.keys():
+            raise ValueError(f'Duplicate template in {module.__name__}')
+        parts.update(additions)
+    placements=list(detail_poses())
+    if set(parts)!={k for k,_,_ in placements} or len({n for _,n,_ in placements})!=len(placements):
+        raise ValueError('Incomplete or duplicate catalog placement')
+    return parts
+
+
 def build():
     (ROOT/'exports').mkdir(exist_ok=True)
     shapes={'block':block(),'crankshaft':crank(),'piston':piston(),'piston_34':piston(True),'rod':rod(),'pin':piston_pin(),'main_cap':main_cap(),'main_shell_upper':main_shell(True),'main_shell_lower':main_shell(False),'rod_cap':rod_cap(),'rod_shell_upper':rod_shell(True),'rod_shell_lower':rod_shell(False)}
@@ -6106,12 +6212,126 @@ def build():
     for i in range(3):
         shapes[f'piston_ring_{i+1}']=piston_ring(i)
         colors[f'piston_ring_{i+1}']='#343b43'
+    details=detail_shapes()
+    if shapes.keys() & details.keys():
+        raise ValueError('Catalog additions would overwrite a base template')
+    shapes.update(details)
+    # DETAIL_COLORS
+    colors.update(
+        ac_barrel='#353b43',
+        ac_control='#b59761',
+        ac_discharge='#242a30',
+        ac_suction='#242a30',
+        alt_bearing_front='#a2acaf',
+        alt_bearing_rear='#a2acaf',
+        alt_regulator='#353b43',
+        alt_stator='#353b43',
+        atf_exchanger='#a2acaf',
+        aux_heater='#ccc9ae',
+        aux_return='#242a30',
+        aux_supply='#242a30',
+        belt_spring='#353b43',
+        bracket_screw_lower='#a2acaf',
+        bracket_screw_upper='#a2acaf',
+        brake_servo='#353b43',
+        brake_switch='#353b43',
+        bulkhead_plugs='#353b43',
+        cabin_core='#a2acaf',
+        cam_pickup='#353b43',
+        clutch_sender='#353b43',
+        coolant_return_tee='#242a30',
+        coolant_tee='#353b43',
+        diesel_cooler='#899297',
+        dp_sender_g450='#353b43',
+        dpf_high_line='#242a30',
+        dpf_low_line='#242a30',
+        ecu='#899297',
+        egt_g235='#b59761',
+        egt_g448='#b59761',
+        egt_g495='#b59761',
+        exhaust_nut='#a2acaf',
+        exhaust_stud='#a2acaf',
+        fan_driver='#899297',
+        fan_main='#353b43',
+        fan_right='#353b43',
+        fan_shroud='#353b43',
+        fuel_relay='#353b43',
+        fuse_box='#353b43',
+        g81='#353b43',
+        g83='#353b43',
+        glow_controller='#353b43',
+        glow_loom='#242a30',
+        heater_back='#242a30',
+        heater_collar='#899297',
+        heater_supply='#242a30',
+        heater_takeoff='#899297',
+        intake_brace='#a2acaf',
+        intake_flap_ring='#a2acaf',
+        intake_saddle='#a2acaf',
+        lambda_g39='#b59761',
+        lift_eye_gearbox='#a2acaf',
+        lift_eye_timing='#a2acaf',
+        loom='#242a30',
+        maf='#353b43',
+        mount_gearbox='#353b43',
+        mount_timing='#353b43',
+        oil_coolant_feed='#242a30',
+        oil_coolant_return='#242a30',
+        pd_circlip='#a2acaf',
+        pd_clamp='#a2acaf',
+        pd_clamp_bolt='#a2acaf',
+        pd_harness='#242a30',
+        pd_heat_seal='#b59761',
+        pd_lower_ring='#242a30',
+        pd_middle_ring='#242a30',
+        pd_needle='#8a959e',
+        pd_nozzle='#b59761',
+        pd_pedestal='#a2acaf',
+        pd_rail_plug='#353b43',
+        pd_return_spring='#242a30',
+        pd_shaft_bolt='#a2acaf',
+        pd_solenoid='#353b43',
+        pd_upper_ring='#242a30',
+        pedal_sender='#353b43',
+        pipe_clip='#a2acaf',
+        pipe_clip_bolt='#a2acaf',
+        probe_heater_z19='#353b43',
+        radiator_o_ring='#242a30',
+        relay_15='#d58435',
+        relay_30='#353b43',
+        snorkel='#353b43',
+        starter_motor='#353b43',
+        tandem_check='#a2acaf',
+        tandem_fuel_stage='#a2acaf',
+        tandem_gasket='#a2acaf',
+        tandem_lower='#a2acaf',
+        tandem_lower_right='#a2acaf',
+        tandem_upper_inner='#a2acaf',
+        tandem_upper_outer='#a2acaf',
+        tandem_vacuum_stage='#a2acaf',
+        tank_feed='#242a30',
+        tank_lift='#ccc9ae',
+        tank_return_fuel='#242a30',
+        turbo_drain_seal='#242a30',
+        turbo_drain_union='#a2acaf',
+        turbo_end_seal='#242a30',
+        turbo_feed_washer='#b59761',
+        turbo_journal='#b59761',
+        turbo_outlet_clamp='#a2acaf',
+        turbo_outlet_seal='#242a30',
+        upper_pipe='#a2acaf',
+        upper_pipe_seal='#242a30',
+        warning_lamp='#d58435',
+    )
     for k,q in shapes.items():
         assert q.val().isValid(),k
         cq.exporters.export(q,str(ROOT/'exports'/f'{k}.step'))
     ass=cq.Assembly(name='BMM_MVP'); scene=trimesh.Scene(); data={}
     for k,q in shapes.items(): data[k]=mesh(q)
+    instances={}
     def add(k,name,loc=(0,0,0),angle=0,shape=None):
+        if name in instances: raise ValueError(name)
+        instances[name]=(k,loc,angle)
         color=colors[k]; rgb=[int(color[j:j+2],16) for j in (1,3,5)]
         ass.add(shapes[k] if shape is None else shape,name=name,loc=cq.Location(cq.Vector(*loc),cq.Vector(1,0,0),angle),color=cq.Color(*(c/255 for c in rgb)))
         payload=data[k] if shape is None else mesh(shape)
@@ -6167,11 +6387,16 @@ def build():
     add('turbo_rotor','turbo_rotor',*turbo_pose())
     for k in accessory_fixed_shapes(): add(k,k)
     for k,name,loc,angle in accessory_poses(0): add(k,name,loc,angle)
+    for k,name,loc in detail_poses():
+        if k not in vehicle_details.OPTIONS:
+            add(k,name,loc)
     # Export the shared CAD assembly to GLB first, then STEP.
     scene.apply_transform(trimesh.transformations.rotation_matrix(-math.pi/2,[1,0,0])); scene.apply_scale(.001)
     (ROOT/'exports/bmm.glb').write_bytes(scene.export(file_type='glb'))
     ass.export(str(ROOT/'exports/bmm.step'))
-    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'guard_poses':list(guard_poses()),'service_motion':list(timing_service_motion()),'oil_hardware':list(oil_hardware_poses()),'valve_stations':[valve_stations(x) for x in XS],'head_hardware':list(head_hardware_poses()),'block_fittings':list(block_fitting_poses()),'flywheel_poses':list(flywheel_poses(0)),'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)},'oil_flow':oil_flow_graph(),'fuel_paths':[fuel_line_samples(f) for f in (True,False)],'turbo_origin':turbine_center(),'gas_flow':gas_flow_graph()},separators=(',',':')))
+    (ROOT/'viewer/geometry.json').write_text(json.dumps({'spec':S,'detail_poses':list(detail_poses()),
+        'context_keys':[*vehicle_details.CONTEXT,'cabin_core'],
+        'optional_keys':vehicle_details.OPTIONS,'instances':instances,'guard_poses':list(guard_poses()),'service_motion':list(timing_service_motion()),'oil_hardware':list(oil_hardware_poses()),'valve_stations':[valve_stations(x) for x in XS],'head_hardware':list(head_hardware_poses()),'block_fittings':list(block_fitting_poses()),'flywheel_poses':list(flywheel_poses(0)),'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)},'oil_flow':oil_flow_graph(),'fuel_paths':[fuel_line_samples(f) for f in (True,False)],'turbo_origin':turbine_center(),'gas_flow':gas_flow_graph()},separators=(',',':')))
     # Use the same standalone page builder as Pages, including catalog and runtime.
     import runpy
     runpy.run_path(str(ROOT/'scripts/render_viewer.py'),run_name='__main__')

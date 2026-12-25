@@ -11,7 +11,7 @@ from pathlib import Path
 from models.audit_schedule import shard_angles
 from models.intersection_cache import open_cache, shape_digest
 from models.build import (
-    guard_shapes, guard_poses, timing_service_shapes, timing_service_poses,
+    detail_shapes, detail_poses, guard_shapes, guard_poses, timing_service_shapes, timing_service_poses,
     oil_hardware, oil_hardware_poses, head_hardware, head_hardware_poses, block_fittings, block_fitting_poses, crank_encoder, magnetic_track, gearbox_shapes, vehicle_shapes, flywheel_shapes, flywheel_poses,
     head_bolt, head_bolt_washer, head_fastener_positions,
     ROOT, S, XS, MAIN_XS, pose, block, crank, piston, piston_ring, piston_pin, pin_clip, rod_bush, cap_bolt,
@@ -86,6 +86,11 @@ def prepare():
     templates.update({'crank:'+k:q for k,q in flywheel_shapes().items()})
     templates['turbo:rotor']=turbo_rotor()
     templates.update({'accessory:'+k:q for k,q in {**accessory_shapes(),**accessory_unit_moving_shapes()}.items()})
+    # Include the detached optional studies in the clearance audit too.
+    details=detail_shapes()
+    for key,name,loc in detail_poses():
+        if name in fixed: raise ValueError(name)
+        fixed[name]=placed(details[key],loc)
     return fixed,templates,crank()
 
 def moving_poses(templates,deg):

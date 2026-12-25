@@ -1226,7 +1226,9 @@
       "name": "Cylinder head bolts",
       "quantity": 10,
       "status": "represented",
-      "mesh_keys": ["head_bolt"],
+      "mesh_keys": [
+        "head_bolt"
+      ],
       "mapping_note": "Estimated profile. Ten stations in existing bores, one washer per bolt assumed.",
       "evidence": [
         {
@@ -1952,7 +1954,9 @@
       "name": "Cylinder head bolt washers",
       "quantity": null,
       "status": "represented",
-      "mesh_keys": ["head_bolt_washer"],
+      "mesh_keys": [
+        "head_bolt_washer"
+      ],
       "mapping_note": "Estimated profile. Ten stations in existing bores, one washer per bolt assumed.",
       "evidence": [
         {
@@ -2044,7 +2048,7 @@
       "scope": "core",
       "name": "Unit injector bodies",
       "quantity": 4,
-      "status": "partial",
+      "status": "represented",
       "mesh_keys": [
         "injector"
       ],
@@ -2088,7 +2092,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Stepped body, plunger bore, seal grooves, clamping shoulder and spring seat. Dimensions estimated."
     },
     {
       "id": "pd.002",
@@ -2183,14 +2188,17 @@
       "scope": "core",
       "name": "Injector nozzles",
       "quantity": 4,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "pd_nozzle"
+      ],
       "parent_id": "assembly.injector",
       "part_kind": "integrated_component",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Stepped nozzle with guide bore and axial outlet. Spray holes omitted."
     },
     {
       "id": "pd.007",
@@ -2198,14 +2206,17 @@
       "scope": "core",
       "name": "Injector needles",
       "quantity": 4,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "pd_needle"
+      ],
       "parent_id": "assembly.injector",
       "part_kind": "integrated_component",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Static nozzle needle in the guide bore. No commanded injection stroke."
     },
     {
       "id": "pd.008",
@@ -2213,8 +2224,10 @@
       "scope": "core",
       "name": "Injector solenoid valves",
       "quantity": 4,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "pd_solenoid"
+      ],
       "evidence": [
         {
           "source_id": "electrical",
@@ -2227,7 +2240,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated solenoid housing and connection to the internal harness. No coil model."
     },
     {
       "id": "pd.009",
@@ -2235,14 +2249,17 @@
       "scope": "core",
       "name": "Injector plunger springs",
       "quantity": 4,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "pd_return_spring"
+      ],
       "parent_id": "assembly.injector",
       "part_kind": "integrated_component",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Installed return coil with flat seats. The plunger slides inside, coil compression is not animated."
     },
     {
       "id": "pd.010",
@@ -2250,9 +2267,11 @@
       "scope": "core",
       "name": "Injector upper O-ring",
       "quantity": 4,
-      "status": "unmapped",
-      "mesh_keys": [],
-      "mapping_note": "Former aggregate injector seals row; split into individual seals and circlip in v2.2.",
+      "status": "represented",
+      "mesh_keys": [
+        "pd_upper_ring"
+      ],
+      "mapping_note": "Separate upper injector seal in estimated circumferential groove.",
       "evidence": [
         {
           "source_id": "bmm_pd_service",
@@ -2278,8 +2297,10 @@
       "scope": "core",
       "name": "Injector clamps",
       "quantity": 4,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "pd_clamp"
+      ],
       "evidence": [
         {
           "source_id": "bmm_pd_service",
@@ -2292,7 +2313,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Forked hold-down at the injector shoulder. Reach and offset from the upper casting are estimated."
     },
     {
       "id": "pd.012",
@@ -2300,8 +2322,10 @@
       "scope": "core",
       "name": "Injector clamp bolts",
       "quantity": 4,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "pd_clamp_bolt"
+      ],
       "evidence": [
         {
           "source_id": "bmm_pd_service",
@@ -2314,7 +2338,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Recessed head and smooth shank in estimated blind mounting hole."
     },
     {
       "id": "pd.013",
@@ -2322,8 +2347,10 @@
       "scope": "core",
       "name": "Rocker adjuster screws",
       "quantity": 4,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "rocker"
+      ],
       "oem_references": [
         {
           "number": "WHT000530",
@@ -2346,7 +2373,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Slotted adjustment screw on the moving output arm. Captive in rocker geometry."
     },
     {
       "id": "pd.014",
@@ -2354,8 +2382,10 @@
       "scope": "core",
       "name": "Rocker adjuster locknuts",
       "quantity": 4,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "rocker"
+      ],
       "oem_references": [
         {
           "number": "N10412901",
@@ -2378,7 +2408,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Hex locknut above the adjuster boss. Captive in rocker geometry."
     },
     {
       "id": "pd.015",
@@ -2386,8 +2417,11 @@
       "scope": "core",
       "name": "Rocker shaft fasteners",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "pd_shaft_bolt",
+        "pd_pedestal"
+      ],
       "evidence": [
         {
           "source_id": "bmm_pd_service",
@@ -2401,7 +2435,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Estimated socket screws and support bridges on the five cam bearing caps."
     },
     {
       "id": "pd.016",
@@ -2409,8 +2444,10 @@
       "scope": "core",
       "name": "Injector internal harness",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "pd_harness"
+      ],
       "evidence": [
         {
           "source_id": "bmm_tandem_service",
@@ -2428,7 +2465,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Four drops with connector boots, common loom and keyed internal terminal. Routing estimated."
     },
     {
       "id": "pd.017",
@@ -2436,15 +2474,18 @@
       "scope": "core",
       "name": "Cylinder head fuel gallery plugs",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "pd_rail_plug"
+      ],
       "parent_id": "group.pd",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Gearbox-end closure for the modeled longitudinal gallery. Number of other production plugs unknown."
     },
     {
       "id": "pd.018",
@@ -2478,7 +2519,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Estimated stepped casting, cover lugs and open brake-servo barb. Internal pumping elements and servo hose are omitted.",
+      "mapping_note": "Stepped casting, inset flange seal, fixing bores, port registers and open servo barb. Supplier-specific pump chambers approximate.",
       "oem_references": [
         {
           "number": "038145209Q",
@@ -2527,8 +2568,10 @@
       "scope": "core",
       "name": "Tandem pump gasket",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "tandem_gasket"
+      ],
       "evidence": [
         {
           "source_id": "bmm_tandem_service",
@@ -2551,7 +2594,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated pressed carrier at the recessed head flange. Coupling clearance and fastener cutouts use model datums."
     },
     {
       "id": "pd.021",
@@ -2560,9 +2604,11 @@
       "name": "Tandem fuel pumping internals",
       "quantity": null,
       "quantity_note": "1 set",
-      "status": "unmapped",
-      "mesh_keys": [],
-      "mapping_note": "Supplier-specific internals not established by workshop procedure; no inferred gear or vane layout.",
+      "status": "partial",
+      "mesh_keys": [
+        "tandem_fuel_stage"
+      ],
+      "mapping_note": "Section envelope of the fuel stage, with estimated axial extent. No inferred supplier gear profile or delivery curve.",
       "parent_id": "assembly.tandem",
       "part_kind": "integrated_component",
       "applicability": {
@@ -2577,9 +2623,11 @@
       "name": "Tandem vacuum pumping internals",
       "quantity": null,
       "quantity_note": "1 set",
-      "status": "unmapped",
-      "mesh_keys": [],
-      "mapping_note": "Supplier-specific internals not established by workshop procedure; no inferred gear or vane layout.",
+      "status": "partial",
+      "mesh_keys": [
+        "tandem_vacuum_stage"
+      ],
+      "mapping_note": "Annular section envelope on the coupling. No inferred vane geometry, pump cycle or vacuum calibration.",
       "parent_id": "assembly.tandem",
       "part_kind": "integrated_component",
       "applicability": {
@@ -2593,15 +2641,18 @@
       "scope": "core",
       "name": "Tandem pump check valve",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "tandem_check"
+      ],
       "parent_id": "assembly.tandem",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Check-valve insert and seat on the fuel feed, illustrated closed. Location estimated."
     },
     {
       "id": "pd.024",
@@ -2609,9 +2660,14 @@
       "scope": "core",
       "name": "Tandem pump fasteners",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
-      "mapping_note": "Aggregate fastener family, not an additional physical part; see pd.032 and pd.033.",
+      "status": "partial",
+      "mesh_keys": [
+        "tandem_upper_outer",
+        "tandem_upper_inner",
+        "tandem_lower",
+        "tandem_lower_right"
+      ],
+      "mapping_note": "Aggregate family reuses the four screws of pd.032 and pd.033. No extra physical part.",
       "evidence": [
         {
           "source_id": "bmm_tandem_service",
@@ -2691,8 +2747,10 @@
       "scope": "core",
       "name": "Injector middle O-ring",
       "quantity": 4,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "pd_middle_ring"
+      ],
       "evidence": [
         {
           "source_id": "bmm_pd_service",
@@ -2710,7 +2768,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Separate middle injector seal in estimated circumferential groove."
     },
     {
       "id": "pd.028",
@@ -2718,8 +2777,10 @@
       "scope": "core",
       "name": "Injector lower O-ring",
       "quantity": 4,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "pd_lower_ring"
+      ],
       "evidence": [
         {
           "source_id": "bmm_pd_service",
@@ -2737,7 +2798,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Separate lower injector seal in estimated circumferential groove."
     },
     {
       "id": "pd.029",
@@ -2745,8 +2807,10 @@
       "scope": "core",
       "name": "Injector heat-protection seal",
       "quantity": 4,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "pd_heat_seal"
+      ],
       "evidence": [
         {
           "source_id": "bmm_pd_service",
@@ -2764,7 +2828,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Separate heat-protection collar at the nozzle shoulder."
     },
     {
       "id": "pd.030",
@@ -2772,8 +2837,10 @@
       "scope": "core",
       "name": "Injector seal circlip",
       "quantity": 4,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "pd_circlip"
+      ],
       "evidence": [
         {
           "source_id": "bmm_pd_service",
@@ -2791,7 +2858,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Split retaining ring below the heat seal."
     },
     {
       "id": "pd.031",
@@ -2799,8 +2867,10 @@
       "scope": "core",
       "name": "Injector ball pin",
       "quantity": 4,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "injector_plunger"
+      ],
       "evidence": [
         {
           "source_id": "bmm_pd_service",
@@ -2813,7 +2883,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Captive neck and rounded contact cap follow the injector plunger. Flat shoe contact preserves the linkage kinematics."
     },
     {
       "id": "pd.032",
@@ -2821,8 +2892,11 @@
       "scope": "core",
       "name": "Tandem pump upper M8 fixing screws",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "tandem_upper_outer",
+        "tandem_upper_inner"
+      ],
       "evidence": [
         {
           "source_id": "bmm_tandem_service",
@@ -2836,7 +2910,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "M8 upper pair with differing reach to existing head pilots. Heads and grip lengths estimated."
     },
     {
       "id": "pd.033",
@@ -2844,8 +2919,11 @@
       "scope": "core",
       "name": "Tandem pump lower M6 fixing screws",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "tandem_lower",
+        "tandem_lower_right"
+      ],
       "evidence": [
         {
           "source_id": "bmm_tandem_service",
@@ -2859,7 +2937,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "M6 lower pair on lower head pilots. Heads and grip lengths estimated."
     },
     {
       "id": "timing.001",
@@ -3140,7 +3219,9 @@
       "quantity": null,
       "quantity_note": "1 set",
       "status": "represented",
-      "mesh_keys": ["timing_tensioner_stud"],
+      "mesh_keys": [
+        "timing_tensioner_stud"
+      ],
       "mapping_note": "Шпилька, гайка, ексцентрик із покажчиком та мітками. Положення фіксоване.",
       "parent_id": "group.timing",
       "part_kind": "component_family",
@@ -3156,7 +3237,9 @@
       "name": "Timing idler fastener",
       "quantity": 1,
       "status": "represented",
-      "mesh_keys": ["timing_idler_bolt"],
+      "mesh_keys": [
+        "timing_idler_bolt"
+      ],
       "mapping_note": "Estimated socket fastener and shoulder anchored to a cast ear on the head.",
       "parent_id": "group.timing",
       "part_kind": "component",
@@ -3300,7 +3383,9 @@
       "name": "Water pump body",
       "quantity": 1,
       "status": "represented",
-      "mesh_keys": ["timing_pump_body"],
+      "mesh_keys": [
+        "timing_pump_body"
+      ],
       "mapping_note": "Корпус помпи з трьома вушками, посадкою під підшипник і проточкою. Без внутрішньої гідравліки.",
       "evidence": [
         {
@@ -5023,14 +5108,18 @@
       "name": "Turbo bearings and seals",
       "quantity": null,
       "quantity_note": "1 set",
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "turbo_journal",
+        "turbo_end_seal"
+      ],
       "parent_id": "assembly.turbo",
       "part_kind": "component_family",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "unresolved"
+      "quantity_basis": "unresolved",
+      "mapping_note": "Two annular journals and end seals fitted to estimated CHRA counterbores. Oil film and seal dynamics omitted."
     },
     {
       "id": "air_exhaust.013",
@@ -5039,7 +5128,9 @@
       "name": "Turbo actuator linkage",
       "quantity": 1,
       "status": "represented",
-      "mesh_keys": ["turbo_linkage"],
+      "mesh_keys": [
+        "turbo_linkage"
+      ],
       "mapping_note": "Estimated inclined rod and pivot lever, static nominal VNT setting.",
       "parent_id": "assembly.turbo",
       "part_kind": "component",
@@ -5054,8 +5145,12 @@
       "scope": "core",
       "name": "Turbo oil pipe seals and unions",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "turbo_feed_washer",
+        "turbo_drain_seal",
+        "turbo_drain_union"
+      ],
       "evidence": [
         {
           "source_id": "pd20_oil_filter_service",
@@ -5074,7 +5169,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Estimated feed crush washer and drain fittings. The filter-end union remains integral to the line."
     },
     {
       "id": "air_exhaust.015",
@@ -5082,15 +5178,19 @@
       "scope": "core",
       "name": "Manifold studs and nuts",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "exhaust_stud",
+        "exhaust_nut"
+      ],
       "parent_id": "assembly.turbo",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Four flanged nuts and studs use the existing lower pilots in the head. Thread profiles and remaining production fixings are unresolved."
     },
     {
       "id": "air_exhaust.016",
@@ -5099,7 +5199,10 @@
       "name": "Turbo heat shield",
       "quantity": 2,
       "status": "represented",
-      "mesh_keys": ["turbo_shield_upper", "turbo_shield_lower"],
+      "mesh_keys": [
+        "turbo_shield_upper",
+        "turbo_shield_lower"
+      ],
       "mapping_note": "Two estimated formed guards around the turbine. Individual factory outlines unverified.",
       "quantity_note": "Two shield positions 3 and 21 in BMM turbo overview.",
       "evidence": [
@@ -5419,7 +5522,11 @@
       "name": "EGR pipe and cooler gaskets",
       "quantity": null,
       "status": "partial",
-      "mesh_keys": ["egr_collector_gasket", "egr_cooler_inlet_gasket", "egr_cooler_outlet_gasket"],
+      "mesh_keys": [
+        "egr_collector_gasket",
+        "egr_cooler_inlet_gasket",
+        "egr_cooler_outlet_gasket"
+      ],
       "mapping_note": "Three estimated flat sealing rings at modeled gas pipe interfaces; OEM count, flange profile and material not established.",
       "evidence": [
         {
@@ -5479,9 +5586,11 @@
       "scope": "core",
       "name": "Turbo to DPF outlet gasket",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
-      "mapping_note": "Former gasket/clamp aggregate; clamp now air_exhaust.039.",
+      "status": "represented",
+      "mesh_keys": [
+        "turbo_outlet_seal"
+      ],
+      "mapping_note": "Estimated annular seat between the turbine outlet and DPF flange.",
       "evidence": [
         {
           "source_id": "bmm_turbo_service",
@@ -5503,7 +5612,11 @@
       "name": "Intake and EGR fasteners",
       "quantity": null,
       "status": "partial",
-      "mesh_keys": ["intake_mount_bolt_0", "intake_mount_bolt_1", "intake_mount_bolt_2"],
+      "mesh_keys": [
+        "intake_mount_bolt_0",
+        "intake_mount_bolt_1",
+        "intake_mount_bolt_2"
+      ],
       "mapping_note": "Three estimated intermediate intake flange fasteners; OEM count, dimensions and EGR fasteners unresolved.",
       "evidence": [
         {
@@ -5526,8 +5639,10 @@
       "scope": "core",
       "name": "Intake manifold support",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "intake_brace"
+      ],
       "evidence": [
         {
           "source_id": "intake",
@@ -5541,7 +5656,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Estimated folded intake support following the two right-hand plenum sockets. Attachment locations require confirmation."
     },
     {
       "id": "air_exhaust.032",
@@ -5549,8 +5665,10 @@
       "scope": "core",
       "name": "Intake flap / manifold sealing ring",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "intake_flap_ring"
+      ],
       "evidence": [
         {
           "source_id": "intake",
@@ -5563,7 +5681,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Separate elastomer ring in the V157 end groove."
     },
     {
       "id": "air_exhaust.033",
@@ -5626,8 +5745,10 @@
       "scope": "core",
       "name": "Turbo oil return O-ring",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "turbo_drain_seal"
+      ],
       "evidence": [
         {
           "source_id": "bmm_turbo_service",
@@ -5640,7 +5761,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated compressed section at the engine-side oil return boss."
     },
     {
       "id": "air_exhaust.036",
@@ -5648,8 +5770,10 @@
       "scope": "core",
       "name": "Turbo oil return hollow screw",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "turbo_drain_union"
+      ],
       "evidence": [
         {
           "source_id": "bmm_turbo_service",
@@ -5662,7 +5786,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated hollow union around the block-end tube stub. Thread omitted."
     },
     {
       "id": "air_exhaust.037",
@@ -5670,8 +5795,10 @@
       "scope": "core",
       "name": "Turbo suction hose support",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "intake_saddle"
+      ],
       "evidence": [
         {
           "source_id": "bmm_turbo_service",
@@ -5685,7 +5812,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Estimated cuff and formed bracket spanning the intake rail and suction duct bead."
     },
     {
       "id": "air_exhaust.038",
@@ -5694,7 +5822,9 @@
       "name": "Turbo heat shield support",
       "quantity": 1,
       "status": "represented",
-      "mesh_keys": ["turbo_shield_support"],
+      "mesh_keys": [
+        "turbo_shield_support"
+      ],
       "mapping_note": "Estimated retaining strap attached to the actuator saddle.",
       "evidence": [
         {
@@ -5716,8 +5846,10 @@
       "scope": "core",
       "name": "Turbo to DPF clamp",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "turbo_outlet_clamp"
+      ],
       "evidence": [
         {
           "source_id": "bmm_turbo_service",
@@ -5730,7 +5862,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated rolled band and tangent fastener at the DPF inlet neck."
     },
     {
       "id": "air_exhaust.040",
@@ -6082,15 +6215,19 @@
       "scope": "core",
       "name": "Oil cooler coolant hoses",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "oil_coolant_feed",
+        "oil_coolant_return"
+      ],
       "parent_id": "group.cooling",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Hollow runs from the cooler spigots to the upper and return branches. Tee bores end at the hose skin."
     },
     {
       "id": "cooling.010",
@@ -6098,15 +6235,21 @@
       "scope": "core",
       "name": "Coolant hose clamps and quick connectors",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "pipe_clip",
+        "coolant_return_tee",
+        "heater_takeoff",
+        "heater_collar"
+      ],
       "parent_id": "group.cooling",
       "part_kind": "component_family",
       "applicability": {
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Estimated clip and distributor geometry. Individual end beads also remain on the hoses."
     },
     {
       "id": "cooling.011",
@@ -6114,8 +6257,10 @@
       "scope": "core",
       "name": "Coolant pipe retaining bolts",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "pipe_clip_bolt"
+      ],
       "evidence": [
         {
           "source_id": "bmm_cooling_engine",
@@ -6129,7 +6274,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Pair of external pipe clamp screws. Support geometry and count estimated."
     },
     {
       "id": "cooling.012",
@@ -6187,8 +6333,10 @@
       "scope": "core",
       "name": "Upper coolant pipe",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "upper_pipe"
+      ],
       "evidence": [
         {
           "source_id": "bmm_cooling_engine",
@@ -6201,7 +6349,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Rigid tube on the shared upper circuit. Continuous bore and liner on coolant_bypass."
     },
     {
       "id": "cooling.015",
@@ -6209,8 +6358,10 @@
       "scope": "core",
       "name": "Coolant distributor fitting",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "coolant_tee"
+      ],
       "evidence": [
         {
           "source_id": "bmm_cooling_engine",
@@ -6223,7 +6374,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Branch saddle on the straight upper run. No CFD continuity through the host wall."
     },
     {
       "id": "cooling.016",
@@ -6231,8 +6383,10 @@
       "scope": "core",
       "name": "Coolant pipe sealing ring",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "upper_pipe_seal"
+      ],
       "evidence": [
         {
           "source_id": "bmm_cooling_engine",
@@ -6245,7 +6399,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Estimated sealing section at the timing end of the upper pipe."
     },
     {
       "id": "cooling.017",
@@ -6253,8 +6408,10 @@
       "scope": "core",
       "name": "Radiator outlet temperature sender G83",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "g83"
+      ],
       "evidence": [
         {
           "source_id": "bmm_cooling_engine",
@@ -6282,7 +6439,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Keyed two-pin outlet sender and collar on the return. Probe depth unresolved."
     },
     {
       "id": "cooling.018",
@@ -6290,8 +6448,11 @@
       "scope": "vehicle",
       "name": "Auxiliary heater rear coolant pipes",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "aux_supply",
+        "aux_return"
+      ],
       "quantity_note": "Only for vehicles equipped with auxiliary heating; quantity unresolved.",
       "evidence": [
         {
@@ -6306,7 +6467,8 @@
         "status": "conditional",
         "condition": "auxiliary heater fitted"
       },
-      "quantity_basis": "unresolved"
+      "quantity_basis": "unresolved",
+      "mapping_note": "Optional auxiliary heater to partition runs only. Not installed in the exported manual reference."
     },
     {
       "id": "accessory.001",
@@ -6323,7 +6485,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Four recessed drive heads turn with the hub on its existing 50 mm bolt circle. Estimated head dimensions."
     },
     {
       "id": "accessory.002",
@@ -6375,7 +6538,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Estimated rounded mounting pad corners; OEM bracket dimensions and bolt pattern unverified."
+      "mapping_note": "Two estimated retaining bores aligned with the screws. Existing block-side mounting land and attachment planes preserved."
     },
     {
       "id": "accessory.005",
@@ -6449,7 +6612,7 @@
       "mesh_keys": [
         "ac_compressor_housing"
       ],
-      "mapping_note": "Longitudinal casing ribs and end bands. Estimated geometry.",
+      "mapping_note": "Estimated grooved shell and concentric barrel seat with compressor valve and refrigerant line interfaces.",
       "parent_id": "assembly.compressor",
       "part_kind": "component",
       "applicability": {
@@ -6603,14 +6766,17 @@
       "scope": "attached",
       "name": "Alternator stator",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "alt_stator"
+      ],
       "parent_id": "assembly.alternator",
       "part_kind": "integrated_component",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Annular core and rounded end turns inside the ventilated shell. Estimated single stator envelope."
     },
     {
       "id": "accessory.014",
@@ -6618,15 +6784,19 @@
       "scope": "attached",
       "name": "Alternator bearings",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "alt_bearing_front",
+        "alt_bearing_rear"
+      ],
       "parent_id": "assembly.alternator",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Estimated front and rear bearing envelopes on the existing shaft. No rolling-element simulation."
     },
     {
       "id": "accessory.015",
@@ -6635,14 +6805,17 @@
       "name": "Alternator regulator and rectifier",
       "quantity": null,
       "quantity_note": "1 set",
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "alt_regulator"
+      ],
       "parent_id": "assembly.alternator",
       "part_kind": "component_family",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "unresolved"
+      "quantity_basis": "unresolved",
+      "mapping_note": "Vented rear module, regulator plug and output terminal. Rectifier combined with regulator."
     },
     {
       "id": "accessory.016",
@@ -6651,15 +6824,18 @@
       "name": "AC compressor internals",
       "quantity": null,
       "quantity_note": "1 set",
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "ac_barrel"
+      ],
       "parent_id": "assembly.compressor",
       "part_kind": "integrated_component",
       "applicability": {
         "status": "conditional",
         "condition": "air conditioning fitted"
       },
-      "quantity_basis": "unresolved"
+      "quantity_basis": "unresolved",
+      "mapping_note": "Estimated cylinder block with axial ports and clearance for the existing shaft. Pistons and pumping cycle omitted."
     },
     {
       "id": "accessory.017",
@@ -6667,15 +6843,18 @@
       "scope": "attached",
       "name": "AC compressor control valve",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "ac_control"
+      ],
       "parent_id": "assembly.compressor",
       "part_kind": "component",
       "applicability": {
         "status": "conditional",
         "condition": "air conditioning fitted"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Solenoid body and connector on the rear head, position estimated."
     },
     {
       "id": "accessory.018",
@@ -6684,8 +6863,10 @@
       "name": "Accessory tensioner spring and pivot",
       "quantity": null,
       "quantity_note": "1 set",
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "belt_spring"
+      ],
       "evidence": [
         {
           "source_id": "bmm_accessory_tensioner",
@@ -6698,7 +6879,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "unresolved"
+      "quantity_basis": "unresolved",
+      "mapping_note": "Estimated torsion cassette and pivot on the stationary arm. Internal spring and dynamic preload omitted."
     },
     {
       "id": "accessory.019",
@@ -6706,15 +6888,19 @@
       "scope": "attached",
       "name": "Accessory mounting fasteners",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "bracket_screw_lower",
+        "bracket_screw_upper"
+      ],
       "parent_id": "group.accessory",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Two bracket-to-block screw envelopes. Exact fastener count and thread engagement unresolved."
     },
     {
       "id": "accessory.020",
@@ -6722,8 +6908,10 @@
       "scope": "attached",
       "name": "Damper bolts",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "accessory_crank_damper_hub"
+      ],
       "evidence": [
         {
           "source_id": "bmm_timing_service",
@@ -6737,7 +6925,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Four visible socket heads integrated in the rotating hub. Blind seats retained, shanks omitted."
     },
     {
       "id": "accessory.021",
@@ -6745,15 +6934,19 @@
       "scope": "attached",
       "name": "Engine lifting eyes",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "lift_eye_timing",
+        "lift_eye_gearbox"
+      ],
       "parent_id": "group.accessory",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Two estimated pierced lifting tabs seated in existing head pilots. Orientation and pattern unverified."
     },
     {
       "id": "accessory.022",
@@ -6805,15 +6998,18 @@
       "scope": "attached",
       "name": "Starter motor",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "starter_motor"
+      ],
       "parent_id": "group.accessory",
       "part_kind": "service_assembly",
       "applicability": {
         "status": "variant_unresolved",
         "condition": "Exact production date, equipment or supplier variant requires confirmation."
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Disengaged pinion and stepped nose aligned with the existing 02Q pilot and its two fastening ears. Motor, solenoid and terminal combined. Estimated 02M-family silhouette."
     },
     {
       "id": "accessory.025",
@@ -6831,7 +7027,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. No internal gearing or verified fit."
+      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. No internal gearing or verified fit. The pilot continues into a 20 mm clearance scallop on the starter side of the 02Q joint."
     },
     {
       "id": "accessory.026",
@@ -6849,7 +7045,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Octavia A5 02Q 4x4 exterior estimated from owner photographs. No internal gearing or verified fit."
+      "mapping_note": "Joint flange includes a local clearance scallop for the disengaged starter motor. Estimated, no gearbox internals."
     },
     {
       "id": "accessory.027",
@@ -7133,7 +7329,7 @@
       "quantity": 1,
       "status": "partial",
       "mesh_keys": [
-        "air_filter_to_turbo_duct"
+        "maf"
       ],
       "evidence": [
         {
@@ -7152,7 +7348,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "G70 electrical socket and collar on the filtered side of the duct. Insert omitted."
     },
     {
       "id": "remote.006",
@@ -7160,14 +7357,17 @@
       "scope": "vehicle",
       "name": "Air cleaner inlet snorkel",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "snorkel"
+      ],
       "parent_id": "assembly.airbox",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Hollow stepped inlet from the grille to the 50 by 40 dirty-side window."
     },
     {
       "id": "remote.007",
@@ -7461,14 +7661,17 @@
       "scope": "vehicle",
       "name": "Fuel tank lift pump",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "tank_lift"
+      ],
       "parent_id": "assembly.fuel_supply",
       "part_kind": "service_assembly",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Under-seat lift module and hose outlets. Tank position approximate."
     },
     {
       "id": "remote.018",
@@ -7476,15 +7679,19 @@
       "scope": "vehicle",
       "name": "Fuel tank lines",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "tank_feed",
+        "tank_return_fuel"
+      ],
       "parent_id": "assembly.fuel_supply",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Estimated paired vehicle runs to the filter lid with solid line envelopes."
     },
     {
       "id": "remote.019",
@@ -7492,8 +7699,10 @@
       "scope": "vehicle",
       "name": "Fuel cooler if equipped",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "diesel_cooler"
+      ],
       "parent_id": "assembly.fuel_supply",
       "part_kind": "component",
       "applicability": {
@@ -7501,7 +7710,8 @@
         "condition": "fuel cooler fitted"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Underbody finned cooler study. Equipment and exact routing unresolved."
     },
     {
       "id": "remote.020",
@@ -7576,9 +7786,11 @@
       "scope": "vehicle",
       "name": "Radiator fan shroud",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
-      "mapping_note": "Former fans/shroud aggregate; fans and controller now remote.046–048.",
+      "status": "represented",
+      "mesh_keys": [
+        "fan_shroud"
+      ],
+      "mapping_note": "Moulded frame with circular throats, screw pads and motor stays.",
       "evidence": [
         {
           "source_id": "bmm_cooling_body",
@@ -7599,8 +7811,11 @@
       "scope": "vehicle",
       "name": "Heater hoses",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "heater_supply",
+        "heater_back"
+      ],
       "evidence": [
         {
           "source_id": "bmm_cooling_engine",
@@ -7614,7 +7829,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Paired firewall pipes at the heater matrix. Estimated path, external saddles."
     },
     {
       "id": "remote.024",
@@ -7823,8 +8039,10 @@
       "scope": "vehicle",
       "name": "Exhaust temperature sender G235 / G507 upstream turbo",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "egt_g235"
+      ],
       "evidence": [
         {
           "source_id": "bmm_turbo_service",
@@ -7837,7 +8055,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Former aggregate; G448/G506 and G495/G527 now remote.055/056. Alternative designations do not imply extra sensors.",
+      "mapping_note": "Upstream EGT probe on the collector wall with a short lead. Estimated threaded station.",
       "parent_id": "assembly.dpf",
       "part_kind": "component",
       "applicability": {
@@ -7851,8 +8069,10 @@
       "scope": "vehicle",
       "name": "DPF differential pressure sensor G450",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "dp_sender_g450"
+      ],
       "evidence": [
         {
           "source_id": "electrical",
@@ -7865,7 +8085,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Two-nipple differential pressure transducer with a keyed socket. Firewall-side position is estimated."
     },
     {
       "id": "remote.033",
@@ -7873,14 +8094,18 @@
       "scope": "vehicle",
       "name": "DPF pressure tubes",
       "quantity": 2,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "dpf_high_line",
+        "dpf_low_line"
+      ],
       "parent_id": "assembly.dpf",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Independent formed pressure pipes and hose tails from both DPF bosses to G450. Bends and lengths are estimated."
     },
     {
       "id": "remote.034",
@@ -7888,8 +8113,10 @@
       "scope": "vehicle",
       "name": "Lambda probe G39",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "lambda_g39"
+      ],
       "quantity_note": "BMM workshop reference installation; confirm emissions equipment by VIN.",
       "evidence": [
         {
@@ -7904,7 +8131,8 @@
         "status": "conditional",
         "condition": "emissions equipment variant"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Heated oxygen probe at an estimated bung in the inlet elbow on the selected DPF variant."
     },
     {
       "id": "remote.035",
@@ -7912,8 +8140,10 @@
       "scope": "vehicle",
       "name": "Engine ECU J248",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "ecu"
+      ],
       "evidence": [
         {
           "source_id": "electrical",
@@ -7926,7 +8156,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "J248 at plenum with cooling fins and twin connector banks."
     },
     {
       "id": "remote.036",
@@ -7934,14 +8165,17 @@
       "scope": "vehicle",
       "name": "Engine wiring harness",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "loom"
+      ],
       "parent_id": "assembly.electronics",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Partition to J248 trunk. Branches and all individual pin connections remain schematic."
     },
     {
       "id": "remote.037",
@@ -7978,8 +8212,10 @@
       "scope": "vehicle",
       "name": "Cam position sensor G40",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "cam_pickup"
+      ],
       "evidence": [
         {
           "source_id": "bmm_head_service",
@@ -7997,7 +8233,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Fixed Hall pickup beside the rotating trigger wheel. Lead end occupies the grommet bore in the rear guard."
     },
     {
       "id": "remote.039",
@@ -8005,8 +8242,10 @@
       "scope": "vehicle",
       "name": "Automatic glow period control unit J179",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "glow_controller"
+      ],
       "evidence": [
         {
           "source_id": "electrical",
@@ -8019,7 +8258,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "J179 below engine compartment E-box."
     },
     {
       "id": "remote.040",
@@ -8027,14 +8267,17 @@
       "scope": "vehicle",
       "name": "Glow plug harness",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "glow_loom"
+      ],
       "parent_id": "assembly.electronics",
       "part_kind": "component",
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Common rail and four inclined sockets seated over the glow pins."
     },
     {
       "id": "remote.041",
@@ -8042,8 +8285,11 @@
       "scope": "vehicle",
       "name": "Engine mounts",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "mount_timing",
+        "mount_gearbox"
+      ],
       "parent_id": "group.remote",
       "part_kind": "component",
       "applicability": {
@@ -8051,7 +8297,8 @@
         "condition": "Exact production date, equipment or supplier variant requires confirmation."
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Estimated timing-side and gearbox-side isolators on the two existing machined bracket seats. Vehicle-side structure omitted."
     },
     {
       "id": "remote.042",
@@ -8059,8 +8306,11 @@
       "scope": "vehicle",
       "name": "AC refrigerant lines",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "ac_suction",
+        "ac_discharge"
+      ],
       "parent_id": "group.remote",
       "part_kind": "component",
       "applicability": {
@@ -8068,7 +8318,8 @@
         "condition": "air conditioning fitted"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "Two diameter-specific lines from the compressor rear head to open service interfaces. Evaporator and condenser outside this model."
     },
     {
       "id": "remote.043",
@@ -8076,8 +8327,10 @@
       "scope": "vehicle",
       "name": "Brake servo unit",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "brake_servo"
+      ],
       "evidence": [
         {
           "source_id": "bmm_vacuum_service",
@@ -8090,7 +8343,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "LHD vacuum shell, rolled seam and pushrod aligned with servo hose."
     },
     {
       "id": "remote.044",
@@ -8159,8 +8413,10 @@
       "scope": "vehicle",
       "name": "Main radiator fan V7",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "fan_main"
+      ],
       "evidence": [
         {
           "source_id": "bmm_cooling_body",
@@ -8173,7 +8429,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "V7 large fan. Static blade profile estimated from 1Z twin fan assembly."
     },
     {
       "id": "remote.047",
@@ -8181,8 +8438,10 @@
       "scope": "vehicle",
       "name": "Right radiator fan V35",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "fan_right"
+      ],
       "evidence": [
         {
           "source_id": "bmm_cooling_body",
@@ -8195,7 +8454,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "V35 small fan on vehicle right, opposite the gearbox. Static."
     },
     {
       "id": "remote.048",
@@ -8203,9 +8463,11 @@
       "scope": "vehicle",
       "name": "Radiator fan control unit J293",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
-      "mapping_note": "J293 integrated with main fan V7, not an additional service assembly.",
+      "status": "partial",
+      "mesh_keys": [
+        "fan_driver"
+      ],
+      "mapping_note": "External J293 heat sink and plug on the main fan motor.",
       "evidence": [
         {
           "source_id": "bmm_cooling_body",
@@ -8286,8 +8548,10 @@
       "scope": "vehicle",
       "name": "Radiator hose connection O-rings",
       "quantity": 2,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "radiator_o_ring"
+      ],
       "evidence": [
         {
           "source_id": "bmm_cooling_body",
@@ -8300,7 +8564,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Matched pair on radiator-side connections."
     },
     {
       "id": "remote.052",
@@ -8308,8 +8573,10 @@
       "scope": "vehicle",
       "name": "Cabin heater heat exchanger",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "cabin_core"
+      ],
       "evidence": [
         {
           "source_id": "bmm_cooling_circuit",
@@ -8322,7 +8589,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Cabin heat exchanger and forward nipples. Approximate firewall datum."
     },
     {
       "id": "remote.053",
@@ -8330,8 +8598,10 @@
       "scope": "vehicle",
       "name": "Automatic transmission ATF cooler",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "atf_exchanger"
+      ],
       "quantity_note": "Only automatic transmission configuration; not a mandatory engine component.",
       "evidence": [
         {
@@ -8346,7 +8616,8 @@
         "status": "conditional",
         "condition": "automatic transmission with applicable cooler"
       },
-      "quantity_basis": "unresolved"
+      "quantity_basis": "unresolved",
+      "mapping_note": "Alternative only. Detached inspection model. No 02Q installation or pipework."
     },
     {
       "id": "remote.054",
@@ -8354,8 +8625,10 @@
       "scope": "vehicle",
       "name": "Auxiliary heater",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "aux_heater"
+      ],
       "quantity_note": "Only for vehicles equipped with auxiliary heating; quantity unresolved.",
       "evidence": [
         {
@@ -8370,7 +8643,8 @@
         "status": "conditional",
         "condition": "auxiliary heater fitted"
       },
-      "quantity_basis": "unresolved"
+      "quantity_basis": "unresolved",
+      "mapping_note": "Optional coolant heater casting and outlets. VIN equipment unknown."
     },
     {
       "id": "remote.055",
@@ -8378,8 +8652,10 @@
       "scope": "vehicle",
       "name": "Exhaust temperature sender G448 / G506 upstream DPF",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "egt_g448"
+      ],
       "evidence": [
         {
           "source_id": "electrical",
@@ -8392,7 +8668,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Pre-filter probe in a separate boss on the DPF inlet. Clocking estimated."
     },
     {
       "id": "remote.056",
@@ -8400,8 +8677,10 @@
       "scope": "vehicle",
       "name": "Exhaust temperature sender G495 / G527 downstream DPF",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "egt_g495"
+      ],
       "evidence": [
         {
           "source_id": "electrical",
@@ -8414,7 +8693,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Post-filter probe in the downpipe before the flex section. Clocking estimated."
     },
     {
       "id": "remote.057",
@@ -8422,9 +8702,11 @@
       "scope": "vehicle",
       "name": "Lambda probe heater Z19",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
-      "mapping_note": "Integrated heater in G39 probe; not an additional orderable probe.",
+      "status": "partial",
+      "mesh_keys": [
+        "probe_heater_z19"
+      ],
+      "mapping_note": "Ceramic heater insert shown inside G39 for cutaway identification. No separate serviceability implied.",
       "evidence": [
         {
           "source_id": "electrical",
@@ -8446,8 +8728,10 @@
       "scope": "vehicle",
       "name": "Fuel temperature sender G81",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "g81"
+      ],
       "evidence": [
         {
           "source_id": "electrical",
@@ -8460,7 +8744,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Return-line temperature sender with connector, external envelope only."
     },
     {
       "id": "remote.059",
@@ -8468,8 +8753,10 @@
       "scope": "vehicle",
       "name": "Fuel pump relay J17",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "fuel_relay"
+      ],
       "evidence": [
         {
           "source_id": "electrical",
@@ -8482,7 +8769,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "J17 at cabin relay carrier. Relative body position only."
     },
     {
       "id": "remote.060",
@@ -8490,8 +8778,10 @@
       "scope": "vehicle",
       "name": "Terminal 30 supply relay J317",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "relay_30"
+      ],
       "evidence": [
         {
           "source_id": "electrical",
@@ -8504,7 +8794,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "J317 plug-in housing on E-box."
     },
     {
       "id": "remote.061",
@@ -8512,8 +8803,10 @@
       "scope": "vehicle",
       "name": "Terminal 15 supply relay J329",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "relay_15"
+      ],
       "evidence": [
         {
           "source_id": "electrical",
@@ -8526,7 +8819,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "J329 plug-in housing on E-box."
     },
     {
       "id": "remote.062",
@@ -8534,9 +8828,11 @@
       "scope": "vehicle",
       "name": "Accelerator pedal sender assembly G79 / G185",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
-      "mapping_note": "Two sensor channels in one pedal assembly.",
+      "status": "partial",
+      "mesh_keys": [
+        "pedal_sender"
+      ],
+      "mapping_note": "Combined G79/G185 module and pivot in driver footwell.",
       "evidence": [
         {
           "source_id": "electrical",
@@ -8557,8 +8853,10 @@
       "scope": "vehicle",
       "name": "Brake pedal switches F / F63",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "brake_switch"
+      ],
       "evidence": [
         {
           "source_id": "electrical",
@@ -8572,7 +8870,8 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "unresolved",
-      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC."
+      "quantity_note": "Exact count not established; verify against the applicable service diagram or EPC.",
+      "mapping_note": "F/F63 shared switch on servo pushrod. Pedal bracket omitted."
     },
     {
       "id": "remote.064",
@@ -8580,8 +8879,10 @@
       "scope": "vehicle",
       "name": "Clutch position sender G476",
       "quantity": null,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "clutch_sender"
+      ],
       "quantity_note": "Manual transmission configuration only.",
       "evidence": [
         {
@@ -8596,7 +8897,8 @@
         "status": "conditional",
         "condition": "manual transmission"
       },
-      "quantity_basis": "unresolved"
+      "quantity_basis": "unresolved",
+      "mapping_note": "Clutch master cylinder sender collar and connector."
     },
     {
       "id": "remote.065",
@@ -8604,8 +8906,10 @@
       "scope": "vehicle",
       "name": "Engine electronics warning lamp K149",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "warning_lamp"
+      ],
       "evidence": [
         {
           "source_id": "electrical",
@@ -8618,7 +8922,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "K149 indicator module at estimated cluster station. Cluster housing omitted."
     },
     {
       "id": "remote.066",
@@ -8626,8 +8931,10 @@
       "scope": "vehicle",
       "name": "Engine compartment relay and fuse carrier",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "represented",
+      "mesh_keys": [
+        "fuse_box"
+      ],
       "evidence": [
         {
           "source_id": "electrical",
@@ -8640,7 +8947,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Engine bay E-box tray and fuse rows, cover off."
     },
     {
       "id": "remote.067",
@@ -8648,8 +8956,10 @@
       "scope": "vehicle",
       "name": "Partition wall sensor connector carrier",
       "quantity": 1,
-      "status": "unmapped",
-      "mesh_keys": [],
+      "status": "partial",
+      "mesh_keys": [
+        "bulkhead_plugs"
+      ],
       "evidence": [
         {
           "source_id": "electrical",
@@ -8662,7 +8972,8 @@
       "applicability": {
         "status": "reference_configuration"
       },
-      "quantity_basis": "nominal_per_engine"
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Partition rail and five keyed connector housings. Assignment estimated."
     },
     {
       "id": "accessory.036",

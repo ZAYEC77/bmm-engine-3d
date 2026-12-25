@@ -73,7 +73,7 @@ button:disabled{opacity:.5;cursor:default}
 <small>Ракурс, освітлення, видимість і прозорість деталей у цьому браузері.</small>
 <form id="saveForm"><input required maxlength="36" placeholder="Назва вигляду" id="presetName" aria-label="Назва вигляду"><button>Зберегти</button></form>
 <div id="presets"></div><small role="status" id="saveStatus"></small></section></aside>
-<aside id="catalogDrawer" hidden aria-label="Деталі"><div class="drawer-header"><strong>Деталі</strong><button id="catalogClose" type="button" aria-label="Закрити деталі">×</button></div><div class="catalog-filters"><input id="catalogSearch" type="search" placeholder="Назва, ID, OEM…" aria-label="Пошук деталей"><select id="catalogFilter" aria-label="Статус геометрії"><option value="all">Усі позиції</option><option value="linked">У збірці</option><option value="represented">Представлені</option><option value="partial">Часткові</option><option value="unmapped">Окремі ілюстрації</option></select><small id="catalogCount" aria-live="polite"></small></div><div class="scene-tools"><button id="showAll">Показати все</button><button id="solidAll">Зняти прозорість</button></div>
+<aside id="catalogDrawer" hidden aria-label="Деталі"><div class="drawer-header"><strong>Деталі</strong><button id="catalogClose" type="button" aria-label="Закрити деталі">×</button></div><div class="catalog-filters"><input id="catalogSearch" type="search" placeholder="Назва, ID, OEM…" aria-label="Пошук деталей"><select id="catalogFilter" aria-label="Статус геометрії"><option value="all">Усі позиції</option><option value="linked">У збірці</option><option value="represented">Представлені</option><option value="partial">Часткові</option><option value="optional">Опційне обладнання</option></select><small id="catalogCount" aria-live="polite"></small></div><div class="scene-tools"><button id="showAll">Показати все</button><button id="solidAll">Зняти прозорість</button></div>
 <section id="catalogDetail" class="catalog-detail" hidden></section><div id="catalogTree"></div></aside><div id="sceneMenu" hidden role="group" aria-label="Дії з деталлю"></div></main><footer aria-label="Керування анімацією"><div class="playback"><button id="play">Пауза</button><label class="range-control angle-control"><span>Кут</span><input id="angle" type="range" min="0" max="720" step="1" value="0"><span id="deg" class="numeric">0°</span></label><label class="range-control speed-control"><span>Об/хв</span><input id="speed" type="range" min="1" max="120" value="30"><span id="speedValue" class="numeric">30</span></label><label class="view-control"><span>Ракурс</span><select id="layoutView"><option value="default">Перспектива</option><option value="engine">Двигун зблизька</option><option value="front">Перед автомобіля (−Y, інтеркулер)</option><option value="rear">Задня сторона (+Y, впуск / випуск)</option><option value="timing">Торець ГРМ (−X)</option><option value="gearbox">Торець КПП (+X)</option><option value="top">Зверху: сервісна схема S23-0220</option><option value="topRadiator">Зверху: протилежний ракурс</option></select></label></div><small id="layoutNote" hidden></small></footer>
 <script src="vendor/three.min.js"></script>
 <script id="geometry" type="application/json">__GEOMETRY__</script>
@@ -151,7 +151,7 @@ for(const key of panels){
 const narrow=matchMedia('(max-width:850px)');
 openPanel(narrow.matches?null:'catalog');
 const  data=JSON.parse($('geometry').textContent),s=data.spec,R=s.stroke/2,L=s.rod_length;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x161b22);const camera=new THREE.PerspectiveCamera(40,1,1,4000);camera.up.set(0,0,1);const renderer=createRenderer();renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));$('view').appendChild(renderer.domElement);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x161b22);const camera=new THREE.PerspectiveCamera(40,1,1,20000);camera.up.set(0,0,1);const renderer=createRenderer();renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));$('view').appendChild(renderer.domElement);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
 // Fit the projected geometry only when choosing a preset. Long bent ducts
 // have empty box corners that would otherwise leave wide margins.
 function frameAssembly(direction,closeup=false){
@@ -432,6 +432,15 @@ $('train').onchange=()=>{for(const m of train)m.visible=$('train').checked};
 const supports=[];for(let i=-2;i<=2;i++){for(const k of ['main_cap','main_shell_upper','main_shell_lower','main_bolt_neg','main_bolt_pos']){const m=add(k);m.position.x=i*s.pitch;supports.push(m)}}$('bearings').onchange=()=>{for(const m of supports)m.visible=$('bearings').checked};
 const encoder=add('crank_encoder'),encoderTrack=add('magnetic_track');
 ['q02_bleeder', 'q02_bell', 'q02_case', 'q02_cover', 'q02_cap', 'q02_flange', 'q02_selector', 'q02_mount', 'q02_angle', 'q02_right', 'q02_prop', 'q02_support', 'right_halfshaft', 'front_carrier', 'frame_insert', 'roll_bar', 'frame_console_left', 'roll_bush_left', 'roll_clamp_left', 'frame_console_right', 'roll_bush_right', 'roll_clamp_right', 'dpf_body', 'exhaust_front', 'pipe_seat_rear', 'pipe_screw_rear', 'pipe_seat_centre', 'pipe_screw_centre', 'pipe_seat_front', 'pipe_screw_front'].forEach(k=>add(k));
+const optionKeys=new Set(data.optional_keys), contextKeys=new Set(data.context_keys);
+const detailMeshes=new Map();
+for(const [key,name,loc] of data.detail_poses||[]){
+ const m=add(key);m.name=name;m.position.set(...loc);
+ const cylinder=/^pd_(?!pedestal_|shaft_bolt_).+_([1-4])$/.exec(name);
+ if(cylinder)m.userData.cylinder=Number(cylinder[1]);
+ m.visible=!optionKeys.has(key)&&!contextKeys.has(key);
+ detailMeshes.set(name,m);
+}
 const flywheelParts=data.flywheel_poses.map(([key,name,angle])=>{
  const m=add(key);m.name=name;return [m,angle*Math.PI/180];
 });
@@ -774,7 +783,8 @@ function withCatalogIsolation(meshes,overlays,isolated,render){
 }
 // END catalog visibility helper
 // A camera-only cutaway. Preserve the user's part switches and catalog isolation.
-const foregroundParts=new Set([...chargeParts,...airboxParts,coverParts[2]]);
+const foregroundParts=new Set([...[...detailMeshes.values()].filter(m=>
+ /^(fan_|heater_|snorkel|tank_|brake_servo|fuse_box|aux_|ecu|cabin_|bulkhead_)/.test(m.userData.catalogKey)),...chargeParts,...airboxParts,coverParts[2]]);
 function engineCloseup(){return $('layoutView').value==='engine'&&!isolatedCatalogMeshes}
 function renderCatalogScene(){
  if(engineCloseup()){
@@ -833,6 +843,9 @@ __CATALOG_ILLUSTRATIONS__
 const frontGuards=new Set(['timing_upper','timing_middle','timing_lower','guard_clip','guard_screw'].flatMap(k=>catalogMeshes.get(k)));
 const catalogOpenNodes=new Set(),rowActions=new Map();
 const meshSets=new Map(catalog.parts.map(p=>[p.id,catalogInstancesForPart(p,catalogMeshes)]));
+for(const p of catalog.parts){
+ if(!meshSets.get(p.id).size)console.error('Немає 3D-деталі в сцені',p.id);
+}
 const nodeChildren=id=>catalog.nodes.filter(n=>n.parent_id===id);
 const nodeParts=id=>catalog.parts.filter(p=>p.parent_id===id);
 function groupMeshes(node){
@@ -1291,6 +1304,11 @@ function selectCatalogPart(part,instance=null){
  if(!part)return;
  const close=action(panel,'×',()=>selectCatalogPart(null));close.className='dismiss';close.setAttribute('aria-label','Скинути виділення');
  appendText(panel,'strong',titleOf(part));
+ if(part.mesh_keys?.some(k=>optionKeys.has(k))){
+  appendText(panel,'p',part.id==='remote.053'?'Для АКПП. Окремий зразок поза збіркою 02Q.':'Додаткове оснащення. Наявність на цьому авто не підтверджена.');
+ }else if(part.mesh_keys?.some(k=>contextKeys.has(k))){
+  appendText(panel,'p','Зона кузова або салону. Положення орієнтовне. Щоб побачити деталь, скористайтесь фокусом.');
+ }
  if(part.status==='unmapped'){
   const inspect=action(panel,'Переглянути в 3D',()=>inspectIllustration({...part,name:titleOf(part)}));
   inspect.id='catalogIllustration';inspect.className='catalog-part';
@@ -1350,7 +1368,8 @@ function renderCatalog(){
   const match=inside||[titleOf(node),node.name,node.id].some(v=>norm(v).includes(term));
   const children=nodeChildren(node.id).map(n=>branch(n,match)).filter(Boolean);
   const parts=nodeParts(node.id).filter(p=>
-   (status==='all'||p.status===status||(status==='linked'&&p.mesh_keys.length))&&
+   (status==='all'||p.status===status||(status==='linked'&&p.mesh_keys.some(k=>!optionKeys.has(k)))||
+    (status==='optional'&&p.mesh_keys.some(k=>optionKeys.has(k))))&&
    (match||[titleOf(p),p.name,p.id,...(p.oem_references||[]).map(r=>r.number),...(p.supplier_references||[]).map(r=>r.number)].some(v=>norm(v).includes(term))));
   if(!children.length&&!parts.length)return null;
   count+=parts.length;
@@ -1379,7 +1398,7 @@ function renderCatalog(){
    const b=action(row,titleOf(p),()=>selectCatalogPart(p));b.className='catalog-part';b.dataset.part=p.id;
    b.setAttribute('aria-pressed',String(selectedCatalogPart?.id===p.id));
    const meshes=meshSets.get(p.id);
-   appendText(b,'small',p.id+' · '+(meshes.size?(p.status==='partial'?'Частково · ':'')+'×'+meshes.size:'3D окремо'));
+   appendText(b,'small',p.id+' · '+(meshes.size?(p.mesh_keys.some(k=>optionKeys.has(k))?'Окремо · ':p.status==='partial'?'Частково · ':'')+'×'+meshes.size:'3D окремо'));
    addEye(row,meshes,titleOf(p));
   }
   return el;
@@ -1415,7 +1434,11 @@ function applyParts(state){
  updateActions();
 }
 // END instance state
-$('showAll').onclick=()=>showMeshes(pickableMeshes,true);
+$('showAll').onclick=()=>{
+ restoreCatalogIsolation();
+ for(const m of pickableMeshes)m.visible=!optionKeys.has(m.userData.catalogKey);
+ updateActions();scheduleViewerSave();
+};
 $('solidAll').onclick=()=>{for(const m of pickableMeshes)setAlpha(m,0);updateActions();scheduleViewerSave()};
 const exitSolo=action($('view'),'Завершити ізоляцію ×',restoreCatalogIsolation);
 exitSolo.id='exitSolo';exitSolo.hidden=true;

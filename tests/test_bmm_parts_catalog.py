@@ -12,7 +12,7 @@ def test_catalog_integrity():
     assert catalog["schema_version"] == 3
     parts = catalog["parts"]
     ids = [p["id"] for p in parts]
-    assert len(ids) == len(set(ids))
+    assert len(ids) == len(set(ids)) == 340
     for p in parts:
         assert p["id"].startswith(p["group"] + ".")
         assert p["scope"] in {"core", "attached", "vehicle"}
@@ -20,8 +20,8 @@ def test_catalog_integrity():
         assert p["quantity"] is None or (
             type(p["quantity"]) is int and p["quantity"] > 0
         )
-        assert p["status"] in {"represented", "partial", "unmapped"}
-        assert bool(p["mesh_keys"]) == (p["status"] != "unmapped")
+        assert p["status"] in {"represented", "partial"}
+        assert p["mesh_keys"], p["id"]
         assert len(p["mesh_keys"]) == len(set(p["mesh_keys"]))
 
 
@@ -82,8 +82,8 @@ def test_bmm_pd_seals_and_ball_pin():
     for part_id in ("pd.010", "pd.027", "pd.028", "pd.029", "pd.030", "pd.031"):
         p = parts[part_id]
         assert p["quantity"] == 4
-        assert p["status"] == "unmapped"
-        assert not p["mesh_keys"]
+        assert p["status"] in ("represented", "partial")
+        assert p["mesh_keys"]
         assert any(e["source_id"] == "bmm_pd_service" for e in p["evidence"])
     assert parts["pd.018"]["status"] == "partial"
     assert parts["pd.018"]["mesh_keys"] == ["tandem_pump_housing"]
@@ -176,7 +176,7 @@ def test_bmm_turbo_egr_and_vacuum_inventory():
     assert parts["air_exhaust.024"]["name"] == "EGR valve position sensor G212"
     assert parts["air_exhaust.034"]["name"] == "EGR valve actuator motor V338"
     assert parts["remote.026"]["name"] == "EGR cooler changeover solenoid N345"
-    assert parts["air_exhaust.039"]["status"] == "unmapped"
+    assert parts["air_exhaust.039"]["mesh_keys"] == ["turbo_outlet_clamp"]
     assert parts["air_exhaust.039"]["evidence"]
     for number in (24,25,26,27,28,44):
         p = parts[f"remote.{number:03}"]

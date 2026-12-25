@@ -358,7 +358,12 @@ const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/
 for(const file of ['viewer/vendor/three.min.js','viewer/catalog-parts.js'])
  vm.runInThisContext(fs.readFileSync(file,'utf8'));
 const parts=JSON.parse(fs.readFileSync('specs/bmm-parts.json')).parts;
-for(const p of parts.filter(p=>!p.mesh_keys.length)){
+// Keep exercising the historical preview library after all catalog entries
+// gain installed meshes, including the fan and the cooling hose illustrations.
+const previews=new Set([...fs.readFileSync('viewer/catalog-parts.js','utf8')
+ .matchAll(/case '([^']+)'/g)].map(m=>m[1]));
+assert(previews.size>0);
+for(const p of parts.filter(p=>!p.mesh_keys.length||previews.has(p.id))){
  const model=catalogIllustration(p.id);
  if(p.id==='cooling.008'){
   // Every collar must overlap the hose end after its local 90-degree rotation.

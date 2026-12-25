@@ -249,8 +249,8 @@ belt-driven water pump. The coolant radiator has its own headers and tubes,
 separate from the charge cooler. The expansion tank vents from the header
 and returns to the lower hose. The EGR cooler retains its two jacket links.
 This is a partial geometric circuit. It omits complete internal water
-jackets, heater and oil-cooler plumbing, thermostat motion and hydraulic
-or thermal simulation.
+jackets, thermostat motion and hydraulic or thermal simulation. The external
+heater and oil-cooler branches end on the host hose surfaces.
 
 The [BMM service illustration](https://workshop-manuals.com/skoda/octavia-mk2/images/octavia-mk2-2060.png)
 identifies the cooler hose (10), rigid pipe (11), V157 hose (12) and
@@ -422,3 +422,72 @@ against measured BMM and 02Q references in a common coordinate frame.
 5. Validate a change against the actual castings, neighbouring pipes,
    intended contact faces, through holes, STEP round trips and the full
    collision report. A clear static route cannot establish factory fit.
+
+### Catalog assembly
+
+The reference vehicle is the left-hand drive Octavia II BMM with manual
+02Q 4×4. The crank frame uses millimetres, +X toward the gearbox, +Y toward
+the bulkhead and +Z up. Check each part's `mapping_note` in
+[the catalog](../specs/bmm-parts.json) where available for the scope of its representation.
+
+| Coverage | Quantity | Interpretation |
+| --- | ---: | --- |
+| Catalog entries | 340 | 239 represented and 101 partial, all selectable |
+| Distinct templates | 413 | One STEP file each, including integrated features shared by several entries |
+| Installed instances | 722 | Engine and vehicle context in the 02Q STEP and GLB |
+| Detached studies | 4 | One ATF cooler, fuel-fired heater and two hoses |
+| Clearance audit | 726 | Installed instances plus the four studies |
+
+The [BMM fitting locations](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/fuel_preparation_system_diesel_injection/repairing_diesel_direct_injection_system/fitting_locations_for_engine_with_engine_identification_characters_bmm_overview/)
+guide assignment of the fuel temperature sender, glow electronics and
+relays. The [Octavia twin-fan photograph](https://www.autoparts-24.com/item/A_0071_MKP62217/)
+guides the offset pair of fan rings and motor supports. The blade sections,
+diameters, fixing pads and fan controller envelope are estimates.
+The charge cooler and radiator move together by 76 mm toward the vehicle
+front to make space behind the fans. Their new estimated Y stations are
+−376 and −333 mm. Verify the front panel, condenser and bumper envelope
+on the actual car before interpreting these stations as physical clearances.
+
+Only the service interfaces and external envelopes of many electrical parts
+are modeled. The G450 branch, bulkhead plugs and ECU trunk do not specify
+a complete wiring harness. The G70 connector faces inboard to clear the
+heater return. The heater and oil-cooler takeoffs do not open holes through
+the existing coolant hose walls. Injector springs, fan blades, pump interiors
+and the vehicle-side sensors use schematic or static geometry where the
+catalog does not establish motion. Body equipment positions, especially the
+rear lift pump, return cooler, pedal sensors and dashboard, are illustrative.
+No body fixture measurements or VIN equipment list are implied.
+
+The parts drawer can focus or isolate these objects. `remote.053` describes
+an automatic transmission cooler. `remote.054` and `cooling.018` describe a
+possible heater installation. These studies are available in the viewer and
+as component STEP files. They stay out of the assembled 02Q exports.
+An integrated feature can select the same body as another catalog item.
+
+Run `python models/build.py` and `python scripts/verify_exports.py` to check
+catalog keys, STEP imports, node identity, scale, orientation and position.
+Then run the sampled interference audit in the README. Matching the export
+and finding no solid overlap would still leave appearance, connector pinout
+and mounting dimensions to be verified against the vehicle.
+
+
+#### Local inspection on the 93197c7 base
+
+The previous catalog had 90 unlinked rows. The new assembly implements
+those entries in six service modules. The first interference check found
+overlap between G70 and the heater return, between the fan support pads
+and radiator crimps, and at the tank-to-filter line bends. Clocking the
+sensor, moving it onto the straight duct section, centring the pads in
+crimp gaps and offsetting the fuel lines resolved those local intersections.
+The G70 clamp touches the intake duct and has a 3.45 mm modeled gap to
+the return hose. Reproduce the fit checks with
+`python -m pytest -q tests/test_catalog_assembly.py`. Inspect the fan pack
+from the engine side and the starter from the gearbox end. Local checks
+do not replace the complete CI sweep, export checks or vehicle measurements.
+
+The original trial spring can on the accessory tensioner intersected the
+front crankcase rib by 146.15 mm³. The revised estimated pack has Ø14 mm
+outer ribs and sits 2.5 mm outboard of the arm centreline toward −Y. The
+local solid check measured contact with the arm, 3.01 mm to the block and
+0.67 mm to the alternator casting. These are modeled static clearances.
+The real spring housing and its working travel need measurements.
