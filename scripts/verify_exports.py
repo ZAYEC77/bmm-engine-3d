@@ -72,9 +72,14 @@ assert all(data["instances"][key] == [key, [0, 0, 0], 0] for key in drive["keys"
 assert set(drive["axes"]) <= set(data["instances"])
 assert all(set(speeds) == set(drive["axes"]) for speeds in drive["rates"].values())
 np.testing.assert_allclose(scene.bounds[:, 0]*1000, [-751.5, 921.5], atol=.1)
-np.testing.assert_allclose(scene.bounds[0, 1]*1000, -189, atol=.15)
+# GLB Y is CAD Z. The lower limit is now the deep part of the casting.
+floor = data["spec"]["lubrication_model"]["sump_bottom"]
+transform, gid = scene.graph["oil_sump"]
+pan = scene.geometry[gid].copy().apply_transform(transform)
+np.testing.assert_allclose(pan.bounds[0, 1]*1000, floor, atol=.15)
+np.testing.assert_allclose(scene.bounds[:, 1]*1000, [floor, 442], atol=.15)
 # Rear casting at Y=2910, charge pipe lock at Y=-403.8.
-np.testing.assert_allclose(scene.extents*1000, [1673, 631, 3313.8], atol=.15)
+np.testing.assert_allclose(scene.extents*1000, [1673, 636, 3313.8], atol=.15)
 # Each oil seal has its own seat. The charge seal is already
 # in assembly coordinates. Confirm actual GLB placement after mm -> m and
 # the viewer's -90 degree X rotation, independently of the collision audit.
