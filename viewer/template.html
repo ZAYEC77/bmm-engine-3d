@@ -29,7 +29,13 @@ button:disabled{opacity:.5;cursor:default}
 .sim{padding:12px 0 18px;display:grid;gap:12px;font-size:14px;border-top:1px solid var(--line)}
 .driveViews{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .driveViews button{padding:8px 3px}
-.driveReadout{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center;color:#a7bacb;font-size:12px}
+.pedalEnds,.driveSwitches{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.pedalEnds{margin-top:-8px}.pedalEnds button{color:var(--accent);font-size:12px;background:transparent;padding:4px 8px}
+.driveSwitches label{display:flex;align-items:center;gap:3px}
+#pedalValue{font-variant-numeric:tabular-nums;color:var(--accent)}
+#clutchStatus{font-size:13px;color:var(--accent);text-align:center}
+#gearHint{color:#f3c774}
+.driveReadout{display:grid;row-gap:10px;grid-template-columns:repeat(3,1fr);column-gap:4px;text-align:center;color:#a7bacb;font-size:12px}
 .driveReadout output{display:block;color:#ecf3fa;font-size:16px;font-variant-numeric:tabular-nums;margin-top:3px}
 .sim h3{font-size:14px;color:var(--accent);margin:0}.sim label:has(input[type=range]){display:grid;gap:5px;grid-template-columns:1fr auto}
 .sim input[type=range]{grid-column:1/-1;grid-row:2;width:100%;margin:0}
@@ -70,11 +76,24 @@ button:disabled{opacity:.5;cursor:default}
 <label>Передача <select id="gear">
 <option value="R">R · задній хід</option><option value="N">N · нейтраль</option>
 <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
-<label><input type="checkbox" id="releaseClutch"> Натиснути педаль зчеплення</label>
-<label><input type="checkbox" id="haldex" checked> Замкнути муфту Haldex</label>
-<div class="driveReadout"><span>Передня вісь<output id="frontSpeed"></output></span>
-<span>Кардан<output id="propSpeed"></output></span><span>Задня вісь<output id="rearSpeed"></output></span></div>
-<small>Об/хв за заданої швидкості двигуна. Режим стенда без інерції та контакту коліс із дорогою. Розімкнена муфта зупиняє задню вісь. Автоматичне регулювання тиску Haldex не моделюється.</small>
+<small id="gearHint" hidden>Щоб змінити напрямок, витисніть зчеплення й зупиніть колеса гальмом.</small>
+<label for="releaseClutch">Педаль зчеплення <output id="pedalValue" for="releaseClutch">0%</output>
+<input type="range" id="releaseClutch" min="0" max="100" step="1" value="0" aria-label="Педаль зчеплення" aria-describedby="clutchStatus"></label>
+<div class="pedalEnds"><button type="button" data-pedal="0">Відпустити</button><button type="button" data-pedal="100">Витиснути</button></div>
+<div id="clutchStatus" role="status"></div>
+<div class="driveSwitches">
+<label><input type="checkbox" id="driveBrake"> Гальмо</label>
+<label><input type="checkbox" id="haldex" checked> Замкнути Haldex</label>
+</div>
+<div class="driveReadout" aria-label="Оберти за хвилину">
+<span>Двигун<output id="engineSpeed"></output></span>
+<span>Первинний вал<output id="inputSpeed"></output></span>
+<span>Різниця<output id="slipSpeed"></output></span>
+<span>Передня вісь<output id="frontSpeed"></output></span>
+<span>Кардан<output id="propSpeed"></output></span>
+<span>Задня вісь<output id="rearSpeed"></output></span>
+</div>
+<small>Значення в об/хв. На передачі колеса можуть обертати вал. На нейтралі він сповільнюється окремо. Повне розмикання від 70% ходу. Оберти двигуна задає повзунок унизу.</small>
 </section>
 <section class="sim"><h3>Потоки</h3><label><input type="checkbox" id="gasflow"> Газові потоки</label><small id="gasLegend" hidden>Синій — впуск; помаранчевий — нагріте після компресора повітря; червоний — вихлоп; фіолетовий — EGR; жовтий — умовне згоряння. Потік у ГБЦ залежить від підйому клапанів; дрібні частинки в циліндрах — умовне наповнення та стиснення, не виміряна густина. Пунктир — умовний маршрут (не CFD).</small><label><input type="checkbox" id="oilflow"> Потік мастила</label><small id="oilLegend" hidden>Блакитний — всмоктування; жовтий — подача; зелений — злив; пунктир — умовний маршрут (не CFD)</small>
 <label><input type="checkbox" id="fuelFlow"> Потік палива</label>
@@ -461,19 +480,114 @@ const encoder=add('crank_encoder'),encoderTrack=add('magnetic_track');
 ['q02_bleeder', 'q02_bell', 'q02_intermediate_plate', 'q02_flywheel_shield', 'q02_case', 'q02_cover', 'q02_cap', 'q02_flange', 'q02_selector', 'q02_mount', 'q02_angle', 'q02_right', 'q02_prop', 'q02_support', 'front_carrier', 'frame_insert', 'roll_bar', 'frame_console_left', 'roll_bush_left', 'roll_clamp_left', 'frame_console_right', 'roll_bush_right', 'roll_clamp_right', 'dpf_body', 'exhaust_front', 'pipe_seat_rear', 'pipe_screw_rear', 'pipe_seat_centre', 'pipe_screw_centre', 'pipe_seat_front', 'pipe_screw_front'].forEach(k=>add(k));
 const optionKeys=new Set(data.optional_keys), contextKeys=new Set(data.context_keys);
 // BEGIN drivetrain kinematics
-function driveRates(drive,gear,engaged,coupled){
- const rates=engaged?drive.rates[gear]:drive.open_rates;
- if(coupled)return rates;
- const disconnected={...rates};
- for(const key of drive.rear)disconnected[key]=0;
- return disconnected;
+// Estimated end of friction contact as a fraction of pedal travel.
+const CLUTCH_FREE=.7;
+function clutchPose(drive,pedal){
+ // Same fixed-length pushrod as clutch_control.linkage(). The pin begins
+ // directly below the pivot and at the height of the master cylinder.
+ const p=Math.max(0,Math.min(1,pedal)),angle=p*drive.pedal_angle;
+ const radius=drive.pedal[2]-drive.slider[2],length=drive.pedal[1]-drive.slider[1];
+ const theta=angle*Math.PI/180,tilt=Math.asin(radius*(1-Math.cos(theta))/length);
+ const dy=radius*Math.sin(theta)+length*(1-Math.cos(tilt));
+ // Unload the spring before opening an axial gap between friction faces.
+ const stroke=Math.max(0,Math.min(1,dy/drive.rod[1]));
+ const lift=Math.max(0,(p-CLUTCH_FREE)/(1-CLUTCH_FREE));
+ return {angle,tilt:tilt*180/Math.PI,dy,stroke,lift};
 }
-function advanceTransmission(phases,rates,delta){
- for(const key of Object.keys(rates))phases[key]=((phases[key]||0)-delta*rates[key])%360;
+function clutchShift(drive,key,pose){
+ return (drive.release[key]||0)*(key==='clutch_bearing'?pose.stroke:pose.lift);
 }
-function springFlex(drive,r){
+function springFlex(drive,r,stroke=1,lift=1){
  const [a,b,c,d]=drive.radii,clip=t=>Math.max(0,Math.min(t,1));
- return drive.release.clutch_bearing*clip((b-r)/(b-a))+drive.release.clutch_pressure*clip((r-c)/(d-c));
+ return drive.release.clutch_bearing*stroke*clip((b-r)/(b-a))+
+        drive.release.clutch_pressure*lift*clip((r-c)/(d-c));
+}
+// Speeds are in displayed rpm. Estimate a stand load in units of input
+// inertia, reflected through the selected wheel/input ratio squared.
+const WHEEL_INERTIA=260, CLUTCH_CAPACITY=200;
+function grip(pedal){
+ const t=Math.max(0,Math.min(1,(CLUTCH_FREE-pedal)/(CLUTCH_FREE-.15)));
+ return t*t*(3-2*t);
+}
+function coast(speed,loss){
+ return Math.abs(speed)<=loss?0:speed-Math.sign(speed)*loss;
+}
+function transmissionState(drive,gear,rpm,pedal,brake,coupled){
+ const ratio=drive.rates[gear].q02_right;
+ const input=pedal===0&&!(brake&&ratio)?rpm:0;
+ const wheel=input*ratio;
+ return {gear,ratio,input,wheel,rear:coupled?wheel:0};
+}
+function engageGear(state,drive,gear){
+ const ratio=drive.rates[gear].q02_right;
+ // Do not reverse the input shaft by selecting R while still rolling forwards.
+ if(state.wheel*ratio<0)return false;
+ state.gear=gear;
+ state.ratio=ratio;
+ // Ideal synchronisers match input speed to the rolling wheels. In N
+ // both shafts keep their own speeds and coast independently.
+ if(ratio)state.input=state.wheel/ratio;
+ return true;
+}
+// Express every rotating mesh in the crank, input and wheel coordinates.
+// The neutral table accounts for the free gears even when the car rolls.
+function shaftBasis(drive){
+ const rear=new Set(drive.rear),n=drive.rates.N,first=drive.rates['1'];
+ return Object.keys(drive.axes).map(key=>{
+  const crank=drive.open_rates[key];
+  return {key,crank,input:n[key]-crank,wheel:(first[key]-n[key])/first.q02_right,rear:rear.has(key)};
+ });
+}
+function advanceTransmission(phases,basis,crank,motion){
+ for(const b of basis){
+  const angle=b.crank*crank+b.input*motion.input+b.wheel*(b.rear?motion.rear:motion.wheel);
+  phases[b.key]=((phases[b.key]||0)-angle)%360;
+ }
+}
+function stepTransmission(state,controls,seconds,crankDelta){
+ const {rpm,pedal,brake,coupled}=controls,r=state.ratio;
+ const motion={input:0,wheel:0,rear:0};
+ if(seconds<=0){
+  // Manual crank scrubbing while paused transmits only through a locked
+  // clutch. It must not consume time on a free shaft or rewind its coast.
+  if(pedal<CLUTCH_FREE && state.input===rpm){
+   motion.input=crankDelta;
+   motion.wheel=crankDelta*r;
+   if(coupled)motion.rear=motion.wheel;
+  }
+  return motion;
+ }
+ const inertia=1+WHEEL_INERTIA*r*r,limit=CLUTCH_CAPACITY*grip(pedal);
+ const wheelLoss=v=>.12+.065*Math.abs(v)+(brake?24:0);
+ // Keep the dry-friction step short at low frame rates. Integrate signed
+ // shaft angles by trapezoids (6 degrees per rpm-second).
+ const count=Math.ceil(seconds*120),h=seconds/count;
+ for(let i=0;i<count;i++){
+  const {input,wheel,rear}=state;
+  const load=3+.5*Math.abs(input)+Math.abs(r)*WHEEL_INERTIA*wheelLoss(wheel);
+  // Demand enough torque to match the prescribed crank speed, clipped
+  // in BOTH directions. A faster shaft can also drive against the engine.
+  const demand=(rpm-input)*inertia/h+load;
+  const torque=Math.max(-limit,Math.min(limit,demand));
+  if(r){
+   // On a selected gear the wheels carry the speed through a release.
+   // Use |r| for resistance so it brakes in either direction.
+   state.wheel=coast(wheel+h*r*torque/inertia,h*Math.abs(r)*load/inertia);
+   state.input=state.wheel ? state.wheel/r : 0;
+  }else{
+   state.input=coast(input+h*torque,h*load);
+   state.wheel=coast(wheel,h*wheelLoss(wheel));
+  }
+  if(Math.abs(state.input-rpm)<1e-9){
+   state.input=rpm;
+   if(r)state.wheel=rpm*r;
+  }
+  state.rear=coupled?state.wheel:coast(rear,h*wheelLoss(rear));
+  motion.input+=(input+state.input)*3*h;
+  motion.wheel+=(wheel+state.wheel)*3*h;
+  motion.rear+=(rear+state.rear)*3*h;
+ }
+ return motion;
 }
 // END drivetrain kinematics
 const drive=data.drivetrain;
@@ -483,45 +597,77 @@ for(const key of drive.keys){
 const driveMesh=key=>catalogMeshes.get(key)[0];
 const driveMovers=Object.entries(drive.axes).map(([key,[pivot,axis]])=>
  ({key,mesh:driveMesh(key),pivot:new THREE.Vector3(...pivot),axis}));
-const phases={}, diaphragm=geometries.clutch_diaphragm;
+const phases={}, diaphragm=geometries.clutch_diaphragm, basis=shaftBasis(drive);
 const originalSpring=diaphragm.attributes.position.array.slice();
-let priorDrive=0,ratios,release=false,shifts={};
+const rpmFormat=new Intl.NumberFormat('uk-UA',{maximumFractionDigits:2});
+let priorDrive=0,transmission,driveControls,linkage,shifts;
 function orientPart(mesh,pivot,axis,degrees){
  mesh.rotation[axis]=degrees*Math.PI/180;
  mesh.position.copy(pivot).applyQuaternion(mesh.quaternion).negate().add(pivot);
 }
-function setDriveState(){
- const gear=$('gear').value;
- release=$('releaseClutch').checked;
- ratios=driveRates(drive,gear,!release,$('haldex').checked);
- shifts=drive.shifts[gear];
+function poseClutch(pedal){
+ linkage=clutchPose(drive,pedal);
  const attr=diaphragm.attributes.position;
  for(let i=0;i<attr.count;i++){
   const r=Math.hypot(attr.getY(i),attr.getZ(i));
-  attr.setX(i,originalSpring[3*i]+(release?springFlex(drive,r):0));
+  attr.setX(i,originalSpring[3*i]+springFlex(drive,r,linkage.stroke,linkage.lift));
  }
  attr.needsUpdate=true;diaphragm.computeVertexNormals();diaphragm.computeBoundingSphere();
- orientPart(driveMesh('clutch_pedal'),new THREE.Vector3(...drive.pedal),'x',release?drive.pedal_angle:0);
+ orientPart(driveMesh('clutch_pedal'),new THREE.Vector3(...drive.pedal),'x',linkage.angle);
  const rod=driveMesh('clutch_pushrod');
- orientPart(rod,new THREE.Vector3(...drive.slider),'x',release?drive.rod[0]:0);
- if(release)rod.position.y+=drive.rod[1];
- const n=Number($('speed').value);
- for(const [id,key] of [['frontSpeed','q02_right'],['propSpeed','q02_prop'],['rearSpeed','awd_crown']]){
-  $(id).textContent=(n*ratios[key]).toLocaleString('uk-UA',{maximumFractionDigits:2});
- }
+ orientPart(rod,new THREE.Vector3(...drive.slider),'x',linkage.tilt);
+ rod.position.y+=linkage.dy;
+ const pct=Math.round(100*pedal)+'%';
+ $('pedalValue').textContent=pct;
+ $('releaseClutch').setAttribute('aria-valuetext',pct);
 }
-function poseDrive(angle){
- advanceTransmission(phases,ratios,angle-priorDrive);
+function updateDriveReadout(){
+ const {rpm,pedal}=driveControls,{input,wheel,rear,ratio}=transmission;
+ const slip=Math.abs(rpm-input);
+ const status=pedal>=CLUTCH_FREE
+  ? (ratio&&wheel?'Колеса обертають первинний вал':input?'Вибіг первинного вала':'Зчеплення розімкнене')
+  : slip>1e-6?'Диск проковзує':'Зчеплення замкнене';
+ if($('clutchStatus').textContent!==status)$('clutchStatus').textContent=status;
+ const prop=wheel*drive.rates['1'].q02_prop/drive.rates['1'].q02_right;
+ for(const [id,speed] of [['engineSpeed',rpm],['inputSpeed',input],['slipSpeed',slip],
+                           ['frontSpeed',wheel],['propSpeed',prop],['rearSpeed',rear]]){
+  const text=rpmFormat.format(Math.abs(speed)<.005?0:speed);
+  if($(id).textContent!==text)$(id).textContent=text;
+ }
+ if(!wheel)$('gearHint').hidden=true;
+}
+function setDriveState(){
+ const gear=$('gear').value,pedal=Number($('releaseClutch').value)/100;
+ const rpm=Number($('speed').value),brake=$('driveBrake').checked,coupled=$('haldex').checked;
+ if(!transmission)transmission=transmissionState(drive,gear,rpm,pedal,brake,coupled);
+ if(gear!==transmission.gear){
+  $('gearHint').hidden=engageGear(transmission,drive,gear);
+  $('gear').value=transmission.gear;
+ }
+ if(driveControls?.pedal!==pedal)poseClutch(pedal);
+ driveControls={rpm,pedal,brake,coupled};
+ shifts=drive.shifts[transmission.gear];
+ updateDriveReadout();
+}
+function poseDrive(angle,dt){
+ const delta=angle-priorDrive;
+ const motion=stepTransmission(transmission,driveControls,dt/1000,delta);
+ advanceTransmission(phases,basis,delta,motion);
  priorDrive=angle;
  for(const {key,mesh,pivot,axis} of driveMovers){
   orientPart(mesh,pivot,axis,phases[key]);
   mesh.position.x+=(shifts[key]||0)-(drive.shifts[drive.initial][key]||0);
-  if(release)mesh.position.x+=drive.release[key]||0;
+  mesh.position.x+=clutchShift(drive,key,linkage);
  }
+ if(!$('settingsDrawer').hidden)updateDriveReadout();
 }
 $('gear').value=drive.initial;
-for(const id of ['gear','releaseClutch','haldex','speed'])$(id).addEventListener('input',setDriveState);
-setDriveState();
+for(const button of document.querySelectorAll('[data-pedal]')){
+ button.onclick=()=>{
+  $('releaseClutch').value=button.dataset.pedal;
+  $('releaseClutch').dispatchEvent(new Event('input'));
+ };
+}
 const detailMeshes=new Map();
 for(const [key,name,loc] of data.detail_poses||[]){
  const m=add(key);m.name=name;m.position.set(...loc);
@@ -599,7 +745,7 @@ const coverParts=['valve_cover','oil_filler_cap','crankcase_breather_hose',
  'cover_gasket','filler_seal','oil_separator','vent_regulator'].map(k=>add(k)).concat(coverScrews);
 function coverVisibility(){const mode=$('coverMode').value;for(const [i,m] of coverParts.entries()){m.visible=mode!=='hide';m.material.transparent=mode==='ghost'&&i===0;m.material.opacity=m.material.transparent?ghostOpacity('coverMode'):1;m.material.depthWrite=!m.material.transparent;}}
 bindOpacity('coverMode',coverVisibility);
-function pose(){poseDrive(driveAngle);poseTimingHardware(driveAngle);tandemDrive.rotation.x=-a*Math.PI/360;for(const [m,ratio] of unitMovers)m.rotation.x=(-ratio*driveAngle%360)*Math.PI/180;for(const m of accessoryParts)m.rotation.x=-a*Math.PI/180;for(const [m,phase,ratio] of pumpGears)m.rotation.x=(phase+ratio*a)*Math.PI/180;updateBelt(driveAngle);for(const [m,i,k,inner] of springs)updateSpring(m,vm.spring_height-lift(i,k),inner);for(const item of pd)pdPose(item);const t=a*Math.PI/180;crank.rotation.x=-t;encoder.rotation.x=encoderTrack.rotation.x=-t;for(const [m,phase] of flywheelParts)m.rotation.x=phase-t;cam.rotation.x=-t/2;for(const [k,m] of Object.entries(timingWheels)){const [phase,ratio]=data.timing_motion[k];m.rotation.x=((phase+ratio*driveAngle)%360)*Math.PI/180;}for(const [m,i,k,z] of top)m.position.z=z-lift(i,k);for(let i=0;i<4;i++){const phi=t+([0,Math.PI,Math.PI,0][i]),y=R*Math.sin(phi),z=R*Math.cos(phi),pin=z+Math.sqrt(L*L-y*y),x=(i-1.5)*s.pitch;rods[i].position.set(x,y,z);rods[i].rotation.x=Math.atan2(y,pin-z);for(const m of rodParts[i]){m.position.copy(rods[i].position);m.rotation.copy(rods[i].rotation)}pistons[i].position.set(x,0,pin);pins[i].position.copy(pistons[i].position);for(const m of rings[i])m.position.copy(pistons[i].position)}$('angle').value=a;$('deg').textContent=Math.round(a)+'°'}
+function pose(dt=0){poseDrive(driveAngle,dt);poseTimingHardware(driveAngle);tandemDrive.rotation.x=-a*Math.PI/360;for(const [m,ratio] of unitMovers)m.rotation.x=(-ratio*driveAngle%360)*Math.PI/180;for(const m of accessoryParts)m.rotation.x=-a*Math.PI/180;for(const [m,phase,ratio] of pumpGears)m.rotation.x=(phase+ratio*a)*Math.PI/180;updateBelt(driveAngle);for(const [m,i,k,inner] of springs)updateSpring(m,vm.spring_height-lift(i,k),inner);for(const item of pd)pdPose(item);const t=a*Math.PI/180;crank.rotation.x=-t;encoder.rotation.x=encoderTrack.rotation.x=-t;for(const [m,phase] of flywheelParts)m.rotation.x=phase-t;cam.rotation.x=-t/2;for(const [k,m] of Object.entries(timingWheels)){const [phase,ratio]=data.timing_motion[k];m.rotation.x=((phase+ratio*driveAngle)%360)*Math.PI/180;}for(const [m,i,k,z] of top)m.position.z=z-lift(i,k);for(let i=0;i<4;i++){const phi=t+([0,Math.PI,Math.PI,0][i]),y=R*Math.sin(phi),z=R*Math.cos(phi),pin=z+Math.sqrt(L*L-y*y),x=(i-1.5)*s.pitch;rods[i].position.set(x,y,z);rods[i].rotation.x=Math.atan2(y,pin-z);for(const m of rodParts[i]){m.position.copy(rods[i].position);m.rotation.copy(rods[i].rotation)}pistons[i].position.set(x,0,pin);pins[i].position.copy(pistons[i].position);for(const m of rings[i])m.position.copy(pistons[i].position)}$('angle').value=a;$('deg').textContent=Math.round(a)+'°'}
 // Visual overlays are not mechanical meshes and never enter STEP/GLB.
 const oilGroup=new THREE.Group();scene.add(oilGroup);oilGroup.visible=false;
 const oilColors={suction:0x64b5f6,pressure:0xffc44d,return:0x71d5a0};
@@ -1806,7 +1952,7 @@ document.addEventListener('keydown',e=>{
  if(fn){e.preventDefault();menu.hidden=true;fn()}
 });
 
-function resize(){const v=$('view');renderer.setSize(v.clientWidth,v.clientHeight);camera.aspect=v.clientWidth/v.clientHeight;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe($('view'));resize();let firstFrame=true;function frame(now){if(inspectingPart){last=now;requestAnimationFrame(frame);return}const dt=frameDelta(now,last);if(playing){driveAngle=advanceDriveAngle(driveAngle,dt,Number($('speed').value));a=cycleAngle(driveAngle);}last=now;pose();updateOil(dt);updateFuel(dt);updateTurbo(dt);updateGas(dt);if(controls.enabled)controls.update();renderCatalogScene();
+function resize(){const v=$('view');renderer.setSize(v.clientWidth,v.clientHeight);camera.aspect=v.clientWidth/v.clientHeight;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe($('view'));resize();let firstFrame=true;function frame(now){if(inspectingPart){last=now;requestAnimationFrame(frame);return}const dt=frameDelta(now,last);if(playing){driveAngle=advanceDriveAngle(driveAngle,dt,Number($('speed').value));a=cycleAngle(driveAngle);}last=now;pose(playing?dt:0);updateOil(dt);updateFuel(dt);updateTurbo(dt);updateGas(dt);if(controls.enabled)controls.update();renderCatalogScene();
  if(firstFrame){
   firstFrame=false;
   $('sceneLoading').hidden=true;
@@ -1825,9 +1971,13 @@ const visibilityInputs=[...legacy.querySelectorAll('select,input[type=checkbox],
 const savedViewer=readViewerState();
 // Migrate shared casing settings once; explicit new settings take precedence.
 if(savedViewer.visibility){for(const [id,old] of Object.entries({turboMode:"exhaustMode",egrValveMode:"intakeMode",egrCoolerMode:"intakeMode"})){for(const suffix of ["","Opacity"]){const v=savedViewer.visibility;if(v[id+suffix]===undefined)v[id+suffix]=v[old+suffix];}}}
+// The old on/off pedal lived under the same preference key.
+if(typeof savedViewer.visibility?.releaseClutch==='boolean')
+ savedViewer.visibility.releaseClutch=savedViewer.visibility.releaseClutch?100:0;
 restoreVisibility(visibilityInputs,savedViewer.visibility);
 for(const el of visibilityInputs)el.dispatchEvent(new Event('change'));
 for(const el of visibilityInputs)if(el.type==='range')el.dispatchEvent(new Event('input'));
+for(const id of ['gear','releaseClutch','driveBrake','haldex','speed'])$(id).addEventListener('input',setDriveState);
 setDriveState();
 applyParts(savedViewer.parts);
 setSceneLight(savedViewer.background);
