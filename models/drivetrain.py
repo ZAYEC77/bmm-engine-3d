@@ -7,12 +7,12 @@ gear, coupled demonstration is shared by STEP, GLB and the sampled audit.
 from functools import lru_cache
 
 if __package__:
-    from . import awd, clutch, clutch_control, front_drive, transaxle
+    from . import awd, clutch, clutch_control, front_drive, road_wheel, suspension, transaxle
 else:
-    import awd, clutch, clutch_control, front_drive, transaxle
+    import awd, clutch, clutch_control, front_drive, road_wheel, suspension, transaxle
 
 DEFAULT = '1'
-MODULES = (clutch, clutch_control, transaxle, front_drive, awd)
+MODULES = (clutch, clutch_control, transaxle, front_drive, awd, road_wheel, suspension)
 COLORS = {k: v for module in MODULES for k, v in module.COLORS.items()}
 OUTPUTS = ('q02_right', 'q02_flange', 'q02_prop')
 Y_AXIS = awd.Y_AXIS | {'q02_prop', 'gear_bevel_pinion'}
@@ -42,6 +42,7 @@ def axes(m):
     return {
         **dict.fromkeys((*clutch.CRANK_KEYS, *clutch.INPUT_KEYS), (0, 0, 0)),
         **transaxle.axes(m), **front_drive.axes(m), **awd.axes(m),
+        **road_wheel.axes(m), **suspension.axes(m),
         'q02_right': (0, *m.Q_AXLE), 'q02_flange': (0, *m.Q_AXLE),
         'q02_prop': (m.Q_PROP_X, 0, m.Q_AXLE[1]),
     }
@@ -58,6 +59,8 @@ def rates(m, gear=DEFAULT, engaged=True, coupled=True):
         **transaxle.speeds(input_rate, wheel),
         **dict.fromkeys(front_drive.axes(m), wheel),
         **awd.speeds(wheel if coupled else 0, prop),
+        **{k: (0 if not coupled and k in module.REAR_KEYS else wheel)
+           for module in (road_wheel, suspension) for k in module.axes(m)},
         'q02_right': wheel, 'q02_flange': wheel, 'q02_prop': prop,
     }
 
@@ -73,7 +76,7 @@ def motion(m):
 
 def positions(m, deg):
     for key, (centre, axis, rate) in motion(m).items():
-        yield key, (centre, axis), -(deg*rate % 360)
+        yield key, (centre, axis), (deg*rate) % 360
 
 
 def rotate(q, pivot, angle):
@@ -89,7 +92,9 @@ def payload(m):
     # across a gear change and through the engine's 720-degree wrap.
     return dict(keys=list(COLORS), initial=DEFAULT, axes={k: row[:2] for k, row in motion(m).items()},
                 rates={g: rates(m, g) for g in gears}, open_rates=rates(m, engaged=False),
-                rear=[*awd.PINION_KEYS, *awd.AXLE_KEYS],
+                rear=[*awd.PINION_KEYS, *awd.AXLE_KEYS,
+                      *sorted(road_wheel.REAR_KEYS), *sorted(suspension.REAR_KEYS)],
+                chassis=suspension.payload(m),
                 shifts={g: sleeve_shifts(g) for g in gears},
                 release=clutch.RELEASE_SHIFT, radii=clutch.DIAPHRAGM_RADII,
                 pedal=clutch_control.PIVOT, slider=clutch_control.SLIDER,

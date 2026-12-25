@@ -469,6 +469,96 @@
       "id": "shield_038103648h",
       "url": "https://s3.amazonaws.com/rp-part-images/assets/fb42bc14b37e5ae65d129794bba1aa97.webp",
       "note": "Checked 2026-12-25. Photo of stamped shield 038103648H. Outline, stiffening bead and fixing features."
+    },
+    {
+      "id": "crateris_1z",
+      "url": "https://catalog.skoda-auto.com/eu/eu/en/alloy-wheel-crateris-16-for-octavia-ii/p/1Z0601025T%2B7ZS",
+      "note": "Škoda Genuine Accessories, Octavia II. Crateris is a possible design for this tyre size."
+    },
+    {
+      "id": "crateris_1z_pilot",
+      "url": "https://www.laga.se/visa-produkt?part=HI-L778757",
+      "note": "1Z0601025T take-off wheel listing. Bolt circle and centre bore only."
+    },
+    {
+      "id": "wheels_1z",
+      "url": "https://oemwolf.com/skoda/czech_republic/octavia/2010_for_vins_from_1z_a_000_001/wheels_brakes/wheels_page_2.html",
+      "note": "Octavia II MY2010, PR C2P alloy wheel option and rubber valve."
+    },
+    {
+      "id": "octavia_bmm_wheels",
+      "url": "https://www.rupteur.ch/en/targa/1sc506",
+      "note": "Swiss type sheet 1SC506, 1Z5 2.0 TDI 4×4. The reference vehicle data gives PR HH7. This public source confirms the matching tyre size and rim combinations."
+    },
+    {
+      "id": "wheel_accessories_1z",
+      "url": "https://www.skoda-parts.com/catalog/octavia-2/spare-parts/accessories/wheels-steel-aluminium/wheel-screws-and-accessories-150.html",
+      "note": "Octavia II standard wheel bolt and aluminium wheel centre cap candidates."
+    },
+    {
+      "id": "front_axle_1z",
+      "url": "https://oemwolf.com/skoda/czech_republic/octavia/2010_for_vins_from_1z_a_000_001/front_axle_steering/front_axle.html",
+      "note": "Octavia II MY2010. Sheet metal wishbones, guide joints and PR 1ZE wheel bearing housings."
+    },
+    {
+      "id": "front_suspension_1z",
+      "url": "https://oemwolf.com/skoda/czech_republic/octavia/2010_for_vins_from_1z_a_000_001/front_axle_steering/front_suspension.html",
+      "note": "Octavia II MY2010, 1X1 strut mounting and springs. Check suspension package and weight class."
+    },
+    {
+      "id": "bmm_front_strut",
+      "url": "https://www.skoda-parts.com/spare-part/1t0413031hnx-shock-absorber-front-sachs-28129.html",
+      "note": "55 mm front strut candidate. The application table includes BMM 4×4 from 11/2008 to 05/2010."
+    },
+    {
+      "id": "hub_bearing_1z_awd",
+      "url": "https://www.skoda-parts.com/catalog/octavia-2/spare-parts/chassis/rear-axle/awd-cars/wheel-bearing-housing-wheel-hub-bearing-121.html",
+      "note": "Four-bolt hub and bearing unit listed for front and 4×4 rear. The bearing outer ring is an illustration of the stationary interface."
+    },
+    {
+      "id": "rear_axle_1z_awd",
+      "url": "https://oemwolf.com/skoda/czech_republic/octavia/2010_for_vins_from_1z_a_000_001/rear_axle/rear_axle.html",
+      "note": "Octavia II MY2010, PR 1X1. Subframe, arms and left rear carrier."
+    },
+    {
+      "id": "rear_axle_1z_awd_right",
+      "url": "https://oemwolf.com/skoda/czech_republic/octavia/2010_for_vins_from_1z_a_000_001/rear_axle/rear_axle_page_2.html",
+      "note": "Octavia II MY2010, PR 1X1. Right rear carrier."
+    },
+    {
+      "id": "rear_track_1z_awd",
+      "url": "https://oemwolf.com/skoda/czech_republic/octavia/2010_for_vins_from_1z_a_000_001/rear_axle/drive_shaft_track_rod_coupling_rod_anti_roll_bar.html",
+      "note": "Octavia II MY2010, rear track rod pair, from 25 May 2009."
+    },
+    {
+      "id": "rear_suspension_1z_awd",
+      "url": "https://oemwolf.com/skoda/czech_republic/octavia/2010_for_vins_from_1z_a_000_001/rear_axle/rear_suspension.html",
+      "note": "Octavia II MY2010, 1X1 spring families, top pads, shock absorbers and upper bearings."
+    },
+    {
+      "id": "octavia_brake_variants",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/brake_systems/technical_data/brakes/brake_variants_and_their_assignment/",
+      "note": "Octavia II workshop manual, engine BKD/BMM 103 kW. FN3 front, CII 41 rear through CW 44/2009, 256 mm rear from April 2009."
+    },
+    {
+      "id": "octavia_288_disc",
+      "url": "https://www.skoda-parts.com/spare-part/5q0615301h-front-disc-brake-288x25mm-zimmermann-6353.html",
+      "note": "288×25 front disc cross-references, one possible replacement family."
+    },
+    {
+      "id": "octavia_288_caliper",
+      "url": "https://www.skoda-parts.com/catalog/octavia-2/spare-parts/brake-system/front-axle/brakes-288x25mm-593.html?sort=partnr",
+      "note": "Caliper references listed for 288×25 mm front brakes."
+    },
+    {
+      "id": "octavia_256_brakes",
+      "url": "https://www.skoda-parts.com/catalog/octavia-2/spare-parts/brake-system/rear-axle/rear-disc-brake/brakes-256x12mm-614.html",
+      "note": "Disc and caliper references listed for 256×12 mm rear brakes."
+    },
+    {
+      "id": "bmm_4wd_brakes",
+      "url": "https://www.bremboparts.com/europe/en/catalogue/skoda-octavia-ii-combi-1z5-2-0-tdi-4x4/000019821-1",
+      "note": "Octavia II Combi 1Z5 2.0 TDI 4×4 103 kW 07/2006–05/2010. Example PR 1ZE front and 1KF rear through 11/2009. Confirm actual PR codes before selecting service parts."
     }
   ],
   "parts": [
@@ -12709,6 +12799,1468 @@
           "scope": "component"
         }
       ]
+    },
+    {
+      "id": "chassis.001",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Crateris alloy wheel, 6.5J×16 ET50",
+      "quantity": 4,
+      "status": "represented",
+      "mesh_keys": [
+        "wheel_fl_rim",
+        "wheel_fr_rim",
+        "wheel_rl_rim",
+        "wheel_rr_rim"
+      ],
+      "parent_id": "assembly.wheels",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Вибрано варіант C2P. Код дизайну дисків на конкретному автомобілі невідомий."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Виліт 50 мм від середньої площини обода до привалкової площини. Профіль спиць реконструйовано за зображенням.",
+      "evidence": [
+        {
+          "source_id": "crateris_1z",
+          "locator": "1Z0601025T 7ZS, Octavia II, five bolts",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "wheels_1z",
+          "locator": "Aluminium Rim, C2P, 1Z0601025T 7ZS",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "crateris_1z_pilot",
+          "locator": "1Z0601025T, 5/112, NAV 57.1",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1Z0601025T7ZS",
+          "quantity": 4,
+          "source_id": "crateris_1z",
+          "locator": "1Z0601025T 7ZS, Octavia II, five bolts",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ],
+      "reference_dimensions": {
+        "width_in": 6.5,
+        "diameter_in": 16,
+        "offset_mm": 50,
+        "bolt_count": 5,
+        "bolt_circle_mm": 112,
+        "centre_bore_mm": 57.1,
+        "source_ids": [
+          "crateris_1z",
+          "wheels_1z",
+          "crateris_1z_pilot"
+        ]
+      }
+    },
+    {
+      "id": "chassis.002",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Road tyre 205/55 R16 91V",
+      "quantity": 4,
+      "status": "represented",
+      "mesh_keys": [
+        "wheel_fl_tyre",
+        "wheel_fr_tyre",
+        "wheel_rl_tyre",
+        "wheel_rr_tyre"
+      ],
+      "parent_id": "assembly.wheels",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Типорозмір відповідає PR HH7. Номінальний діаметр 631,9 мм отримано з маркування. Протектор умовний, деформацію від навантаження не враховано.",
+      "evidence": [
+        {
+          "source_id": "octavia_bmm_wheels",
+          "locator": "1SC506, Approved tyres and wheels, 205/55R16 91V on 6.5×16 DP50",
+          "claim": "component_presence"
+        }
+      ],
+      "reference_dimensions": {
+        "width_mm": 205,
+        "aspect_ratio_percent": 55,
+        "rim_diameter_in": 16,
+        "load_index": 91,
+        "speed_symbol": "V",
+        "nominal_diameter_mm": 631.9,
+        "source_ids": [
+          "octavia_bmm_wheels"
+        ]
+      }
+    },
+    {
+      "id": "chassis.003",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Wheel bolt M14×1.5×27",
+      "quantity": 20,
+      "status": "represented",
+      "mesh_keys": [
+        "wheel_fl_bolt_1",
+        "wheel_fl_bolt_2",
+        "wheel_fl_bolt_3",
+        "wheel_fl_bolt_4",
+        "wheel_fl_bolt_5",
+        "wheel_fr_bolt_1",
+        "wheel_fr_bolt_2",
+        "wheel_fr_bolt_3",
+        "wheel_fr_bolt_4",
+        "wheel_fr_bolt_5",
+        "wheel_rl_bolt_1",
+        "wheel_rl_bolt_2",
+        "wheel_rl_bolt_3",
+        "wheel_rl_bolt_4",
+        "wheel_rl_bolt_5",
+        "wheel_rr_bolt_1",
+        "wheel_rr_bolt_2",
+        "wheel_rr_bolt_3",
+        "wheel_rr_bolt_4",
+        "wheel_rr_bolt_5"
+      ],
+      "parent_id": "assembly.wheels",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Вибрано звичайні колісні болти без секреток."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "По п’ять на колесо. Зменшено діаметр гладкого стрижня для зазору в отворах маточини. Різьбу не відтворено.",
+      "evidence": [
+        {
+          "source_id": "wheel_accessories_1z",
+          "locator": "Wheel Bolt M14, WHT 001 812, steel or aluminium wheel",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "WHT001812",
+          "quantity": 20,
+          "source_id": "wheel_accessories_1z",
+          "locator": "Wheel Bolt M14, WHT 001 812, steel or aluminium wheel",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ],
+      "reference_dimensions": {
+        "nominal_diameter_mm": 14,
+        "pitch_mm": 1.5,
+        "length_mm": 27,
+        "source_ids": [
+          "wheel_accessories_1z"
+        ]
+      }
+    },
+    {
+      "id": "chassis.004",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Alloy wheel centre cap",
+      "quantity": 4,
+      "status": "represented",
+      "mesh_keys": [
+        "wheel_fl_cap",
+        "wheel_fr_cap",
+        "wheel_rl_cap",
+        "wheel_rr_cap"
+      ],
+      "parent_id": "assembly.wheels",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Оздоблення ковпачка потребує звірки з диском."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Спрощена кришка центрального отвору над болтом маточини.",
+      "evidence": [
+        {
+          "source_id": "wheel_accessories_1z",
+          "locator": "Wheel Hub Centre Cap, 6U0 601 151 L MHB",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "6U0601151LMHB",
+          "quantity": 4,
+          "source_id": "wheel_accessories_1z",
+          "locator": "Wheel Hub Centre Cap, 6U0 601 151 L MHB",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.005",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rubber tyre valve",
+      "quantity": 4,
+      "status": "represented",
+      "mesh_keys": [
+        "wheel_fl_valve",
+        "wheel_fr_valve",
+        "wheel_rl_valve",
+        "wheel_rr_valve"
+      ],
+      "parent_id": "assembly.wheels",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Показана зовнішня частина вентиля. Орієнтація допомагає простежити обертання колеса.",
+      "evidence": [
+        {
+          "source_id": "wheels_1z",
+          "locator": "Rubber Valve, 281601361, quantity 4",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "281601361",
+          "quantity": 4,
+          "source_id": "wheels_1z",
+          "locator": "Rubber Valve, 281601361, quantity 4",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.006",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Left front steering knuckle",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_fl_carrier"
+      ],
+      "parent_id": "assembly.suspension_front",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Обрано передні гальма PR 1ZE. Код конкретного авто не підтверджено."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова форма виливка з посадками маточини, стійки та кульової опори.",
+      "evidence": [
+        {
+          "source_id": "front_axle_1z",
+          "locator": "Wheel Bearing Housing, 1ZE, left",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0407255AA",
+          "quantity": 1,
+          "source_id": "front_axle_1z",
+          "locator": "Wheel Bearing Housing, 1ZE, left",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.007",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Right front steering knuckle",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_fr_carrier"
+      ],
+      "parent_id": "assembly.suspension_front",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Обрано передні гальма PR 1ZE. Код конкретного авто не підтверджено."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова форма виливка з посадками маточини, стійки та кульової опори.",
+      "evidence": [
+        {
+          "source_id": "front_axle_1z",
+          "locator": "Wheel Bearing Housing, 1ZE, right",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0407256AA",
+          "quantity": 1,
+          "source_id": "front_axle_1z",
+          "locator": "Wheel Bearing Housing, 1ZE, right",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.008",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Front hub bearing outer ring",
+      "quantity": 2,
+      "status": "partial",
+      "mesh_keys": [
+        "susp_fl_bearing",
+        "susp_fr_bearing"
+      ],
+      "parent_id": "assembly.suspension_front",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Нерухоме кільце показане окремо від обертової маточини. Номер стосується комплекту маточини з підшипником.",
+      "evidence": [
+        {
+          "source_id": "hub_bearing_1z_awd",
+          "locator": "1K0407621F, front/rear wheel hub with bearing, four holes, 4×4 rear",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0407621F",
+          "quantity": 2,
+          "source_id": "hub_bearing_1z_awd",
+          "locator": "1K0407621F, front/rear wheel hub with bearing, four holes, 4×4 rear",
+          "confidence": "candidate",
+          "scope": "assembly_containing_component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.009",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Front strut body and lower spring seat",
+      "quantity": 2,
+      "status": "partial",
+      "mesh_keys": [
+        "susp_fl_damper",
+        "susp_fr_damper"
+      ],
+      "parent_id": "assembly.suspension_front",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Стандартне виконання Ø55 мм вибране для компонування. Уточнити пакет підвіски."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Корпус амортизатора з чашкою. Шток рухається окремо.",
+      "evidence": [
+        {
+          "source_id": "bmm_front_strut",
+          "locator": "Sachs 1T0413031HNX, 55 mm, BMM 4×4 11/2008–05/2010",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1T0413031HNX",
+          "quantity": 2,
+          "source_id": "bmm_front_strut",
+          "locator": "Sachs 1T0413031HNX, 55 mm, BMM 4×4 11/2008–05/2010",
+          "confidence": "candidate",
+          "scope": "assembly_containing_component"
+        }
+      ],
+      "reference_dimensions": {
+        "clamp_diameter_mm": 55,
+        "source_ids": [
+          "bmm_front_strut"
+        ]
+      }
+    },
+    {
+      "id": "chassis.010",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Front strut piston rod",
+      "quantity": 2,
+      "status": "partial",
+      "mesh_keys": [
+        "susp_fl_rod",
+        "susp_fr_rod"
+      ],
+      "parent_id": "assembly.suspension_front",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Складова амортизатора. Показано зовнішню частину штока з умовним ходом.",
+      "evidence": [
+        {
+          "source_id": "bmm_front_strut",
+          "locator": "Telescopic front shock absorber, 1T0413031HNX",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "chassis.011",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Front upper strut mount",
+      "quantity": 2,
+      "status": "partial",
+      "mesh_keys": [
+        "susp_fl_mount",
+        "susp_fr_mount"
+      ],
+      "parent_id": "assembly.suspension_front",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова форма опори. Кріплення до кузова й внутрішню будову не деталізовано.",
+      "evidence": [
+        {
+          "source_id": "front_suspension_1z",
+          "locator": "Suspension Strut Storage, 1X1",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0412331B",
+          "quantity": 2,
+          "source_id": "front_suspension_1z",
+          "locator": "Suspension Strut Storage, 1X1",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.012",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Front suspension coil spring",
+      "quantity": 2,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_fl_spring",
+        "susp_fr_spring"
+      ],
+      "parent_id": "assembly.suspension_front",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Для вибору суфікса потрібні ваговий клас осі та кольорове маркування пружини."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Діаметр дроту, кількість витків та висота під навантаженням оцінкові.",
+      "evidence": [
+        {
+          "source_id": "front_suspension_1z",
+          "locator": "Coil Spring, 1X1, 1K0411105 family, multiple paint marks",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "chassis.013",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Left front lower wishbone",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_fl_lower"
+      ],
+      "parent_id": "assembly.suspension_front",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінковий профіль важеля між підрамником і кульовою опорою.",
+      "evidence": [
+        {
+          "source_id": "front_axle_1z",
+          "locator": "Wishbone, sheet metal, left",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0407151BC",
+          "quantity": 1,
+          "source_id": "front_axle_1z",
+          "locator": "Wishbone, sheet metal, left",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.014",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Right front lower wishbone",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_fr_lower"
+      ],
+      "parent_id": "assembly.suspension_front",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінковий профіль важеля між підрамником і кульовою опорою.",
+      "evidence": [
+        {
+          "source_id": "front_axle_1z",
+          "locator": "Wishbone, sheet metal, right",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0407152BC",
+          "quantity": 1,
+          "source_id": "front_axle_1z",
+          "locator": "Wishbone, sheet metal, right",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.015",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Left front ball joint",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_fl_ball"
+      ],
+      "parent_id": "assembly.suspension_front",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Спрощений шарнір між кулаком і нижнім важелем.",
+      "evidence": [
+        {
+          "source_id": "front_axle_1z",
+          "locator": "Guide Joint, left",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0407365C",
+          "quantity": 1,
+          "source_id": "front_axle_1z",
+          "locator": "Guide Joint, left",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.016",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Right front ball joint",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_fr_ball"
+      ],
+      "parent_id": "assembly.suspension_front",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Спрощений шарнір між кулаком і нижнім важелем.",
+      "evidence": [
+        {
+          "source_id": "front_axle_1z",
+          "locator": "Guide Joint, right",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0407366C",
+          "quantity": 1,
+          "source_id": "front_axle_1z",
+          "locator": "Guide Joint, right",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.017",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Front anti-roll bar drop link",
+      "quantity": 2,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_fl_link",
+        "susp_fr_link"
+      ],
+      "parent_id": "assembly.suspension_front",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Варіант 2UA. Встановлений пакет підвіски не підтверджено."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Прив’язка кінців тяги оцінкова. Передній стабілізатор описаний у remote.075.",
+      "evidence": [
+        {
+          "source_id": "front_suspension_1z",
+          "locator": "Coupling Rod, 2UA, through 21 August 2011",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0411315K",
+          "quantity": 2,
+          "source_id": "front_suspension_1z",
+          "locator": "Coupling Rod, 2UA, through 21 August 2011",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.018",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rear axle subframe for all-wheel drive",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_rear_frame"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Компонування навколо редуктора 0BR. Профілі та розміщення опор оцінкові.",
+      "evidence": [
+        {
+          "source_id": "rear_axle_1z_awd",
+          "locator": "Support Frame, 1X1, through 27 May 2012",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "5N0505235Q",
+          "quantity": 1,
+          "source_id": "rear_axle_1z_awd",
+          "locator": "Support Frame, 1X1, through 27 May 2012",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.019",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Left rear wheel bearing housing",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_rl_carrier"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова форма корпусу з місцями приєднання важелів.",
+      "evidence": [
+        {
+          "source_id": "rear_axle_1z_awd",
+          "locator": "Wheel Bearing Housing, 1X1, left",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0505433",
+          "quantity": 1,
+          "source_id": "rear_axle_1z_awd",
+          "locator": "Wheel Bearing Housing, 1X1, left",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.020",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Right rear wheel bearing housing",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_rr_carrier"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова форма корпусу з місцями приєднання важелів.",
+      "evidence": [
+        {
+          "source_id": "rear_axle_1z_awd_right",
+          "locator": "Wheel Bearing Housing, 1X1, right",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0505434",
+          "quantity": 1,
+          "source_id": "rear_axle_1z_awd_right",
+          "locator": "Wheel Bearing Housing, 1X1, right",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.021",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rear hub bearing outer ring",
+      "quantity": 2,
+      "status": "partial",
+      "mesh_keys": [
+        "susp_rl_bearing",
+        "susp_rr_bearing"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Нерухоме кільце показане окремо від обертової маточини. Номер стосується комплекту маточини з підшипником.",
+      "evidence": [
+        {
+          "source_id": "hub_bearing_1z_awd",
+          "locator": "1K0407621F, front/rear wheel hub with bearing, four holes, 4×4 rear",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0407621F",
+          "quantity": 2,
+          "source_id": "hub_bearing_1z_awd",
+          "locator": "1K0407621F, front/rear wheel hub with bearing, four holes, 4×4 rear",
+          "confidence": "candidate",
+          "scope": "assembly_containing_component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.022",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rear shock absorber body",
+      "quantity": 2,
+      "status": "partial",
+      "mesh_keys": [
+        "susp_rl_damper",
+        "susp_rr_damper"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Пружина на поперечному важелі розташована окремо від амортизатора. Внутрішні клапани не показані.",
+      "evidence": [
+        {
+          "source_id": "rear_suspension_1z_awd",
+          "locator": "Gas Shock Absorber, 1X1, rear",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0513029ER",
+          "quantity": 2,
+          "source_id": "rear_suspension_1z_awd",
+          "locator": "Gas Shock Absorber, 1X1, rear",
+          "confidence": "candidate",
+          "scope": "assembly_containing_component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.023",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rear shock absorber piston rod",
+      "quantity": 2,
+      "status": "partial",
+      "mesh_keys": [
+        "susp_rl_rod",
+        "susp_rr_rod"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "integrated_component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Складова амортизатора. Показано зовнішню частину штока з умовним ходом.",
+      "evidence": [
+        {
+          "source_id": "rear_suspension_1z_awd",
+          "locator": "Gas Shock Absorber, 1X1, rear",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "chassis.024",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rear upper shock absorber mount",
+      "quantity": 2,
+      "status": "partial",
+      "mesh_keys": [
+        "susp_rl_mount",
+        "susp_rr_mount"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінкова опора штока в точці кріплення до кузова.",
+      "evidence": [
+        {
+          "source_id": "rear_suspension_1z_awd",
+          "locator": "Shock Absorber Bearing, 1X1, upper",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "3C0513353C",
+          "quantity": 2,
+          "source_id": "rear_suspension_1z_awd",
+          "locator": "Shock Absorber Bearing, 1X1, upper",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.025",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rear suspension coil spring",
+      "quantity": 2,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_rl_spring",
+        "susp_rr_spring"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component_family",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Для вибору суфікса потрібні ваговий клас осі та кольорове маркування пружини."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Діаметр дроту, кількість витків та висота під навантаженням оцінкові.",
+      "evidence": [
+        {
+          "source_id": "rear_suspension_1z_awd",
+          "locator": "Coil Spring, 1X1, 1K0511115 family, multiple paint marks",
+          "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "chassis.026",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rear upper spring pad",
+      "quantity": 2,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_rl_seat",
+        "susp_rr_seat"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Умовна форма посадки верхнього витка пружини з боку кузова.",
+      "evidence": [
+        {
+          "source_id": "rear_suspension_1z_awd",
+          "locator": "Underlay, 1X1, upper",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0512149B",
+          "quantity": 2,
+          "source_id": "rear_suspension_1z_awd",
+          "locator": "Underlay, 1X1, upper",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.027",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rear lower transverse spring link",
+      "quantity": 2,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_rl_lower",
+        "susp_rr_lower"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Важіль підтримує нижній виток пружини. Геометрія чашки оцінкова.",
+      "evidence": [
+        {
+          "source_id": "rear_axle_1z_awd",
+          "locator": "Wishbone, 1X1, lower",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0505311AB",
+          "quantity": 2,
+          "source_id": "rear_axle_1z_awd",
+          "locator": "Wishbone, 1X1, lower",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.028",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rear upper transverse link",
+      "quantity": 2,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_rl_upper",
+        "susp_rr_upper"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Оцінковий профіль верхньої ланки між підрамником і корпусом маточини.",
+      "evidence": [
+        {
+          "source_id": "rear_axle_1z_awd",
+          "locator": "Wishbone, 1X1, upper, through 27 May 2012",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0505323N",
+          "quantity": 2,
+          "source_id": "rear_axle_1z_awd",
+          "locator": "Wishbone, 1X1, upper, through 27 May 2012",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.029",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rear toe link",
+      "quantity": 2,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_rl_toe",
+        "susp_rr_toe"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Тяга регулювання сходження. Кути встановлення колеса оцінкові.",
+      "evidence": [
+        {
+          "source_id": "rear_track_1z_awd",
+          "locator": "Track Rod, from 25 May 2009, rear pair",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0501529J",
+          "quantity": 2,
+          "source_id": "rear_track_1z_awd",
+          "locator": "Track Rod, from 25 May 2009, rear pair",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.030",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Left rear trailing arm",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_rl_trailing"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Контур і точка кріплення поздовжнього важеля до кузова оцінкові.",
+      "evidence": [
+        {
+          "source_id": "rear_axle_1z_awd",
+          "locator": "Axle Guide, 1X1, left",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0505223K",
+          "quantity": 1,
+          "source_id": "rear_axle_1z_awd",
+          "locator": "Axle Guide, 1X1, left",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.031",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Right rear trailing arm",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_rr_trailing"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Контур і точка кріплення поздовжнього важеля до кузова оцінкові.",
+      "evidence": [
+        {
+          "source_id": "rear_axle_1z_awd",
+          "locator": "Axle Guide, 1X1, right",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0505224K",
+          "quantity": 1,
+          "source_id": "rear_axle_1z_awd",
+          "locator": "Axle Guide, 1X1, right",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.032",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Front brake disc 288×25",
+      "quantity": 2,
+      "status": "partial",
+      "mesh_keys": [
+        "susp_fl_disc",
+        "susp_fr_disc"
+      ],
+      "parent_id": "assembly.brakes",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Обрано передні гальма PR 1ZE. Код конкретного авто не підтверджено."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Посадку на маточині спрощено. Внутрішні вентиляційні канали не деталізовано.",
+      "evidence": [
+        {
+          "source_id": "bmm_4wd_brakes",
+          "locator": "1ZE, Brembo 09.9145.11",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_brake_variants",
+          "locator": "BKD/BMM 2.0 TDI PD 103 kW, FN3 288×25",
+          "claim": "component_presence"
+        }
+      ],
+      "supplier_references": [
+        {
+          "manufacturer": "Brembo",
+          "number": "09914511",
+          "quantity": 2,
+          "source_id": "bmm_4wd_brakes",
+          "locator": "1ZE, Brembo 09.9145.11",
+          "confidence": "candidate"
+        }
+      ],
+      "reference_dimensions": {
+        "diameter_mm": 288,
+        "thickness_mm": 25,
+        "source_ids": [
+          "bmm_4wd_brakes",
+          "octavia_brake_variants"
+        ]
+      },
+      "oem_references": [
+        {
+          "number": "1K0615301T",
+          "quantity": 2,
+          "source_id": "octavia_288_disc",
+          "locator": "Front brake disc 288×25, 1K0615301T",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.033",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Left front brake caliper",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "susp_fl_caliper"
+      ],
+      "parent_id": "assembly.brakes",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Обрано передні гальма PR 1ZE. Код конкретного авто не підтверджено."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Показано нерухому відносно кулака оболонку супорта. Механізм притискання колодок спрощено.",
+      "evidence": [
+        {
+          "source_id": "bmm_4wd_brakes",
+          "locator": "Remanufactured calipers, 1ZE, ATE, left, F 85 198",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_brake_variants",
+          "locator": "BKD/BMM 2.0 TDI PD 103 kW, FN3 288×25",
+          "claim": "component_presence"
+        }
+      ],
+      "supplier_references": [
+        {
+          "manufacturer": "Brembo",
+          "number": "F85198",
+          "quantity": 1,
+          "source_id": "bmm_4wd_brakes",
+          "locator": "Remanufactured calipers, 1ZE, ATE, left, F 85 198",
+          "confidence": "candidate"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0615123E",
+          "quantity": 1,
+          "source_id": "octavia_288_caliper",
+          "locator": "Left front brake caliper, 1K0615123E",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.034",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Right front brake caliper",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "susp_fr_caliper"
+      ],
+      "parent_id": "assembly.brakes",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Обрано передні гальма PR 1ZE. Код конкретного авто не підтверджено."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Показано нерухому відносно кулака оболонку супорта. Механізм притискання колодок спрощено.",
+      "evidence": [
+        {
+          "source_id": "bmm_4wd_brakes",
+          "locator": "Remanufactured calipers, 1ZE, ATE, right, F 85 199",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_brake_variants",
+          "locator": "BKD/BMM 2.0 TDI PD 103 kW, FN3 288×25",
+          "claim": "component_presence"
+        }
+      ],
+      "supplier_references": [
+        {
+          "manufacturer": "Brembo",
+          "number": "F85199",
+          "quantity": 1,
+          "source_id": "bmm_4wd_brakes",
+          "locator": "Remanufactured calipers, 1ZE, ATE, right, F 85 199",
+          "confidence": "candidate"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0615124E",
+          "quantity": 1,
+          "source_id": "octavia_288_caliper",
+          "locator": "Right front brake caliper, 1K0615124E",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.035",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rear brake disc 256×12",
+      "quantity": 2,
+      "status": "partial",
+      "mesh_keys": [
+        "susp_rl_disc",
+        "susp_rr_disc"
+      ],
+      "parent_id": "assembly.brakes",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Задні гальма CII 41, диск 256×12 мм з квітня до 44-го тижня 2009 року включно. З 45-го тижня вказано 272×10 мм. PR 1KF потребує підтвердження."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Посадку на маточині спрощено.",
+      "evidence": [
+        {
+          "source_id": "bmm_4wd_brakes",
+          "locator": "1KF, Brembo 08.9488.11",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_brake_variants",
+          "locator": "BKD/BMM 2.0 TDI PD 103 kW, CII 41 256×12, 04/2009 through CW 44/2009",
+          "claim": "component_presence"
+        }
+      ],
+      "supplier_references": [
+        {
+          "manufacturer": "Brembo",
+          "number": "08948811",
+          "quantity": 2,
+          "source_id": "bmm_4wd_brakes",
+          "locator": "1KF, Brembo 08.9488.11",
+          "confidence": "candidate"
+        }
+      ],
+      "reference_dimensions": {
+        "diameter_mm": 256,
+        "thickness_mm": 12,
+        "source_ids": [
+          "bmm_4wd_brakes",
+          "octavia_brake_variants"
+        ]
+      },
+      "oem_references": [
+        {
+          "number": "1K0615601AJ",
+          "quantity": 2,
+          "source_id": "octavia_256_brakes",
+          "locator": "Rear brake disc 256×12, 1K0615601AJ",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.036",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Left rear brake caliper",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "susp_rl_caliper"
+      ],
+      "parent_id": "assembly.brakes",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Задні гальма CII 41, диск 256×12 мм з квітня до 44-го тижня 2009 року включно. З 45-го тижня вказано 272×10 мм. PR 1KF потребує підтвердження."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Показано нерухому відносно кулака оболонку супорта. Механізм притискання колодок спрощено.",
+      "evidence": [
+        {
+          "source_id": "bmm_4wd_brakes",
+          "locator": "Remanufactured calipers, 1KF, TRW, left, F 85 200",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_brake_variants",
+          "locator": "BKD/BMM 2.0 TDI PD 103 kW, CII 41 256×12, 04/2009 through CW 44/2009",
+          "claim": "component_presence"
+        }
+      ],
+      "supplier_references": [
+        {
+          "manufacturer": "Brembo",
+          "number": "F85200",
+          "quantity": 1,
+          "source_id": "bmm_4wd_brakes",
+          "locator": "Remanufactured calipers, 1KF, TRW, left, F 85 200",
+          "confidence": "candidate"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0615423M",
+          "quantity": 1,
+          "source_id": "octavia_256_brakes",
+          "locator": "Left rear brake caliper, 1K0615423M",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.037",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Right rear brake caliper",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "susp_rr_caliper"
+      ],
+      "parent_id": "assembly.brakes",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Задні гальма CII 41, диск 256×12 мм з квітня до 44-го тижня 2009 року включно. З 45-го тижня вказано 272×10 мм. PR 1KF потребує підтвердження."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Показано нерухому відносно кулака оболонку супорта. Механізм притискання колодок спрощено.",
+      "evidence": [
+        {
+          "source_id": "bmm_4wd_brakes",
+          "locator": "Remanufactured calipers, 1KF, TRW, right, F 85 201",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_brake_variants",
+          "locator": "BKD/BMM 2.0 TDI PD 103 kW, CII 41 256×12, 04/2009 through CW 44/2009",
+          "claim": "component_presence"
+        }
+      ],
+      "supplier_references": [
+        {
+          "manufacturer": "Brembo",
+          "number": "F85201",
+          "quantity": 1,
+          "source_id": "bmm_4wd_brakes",
+          "locator": "Remanufactured calipers, 1KF, TRW, right, F 85 201",
+          "confidence": "candidate"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0615424M",
+          "quantity": 1,
+          "source_id": "octavia_256_brakes",
+          "locator": "Right rear brake caliper, 1K0615424M",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
     }
   ],
   "nodes": [
@@ -13103,6 +14655,41 @@
       "parent_id": "assembly.gearbox",
       "kind": "assembly",
       "group": "accessory"
+    },
+    {
+      "id": "group.chassis",
+      "name": "Running gear",
+      "parent_id": null,
+      "kind": "group",
+      "group": "chassis"
+    },
+    {
+      "id": "assembly.wheels",
+      "name": "Road wheels and tyres",
+      "parent_id": "group.chassis",
+      "kind": "assembly",
+      "group": "chassis"
+    },
+    {
+      "id": "assembly.suspension_front",
+      "name": "MacPherson front suspension",
+      "parent_id": "group.chassis",
+      "kind": "assembly",
+      "group": "chassis"
+    },
+    {
+      "id": "assembly.suspension_rear",
+      "name": "4×4 rear multi-link suspension",
+      "parent_id": "group.chassis",
+      "kind": "assembly",
+      "group": "chassis"
+    },
+    {
+      "id": "assembly.brakes",
+      "name": "Disc brakes",
+      "parent_id": "group.chassis",
+      "kind": "assembly",
+      "group": "chassis"
     }
   ],
   "source_review": {

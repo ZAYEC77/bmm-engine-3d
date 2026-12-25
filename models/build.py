@@ -2291,7 +2291,9 @@ def camshaft():
     for i,x in enumerate(XS):
         for kind,dx in valve_stations(x)+[('pd',0)]:
             center={'intake':450,'exhaust':270,'pd':0}[kind]
-            phase=(center+VM['firing_offsets'][i])/2
+            # +X crank and cam rotation. Index the lobe to arrive at
+            # the follower on the same working stroke as event_lift().
+            phase=-(center+VM['firing_offsets'][i])/2
             if kind=='pd':
                 e=VM['pd_eccentricity']; t=math.radians(phase)
                 lobe=(cq.Workplane('YZ').circle(VM['pd_lobe_radius']).extrude(w)
@@ -2461,7 +2463,7 @@ def pd_linkage(deg,i):
     v=VM
     t=math.radians((deg-v['firing_offsets'][i])/2)
     e=v['pd_eccentricity']
-    cy=e*math.sin(t); cz=HM['cam_axis_height']+e*math.cos(t)
+    cy=-e*math.sin(t); cz=HM['cam_axis_height']+e*math.cos(t)
     dy=cy-v['rocker_axis_y']; dz=cz-v['rocker_axis_z']
     d=math.hypot(dy,dz)
     iy=v['rocker_input_y']; iz=v['rocker_input_z']
@@ -2516,7 +2518,7 @@ def top_shapes():
             'rocker_roller':rocker_roller(),'rocker_axis':rocker_axis()}
 
 def top_poses(deg):
-    yield 'camshaft','camshaft',(0,0,CAM_Z),-deg/2
+    yield 'camshaft','camshaft',(0,0,CAM_Z),deg/2
     yield 'rocker_axis','rocker_axis',(0,VM['rocker_axis_y'],HEAD_Z+VM['rocker_axis_z']),0
     for i,x in enumerate(XS):
         for kind,dx in valve_stations(x):
@@ -6579,9 +6581,9 @@ def accessory_motion():
 
 def accessory_poses(deg):
     for k in accessory_shapes():
-        yield k,k,(AM['damper_x'],0,0),-(deg%360)
+        yield k,k,(AM['damper_x'],0,0),deg%360
     for k,(loc,ratio) in accessory_motion().items():
-        yield k,k,loc,(ratio*deg)%360
+        yield k,k,loc,(-ratio*deg)%360
 
 def mesh(q):
     v,f=q.val().tessellate(.35,.15)
@@ -6979,7 +6981,8 @@ def build():
         'sender_plastic':sender_plastic,
         'drivetrain':drivetrain.payload(sys.modules[__name__]),
         'context_keys':[*vehicle_details.CONTEXT,'cabin_core',*drivetrain.awd.COLORS,
-                        *drivetrain.clutch_control.COLORS],
+                        *drivetrain.clutch_control.COLORS,
+                        *drivetrain.road_wheel.COLORS, *drivetrain.suspension.COLORS],
         'fuel_extensions':fuel_extensions(),
         'optional_keys':vehicle_details.OPTIONS,'instances':instances,'guard_poses':list(guard_poses()),'service_motion':list(timing_service_motion()),'oil_hardware':list(oil_hardware_poses()),'valve_stations':[valve_stations(x) for x in XS],'head_hardware':list(head_hardware_poses()),'block_fittings':list(block_fitting_poses()),'flywheel_poses':list(flywheel_poses(0)),'meshes':data,'colors':colors,'timing_positions':{name:loc for k,name,loc,angle in timing_poses(0)},'timing_motion':wheel_kinematics(timing_layout()[0],TD),'timing_path':viewer_path_payload(timing_layout()[0],TD),'pump_poses':{name:[loc,angle] for k,name,loc,angle in pump_poses(0)},'oil_flow':oil_flow_graph(),'fuel_paths':[fuel_line_samples(f) for f in (True,False)],'turbo_origin':turbine_center(),'gas_flow':gas_flow_graph()},separators=(',',':')))
     # Use the same standalone page builder as Pages, including catalog and runtime.

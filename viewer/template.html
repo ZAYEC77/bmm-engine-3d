@@ -33,7 +33,7 @@ button:disabled{opacity:.5;cursor:default}
 .pedalEnds{margin-top:-8px}.pedalEnds button{color:var(--accent);font-size:12px;background:transparent;padding:4px 8px}
 .driveSwitches label{display:flex;align-items:center;gap:3px}
 #pedalValue{font-variant-numeric:tabular-nums;color:var(--accent)}
-#clutchStatus{font-size:13px;color:var(--accent);text-align:center}
+#roadStatus,#clutchStatus{font-size:13px;color:var(--accent);text-align:center}
 #gearHint{color:#f3c774}
 .driveReadout{display:grid;row-gap:10px;grid-template-columns:repeat(3,1fr);column-gap:4px;text-align:center;color:#a7bacb;font-size:12px}
 .driveReadout output{display:block;color:#ecf3fa;font-size:16px;font-variant-numeric:tabular-nums;margin-top:3px}
@@ -95,6 +95,19 @@ button:disabled{opacity:.5;cursor:default}
 </div>
 <small>Значення в об/хв. На передачі колеса можуть обертати вал. На нейтралі він сповільнюється окремо. Повне розмикання від 70% ходу. Оберти двигуна задає повзунок унизу.</small>
 </section>
+<section class="sim"><h3>Колеса та підвіска</h3>
+<div class="driveViews">
+<button data-drive-view="chassis">Шасі 4×4</button><button data-drive-view="side">Вигляд збоку</button>
+<button data-drive-view="frontAxle">Передня підвіска</button><button data-drive-view="rearAxle">Задня підвіска</button>
+</div>
+<div id="roadStatus"></div>
+<small>Жовта мітка обертається з шиною. У вигляді збоку перед авто ліворуч. У ракурсах підвіски колеса зняті, щоб було видно важелі.</small>
+<label>Передня вісь <output id="frontTravelValue" for="frontTravel">0 мм</output>
+<input type="range" id="frontTravel" aria-label="Хід передньої підвіски" value="0"></label>
+<label>Задня вісь <output id="rearTravelValue" for="rearTravel">0 мм</output>
+<input type="range" id="rearTravel" aria-label="Хід задньої підвіски" value="0"></label>
+<div class="driveSwitches"><label><input id="bumpTest" type="checkbox"> Стенд підвіски</label><button id="levelCar">Нульовий хід</button></div>
+<small>Плюс стискає пружини, мінус дає відбій. Хід умовний. Стенд рухає осі по черзі під час анімації.</small></section>
 <section class="sim"><h3>Потоки</h3><label><input type="checkbox" id="gasflow"> Газові потоки</label><small id="gasLegend" hidden>Синій — впуск; помаранчевий — нагріте після компресора повітря; червоний — вихлоп; фіолетовий — EGR; жовтий — умовне згоряння. Потік у ГБЦ залежить від підйому клапанів; дрібні частинки в циліндрах — умовне наповнення та стиснення, не виміряна густина. Пунктир — умовний маршрут (не CFD).</small><label><input type="checkbox" id="oilflow"> Потік мастила</label><small id="oilLegend" hidden>Блакитний — всмоктування; жовтий — подача; зелений — злив; пунктир — умовний маршрут (не CFD)</small>
 <label><input type="checkbox" id="fuelFlow"> Потік палива</label>
 <small id="fuelLegend" hidden>Бірюзовий — подача, рожевий — повернення. Щоб побачити шлях до бака через охолоджувач, увімкніть «Магістралі бака» в переліку деталей. Проходження крізь матеріал фільтра не моделюється.</small></section>
@@ -284,9 +297,9 @@ for(const [k,m] of Object.entries(await decodeMeshes(data))){
 delete data.buffers;
 const catalogMeshes=new Map();
 function engineFinish(k){
- const rubber=/boot|_flex$|clutch_line|clutch_pedal|^roll_bush_|^frame_insert$|^compressor_hose$|^q02_cap$|^vac_(pump|supply|vnt|bypass|vent|booster|reservoir)$|timing_upper|timing_middle|timing_lower|timing_back|grommet|belt|seal|gasket|hose|duct|charge_pipe|elastomer|filter_cap|valve_cover|dip_guide|dip_funnel|oil_dipstick/.test(k);
+ const rubber=/_tyre$|boot|_flex$|clutch_line|clutch_pedal|^roll_bush_|^frame_insert$|^compressor_hose$|^q02_cap$|^vac_(pump|supply|vnt|bypass|vent|booster|reservoir)$|timing_upper|timing_middle|timing_lower|timing_back|grommet|belt|seal|gasket|hose|duct|charge_pipe|elastomer|filter_cap|valve_cover|dip_guide|dip_funnel|oil_dipstick/.test(k);
  const cast=/^awd_.*case$|^front_carrier$|^frame_console_|^q02_(bell|case|cover|mount|angle)$|housing|adapter|block|cylinder_head|sump|manifold|bracket|support/.test(k);
- const polished=/shaft|bolt|screw|plate_cooler|washer|bearing|pulley|valve$/.test(k);
+ const polished=/_rim$|_disc$|_rod$|shaft|bolt|screw|plate_cooler|washer|bearing|pulley|valve$/.test(k);
  const [metalness,roughness]=rubber?[.04,.62]:cast?[.48,.52]:polished?[.58,.32]:[.35,.43];
  if(geometries[k]?.getAttribute('color'))return new THREE.MeshStandardMaterial({vertexColors:true,metalness,roughness});
  return new THREE.MeshStandardMaterial({color:data.colors[k],metalness,roughness});
@@ -541,7 +554,7 @@ function shaftBasis(drive){
 function advanceTransmission(phases,basis,crank,motion){
  for(const b of basis){
   const angle=b.crank*crank+b.input*motion.input+b.wheel*(b.rear?motion.rear:motion.wheel);
-  phases[b.key]=((phases[b.key]||0)-angle)%360;
+  phases[b.key]=((phases[b.key]||0)+angle)%360;
  }
 }
 function stepTransmission(state,controls,seconds,crankDelta){
@@ -634,6 +647,9 @@ function updateDriveReadout(){
   const text=rpmFormat.format(Math.abs(speed)<.005?0:speed);
   if($(id).textContent!==text)$(id).textContent=text;
  }
+ const direction=wheel<0?'Назад':wheel>0?'Вперед':'Передня вісь нерухома';
+ const readout=direction+' · '+rpmFormat.format(Math.abs(wheel))+' об/хв';
+ if($('roadStatus').textContent!==readout)$('roadStatus').textContent=readout;
  if(!wheel)$('gearHint').hidden=true;
 }
 function setDriveState(){
@@ -649,6 +665,89 @@ function setDriveState(){
  shifts=drive.shifts[transmission.gear];
  updateDriveReadout();
 }
+// BEGIN suspension travel
+// The CAD meshes are already in the vehicle frame. Always compose the
+// nominal pose with the current displacement, never with the last frame.
+const chassis=drive.chassis,markerMaterial=new THREE.MeshBasicMaterial({color:0xffbf40});
+const vec=xyz=>new THREE.Vector3(...xyz);
+function mountedLink(key,ends){
+ const mesh=driveMesh(key),[a,b]=ends.map(vec),axis=b.clone().sub(a);
+ const length=axis.length();
+ axis.normalize();
+ const local=mesh.quaternion.clone().setFromUnitVectors(new THREE.Vector3(0,0,1),axis);
+ const inverse=mesh.matrix.clone().compose(a,local,new THREE.Vector3(1,1,1)).invert();
+ const twist=mesh.quaternion.clone(),orient=mesh.quaternion.clone(),scale=new THREE.Vector3(1,1,1);
+ const v=new THREE.Vector3(),z=new THREE.Vector3(0,0,1);
+ mesh.matrixAutoUpdate=false;
+ return delta=>{
+  v.copy(b).add(delta).sub(a);
+  // Link eyes follow the two pick-up points. Only the longitudinal
+  // component is scaled, leaving the cross-section unchanged.
+  scale.z=v.length()/length;
+  orient.setFromUnitVectors(axis,v.normalize()).multiply(local);
+  if(key.startsWith('awd_shaft_'))orient.multiply(twist.setFromAxisAngle(z,mesh.rotation.x));
+  mesh.matrix.compose(a,orient,scale).multiply(inverse);
+  mesh.matrixWorldNeedsUpdate=true;
+ };
+}
+const corners=Object.entries(chassis.corners).map(([id,rig])=>{
+ const {face,sign,rod,spring}=rig,prefix='susp_'+id+'_';
+ const shaft=mountedLink(prefix+'rod',[rod[1],rod[0]]);
+ const coil=mountedLink(prefix+'spring',[spring[1],spring[0]]);
+ const arms=Object.entries(rig.links).map(([k,v])=>mountedLink(k,v));
+ const moving=rig.rigid.map(k=>[driveMesh(k),!!drive.axes[k]]);
+ const axis=vec(rod[1]).sub(vec(rod[0]));
+ axis.divideScalar(axis.z);
+ // One high-contrast sidewall tick, attached to the tyre in world mm.
+ const stripe=new THREE.BufferGeometry();
+ stripe.setAttribute('position',new THREE.BufferAttribute(new Float32Array([
+   0,-11,250, 0,11,250, 0,13,284, 0,-13,284]),3));
+ stripe.setIndex(sign>0?[0,1,2,0,2,3]:[0,2,1,0,3,2]);
+ const mark=new THREE.Mesh(stripe,markerMaterial);
+ mark.position.set(face[0]+sign*chassis.sidewall,face[1],face[2]);
+ driveMesh('wheel_'+id+'_tyre').add(mark);
+ const delta=new THREE.Vector3();
+ return function travel(front,rear){
+  const lift=id[0]==='f'?front:rear;
+  // The demonstration guides each wheel along the shock axis. Upper
+  // mounts and the differential stay on the sprung side of the rig.
+  delta.copy(axis).multiplyScalar(lift);
+  for(const [m,spins] of moving){
+   if(spins)m.position.add(delta);
+   else m.position.copy(delta);
+  }
+  shaft(delta);
+  for(const arm of arms)arm(delta);
+  coil(delta.multiplyScalar(rig.leverage));
+ };
+});
+const bumpTest=$('bumpTest');
+let benchPhase=0;
+function suspensionTravel(dt){
+ const cycle=bumpTest.checked;
+ if(cycle)benchPhase=(benchPhase+dt*Math.PI/2000)%(2*Math.PI);
+ const [front,rear]=['frontTravel','rearTravel'].map((id,i)=>{
+  const control=$(id),out=$(id+'Value');
+  const mm=cycle?chassis.limit*Math.sin(benchPhase-i*Math.PI/2):Number(control.value);
+  const text=Math.round(mm)+' мм';
+  if(out.textContent!==text)out.textContent=text;
+  return mm;
+ });
+ for(const corner of corners)corner(front,rear);
+}
+for(const id of ['frontTravel','rearTravel']){
+ $(id).min=-chassis.limit;$(id).max=chassis.limit;
+}
+bumpTest.onchange=()=>{
+ for(const id of ['frontTravel','rearTravel'])$(id).disabled=bumpTest.checked;
+ benchPhase=0;
+};
+$('levelCar').onclick=()=>{
+ bumpTest.checked=false;bumpTest.onchange();
+ $('frontTravel').value=$('rearTravel').value=0;
+ scheduleViewerSave();
+};
+// END suspension travel
 function poseDrive(angle,dt){
  const delta=angle-priorDrive;
  const motion=stepTransmission(transmission,driveControls,dt/1000,delta);
@@ -659,6 +758,7 @@ function poseDrive(angle,dt){
   mesh.position.x+=(shifts[key]||0)-(drive.shifts[drive.initial][key]||0);
   mesh.position.x+=clutchShift(drive,key,linkage);
  }
+ suspensionTravel(dt);
  if(!$('settingsDrawer').hidden)updateDriveReadout();
 }
 $('gear').value=drive.initial;
@@ -707,7 +807,7 @@ function advanceDriveAngle(angle,dt,rpm){return angle+dt*rpm*.006;}
 function cycleAngle(angle){return angle%720;}
 // END drive clock
 let a=0,driveAngle=0,playing=true,last=null;$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Пауза':'Пуск'};$('angle').oninput=()=>{const selected=Number($('angle').value);driveAngle+=selected-a;a=selected;playing=false;$('play').textContent='Пуск'};
-function pdPose({x,i,pl,rock,roller}){const t=(a-vm.firing_offsets[i])*Math.PI/360,e=vm.pd_eccentricity,dy=e*Math.sin(t)-vm.rocker_axis_y,dz=s.head_model.cam_axis_height+e*Math.cos(t)-vm.rocker_axis_z,d=Math.hypot(dy,dz),arm=Math.hypot(vm.rocker_input_y,vm.rocker_input_z),r=vm.pd_lobe_radius+vm.rocker_roller_radius,ang=Math.atan2(dz,dy)-Math.acos((d*d+arm*arm-r*r)/(2*d*arm))-Math.atan2(vm.rocker_input_z,vm.rocker_input_y);const endpoint=(y,z)=>[vm.rocker_axis_y+y*Math.cos(ang)-z*Math.sin(ang),vm.rocker_axis_z+y*Math.sin(ang)+z*Math.cos(ang)];const [ry,rz]=endpoint(vm.rocker_input_y,vm.rocker_input_z),[sy,sz]=endpoint(vm.rocker_output_y,vm.rocker_output_z);rock.position.set(x,vm.rocker_axis_y,hz+vm.rocker_axis_z);rock.rotation.x=ang;roller.position.set(x,ry,hz+rz);roller.rotation.x=ang;pl.position.set(x,vm.injector_y,hz+sz-vm.rocker_shoe_radius-vm.plunger_length)}
+function pdPose({x,i,pl,rock,roller}){const t=(a-vm.firing_offsets[i])*Math.PI/360,e=vm.pd_eccentricity,dy=-e*Math.sin(t)-vm.rocker_axis_y,dz=s.head_model.cam_axis_height+e*Math.cos(t)-vm.rocker_axis_z,d=Math.hypot(dy,dz),arm=Math.hypot(vm.rocker_input_y,vm.rocker_input_z),r=vm.pd_lobe_radius+vm.rocker_roller_radius,ang=Math.atan2(dz,dy)-Math.acos((d*d+arm*arm-r*r)/(2*d*arm))-Math.atan2(vm.rocker_input_z,vm.rocker_input_y);const endpoint=(y,z)=>[vm.rocker_axis_y+y*Math.cos(ang)-z*Math.sin(ang),vm.rocker_axis_z+y*Math.sin(ang)+z*Math.cos(ang)];const [ry,rz]=endpoint(vm.rocker_input_y,vm.rocker_input_z),[sy,sz]=endpoint(vm.rocker_output_y,vm.rocker_output_z);rock.position.set(x,vm.rocker_axis_y,hz+vm.rocker_axis_z);rock.rotation.x=ang;roller.position.set(x,ry,hz+rz);roller.rotation.x=ang;pl.position.set(x,vm.injector_y,hz+sz-vm.rocker_shoe_radius-vm.plunger_length)}
 const accessoryParts=['accessory_crank_damper_hub','accessory_crank_damper_ring','accessory_crank_damper_elastomer'].map(k=>{const m=add(k);m.position.x=s.accessory_model.damper_x;return m;});
 const airboxParts=['air_filter_box','air_filter_lid','air_filter_element','air_filter_to_turbo_duct'].map(k=>add(k));
 bindOpacity('airboxMode',()=>{const mode=$('airboxMode').value;for(const [i,m] of airboxParts.entries()){m.visible=mode!=='hide';m.material.transparent=mode==='ghost'&&i<2;m.material.opacity=m.material.transparent?ghostOpacity('airboxMode'):1;m.material.depthWrite=!m.material.transparent;}});
@@ -745,7 +845,7 @@ const coverParts=['valve_cover','oil_filler_cap','crankcase_breather_hose',
  'cover_gasket','filler_seal','oil_separator','vent_regulator'].map(k=>add(k)).concat(coverScrews);
 function coverVisibility(){const mode=$('coverMode').value;for(const [i,m] of coverParts.entries()){m.visible=mode!=='hide';m.material.transparent=mode==='ghost'&&i===0;m.material.opacity=m.material.transparent?ghostOpacity('coverMode'):1;m.material.depthWrite=!m.material.transparent;}}
 bindOpacity('coverMode',coverVisibility);
-function pose(dt=0){poseDrive(driveAngle,dt);poseTimingHardware(driveAngle);tandemDrive.rotation.x=-a*Math.PI/360;for(const [m,ratio] of unitMovers)m.rotation.x=(-ratio*driveAngle%360)*Math.PI/180;for(const m of accessoryParts)m.rotation.x=-a*Math.PI/180;for(const [m,phase,ratio] of pumpGears)m.rotation.x=(phase+ratio*a)*Math.PI/180;updateBelt(driveAngle);for(const [m,i,k,inner] of springs)updateSpring(m,vm.spring_height-lift(i,k),inner);for(const item of pd)pdPose(item);const t=a*Math.PI/180;crank.rotation.x=-t;encoder.rotation.x=encoderTrack.rotation.x=-t;for(const [m,phase] of flywheelParts)m.rotation.x=phase-t;cam.rotation.x=-t/2;for(const [k,m] of Object.entries(timingWheels)){const [phase,ratio]=data.timing_motion[k];m.rotation.x=((phase+ratio*driveAngle)%360)*Math.PI/180;}for(const [m,i,k,z] of top)m.position.z=z-lift(i,k);for(let i=0;i<4;i++){const phi=t+([0,Math.PI,Math.PI,0][i]),y=R*Math.sin(phi),z=R*Math.cos(phi),pin=z+Math.sqrt(L*L-y*y),x=(i-1.5)*s.pitch;rods[i].position.set(x,y,z);rods[i].rotation.x=Math.atan2(y,pin-z);for(const m of rodParts[i]){m.position.copy(rods[i].position);m.rotation.copy(rods[i].rotation)}pistons[i].position.set(x,0,pin);pins[i].position.copy(pistons[i].position);for(const m of rings[i])m.position.copy(pistons[i].position)}$('angle').value=a;$('deg').textContent=Math.round(a)+'°'}
+function pose(dt=0){poseDrive(driveAngle,dt);poseTimingHardware(-driveAngle);tandemDrive.rotation.x=a*Math.PI/360;for(const [m,ratio] of unitMovers)m.rotation.x=(ratio*driveAngle%360)*Math.PI/180;for(const m of accessoryParts)m.rotation.x=a*Math.PI/180;for(const [m,phase,ratio] of pumpGears)m.rotation.x=(phase-ratio*a)*Math.PI/180;updateBelt(-driveAngle);for(const [m,i,k,inner] of springs)updateSpring(m,vm.spring_height-lift(i,k),inner);for(const item of pd)pdPose(item);const t=a*Math.PI/180;crank.rotation.x=t;encoder.rotation.x=encoderTrack.rotation.x=t;for(const [m,phase] of flywheelParts)m.rotation.x=phase+t;cam.rotation.x=t/2;for(const [k,m] of Object.entries(timingWheels)){const [phase,ratio]=data.timing_motion[k];m.rotation.x=((phase-ratio*driveAngle)%360)*Math.PI/180;}for(const [m,i,k,z] of top)m.position.z=z-lift(i,k);for(let i=0;i<4;i++){const phi=-t+([0,Math.PI,Math.PI,0][i]),y=R*Math.sin(phi),z=R*Math.cos(phi),pin=z+Math.sqrt(L*L-y*y),x=(i-1.5)*s.pitch;rods[i].position.set(x,y,z);rods[i].rotation.x=Math.atan2(y,pin-z);for(const m of rodParts[i]){m.position.copy(rods[i].position);m.rotation.copy(rods[i].rotation)}pistons[i].position.set(x,0,pin);pins[i].position.copy(pistons[i].position);for(const m of rings[i])m.position.copy(pistons[i].position)}$('angle').value=a;$('deg').textContent=Math.round(a)+'°'}
 // Visual overlays are not mechanical meshes and never enter STEP/GLB.
 const oilGroup=new THREE.Group();scene.add(oilGroup);oilGroup.visible=false;
 const oilColors={suction:0x64b5f6,pressure:0xffc44d,return:0x71d5a0};
@@ -1101,6 +1201,48 @@ function groupMeshes(node){
 }
 let selection=new Set();
 const titles={
+ "group.chassis": "Ходова частина",
+ "assembly.wheels": "Колісні диски та шини",
+ "assembly.suspension_front": "Передня підвіска MacPherson",
+ "assembly.suspension_rear": "Задня багатоважільна підвіска 4×4",
+ "assembly.brakes": "Дискові гальма",
+ "chassis.001": "Легкосплавний диск Crateris 6,5J×16 ET50",
+ "chassis.002": "Шина 205/55 R16 91V · HH7",
+ "chassis.003": "Колісний болт M14×1,5×27",
+ "chassis.004": "Центральний ковпачок колісного диска",
+ "chassis.005": "Вентиль безкамерної шини",
+ "chassis.006": "Лівий поворотний кулак",
+ "chassis.007": "Правий поворотний кулак",
+ "chassis.008": "Зовнішнє кільце підшипника передньої маточини",
+ "chassis.009": "Корпус передньої стійки з нижньою чашкою пружини",
+ "chassis.010": "Шток переднього амортизатора",
+ "chassis.011": "Верхня опора передньої стійки",
+ "chassis.012": "Пружина передньої підвіски",
+ "chassis.013": "Лівий нижній важіль передньої підвіски",
+ "chassis.014": "Правий нижній важіль передньої підвіски",
+ "chassis.015": "Ліва кульова опора передньої підвіски",
+ "chassis.016": "Права кульова опора передньої підвіски",
+ "chassis.017": "Стійка переднього стабілізатора",
+ "chassis.018": "Задній підрамник 4×4",
+ "chassis.019": "Лівий корпус підшипника задньої маточини",
+ "chassis.020": "Правий корпус підшипника задньої маточини",
+ "chassis.021": "Зовнішнє кільце підшипника задньої маточини",
+ "chassis.022": "Корпус заднього амортизатора",
+ "chassis.023": "Шток заднього амортизатора",
+ "chassis.024": "Верхня опора заднього амортизатора",
+ "chassis.025": "Пружина задньої підвіски",
+ "chassis.026": "Верхня прокладка задньої пружини",
+ "chassis.027": "Нижній поперечний важіль задньої підвіски",
+ "chassis.028": "Верхній поперечний важіль задньої підвіски",
+ "chassis.029": "Передній поперечний важіль задньої підвіски",
+ "chassis.030": "Лівий поздовжній важіль задньої підвіски",
+ "chassis.031": "Правий поздовжній важіль задньої підвіски",
+ "chassis.032": "Передній гальмівний диск 288×25 мм",
+ "chassis.033": "Лівий супорт переднього гальма",
+ "chassis.034": "Правий супорт переднього гальма",
+ "chassis.035": "Задній гальмівний диск 256×12 мм",
+ "chassis.036": "Лівий супорт заднього гальма",
+ "chassis.037": "Правий супорт заднього гальма",
  "group.block": "Блок і кривошипний механізм",
  "group.head": "Головка блока та клапани",
  "group.pd": "Насос-форсунки й тандемний насос",
@@ -1674,7 +1816,7 @@ function selectCatalogPart(part,instance=null){
  if(part.mesh_keys?.some(k=>optionKeys.has(k))){
   appendText(panel,'p',part.id==='remote.053'?'Для АКПП. Окремий зразок поза збіркою 02Q.':'Додаткове оснащення. Наявність на цьому авто не підтверджена.');
  }else if(part.mesh_keys?.some(k=>contextKeys.has(k))){
-  appendText(panel,'p','Зона кузова або салону. Положення орієнтовне. Щоб побачити деталь, скористайтесь фокусом.');
+  appendText(panel,'p',part.group==='chassis'?'Ходова частина. Відкрийте «Симуляції» → «Колеса та підвіска» для огляду у зборі.':'Зона кузова або салону. Положення орієнтовне. Щоб побачити деталь, скористайтесь фокусом.');
  }
  if(part.status==='unmapped'){
   const inspect=action(panel,'Переглянути в 3D',()=>inspectIllustration({...part,name:titleOf(part)}));
@@ -1811,7 +1953,15 @@ const exitSolo=action($('view'),'Завершити ізоляцію ×',restore
 exitSolo.id='exitSolo';exitSolo.hidden=true;
 // Driveline views use the same temporary isolation as the part tree.
 // Removing the casting reveals the actual installed and moving meshes.
+// The engine and radiator identify the nose from either side. Leave the
+// remote pedal box, reservoir and optional equipment out of these views.
+const rollingChassis={test:key=>/^(wheel_|susp_|awd_)/.test(key)||
+ (!contextKeys.has(key)&&!optionKeys.has(key))};
 const driveViews={
+ chassis:[rollingChassis,[1,-.63,.58]],
+ side:[rollingChassis,[1,0,0]],
+ frontAxle:[/^(susp_f|front_carrier|frame_|roll_|(?:left|right)_|q02_(right|flange))/,[.42,-1,.44]],
+ rearAxle:[/^(susp_r|awd_(?!front_|centre_|rear_tube|bearing|hanger))/,[-.42,1,.5]],
  all:[/^(q02_|clutch_|gear_|awd_|flywheel_|starter_ring|(?:left|right)_(?:.*cv|.*boot|.*band|halfshaft|wheel_hub|hub_bolt))/,[-1,.28,.86]],
  pedal:[/^(clutch_(pedal|master|line|bracket|pushrod|sender)|q02_bleeder)$/,[-1,-.28,.52]],
  clutch:[/^(clutch_(?!pedal|master|line|bracket|pushrod|sender|cover)|flywheel_|starter_ring)/,[1,-.68,.44]],

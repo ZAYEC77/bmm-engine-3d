@@ -12,7 +12,7 @@ def test_catalog_integrity():
     assert catalog["schema_version"] == 3
     parts = catalog["parts"]
     ids = [p["id"] for p in parts]
-    assert len(ids) == len(set(ids)) == 454
+    assert len(ids) == len(set(ids)) == 491
     for p in parts:
         assert p["id"].startswith(p["group"] + ".")
         assert p["scope"] in {"core", "attached", "vehicle"}
@@ -46,10 +46,10 @@ def test_catalog_covers_export_color_registry():
     mapped = {k for p in catalog["parts"] for k in p["mesh_keys"]}
     # The separate drivetrain registry is checked against all of its
     # generated solids in test_drivetrain. Keep this test CadQuery-free.
-    drive_nodes = {n['id'] for n in catalog['nodes'] if n['parent_id'] == 'assembly.gearbox'}
+    drive_nodes = {n['id'] for n in catalog['nodes'] if n['parent_id'] in {'assembly.gearbox', 'group.chassis'}}
     drive = {k for p in catalog['parts'] if p['parent_id'] in drive_nodes
              for k in p['mesh_keys'] if not k.startswith('q02_')}
-    assert len(drive) == 144 and not keys.intersection(drive)
+    assert len(drive) == 229 and not keys.intersection(drive)
     keys.update(drive)
     assert mapped == keys, {"unknown": sorted(mapped - keys), "unmapped": sorted(keys - mapped)}
 
@@ -378,3 +378,47 @@ def test_02q_flywheel_screens_are_separate_from_the_rotating_flywheel():
         assert 'G0L' in part['applicability']['condition']
         assert any(ref['number'] == number and ref['confidence'] == 'candidate'
                    for ref in part['oem_references'])
+
+
+def test_chassis_catalog_matches_installed_1z_4x4_corners():
+    catalog = json.loads((ROOT / 'specs/bmm-parts.json').read_text())
+    parts = {p['id']: p for p in catalog['parts'] if p['group'] == 'chassis'}
+    assert len(parts) == 37
+    # All four installed corners have dedicated geometry. Unlike a shared
+    # casting or a detached study, each of these keys occurs exactly once.
+    actual = {}
+    for p in parts.values():
+        assert p['scope'] == 'vehicle' and p['evidence'] and p['mapping_note']
+        assert p['quantity'] == len(p['mesh_keys'])
+        for key in p['mesh_keys']:
+            assert key not in actual
+            actual[key] = p['parent_id']
+    expected = {'susp_rear_frame': 'assembly.suspension_rear'}
+    for corner in ('fl', 'fr', 'rl', 'rr'):
+        front = corner.startswith('f')
+        suspension = 'assembly.suspension_front' if front else 'assembly.suspension_rear'
+        for item in ('rim', 'tyre', 'cap', 'valve', *(f'bolt_{i}' for i in range(1, 6))):
+            expected[f'wheel_{corner}_{item}'] = 'assembly.wheels'
+        for item in ('disc', 'caliper'):
+            expected[f'susp_{corner}_{item}'] = 'assembly.brakes'
+        specific = ('ball', 'link') if front else ('upper', 'toe', 'trailing', 'seat')
+        for item in ('carrier', 'bearing', 'damper', 'rod', 'mount', 'spring', 'lower', *specific):
+            expected[f'susp_{corner}_{item}'] = suspension
+    assert actual == expected
+    assert not actual.keys() & {k for p in catalog['parts'] if p['group'] != 'chassis'
+                               for k in p['mesh_keys']}
+    wheel = parts['chassis.001']['reference_dimensions']
+    assert (wheel['width_in'], wheel['offset_mm'], wheel['bolt_count'],
+            wheel['bolt_circle_mm'], wheel['centre_bore_mm']) == (6.5, 50, 5, 112, 57.1)
+    tyre = parts['chassis.002']['reference_dimensions']
+    assert tyre['rim_diameter_in'] == wheel['diameter_in'] == 16
+    assert (tyre['width_mm'], tyre['aspect_ratio_percent'],
+            tyre['load_index'], tyre['speed_symbol']) == (205, 55, 91, 'V')
+    assert tyre['nominal_diameter_mm'] == 16 * 25.4 + 2 * 205 * .55
+    for part_id, pr, diameter, thickness in (
+            ('chassis.032', '1ZE', 288, 25), ('chassis.035', '1KF', 256, 12)):
+        p = parts[part_id]
+        dims = p['reference_dimensions']
+        assert (dims['diameter_mm'], dims['thickness_mm']) == (diameter, thickness)
+        assert p['applicability']['status'] == 'variant_unresolved'
+        assert pr in p['applicability']['condition']

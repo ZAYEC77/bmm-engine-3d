@@ -2,6 +2,23 @@
 
 The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering inventory for the EA188 2.0 TDI PD BMM in the Octavia II reference installation. Catalog positions, installed instances and orderable parts have separate counts. Use the [inventory check](bmm-modeling.md#inventory) for the current revision.
 
+## Octavia II 4×4 running gear
+
+**Деталі → Ходова частина** contains 37 catalog positions mapped to 85 installed bodies. Each corner uses its own mesh keys. The letters `fl`, `fr`, `rl` and `rr` refer to front left, front right, rear left and rear right as seen from the driver’s seat. A shared position such as `chassis.003` counts all 20 wheel bolts. A piston rod and a stationary bearing ring are individually visible integrated components. Their service assemblies include them.
+
+| Positions | Assembly | Installed bodies | Reference |
+| --- | --- | ---: | --- |
+| `chassis.001`–`.005` | Wheels, tyres, bolts, centre caps and valves | 36 | [Crateris](https://catalog.skoda-auto.com/eu/eu/en/alloy-wheel-crateris-16-for-octavia-ii/p/1Z0601025T%2B7ZS), [BMM 4×4 tyre sizes](https://www.rupteur.ch/en/targa/1sc506) |
+| `chassis.006`–`.017` | Front struts, carriers, lower arms, ball joints and anti-roll bar links | 18 | [Front axle](https://oemwolf.com/skoda/czech_republic/octavia/2010_for_vins_from_1z_a_000_001/front_axle_steering/front_axle.html) |
+| `chassis.018`–`.031` | Rear subframe, carriers, four links per side, separate springs and dampers | 23 | [Rear axle, PR 1X1](https://oemwolf.com/skoda/czech_republic/octavia/2010_for_vins_from_1z_a_000_001/rear_axle/rear_axle.html) |
+| `chassis.032`–`.037` | Front and rear brake discs and calipers | 8 | [Workshop assignment](https://workshop-manuals.com/skoda/octavia-mk2/brake_systems/technical_data/brakes/brake_variants_and_their_assignment/), [Brembo variants](https://www.bremboparts.com/europe/en/catalogue/skoda-octavia-ii-combi-1z5-2-0-tdi-4x4/000019821-1) |
+
+The original hubs remain under the two drive axles. The front subframe, mount insert, consoles and anti-roll bar retain their existing positions `remote.070` and `remote.074`–`.081`. These components are counted once.
+
+PR HH7 specifies 205/55 R16 91V. The illustrative Crateris option uses a 6.5J×16 ET50 rim with five bolts on a 112 mm pitch circle. The nominal unloaded diameter is 16 × 25.4 + 2 × 205 × 0.55 = 631.9 mm. Actual rolling radius depends on tyre construction and load. The rim design, spring paint marks, exact suspension package and individual replacement numbers still need confirmation.
+
+The September 2009 reference build falls within the BKD/BMM workshop table for FN3 front brakes (288×25 mm) and CII 41 rear brakes (256×12 mm from April through calendar week 44 of 2009). From week 45 the table lists Bosch BIRIII rear brakes with 272×10 mm discs. The catalog uses 1ZE and 1KF as candidate variants. The wheel seat combines the central disc clamping thickness with the hub flange. Calipers show the outer envelope and the rotors use simplified friction faces.
+
 ## Historical inventory of 314 positions
 
 | Group | Rows |

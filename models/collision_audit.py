@@ -109,7 +109,10 @@ def prepare():
 
 def moving_poses(templates,deg):
     # The cranktrain is periodic after 360 degrees; upper events are not.
-    lower=deg%360
+    # Forward is -Y. A positive turn about +X moves the tyre crown
+    # towards the radiator. The original crankpin and belt generators
+    # take a clockwise mathematical angle, opposite the installed one.
+    lower=-(deg%360)
     yield 'crankshaft','crankshaft',(0,0,0),-lower
     yield 'crank:encoder','crank_encoder',(0,0,0),-lower
     yield 'crank:track','magnetic_track',(0,0,0),-lower
@@ -127,11 +130,11 @@ def moving_poses(templates,deg):
             yield k,f'{instance}_{i+1}',(x,y,z) if is_rod else (x,0,pin),angle if is_rod else 0
     for k,name,loc,angle in top_poses(deg):
         yield 'top:'+k,name,tuple(loc),angle
-    for k,name,loc,angle in timing_poses(deg):
+    for k,name,loc,angle in timing_poses(-deg):
         yield 'timing:'+k,name,tuple(loc),angle
-    for k,name,loc,angle in timing_service_poses(deg):
+    for k,name,loc,angle in timing_service_poses(-deg):
         yield 'timing:'+k,name,tuple(loc),angle
-    for k,name,loc,angle in pump_poses(deg):
+    for k,name,loc,angle in pump_poses(-deg):
         yield 'pump:'+k,name,tuple(loc),angle
     # Representative independent rotor phase; swept envelope tested separately.
     loc,phase=turbo_pose(0)
@@ -143,7 +146,7 @@ def moving(templates,shaft,deg,transforms=None):
     result={}
     for k,name,loc,angle in moving_poses(templates,deg):
         q=(shaft if k=='crankshaft' else spring(spring_height_for_name(name,deg),inner=k=='top:valve_spring_inner')
-           if k in ('top:valve_spring','top:valve_spring_inner') else timing_belt(deg)
+           if k in ('top:valve_spring','top:valve_spring_inner') else timing_belt(-deg)
            if k=='timing:timing_belt' else templates[k])
         # Driveline pivots encode both the installed origin and axis.
         # Keep both in cache identity, even for equal angles on different shafts.

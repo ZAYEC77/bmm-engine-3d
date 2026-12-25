@@ -53,8 +53,11 @@ def tank_line_points(m,feed):
     track=-585+20*sign
     level=303+10*sign
     ty=1650-55*sign
+    # Drop the outboard return behind the right front tyre, past the
+    # 316 mm rolling envelope at the wheel centre (Y=200).
+    drop=450 if feed else 550
     path=[(x+22,py,z),(x+22,py,z+13),(x+22,py+24*sign,level),
-          (track,py+24*sign,level),(track,450,level),(track,450,_COOLER_Z)]
+          (track,py+24*sign,level),(track,drop,level),(track,drop,_COOLER_Z)]
     # Shift the paired pipes inboard behind the subframe to skirt the
     # inner edge of the heat exchanger. Supply moves over first.
     shift=525 if feed else 595

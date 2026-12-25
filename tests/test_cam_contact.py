@@ -8,7 +8,7 @@ class TestCamContact(unittest.TestCase):
         points=valve_cam_profile()
         for deg in range(720):
             t=math.radians(deg/2)
-            support=max(y*math.sin(t)-z*math.cos(t) for y,z in points)
+            support=max(-y*math.sin(t)-z*math.cos(t) for y,z in points)
             expected=VM['valve_cam_base_radius']
             d=abs((deg+360)%720-360)
             half=VM['valve_event_half_width']
@@ -27,8 +27,8 @@ class TestCamContact(unittest.TestCase):
         points=valve_cam_profile()
         for deg in range(720):
             t=math.radians(deg/2)
-            y,z=max(points,key=lambda p:p[0]*math.sin(t)-p[1]*math.cos(t))
-            transverse=y*math.cos(t)+z*math.sin(t)
+            y,z=max(points,key=lambda p:-p[0]*math.sin(t)-p[1]*math.cos(t))
+            transverse=y*math.cos(t)-z*math.sin(t)
             self.assertLess(math.hypot(transverse,VM['cam_width']/2),
                             VM['tappet_radius'])
 

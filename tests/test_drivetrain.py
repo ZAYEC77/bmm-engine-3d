@@ -12,11 +12,11 @@ from models.collision_audit import overlap, scan
 
 def test_installed_keys_and_pose_sources():
     catalog = json.loads((m.ROOT/'specs/bmm-parts.json').read_text())
-    nodes = {n['id'] for n in catalog['nodes'] if n['parent_id'] == 'assembly.gearbox'}
+    nodes = {n['id'] for n in catalog['nodes'] if n['parent_id'] in {'assembly.gearbox','group.chassis'}}
     mapped = {k for p in catalog['parts'] if p['parent_id'] in nodes for k in p['mesh_keys']}
     parts = d.shapes(m)
     assert parts.keys() == d.COLORS.keys() == {k for k in mapped if not k.startswith('q02_')}
-    assert len(parts) == 144
+    assert len(parts) == 229
     assert all(q.val().isValid() and len(q.val().Solids()) == 1 for q in parts.values())
     assert set(d.motion(m)) <= mapped
     assert parts['clutch_input'].val().distance(parts['gear_input'].val()) < 1e-5
@@ -121,7 +121,7 @@ for(const [gear,rates] of Object.entries(drive.rates)){
  const motion=step(s,4);
  advanceTransmission(phases,basis,720,motion);
  for(const [key,rate] of Object.entries(rates)){
-  const error=phases[key]+720*rate;
+  const error=phases[key]-720*rate;
   close(error,360*Math.round(error/360));
  }
  if(gear==='3'){
@@ -178,7 +178,7 @@ step(uncoupled,30,{coupled:false});
 assert.equal(uncoupled.rear,0);
 advanceTransmission(phases,basis,25,step(uncoupled,25/180,{coupled:false}));
 assert.equal(phases.awd_hub_left,0);
-assert.ok(phases.q02_right>0 && phases.q02_prop>0);
+assert.ok(phases.q02_right<0 && phases.q02_prop<0);
 // No hidden elapsed time or rotation of an open disc on manual scrubs.
 const paused=init('1'),saved={...paused};
 assert.deepEqual(step(paused,0,{pedal:1},45),{input:0,wheel:0,rear:0});

@@ -242,7 +242,7 @@ assert.ok(drive>1440 && cycleAngle(drive)<2);
         self.assertIn("const dt=frameDelta(now,last)", source)
         self.assertIn("frame(null)", source)
         self.assertIn("ratio*driveAngle", source)
-        self.assertIn("updateBelt(driveAngle)", source)
+        self.assertIn("updateBelt(-driveAngle)", source)
         self.assertIn("a=cycleAngle(driveAngle)", source)
 
     def test_dynamic_spring_outward_normals(self):

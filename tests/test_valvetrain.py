@@ -10,7 +10,7 @@ class TestValvetrain(unittest.TestCase):
         for i,deg in [(0,0),(2,180),(3,360),(1,540)]:
             self.assertAlmostEqual(event_lift(deg,i,'pd'),3)
             self.assertAlmostEqual(event_lift(deg+720,i,'pd'),3)
-        self.assertEqual(list(top_poses(720))[0][3],-360)
+        self.assertEqual(list(top_poses(720))[0][3],360)
 
     def test_camshaft_export_is_closed(self):
         import trimesh

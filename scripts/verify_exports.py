@@ -11,8 +11,8 @@ base_names = ("block", "crankshaft", "piston_34", "jet_ball", "jet_spring", "mag
 catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
 data = json.loads((ROOT / "viewer/geometry.json").read_text())
 expected = {k for part in catalog["parts"] for k in part["mesh_keys"]}
-assert len(catalog["parts"]) == 454 and all(p["mesh_keys"] for p in catalog["parts"])
-assert len(expected) == 567 and expected == data["meshes"].keys() == data["colors"].keys()
+assert len(catalog["parts"]) == 491 and all(p["mesh_keys"] for p in catalog["parts"])
+assert len(expected) == 652 and expected == data["meshes"].keys() == data["colors"].keys()
 assert set(base_names) - {"bmm"} <= expected
 for name in sorted(expected | {"bmm"}):
     path = exports / f"{name}.step"
@@ -27,7 +27,7 @@ options = set(data["optional_keys"])
 assert options == {"atf_exchanger", "aux_heater", "aux_supply", "aux_return"}
 assert len(data["detail_poses"]) == 162
 assert set(data["instances"]) == set(scene.graph.nodes_geometry)
-assert len(data["instances"]) == 875
+assert len(data["instances"]) == 960
 assert {row[0] for row in data["instances"].values()} == expected - options
 counts = Counter(row[0] for row in data["instances"].values())
 counts.update(k for k, _, _ in data["detail_poses"] if k in options)
@@ -69,21 +69,30 @@ drive = data["drivetrain"]
 for key in ("q02_intermediate_plate", "q02_flywheel_shield"):
     assert data["instances"][key] == [key, [0, 0, 0], 0], key
     assert key not in drive["axes"], key
-assert len(drive["keys"]) == len(set(drive["keys"])) == 144
+assert len(drive["keys"]) == len(set(drive["keys"])) == 229
 assert all(data["instances"][key] == [key, [0, 0, 0], 0] for key in drive["keys"])
 assert set(drive["axes"]) <= set(data["instances"])
 assert all(set(speeds) == set(drive["axes"]) for speeds in drive["rates"].values())
-# The hub bolt heads extend 16 mm beyond the ET50 wheel mounting faces.
-# Rear casting limits include the two mounting eyes, 132 mm aft of axle.
-np.testing.assert_allclose(scene.bounds[:, 0]*1000, [-751.5, 921.5], atol=.1)
-# GLB Y is CAD Z. The lower limit is now the deep part of the casting.
+# GLB maps CAD (x,y,z) to (x,z,-y). Keep the independent wheel stations
+# in vehicle coordinates, so a swapped axle, wheel side or ET is visible.
+for axle, y, track in (("f", 200, 1541), ("r", 2778, 1514)):
+    for side, sign in (("l", 1), ("r", -1)):
+        name = f"wheel_{axle}{side}_tyre"
+        transform, gid = scene.graph[name]
+        bounds = scene.geometry[gid].copy().apply_transform(transform).bounds * 1000
+        np.testing.assert_allclose(bounds.mean(axis=0), (85 + sign*track/2, -77, -y),
+                                   atol=.1, err_msg=name)
+        np.testing.assert_allclose(bounds[1] - bounds[0], (205, 631.9, 631.9),
+                                   atol=.15, err_msg=name)
+# Check the oil pan independently of the tyre contact plane.
 floor = data["spec"]["lubrication_model"]["sump_bottom"]
 transform, gid = scene.graph["oil_sump"]
 pan = scene.geometry[gid].copy().apply_transform(transform)
 np.testing.assert_allclose(pan.bounds[0, 1]*1000, floor, atol=.15)
-np.testing.assert_allclose(scene.bounds[:, 1]*1000, [floor, 442], atol=.15)
-# Rear casting at Y=2910, charge pipe lock at Y=-403.8.
-np.testing.assert_allclose(scene.extents*1000, [1673, 636, 3313.8], atol=.15)
+np.testing.assert_allclose(scene.bounds[:, 0]*1000, [-788, 958], atol=.1)
+np.testing.assert_allclose(scene.bounds[:, 1]*1000, [-392.95, 442], atol=.15)
+# Rear tyre at Y=3093.95, charge pipe lock at Y=-403.8.
+np.testing.assert_allclose(scene.extents*1000, [1746, 834.95, 3497.75], atol=.15)
 # Each oil seal has its own seat. The charge seal is already
 # in assembly coordinates. Confirm actual GLB placement after mm -> m and
 # the viewer's -90 degree X rotation, independently of the collision audit.
