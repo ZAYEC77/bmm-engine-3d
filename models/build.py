@@ -927,7 +927,8 @@ def pipe_seat(i):
         a=x-38 if i==0 else x-45
         seat=q_axial(a,x-10,11,y,z).union(q_web(a+1,a+11,(y,z),root,14))
         seat=seat.cut(q_axial(x-25,x-9,4.2,y,z))
-    return seat.cut(q_axial(198,296,146)).cut(q_bell())
+    # Keep the shared 02Q casting pristine when trimming the three pipe seats.
+    return seat.cut(q_axial(198,296,146)).cut(q_bell().translate((0,0,0)))
 
 @cached_shape
 def pipe_screw(i):

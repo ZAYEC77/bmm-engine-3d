@@ -37,6 +37,16 @@ def overlap(a,b):
 def placed(q,xyz,angle=0):
     return q.rotate((0,0,0),(1,0,0),angle).translate(xyz) if angle else q.translate(xyz)
 
+def audit_instances(parts):
+    """Give each scan its own topology, including parts already at world origin.
+
+    The 02Q and AWD generators retain live Workplanes across calls. OCCT
+    booleans can update flags and p-curves on their inputs, changing the
+    serialized BREP used for the next audit's persistent keys. CadQuery
+    translates with copy=True even at zero displacement, as for detail_poses.
+    """
+    return {name: placed(q, (0, 0, 0)) for name, q in parts.items()}
+
 def prepare():
     fixed={'block':block(),'head_gasket':head_gasket(),'cylinder_head':cylinder_head()}
     guards=guard_shapes()
@@ -59,9 +69,9 @@ def prepare():
     fixed.update(turbo_fixed_shapes())
     fixed.update(intake_shapes())
     fixed.update(charge_shapes())
-    fixed.update(gearbox_shapes())
+    fixed.update(audit_instances(gearbox_shapes()))
     fixed.update(vehicle_shapes())
-    fixed.update(drivetrain.shapes(build))
+    fixed.update(audit_instances(drivetrain.shapes(build)))
     fixed.update(turbo_service_shapes())
     fixed.update(auxiliary_shapes())
     fixed.update(cooling_shapes())
