@@ -1,6 +1,8 @@
 # BMM engineering parts catalog
 
-The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering inventory for the EA188 2.0 TDI PD BMM in the Octavia II reference installation. It is separate from the generated physical assembly BOM: 314 inventory rows are not 313 individual solids or OEM orderable parts.
+The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering inventory for the EA188 2.0 TDI PD BMM in the Octavia II reference installation. Catalog positions, installed instances and orderable parts have separate counts. Use the [inventory check](bmm-modeling.md#inventory) for the current revision.
+
+## Historical inventory of 314 positions
 
 | Group | Rows |
 | --- | ---: |
@@ -15,11 +17,11 @@ The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering
 | Vehicle systems | 67 |
 | Total | 314 |
 
-Current counts are derived from specs/bmm-parts.json; see catalog integrity tests. A shared mesh key can map to multiple inventory rows (e.g. the combined exhaust manifold/turbine casting). Do not sum these mappings to obtain physical instance counts. The 398-body assembly includes ten head bolts and ten head bolt washers, ten main cap bolts, eight rod bolts, eight pin clips and four small-end bushes. See [pin joint](pin-joint.md).
+A shared mesh key can map to multiple inventory rows (e.g. the combined exhaust manifold/turbine casting). Do not sum these mappings to obtain physical instance counts. The assembly includes ten head bolts and ten head bolt washers, ten main cap bolts, eight rod bolts, eight pin clips and four small-end bushes. See [pin joint](pin-joint.md).
 
 ## Catalog inspection
 
-151 rows link to assembly meshes (120 represented, 31 partial). For the other 163 rows, open the part and choose **Переглянути в 3D**. Drag to orbit, use a wheel or pinch to zoom, and close the dialog to resume the engine. These local illustrations use relative proportions and shared profiles for related hardware. They have no inferred installation position, and do not enter STEP, GLB, the assembly count or the collision audit. Alternative equipment is shown individually. Assembly mapping status remains independent of illustration availability.
+In the 314-position inventory, 151 rows linked to assembly meshes (120 represented, 31 partial). For a position marked **3D окремо**, open the part to inspect its separate illustration. Drag to orbit, use a wheel or pinch to zoom, and close the dialog to resume the engine. These local illustrations use relative proportions and shared profiles for related hardware. They have no inferred installation position, and do not enter STEP, GLB, the assembly count or the collision audit. Alternative equipment is shown individually. Assembly mapping status remains independent of illustration availability.
 
 The head fasteners use the ten existing 12 mm bores at Y ±49 mm. Estimated geometry includes a 10 mm smooth shank, 25 mm penetration into the block, a flanged head with a twelve-point recess, and one 19 × 11.2 × 2 mm washer per station. Washer quantity remains unverified. The [BMM glow plug service procedure](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/ignition_system_glow_plug_system/glow_plug_system/removing_and_installing_glow_plugs_for_engine_with_engine_identification_character_bmm/) establishes the component. The illustration uses a [97 mm M10 × 1 example](https://www.auto-doc.ie/car-parts/glow-plug-10252/skoda/octavia/octavia-1z3/20001-2-0-tdi) for proportions only.
 

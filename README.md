@@ -4,6 +4,8 @@ Parametric educational reconstruction of the VW EA188 2.0 TDI PD BMM engine (Šk
 
 [Interactive viewer](https://zayec77.github.io/bmm-engine-3d/) · [v0.13.1 validation report](docs/validation-v0.13.1.md) · [v0.13 validation report](docs/validation-v0.13.md) · [v0.12 validation report](docs/validation-v0.12.md) · [v0.11 validation report](docs/validation-v0.11.md) · [v0.10 validation report](docs/validation-v0.10.md) · [v0.9 validation report](docs/validation-v0.9.md) · [Collision report](https://zayec77.github.io/bmm-engine-3d/downloads/collisions.json)
 
+[Методика моделювання механізмів](docs/modeling-methodology.md) · [Паспорт BMM і порядок перевірок](docs/bmm-modeling.md)
+
 ## Build
 
 Python 3.11 (or another version supported by CadQuery wheels).
@@ -21,9 +23,15 @@ Open `viewer/index.html` in a WebGL browser after building. The HTML embeds Thre
 
 ## Scope
 
-398 assembly components including the [cylinder head hardware](docs/cylinder-head.md), ten main cap bolts, eight connecting rod bolts, four hollow piston pins, eight retaining clips and four small-end bushes. Bolt profiles, pin bore, extended bosses, bush and clip dimensions are estimates. See [pin joint](docs/pin-joint.md).
+For current catalog and assembly counts, follow the [BMM inventory check](docs/bmm-modeling.md#inventory). The assembly includes the [cylinder head hardware](docs/cylinder-head.md), ten main cap bolts, eight connecting rod bolts, four hollow piston pins, eight retaining clips and four small-end bushes. Bolt profiles, pin bore, extended bosses, bush and clip dimensions are estimates. See [pin joint](docs/pin-joint.md).
 
-Assembly overview: cranktrain, block, head and gasket, 12-lobe camshaft, eight valves/tappets/helical springs, four PD injector linkages and common rocker axis; six timing-drive bodies (22T crank and pump, 44T cam, two smooth rollers and a single 104-tooth belt). Sixteen lubrication bodies add the sump, seal, drain plug, pickup and strainer, schematic gear pump and chain drive, and cartridge filter assembly. Local oil galleries are voids in the existing block, gasket and head; a separate illustrative flow overlay distinguishes modeled local passages from conceptual links. Twenty turbo/air-system bodies add an integral exhaust manifold/turbine casting, CHRA, independently animated rotor, schematic VNT and actuator, intake/EGR, remote intercooler and ducts, turbo oil lines and support. Separate gas-flow overlay illustrates local passages and conceptual connections, not CFD. Twenty-four accessory bodies add the crank damper, alternator and AC compressor, common bracket, six-rib accessory belt and backside tensioner, remote air cleaner and MAF duct, cam-driven tandem pump, fuel filter housing and lines, valve cover, filler cap and crankcase breather. The timing belt is animated in material coordinates; accessory pulley rotation follows ideal signed pitch-radius ratios. The physical audit rebuilds the belt at 49 sampled crank angles including 720°. Sampled geometric interference audit; not a continuous clearance, stress, manufacturing or OEM tolerance validation. Not for machining or repair decisions.
+The assembly includes the cranktrain, block, head and gasket, 12-lobe camshaft, eight valves with tappets and springs, four PD injector linkages and a common rocker axis. The [model parameters](specs/bmm.json) specify the timing pulleys and belt.
+
+- The lubrication system includes the sump, seal, drain plug, pickup and strainer, schematic gear pump and chain drive, and cartridge filter assembly. Local oil galleries are voids in the block, gasket and head.
+- The turbo and air system includes an integral exhaust manifold/turbine casting, CHRA, independently animated rotor, schematic VNT and actuator, intake/EGR, intercooler and ducts, turbo oil lines and support. The oil and gas overlays distinguish modeled passages from conceptual links. Both are qualitative.
+- The accessories include the crank damper, alternator and AC compressor, common bracket, six-rib accessory belt and backside tensioner, air cleaner and MAF duct, cam-driven tandem pump, fuel filter housing and lines, valve cover, filler cap and crankcase breather.
+
+The timing belt is animated in material coordinates. Accessory pulley rotation follows ideal signed pitch-radius ratios. The physical audit rebuilds the belt at 49 sampled crank angles including 720°. Continuous clearance, stress and OEM tolerances remain unverified. Do not use this model for machining or repair decisions.
 
 ## Roadmap
 
