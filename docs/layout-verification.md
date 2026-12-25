@@ -521,6 +521,9 @@ identifies the G495, G448 and G39 plugs together. Three leads run to
 separate positions on the partition carrier. Their order on the modeled
 rail and exact fastening routes are estimates. A first G495 route passed
 through the front bellows. The revised bend crosses above the flex pipe.
+At the optional heater feed the wire stays at Y = 435 until Z = 163.
+Modeled clearances to the feed and return are 10.75 and 34.75 mm.
+These values are estimates for packaging, without vehicle measurements.
 See `tests/test_exhaust_details.py` for the socket, stay, passage and lead
 checks.
 
@@ -616,5 +619,11 @@ The reference does not establish the VIN-specific housing. The lift unit, bracke
 проходять окремо. Геометрія внутрішніх каналів показує зв’язок
 патрубків і не відтворює пакет пластин у розрізі. Гідравліку
 та роботу фільтра не перевіряли.
+
+Вертикальний канал чистої оливи заглиблено на 1 мм за нижню
+твірну поперечного отвору. Це оцінковий припуск для моделі.
+Попередній дотик порушував орієнтацію поверхні в імпортованому STEP.
+Тест після повторного імпорту перевіряє цілісність корпуса, об’єм
+і прохідність обох отворів.
 
 Перевірки монтажу наведені в `tests/test_oil_installation.py`.

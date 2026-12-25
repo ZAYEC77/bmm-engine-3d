@@ -96,3 +96,15 @@ def test_cooler_both_seals_and_separate_oil_and_coolant_ducts(parts):
         assert overlap(cooler, probe) <= .001
     partition = m.box(21, 3, 6, (100, -158, -57))
     assert overlap(cooler, partition) == pytest.approx(partition.val().Volume(), rel=1e-6)
+
+
+def test_filter_holder_return_bore_step(tmp_path):
+    path = str(tmp_path / "oil_filter_adapter.step")
+    adapter = m.oil_filter_adapter()
+    cq.exporters.export(adapter, path)
+    imported = cq.importers.importStep(path)
+    assert imported.val().isValid()
+    assert len(imported.solids().vals()) == 1
+    assert imported.val().Volume() == pytest.approx(adapter.val().Volume(), rel=1e-6)
+    for bore in m.filter_return_drills():
+        assert overlap(imported, bore) <= .001
