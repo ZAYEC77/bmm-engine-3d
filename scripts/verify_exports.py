@@ -11,8 +11,8 @@ base_names = ("block", "crankshaft", "piston_34", "jet_ball", "jet_spring", "mag
 catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
 data = json.loads((ROOT / "viewer/geometry.json").read_text())
 expected = {k for part in catalog["parts"] for k in part["mesh_keys"]}
-assert len(catalog["parts"]) == 452 and all(p["mesh_keys"] for p in catalog["parts"])
-assert len(expected) == 565 and expected == data["meshes"].keys() == data["colors"].keys()
+assert len(catalog["parts"]) == 454 and all(p["mesh_keys"] for p in catalog["parts"])
+assert len(expected) == 567 and expected == data["meshes"].keys() == data["colors"].keys()
 assert set(base_names) - {"bmm"} <= expected
 for name in sorted(expected | {"bmm"}):
     path = exports / f"{name}.step"
@@ -27,7 +27,7 @@ options = set(data["optional_keys"])
 assert options == {"atf_exchanger", "aux_heater", "aux_supply", "aux_return"}
 assert len(data["detail_poses"]) == 162
 assert set(data["instances"]) == set(scene.graph.nodes_geometry)
-assert len(data["instances"]) == 873
+assert len(data["instances"]) == 875
 assert {row[0] for row in data["instances"].values()} == expected - options
 counts = Counter(row[0] for row in data["instances"].values())
 counts.update(k for k, _, _ in data["detail_poses"] if k in options)
@@ -64,13 +64,17 @@ for name, (key, loc, angle) in data["instances"].items():
         vertices = np.asarray(template["vertices"])
         np.testing.assert_allclose(geometry.bounds*scale*1000,
                                    [vertices.min(0), vertices.max(0)], atol=.001, err_msg=name)
-# The hub bolt heads extend 16 mm beyond the ET50 wheel mounting faces.
-# Rear casting limits include the two mounting eyes, 132 mm aft of axle.
 drive = data["drivetrain"]
+# The intermediate plate and the small shield stay fixed as the flywheel turns.
+for key in ("q02_intermediate_plate", "q02_flywheel_shield"):
+    assert data["instances"][key] == [key, [0, 0, 0], 0], key
+    assert key not in drive["axes"], key
 assert len(drive["keys"]) == len(set(drive["keys"])) == 144
 assert all(data["instances"][key] == [key, [0, 0, 0], 0] for key in drive["keys"])
 assert set(drive["axes"]) <= set(data["instances"])
 assert all(set(speeds) == set(drive["axes"]) for speeds in drive["rates"].values())
+# The hub bolt heads extend 16 mm beyond the ET50 wheel mounting faces.
+# Rear casting limits include the two mounting eyes, 132 mm aft of axle.
 np.testing.assert_allclose(scene.bounds[:, 0]*1000, [-751.5, 921.5], atol=.1)
 # GLB Y is CAD Z. The lower limit is now the deep part of the casting.
 floor = data["spec"]["lubrication_model"]["sump_bottom"]

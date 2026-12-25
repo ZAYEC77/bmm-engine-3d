@@ -94,10 +94,13 @@ def starter(m):
            m.q_axial(face+37,face+41,34,y,z),
            m.q_axial(face+110,face+115,34,y,z),
            m.q_axial(face+123,face+134,15,y,z).edges('>X').fillet(2)]
-    for yy,zz in ((-142,94),(-186,14)):
+    for yy,zz in m.Q_START_BOLTS:
+        # Simplified M12 shanks through the separator. The upper one ends
+        # in the pilot, the lower one just beyond the sheet (estimated).
+        tip=m.END_FACE-(15 if (yy,zz) in m.UPPER_SEATS else 2)
         parts.extend([m.q_web(face,face+9,(y,z),(yy,zz),19),
                       m.q_axial(face,face+9,10,yy,zz),
-                      m.q_axial(face-23,face+11,4.6,yy,zz),
+                      m.q_axial(tip,face+11,5.85,yy,zz).edges('<X').chamfer(.7),
                       m.q_bolt(face+9,yy,zz)])
     # Solenoid and copper terminal on the upper side of the starter.
     parts.extend([m.q_axial(face+24,face+98,19,y,z+49),

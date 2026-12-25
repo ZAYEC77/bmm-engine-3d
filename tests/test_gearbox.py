@@ -102,8 +102,11 @@ def test_charge_crossing_above_bell_and_inboard_of_selector(parts):
     assert pipe.distance(turbo_oil_line(True).val()) >= 5
 
 
-@pytest.mark.parametrize('key', ['q02_angle', 'q02_prop', 'q02_right', 'q02_support'])
-def test_angle_drive_step_roundtrip(parts, key, tmp_path):
+@pytest.mark.parametrize('key', [
+    'q02_angle', 'q02_prop', 'q02_right', 'q02_support',
+    'q02_intermediate_plate', 'q02_flywheel_shield',
+])
+def test_gearbox_step_roundtrip(parts, key, tmp_path):
     import cadquery as cq
     path = str(tmp_path / (key + '.step'))
     cq.exporters.export(parts[key], path)

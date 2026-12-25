@@ -38,10 +38,15 @@ def test_pan_seal_tracks_inside_all_twenty_through_holes():
 
 def test_lower_02q_screws_seat_through_bell_and_enter_pan(parts):
     bell, pan = m.q_bell(), m.oil_sump()
-    contact(bell, pan)
+    plate = m.q_intermediate_plate()
+    contact(bell, plate)
+    contact(plate, pan)
+    assert overlap(bell, pan) <= .001
+    assert bell.val().distance(pan.val()) == pytest.approx(m.Q_PLATE, abs=1e-6)
     for i, (y, z) in enumerate(m.PAN_BELL_SEATS, 1):
         fastener = parts[f"pan_bell_screw_{i}"]
         contact(fastener, bell)
+        assert overlap(fastener, plate) <= .001
         assert fastener.val().BoundingBox().xmin == pytest.approx(
             m.END_FACE + m.PAN_BELL_DEPTH - 50)
         assert overlap(fastener, pan) <= .001

@@ -689,7 +689,8 @@ Q_AXLE=(200,-32)
 Q_JOINT=END_FACE+116
 Q_FLANGE_SEAT=Q_JOINT+73
 Q_FLANGE_LENGTH=103.5  # left face X=418.5, 486 mm to the wheel stub tip
-Q_EARS=((126,140),(-17,184),(-142,94),(-172,-24),
+Q_START_BOLTS=((-142,94),(-186,14))
+Q_EARS=((126,140),(-17,184),*Q_START_BOLTS,
         (-142,-105),(-35,-170),(73,-160),(146,-94))
 # N34-11723, position 5. Estimated bottom pair registered to the two
 # lower pan pads. Leave room for the vertical sockets on the end towers.
@@ -719,6 +720,73 @@ def q_web(a,b,p,t,w):
     return (box(b-a,math.hypot(dy,dz),w,((a+b)/2,math.hypot(dy,dz)/2,0))
             .rotate((0,0,0),(1,0,0),math.degrees(math.atan2(dz,dy))).translate((0,y,z)))
 
+# S13-0540/0541, S34-0879 and N34-11723. Estimated sheet gauges and
+# edge profiles in the common BMM YZ frame, not manufacturing dimensions.
+Q_PLATE = .5
+Q_SHIELD = .7
+SHIELD_FIXING = (120, -99)
+
+
+def sheet_profile(points, start, gauge, radius):
+    return (cq.Workplane('YZ', origin=(start, 0, 0)).polyline(points).close()
+            .extrude(gauge).edges('|X').fillet(radius))
+
+
+@lru_cache(maxsize=1)
+def q_intermediate_plate():
+    """Stationary separator on the engine side of the rotating flywheel."""
+    x = END_FACE
+    # The scallop on the gearbox side admits the starter. The opposite
+    # face is continuous sheet in front of the pinion and ring gear.
+    blank = (cq.Workplane('YZ', origin=(x, 0, 0))
+             .moveTo(-202, 42).threePointArc((-200, 70), (-177, 89))
+             .lineTo(-155, 104).lineTo(-124, 119)
+             .threePointArc((-74, 150), (-34, 161))
+             .lineTo(-28, 189).lineTo(-11, 197)
+             .lineTo(132, 151).lineTo(141, 137).lineTo(121, 104)
+             .threePointArc((149, 60), (161, 14))
+             .lineTo(164, -42).lineTo(157, -101).lineTo(105, -127)
+             .lineTo(82, -171).lineTo(68, -174).lineTo(46, -157)
+             .lineTo(-23, -168).lineTo(-34, -183).lineTo(-48, -179)
+             .lineTo(-64, -151).lineTo(-149, -116).lineTo(-166, -65)
+             .lineTo(-181, -7).lineTo(-200, 6).close().extrude(Q_PLATE)
+             .edges('|X').fillet(6))
+    # Follow the rear seal carrier with a 5 mm land. Only the G28
+    # connector needs to project beyond that window, above the pan.
+    opening = cover_blank(2, x, gap=-5)
+    connector = box(2, 30.5, 19.6, (x,-87,0)).edges('|X').fillet(.6)
+    blank = blank.cut(opening.union(connector))
+    top = [(-11,111),(14,87),(68,108),(80,134),(-9,162)]
+    # A separate removable guard closes only the differential-side port.
+    port = [(103,-14),(124,-19),(141,-35),(129,-63),(110,-86),(101,-77)]
+    for points, r in [(top,7),(port,4)]:
+        blank = blank.cut(sheet_profile(points, x-1, 2, r))
+    holes = [(y,z,5.5 if (y,z) in PAN_BELL_SEATS else 7) for y,z in Q_EARS]
+    holes += [(y,z,8.15) for _,y,z in GEARBOX_SEATS]
+    holes.append((*SHIELD_FIXING, 3.4))
+    drills = [q_axial(x-1,x+2,r,y,z).val() for y,z,r in holes]
+    return blank.cut(cq.Compound.makeCompound(drills))
+
+
+@lru_cache(maxsize=1)
+def q_flywheel_shield():
+    """Small stamped guard with captive representation of the M6 screw."""
+    x = END_FACE
+    y, z = SHIELD_FIXING
+    edge = [(98,-8),(127,-10),(151,-30),(135,-67),(129,-103),
+            (116,-111),(97,-83)]
+    emboss = [(105,-31),(122,-29),(134,-40),(118,-76),(105,-72)]
+    inside = [(108,-34),(121,-32),(130,-41),(116,-72),(108,-70)]
+    guard = sheet_profile(edge, x-Q_SHIELD, Q_SHIELD, 5)
+    crown = sheet_profile(emboss, x-1.9, 1.4, 4).edges('<X').fillet(.7)
+    guard = guard.union(crown).cut(sheet_profile(inside, x-1.2, 2, 3))
+    face = x-Q_SHIELD
+    head = (cq.Workplane('YZ', origin=(face-4,y,z)).polygon(6,11.55)
+            .extrude(3.4).edges('<X').chamfer(.45))
+    return q_join([guard, head, q_axial(face-.8,face,6.6,y,z),
+                   q_axial(face-.5,face+8,2.9,y,z)])
+
+
 @lru_cache(maxsize=1)
 def q_bell():
     a,b=END_FACE,Q_JOINT
@@ -737,7 +805,7 @@ def q_bell():
     walls.append(q_web(a,a+11,Q_EARS[0],Q_EARS[1],10))
     for u in (28,73,114):
         walls.append(q_web(a,a+10,(u,179-.306*u),(.76*u,104),5))
-    for u,v in ((-142,94),(-186,14)):
+    for u,v in Q_START_BOLTS:
         walls.append(q_axial(a+6,a+96,11,u,v))
     # Long cast beads fade into the two parting lands.
     for angle in (55,79,108,176,198,225,252,278,305):
@@ -751,9 +819,13 @@ def q_bell():
           q_axial(a+96,b,42,67,49),q_axial(a+96,b,34,46,-58),
           oil_ring(180,169,6,(a+99,0,0),'x')]
     pads.extend(q_spokes(a+96,a+103,0,0,43,150,14,6))
-    drills=[q_axial(a-1,a+28,7,*p) for p in Q_EARS if p not in PAN_BELL_SEATS]
+    # A single through tool per starter axis. Overlapping cutters in a
+    # compound used to leave a 1 mm membrane inside each stepped hole.
+    drills=[q_axial(a-1,a+28,7,*p) for p in Q_EARS
+            if p not in PAN_BELL_SEATS and p not in Q_START_BOLTS]
     drills.extend(q_axial(a-1,a+PAN_BELL_DEPTH+1,5.5,*p) for p in PAN_BELL_SEATS)
-    drills.extend([q_axial(a+27,a+98,5,-142,94),q_axial(a+4,a+98,5,-186,14)])
+    drills.extend(q_axial(a-1,a+98,6.3,*p) for p in Q_START_BOLTS)
+    drills.append(q_axial(a-1,a+10,3.1,*SHIELD_FIXING))
     seats=[]
     for _,u,v in GEARBOX_SEATS:
         seats.extend([q_axial(a,a+12,13,u,v),q_web(a,a+12,(u,v),(u-18,102) if u<0 else (1.31*u,1.31*v),21)])
@@ -770,6 +842,9 @@ def q_bell():
     casting=q_join([shell]+pads+seats).cut(q_axial(a-2,a+98,33,*Q_START))
     casting=casting.cut(q_axial(a+96,b+1,40,*Q_START))
     body=casting.cut(cq.Compound.makeCompound([p.val() for p in drills]))
+    # Allow for the sheet in the clutch flange without moving the shaft,
+    # bevel-drive pilot, starter mounting face or gearbox split.
+    body=body.cut(box(3,420,450,(a+Q_PLATE-1.5,-45,0)))
     return transaxle.hollow_bell(sys.modules[__name__], body)
 
 Q_END=Q_JOINT+130
@@ -1202,7 +1277,9 @@ def vehicle_shapes():
 
 
 def gearbox_shapes():
-    return dict(q02_bell=q_bell(),q02_bleeder=q_bleeder(),q02_case=q_case(),q02_cover=q_cover(),
+    return dict(q02_intermediate_plate=q_intermediate_plate(),
+                q02_flywheel_shield=q_flywheel_shield(),
+                q02_bell=q_bell(),q02_bleeder=q_bleeder(),q02_case=q_case(),q02_cover=q_cover(),
                 q02_cap=q_axial(Q_END+45,Q_END+51,41.8,-52,-18).edges('>X').fillet(2),
                 q02_flange=q_flange(),q02_mount=q_mount(),q02_selector=q_selector(),
                 q02_angle=q_angle(),q02_right=q_right_drive(),q02_prop=q_prop_drive(),
@@ -6572,7 +6649,8 @@ def build():
                   pipe_screw_centre='#c5ac72',
                   pipe_seat_front='#818e92',
                   pipe_screw_front='#c5ac72')
-    colors.update(q02_bell='#a5a49f',q02_bleeder='#2d3135',q02_case='#939493',q02_cover='#a2a3a0',
+    colors.update(q02_intermediate_plate='#7d878d',q02_flywheel_shield='#a4a8a7',
+                  q02_bell='#a5a49f',q02_bleeder='#2d3135',q02_case='#939493',q02_cover='#a2a3a0',
                   q02_cap='#313437',q02_flange='#81807b',q02_selector='#76716a',
                   q02_mount='#9d9c98',q02_angle='#979b98',q02_right='#76736c',
                   q02_prop='#706d67',q02_support='#656964')

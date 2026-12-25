@@ -458,7 +458,7 @@ for(let i=0;i<4;i++){const x=(i-1.5)*s.pitch;for(const [k,dx] of data.valve_stat
 $('train').onchange=()=>{for(const m of train)m.visible=$('train').checked};
 const supports=[];for(let i=-2;i<=2;i++){for(const k of ['main_cap','main_shell_upper','main_shell_lower','main_bolt_neg','main_bolt_pos']){const m=add(k);m.position.x=i*s.pitch;supports.push(m)}}$('bearings').onchange=()=>{for(const m of supports)m.visible=$('bearings').checked};
 const encoder=add('crank_encoder'),encoderTrack=add('magnetic_track');
-['q02_bleeder', 'q02_bell', 'q02_case', 'q02_cover', 'q02_cap', 'q02_flange', 'q02_selector', 'q02_mount', 'q02_angle', 'q02_right', 'q02_prop', 'q02_support', 'front_carrier', 'frame_insert', 'roll_bar', 'frame_console_left', 'roll_bush_left', 'roll_clamp_left', 'frame_console_right', 'roll_bush_right', 'roll_clamp_right', 'dpf_body', 'exhaust_front', 'pipe_seat_rear', 'pipe_screw_rear', 'pipe_seat_centre', 'pipe_screw_centre', 'pipe_seat_front', 'pipe_screw_front'].forEach(k=>add(k));
+['q02_bleeder', 'q02_bell', 'q02_intermediate_plate', 'q02_flywheel_shield', 'q02_case', 'q02_cover', 'q02_cap', 'q02_flange', 'q02_selector', 'q02_mount', 'q02_angle', 'q02_right', 'q02_prop', 'q02_support', 'front_carrier', 'frame_insert', 'roll_bar', 'frame_console_left', 'roll_bush_left', 'roll_clamp_left', 'frame_console_right', 'roll_bush_right', 'roll_clamp_right', 'dpf_body', 'exhaust_front', 'pipe_seat_rear', 'pipe_screw_rear', 'pipe_seat_centre', 'pipe_screw_centre', 'pipe_seat_front', 'pipe_screw_front'].forEach(k=>add(k));
 const optionKeys=new Set(data.optional_keys), contextKeys=new Set(data.context_keys);
 // BEGIN drivetrain kinematics
 function driveRates(drive,gear,engaged,coupled){
@@ -1462,7 +1462,9 @@ const titles={
  "accessory.145": "Лівий центральний болт задньої маточини",
  "accessory.146": "Болти лівого заднього внутрішнього ШРУСа",
  "accessory.147": "Хомути пильників правої передньої півосі",
- "accessory.148": "Хомути пильників лівої передньої півосі"
+ "accessory.148": "Хомути пильників лівої передньої півосі",
+ "accessory.149": "Проміжна пластина між двигуном і КПП",
+ "accessory.150": "Малий щиток маховика"
 };
 const titleOf=item=>titles[item.id]||item.name;
 const eyeIcon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3L21 21"/></svg>';

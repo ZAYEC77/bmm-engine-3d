@@ -12,7 +12,7 @@ def test_catalog_integrity():
     assert catalog["schema_version"] == 3
     parts = catalog["parts"]
     ids = [p["id"] for p in parts]
-    assert len(ids) == len(set(ids)) == 452
+    assert len(ids) == len(set(ids)) == 454
     for p in parts:
         assert p["id"].startswith(p["group"] + ".")
         assert p["scope"] in {"core", "attached", "vehicle"}
@@ -361,3 +361,20 @@ def test_hot_charge_catalog_identifies_three_separate_parts():
         assert part['parent_id'] == 'assembly.charge_air'
         assert part['mesh_keys'] == ([mesh, 'compressor_ferrule'] if part_id == 'remote.068' else [mesh])
         assert number in {ref['number'] for ref in part['oem_references']}
+
+
+def test_02q_flywheel_screens_are_separate_from_the_rotating_flywheel():
+    catalog = json.loads((ROOT / 'specs/bmm-parts.json').read_text())
+    parts = {p['id']: p for p in catalog['parts']}
+    for part_id, mesh, number in [
+        ('accessory.149', 'q02_intermediate_plate', '03L103647F'),
+        ('accessory.150', 'q02_flywheel_shield', '038103648H'),
+    ]:
+        part = parts[part_id]
+        assert part['parent_id'] == 'assembly.case'
+        assert part['mesh_keys'] == [mesh]
+        assert mesh not in parts['block.025']['mesh_keys']
+        assert part['quantity'] == 1
+        assert 'G0L' in part['applicability']['condition']
+        assert any(ref['number'] == number and ref['confidence'] == 'candidate'
+                   for ref in part['oem_references'])

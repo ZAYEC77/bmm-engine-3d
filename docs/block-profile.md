@@ -87,9 +87,36 @@ Three upper bosses use the first three existing 02Q shell centres as
 visual constraints. The 6 mm pilot radius and 17 mm recess depth are
 placeholders. The two lower wing returns tie into the existing locating
 ears. The seal pocket is machined after the crown joins the block.
-This does not implement the full fastening stack, lower starter mounts,
-intermediate plate or an 02E interface. Neither the gearbox variant code
-nor the fit of the charge pipes follows from this geometry.
+The 02Q closure is described below. The full fastening stack, lower
+starter thread support and 02E interface remain outside this reconstruction.
+
+## Installed 02Q flywheel enclosure
+
+The [PD workshop drawing S13-0540](https://workshop-manuals.com/skoda/octavia-mk2/images/octavia-mk2-1786.png)
+locates the stationary intermediate plate (6) between the rear seal carrier
+and the flywheel. [S13-0541](https://workshop-manuals.com/skoda/octavia-mk2/images/octavia-mk2-1787.png)
+shows its location on the sleeves. The 4x4 removal procedure illustrates the
+small shield at the differential with a [front-drive view](https://workshop-manuals.com/skoda/octavia-mk2/images/octavia-mk2-4689.png).
+The [Octavia 1Z catalog](https://oemwolf.com/skoda/czech_republic/octavia/2010_for_vins_from_1z_a_000_001/engine/cylinder_block_and_head_page_4.html)
+lists 03L 103 647 F and 038 103 648 H for G0L from 29 May 2009.
+Check the VIN before using either reference for procurement.
+
+* `accessory.149` spans X = 199–199.5 mm. The clutch housing land
+  accommodates the sheet while retaining the differential register and
+  coaxial shafts. It closes the −Y starter pocket on the engine side
+  and the exposed sector above the sump. The starter still enters from +X.
+* `accessory.150` covers the separate +Y opening on the engine side.
+  Its 0.7 mm sheet includes a formed bead and a simplified screw.
+
+Both contours, thicknesses, hole centres and fastener reaches are fitted
+estimates. [N34-11723](https://workshop-manuals.com/skoda/octavia-mk2/images/octavia-mk2-4696.png)
+identifies two shared starter fasteners. The model follows their common axes
+with unthreaded shanks. The lower shank stops just beyond the plate.
+
+Run `python -m pytest tests/test_flywheel_plates.py tests/test_gearbox.py tests/test_oil_installation.py`
+to check the flange stack, exposed sectors, sleeve clearances, through holes,
+starter pilot, flywheel sweep envelope, small guard and lower pan bolts.
+
 ## Long faces and pan rail of the BMM block
 
 Catalog `block.001` remains one casting. In the owner's [N14 photos](../specs/bmm-photo-landmarks.json) the manifold side reads from +X to −X. The long upper ledge, diagonal rib from the gearbox end and four jacket fields are visible on that side. The radiator view shows the thermostat foot, rising fan of ribs, filter support and an arch in the lower return. Compare the [BMM bare block, Autokoma, stock 9287275](https://www.autokoma.sk/blok-motora-audi-skoda-seat-vw-2-0-tdi-bmm/) for the depth of the upper cast lands and the [EkoDíly front](https://www.ekodiely.sk/galeria/produkty/max/2022/11/22/90340712826-1669128558.jpg) and [oblique](https://www.ekodiely.sk/galeria/produkty/max/2022/11/22/86524600041-1669128586.jpg) views for the rib roots and lower arch. The [latter listing](https://www.ekodily.cz/e-shop/1532852-motor-regenerovano-20-tdi--bmp-bmm-brt-vw-seat/) covers BMP, BMM and BRT together and is only a visual cross-check.

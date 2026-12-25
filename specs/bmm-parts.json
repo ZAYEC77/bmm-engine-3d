@@ -447,6 +447,28 @@
       "id": "g266_seal",
       "url": "https://www.harryseuro.co.nz/products/oil-level-sensor-o-ring-038103196",
       "note": "038103196, Elring replacement ring. Free section 4 mm and bore 41 mm."
+    },
+    {
+      "id": "octavia_02q_plates_1z",
+      "url": "https://oemwolf.com/skoda/czech_republic/octavia/2010_for_vins_from_1z_a_000_001/engine/cylinder_block_and_head_page_4.html",
+      "kind": "secondary_epc",
+      "note": "Checked 2026-12-25. Octavia II MY2010, G0L from 2009-05-29. Both cover plate numbers are candidates pending VIN verification."
+    },
+    {
+      "id": "octavia_02q_4wd_removal",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/power_transmission/gearbox_02q/gearbox_mechanicsoperation_constructiondiff./removing_and_installing_the_gearbox/removing_gearbox_four-wheel_drive_%28octavia_ii_and_superb_ii%29/",
+      "kind": "workshop_manual",
+      "note": "Checked 2026-12-25. The 4×4 procedure uses a front-drive illustration for the small flywheel shield beside the differential."
+    },
+    {
+      "id": "plate_03l103647f",
+      "url": "https://globalparts.co.uk/other-interior-parts-accessories/03L103647F/volkswagen-vw-passat-b6-gearbox-connecting-covering-plate-gasket-03l103647f",
+      "note": "Checked 2026-12-25. Photo of 03L103647F from another application. Shape reference only."
+    },
+    {
+      "id": "shield_038103648h",
+      "url": "https://s3.amazonaws.com/rp-part-images/assets/fb42bc14b37e5ae65d129794bba1aa97.webp",
+      "note": "Checked 2026-12-25. Photo of stamped shield 038103648H. Outline, stiffening bead and fixing features."
     }
   ],
   "parts": [
@@ -12603,6 +12625,88 @@
           "source_id": "shaft_4wd",
           "locator": "Front driveshaft boots, estimated clamps",
           "claim": "component_presence"
+        }
+      ]
+    },
+    {
+      "id": "accessory.149",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Engine to gearbox intermediate plate",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "q02_intermediate_plate"
+      ],
+      "parent_id": "assembly.case",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration",
+        "condition": "Octavia II 4×4, PR G0L, від 29.05.2009. Номер за VIN не підтверджено."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Нерухома пластина між блоком і картером зчеплення прикриває маховик з боку стартера. Контур і товщина оцінкові.",
+      "evidence": [
+        {
+          "source_id": "pd20_crank_ends",
+          "locator": "S13-0540 item 6 and S13-0541, plate on the sealing flange and dowel sleeves",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "plate_03l103647f",
+          "locator": "03L103647F photo",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "03L103647F",
+          "quantity": 1,
+          "source_id": "octavia_02q_plates_1z",
+          "locator": "Cover Plate 03L103647F, G0L from 29.05.2009",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "accessory.150",
+      "group": "accessory",
+      "scope": "attached",
+      "name": "Small flywheel cover plate",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "q02_flywheel_shield"
+      ],
+      "parent_id": "assembly.case",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration",
+        "condition": "Octavia II 4×4, PR G0L, від 29.05.2009. Номер за VIN не підтверджено."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Окремий щиток з боку диференціала. Форму й положення оцінено за фото та сервісною схемою. Спрощене кріплення входить до моделі щитка.",
+      "evidence": [
+        {
+          "source_id": "octavia_02q_4wd_removal",
+          "locator": "S34-0879, small cover A, removed before separating the gearbox from the engine",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "shield_038103648h",
+          "locator": "038103648H photo",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "038103648H",
+          "quantity": 1,
+          "source_id": "octavia_02q_plates_1z",
+          "locator": "Cover Plate 038103648H, G0L from 29.05.2009",
+          "confidence": "candidate",
+          "scope": "component"
         }
       ]
     }
