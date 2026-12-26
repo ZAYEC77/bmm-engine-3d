@@ -344,7 +344,11 @@ def _axle(m, side, sign):
         'output': output,
         'inner': _cut(inner, holes),
         'boot_in': boot.cut(m.oil_ring(90, 68, 6, (2, 0, 0), 'x')).translate((a+45, 0, 0)),
-        'shaft': m.q_axial(a+45, boot_face, 13),
+        # Retain cross-sections at the boot exits. In the viewer the
+        # covered journals stay coaxial with their own CV joints.
+        'shaft': (m.q_axial(a+45,a+134,13)
+                  .union(m.q_axial(a+134,boot_face-89,13),clean=False)
+                  .union(m.q_axial(boot_face-89,boot_face,13),clean=False)),
         'boot_out': boot.mirror('YZ').translate((boot_face, 0, 0)),
         'outer': outer,
         'hub': _cut(hub, lugs),

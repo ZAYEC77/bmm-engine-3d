@@ -1221,7 +1221,8 @@ def frame_console(sign):
         cuts.append(cyl(17,12,(FRAME_X+x,y,-187)))
     # Avoid the other casting under the lap surface.
     shape=q_join(pads).cut(q_join(cuts))
-    shape=shape.cut(front_carrier())
+    shape=drivetrain.suspension.front_suspension.with_clevis(
+        sys.modules[__name__],shape.cut(front_carrier()))
     return shape if sign==1 else shape.mirror('YZ',(FRAME_X,0,0))
 
 def roll_path():
@@ -1233,12 +1234,7 @@ def roll_path():
 
 @cached_shape
 def roll_bar():
-    q=service_sweep(roll_path(),BAR_R,39)
-    for sign in (-1,1):
-        x=FRAME_X+sign*486
-        tip=box(15,54,32,(x,261,-73)).edges('|X').fillet(14)
-        q=q.union(tip).cut(cyl(6,40,(x,251,-73),'x'))
-    return q
+    return drivetrain.suspension.front_suspension.roll_bar(sys.modules[__name__])
 
 def roll_arch(x,r,width):
     return (cyl(r,width,(x,BAR_Y,BAR_Z),'x')

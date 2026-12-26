@@ -16,7 +16,7 @@ def test_installed_keys_and_pose_sources():
     mapped = {k for p in catalog['parts'] if p['parent_id'] in nodes for k in p['mesh_keys']}
     parts = d.shapes(m)
     assert parts.keys() == d.COLORS.keys() == {k for k in mapped if not k.startswith('q02_')}
-    assert len(parts) == 229
+    assert len(parts) == 266
     assert all(q.val().isValid() and len(q.val().Solids()) == 1 for q in parts.values())
     assert set(d.motion(m)) <= mapped
     assert parts['clutch_input'].val().distance(parts['gear_input'].val()) < 1e-5

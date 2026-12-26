@@ -107,7 +107,7 @@ button:disabled{opacity:.5;cursor:default}
 <label>Задня вісь <output id="rearTravelValue" for="rearTravel">0 мм</output>
 <input type="range" id="rearTravel" aria-label="Хід задньої підвіски" value="0"></label>
 <div class="driveSwitches"><label><input id="bumpTest" type="checkbox"> Стенд підвіски</label><button id="levelCar">Нульовий хід</button></div>
-<small>Плюс стискає пружини, мінус дає відбій. Хід умовний. Стенд рухає осі по черзі під час анімації.</small></section>
+<small>Плюс — стискання, мінус — відбій. Хід коліс задано відносно підрамників. На стенді обидві осі рухаються зі зсувом у чверть циклу.</small></section>
 <section class="sim"><h3>Потоки</h3><label><input type="checkbox" id="gasflow"> Газові потоки</label><small id="gasLegend" hidden>Синій — впуск; помаранчевий — нагріте після компресора повітря; червоний — вихлоп; фіолетовий — EGR; жовтий — умовне згоряння. Потік у ГБЦ залежить від підйому клапанів; дрібні частинки в циліндрах — умовне наповнення та стиснення, не виміряна густина. Пунктир — умовний маршрут (не CFD).</small><label><input type="checkbox" id="oilflow"> Потік мастила</label><small id="oilLegend" hidden>Блакитний — всмоктування; жовтий — подача; зелений — злив; пунктир — умовний маршрут (не CFD)</small>
 <label><input type="checkbox" id="fuelFlow"> Потік палива</label>
 <small id="fuelLegend" hidden>Бірюзовий — подача, рожевий — повернення. Щоб побачити шлях до бака через охолоджувач, увімкніть «Магістралі бака» в переліку деталей. Проходження крізь матеріал фільтра не моделюється.</small></section>
@@ -666,38 +666,67 @@ function setDriveState(){
  updateDriveReadout();
 }
 // BEGIN suspension travel
-// The CAD meshes are already in the vehicle frame. Always compose the
-// nominal pose with the current displacement, never with the last frame.
+// The driveline sets the nominal shaft phase. Compose the solved suspension
+// motion on the left, so a rotating wheel steers with its carrier.
 const chassis=drive.chassis,markerMaterial=new THREE.MeshBasicMaterial({color:0xffbf40});
-const vec=xyz=>new THREE.Vector3(...xyz);
-function mountedLink(key,ends){
- const mesh=driveMesh(key),[a,b]=ends.map(vec),axis=b.clone().sub(a);
- const length=axis.length();
- axis.normalize();
- const local=mesh.quaternion.clone().setFromUnitVectors(new THREE.Vector3(0,0,1),axis);
- const inverse=mesh.matrix.clone().compose(a,local,new THREE.Vector3(1,1,1)).invert();
- const twist=mesh.quaternion.clone(),orient=mesh.quaternion.clone(),scale=new THREE.Vector3(1,1,1);
- const v=new THREE.Vector3(),z=new THREE.Vector3(0,0,1);
+function trackPose(frames,lift,out){
+ const h=chassis.limit,i=Math.min(h-1,Math.max(1-h,Math.floor(lift+.5)));
+ const t=lift-i,a=frames[h+i-1],b=frames[h+i],c=frames[h+i+1];
+ // Row-major 3x4 in the CAD payload, column-major in THREE.
+ for(let k=0;k<12;k++){
+  out.elements[4*(k%4)+Math.floor(k/4)]=b[k]+.5*t*(c[k]-a[k]+t*(a[k]-2*b[k]+c[k]));
+ }
+ return out;
+}
+function shaftSpan(rig){
+ const mesh=driveMesh(rig.shaft),[a,b]=rig.span;
+ const geometry=mesh.geometry,pos=geometry.attributes.position,original=pos.array.slice();
+ const normals=geometry.attributes.normal?.array.slice();
+ const point=new THREE.Vector3(),end=new THREE.Vector3();
+ const spins=!!drive.axes[rig.shaft];
+ let last=0;
  mesh.matrixAutoUpdate=false;
- return delta=>{
-  v.copy(b).add(delta).sub(a);
-  // Link eyes follow the two pick-up points. Only the longitudinal
-  // component is scaled, leaving the cross-section unchanged.
-  scale.z=v.length()/length;
-  orient.setFromUnitVectors(axis,v.normalize()).multiply(local);
-  if(key.startsWith('awd_shaft_'))orient.multiply(twist.setFromAxisAngle(z,mesh.rotation.x));
-  mesh.matrix.compose(a,orient,scale).multiply(inverse);
+ return (upright,lift)=>{
+  // Journal sections concealed under the boots follow their CV, with
+  // the axial displacement distributed between the two boot exits.
+  if(spins)mesh.updateMatrix();
+  if(!lift&&!last)return;
+  if(!spins&&lift===last)return;
+  last=lift;
+  if(!lift){
+   pos.array.set(original);
+  }else{
+   for(let i=0;i<pos.count;i++){
+    point.fromArray(original,3*i);
+    const t=Math.max(0,Math.min(1,(point.x-a)/(b-a)));
+    if(spins)point.applyMatrix4(mesh.matrix);
+    point.lerp(end.copy(point).applyMatrix4(upright),t);
+    pos.setXYZ(i,point.x,point.y,point.z);
+   }
+   mesh.matrix.identity();
+  }
+  pos.needsUpdate=true;
+  geometry.boundingBox=null;
+  geometry.computeBoundingSphere();
+  if(!lift&&normals){
+   geometry.attributes.normal.array.set(normals);
+   geometry.attributes.normal.needsUpdate=true;
+  }else geometry.computeVertexNormals();
   mesh.matrixWorldNeedsUpdate=true;
  };
 }
 const corners=Object.entries(chassis.corners).map(([id,rig])=>{
- const {face,sign,rod,spring}=rig,prefix='susp_'+id+'_';
- const shaft=mountedLink(prefix+'rod',[rod[1],rod[0]]);
- const coil=mountedLink(prefix+'spring',[spring[1],spring[0]]);
- const arms=Object.entries(rig.links).map(([k,v])=>mountedLink(k,v));
- const moving=rig.rigid.map(k=>[driveMesh(k),!!drive.axes[k]]);
- const axis=vec(rod[1]).sub(vec(rod[0]));
- axis.divideScalar(axis.z);
+ const {face,sign}=rig;
+ const shaft=shaftSpan(rig);
+ const tracks=rig.tracks.map(({part,keys,frames})=>{
+  const meshes=keys.map(key=>{
+   const mesh=driveMesh(key);
+   mesh.matrixAutoUpdate=false;
+   return {mesh,spins:!!drive.axes[key]};
+  });
+  return {part,frames,meshes,pose:meshes[0].mesh.matrix.clone().identity()};
+ });
+ const upright=tracks.find(t=>t.part==='upright').pose;
  // One high-contrast sidewall tick, attached to the tyre in world mm.
  const stripe=new THREE.BufferGeometry();
  stripe.setAttribute('position',new THREE.BufferAttribute(new Float32Array([
@@ -706,19 +735,23 @@ const corners=Object.entries(chassis.corners).map(([id,rig])=>{
  const mark=new THREE.Mesh(stripe,markerMaterial);
  mark.position.set(face[0]+sign*chassis.sidewall,face[1],face[2]);
  driveMesh('wheel_'+id+'_tyre').add(mark);
- const delta=new THREE.Vector3();
+ let previous=null;
  return function travel(front,rear){
   const lift=id[0]==='f'?front:rear;
-  // The demonstration guides each wheel along the shock axis. Upper
-  // mounts and the differential stay on the sprung side of the rig.
-  delta.copy(axis).multiplyScalar(lift);
-  for(const [m,spins] of moving){
-   if(spins)m.position.add(delta);
-   else m.position.copy(delta);
+  for(const {frames,meshes,pose} of tracks){
+   if(previous!==lift)trackPose(frames,lift,pose);
+   for(const {mesh,spins} of meshes){
+    if(spins){
+     mesh.updateMatrix();
+     mesh.matrix.premultiply(pose);
+    }else if(previous!==lift){
+     mesh.matrix.copy(pose);
+     mesh.matrixWorldNeedsUpdate=true;
+    }
+   }
   }
-  shaft(delta);
-  for(const arm of arms)arm(delta);
-  coil(delta.multiplyScalar(rig.leverage));
+  shaft(upright,lift);
+  previous=lift;
  };
 });
 const bumpTest=$('bumpTest');
@@ -1234,7 +1267,7 @@ const titles={
  "chassis.026": "Верхня прокладка задньої пружини",
  "chassis.027": "Нижній поперечний важіль задньої підвіски",
  "chassis.028": "Верхній поперечний важіль задньої підвіски",
- "chassis.029": "Передній поперечний важіль задньої підвіски",
+ "chassis.029": "Тяга сходження задньої підвіски",
  "chassis.030": "Лівий поздовжній важіль задньої підвіски",
  "chassis.031": "Правий поздовжній важіль задньої підвіски",
  "chassis.032": "Передній гальмівний диск 288×25 мм",
@@ -1243,6 +1276,26 @@ const titles={
  "chassis.035": "Задній гальмівний диск 256×12 мм",
  "chassis.036": "Лівий супорт заднього гальма",
  "chassis.037": "Правий супорт заднього гальма",
+ "chassis.038": "Передній сайлентблок нижнього важеля",
+ "chassis.039": "Осьовий болт переднього важеля M12×110",
+ "chassis.040": "Лівий кронштейн заднього сайлентблока переднього важеля",
+ "chassis.041": "Правий кронштейн заднього сайлентблока переднього важеля",
+ "chassis.042": "Стяжний болт передньої стійки M12×80",
+ "chassis.043": "Внутрішній ексцентриковий болт верхнього важеля",
+ "chassis.044": "Зовнішній болт верхнього важеля",
+ "chassis.045": "Внутрішній ексцентриковий болт нижнього важеля",
+ "chassis.046": "Зовнішній болт нижнього важеля",
+ "chassis.047": "Внутрішній болт тяги сходження",
+ "chassis.048": "Зовнішній болт тяги сходження",
+ "chassis.049": "Лівий кузовний кронштейн поздовжнього важеля",
+ "chassis.050": "Правий кузовний кронштейн поздовжнього важеля",
+ "chassis.051": "Болт сайлентблока поздовжнього важеля",
+ "chassis.052": "Болти поздовжнього важеля до корпусу маточини",
+ "chassis.053": "Нижній болт заднього амортизатора",
+ "chassis.054": "Задній стабілізатор поперечної стійкості",
+ "chassis.055": "Стійка заднього стабілізатора",
+ "chassis.056": "Втулка заднього стабілізатора",
+ "chassis.057": "Скоба втулки заднього стабілізатора",
  "group.block": "Блок і кривошипний механізм",
  "group.head": "Головка блока та клапани",
  "group.pd": "Насос-форсунки й тандемний насос",

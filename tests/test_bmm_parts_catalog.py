@@ -12,7 +12,7 @@ def test_catalog_integrity():
     assert catalog["schema_version"] == 3
     parts = catalog["parts"]
     ids = [p["id"] for p in parts]
-    assert len(ids) == len(set(ids)) == 491
+    assert len(ids) == len(set(ids)) == 511
     for p in parts:
         assert p["id"].startswith(p["group"] + ".")
         assert p["scope"] in {"core", "attached", "vehicle"}
@@ -49,7 +49,7 @@ def test_catalog_covers_export_color_registry():
     drive_nodes = {n['id'] for n in catalog['nodes'] if n['parent_id'] in {'assembly.gearbox', 'group.chassis'}}
     drive = {k for p in catalog['parts'] if p['parent_id'] in drive_nodes
              for k in p['mesh_keys'] if not k.startswith('q02_')}
-    assert len(drive) == 229 and not keys.intersection(drive)
+    assert len(drive) == 266 and not keys.intersection(drive)
     keys.update(drive)
     assert mapped == keys, {"unknown": sorted(mapped - keys), "unmapped": sorted(keys - mapped)}
 
@@ -383,7 +383,7 @@ def test_02q_flywheel_screens_are_separate_from_the_rotating_flywheel():
 def test_chassis_catalog_matches_installed_1z_4x4_corners():
     catalog = json.loads((ROOT / 'specs/bmm-parts.json').read_text())
     parts = {p['id']: p for p in catalog['parts'] if p['group'] == 'chassis'}
-    assert len(parts) == 37
+    assert len(parts) == 57
     # All four installed corners have dedicated geometry. Unlike a shared
     # casting or a detached study, each of these keys occurs exactly once.
     actual = {}
@@ -393,7 +393,8 @@ def test_chassis_catalog_matches_installed_1z_4x4_corners():
         for key in p['mesh_keys']:
             assert key not in actual
             actual[key] = p['parent_id']
-    expected = {'susp_rear_frame': 'assembly.suspension_rear'}
+    expected = {'susp_rear_frame': 'assembly.suspension_rear',
+                'susp_rear_bar': 'assembly.suspension_rear'}
     for corner in ('fl', 'fr', 'rl', 'rr'):
         front = corner.startswith('f')
         suspension = 'assembly.suspension_front' if front else 'assembly.suspension_rear'
@@ -401,9 +402,14 @@ def test_chassis_catalog_matches_installed_1z_4x4_corners():
             expected[f'wheel_{corner}_{item}'] = 'assembly.wheels'
         for item in ('disc', 'caliper'):
             expected[f'susp_{corner}_{item}'] = 'assembly.brakes'
-        specific = ('ball', 'link') if front else ('upper', 'toe', 'trailing', 'seat')
-        for item in ('carrier', 'bearing', 'damper', 'rod', 'mount', 'spring', 'lower', *specific):
+        specific = ('ball', 'bush', 'pivot', 'bracket', 'pinch') if front else (
+            'upper', 'toe', 'trailing', 'seat', 'upper_inner_pin', 'upper_outer_pin',
+            'toe_inner_pin', 'toe_outer_pin', 'lower_inner_pin', 'lower_outer_pin',
+            'trailing_bracket', 'trailing_pin', 'trailing_bolt_1', 'trailing_bolt_2',
+            'damper_bolt', 'bar_bush', 'bar_clamp')
+        for item in ('carrier', 'bearing', 'damper', 'rod', 'mount', 'spring', 'lower', 'link', *specific):
             expected[f'susp_{corner}_{item}'] = suspension
+    assert len(actual) == 122
     assert actual == expected
     assert not actual.keys() & {k for p in catalog['parts'] if p['group'] != 'chassis'
                                for k in p['mesh_keys']}
@@ -422,3 +428,29 @@ def test_chassis_catalog_matches_installed_1z_4x4_corners():
         assert (dims['diameter_mm'], dims['thickness_mm']) == (diameter, thickness)
         assert p['applicability']['status'] == 'variant_unresolved'
         assert pr in p['applicability']['condition']
+
+
+def test_suspension_mounting_references():
+    catalog = json.loads((ROOT / 'specs/bmm-parts.json').read_text())
+    chassis = [p for p in catalog['parts'] if p['group'] == 'chassis']
+    by_key = {key: p for p in chassis for key in p['mesh_keys']}
+    for side, front_bracket, rear_bracket in [
+            ('l', '1K0199231J', '1K0505129J'), ('r', '1K0199232J', '1K0505130J')]:
+        for key, code in [
+                (f'susp_f{side}_bracket', front_bracket),
+                (f'susp_r{side}_trailing_bracket', rear_bracket),
+                (f'susp_f{side}_pivot', 'N10141003'),
+                (f'susp_f{side}_pinch', 'N90954802'),
+                (f'susp_r{side}_upper_inner_pin', 'WHT000227'),
+                (f'susp_r{side}_lower_inner_pin', 'WHT000228')]:
+            refs = by_key[key]['oem_references']
+            assert any(ref['number'] == code and ref['confidence'] == 'candidate' for ref in refs)
+        assert by_key[f'susp_r{side}_trailing_bolt_1'] == by_key[f'susp_r{side}_trailing_bolt_2']
+        forward = by_key[f'susp_f{side}_bush']['reference_dimensions']
+        assert (forward['outer_diameter_mm'], forward['bore_mm']) == (40, 12.1)
+        bar = by_key['susp_rear_bar']['reference_dimensions']
+        bush = by_key[f'susp_r{side}_bar_bush']['reference_dimensions']
+        assert bar['outer_diameter_mm'] == bush['bar_diameter_mm'] == 20.7
+        assert bar['wall_thickness_mm'] == 2.8
+        for axle, length in [('f', 335), ('r', 95.5)]:
+            assert by_key[f'susp_{axle}{side}_link']['reference_dimensions']['length_mm'] == length

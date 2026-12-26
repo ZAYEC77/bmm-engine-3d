@@ -523,12 +523,12 @@
     {
       "id": "rear_axle_1z_awd_right",
       "url": "https://oemwolf.com/skoda/czech_republic/octavia/2010_for_vins_from_1z_a_000_001/rear_axle/rear_axle_page_2.html",
-      "note": "Octavia II MY2010, PR 1X1. Right rear carrier."
+      "note": "Octavia II MY2010, PR 1X1. Right rear housing and transverse arm fasteners."
     },
     {
       "id": "rear_track_1z_awd",
       "url": "https://oemwolf.com/skoda/czech_republic/octavia/2010_for_vins_from_1z_a_000_001/rear_axle/drive_shaft_track_rod_coupling_rod_anti_roll_bar.html",
-      "note": "Octavia II MY2010, rear track rod pair, from 25 May 2009."
+      "note": "Octavia II MY2010, PR 1X1. Rear track rods, coupling rods, mounting bolts, bushes and anti-roll bar variants."
     },
     {
       "id": "rear_suspension_1z_awd",
@@ -559,6 +559,78 @@
       "id": "bmm_4wd_brakes",
       "url": "https://www.bremboparts.com/europe/en/catalogue/skoda-octavia-ii-combi-1z5-2-0-tdi-4x4/000019821-1",
       "note": "Octavia II Combi 1Z5 2.0 TDI 4×4 103 kW 07/2006–05/2010. Example PR 1ZE front and 1KF rear through 11/2009. Confirm actual PR codes before selecting service parts."
+    },
+    {
+      "id": "octavia_front_arm_workshop",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/axles_steering/front_suspension_drive_shafts/summary_of_components_assembly_carrier_anti-roll_bar_track_control_arm_aluminium_assembly_carrier/summary_of_components_aluminium_assembly_carrier_anti-roll_bar_track_control_arm/",
+      "note": "Octavia II, aluminium subframe. Console, rear bush holder, track control arm, ball joint and front horizontal bolt.",
+      "accessed": "2026-12-26"
+    },
+    {
+      "id": "octavia_rear_arm_workshop",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/axles_steering/rear_suspension_drive_shaft/summary_of_components_suspension_arm_track_rod_for_rear_axle_rear_left_side_vehicle_level_sensorg76_%28vehicles_with_four-wheel/",
+      "note": "Octavia II 4×4. Adjustment bolts, upper and lower links, track rods and wheel carriers.",
+      "accessed": "2026-12-26"
+    },
+    {
+      "id": "octavia_rear_trailing_workshop",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/axles_steering/rear_suspension_drive_shaft/summary_of_components_wheel-bearing_housing_trailing_arm_%28vehicles_with_four-wheel_drive%29/",
+      "note": "Octavia II 4×4. Body bracket, trailing arm, wheel carrier and connecting fasteners.",
+      "accessed": "2026-12-26"
+    },
+    {
+      "id": "octavia_rear_shock_workshop",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/axles_steering/rear_suspension_drive_shaft/summary_of_components_shock_absorber_helical_spring_%28vehicles_with_four-wheel_drive%29/",
+      "note": "Octavia II 4×4. Separate damper and spring, attachment of damper to wheel carrier.",
+      "accessed": "2026-12-26"
+    },
+    {
+      "id": "octavia_rear_bar_workshop",
+      "url": "https://workshop-manuals.com/skoda/octavia-mk2/axles_steering/rear_suspension_drive_shaft/summary_of_components_anti-roll_bar_%28vehicles_with_four-wheel-drive%29/",
+      "note": "Octavia II 4×4. Paired bearings, clamps and drop links, with attachments at the rear carrier and trailing arm.",
+      "accessed": "2026-12-26"
+    },
+    {
+      "id": "octavia_rear_bar_clamp",
+      "url": "https://oemwolf.com/skoda/czech_republic/octavia/2010_for_vins_from_1z_a_000_001/rear_axle/drive_shaft_track_rod_coupling_rod_anti_roll_bar_page_2.html",
+      "note": "Octavia II MY2010, PR 1X1. Rear clamps and four M8×28 fasteners.",
+      "accessed": "2026-12-26"
+    },
+    {
+      "id": "octavia_front_wishbone_bush",
+      "url": "https://www.skoda-parts.com/catalog/octavia-2/spare-parts/chassis/front-axle/arm-arm-bracket/arm-rod-100.html?sort=partnr",
+      "note": "Octavia II. Front rubber-metal bush and rear left and right bracket assemblies.",
+      "accessed": "2026-12-26"
+    },
+    {
+      "id": "talosa_front_link_1z",
+      "url": "https://www.talosa.com/catalogos/CATTALOSA201710.pdf#page=1660",
+      "note": "Škoda front stabiliser link 50-09746. Replacement length for 1K0411315K.",
+      "accessed": "2026-12-26"
+    },
+    {
+      "id": "talosa_rear_link_1z",
+      "url": "https://www.talosa.com/catalogos/TAL_BIELETAS_2010.pdf#page=138",
+      "note": "Škoda Octavia rear stabiliser link 50-03633, reference 1K0505465K. Nominal replacement length.",
+      "accessed": "2026-12-26"
+    },
+    {
+      "id": "ocap_rear_bush_1z",
+      "url": "https://www.ocap.it/images/cataloghi/2024/OCAP_STEERING__SUSPENSION.pdf#page=1522",
+      "note": "Škoda replacement rear stabiliser bush 1214131 for the 20.7 mm version.",
+      "accessed": "2026-12-26"
+    },
+    {
+      "id": "sidem_front_bush_1z",
+      "url": "https://en.zoekonderdeel.nl/product/mounting-control-trailing-arm-863631",
+      "note": "SIDEM 863631, replacement for 1K0407182. Outside diameter 40 mm, bore 12.1 mm.",
+      "accessed": "2026-12-26"
+    },
+    {
+      "id": "sasic_front_bush_1z",
+      "url": "https://www.sasic-b2b.fr/docs/catalogue_pdf/CAT_CM_2014_2015.pdf#page=1314",
+      "note": "SASIC 9001759, front bush. Body width 33 mm and length of the inner sleeve 54 mm.",
+      "accessed": "2026-12-26"
     }
   ],
   "parts": [
@@ -9685,7 +9757,19 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Owner reference photograph of the disassembled carrier and stabilizer. Approximate static envelope."
+      "mapping_note": "Оцінковий зовнішній діаметр 23 мм за фото. Стабілізатор обертається в опорах. Нижні пальці стійок показано разом зі штангою.",
+      "evidence": [
+        {
+          "source_id": "octavia_front_arm_workshop",
+          "locator": "2, 28",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "front_suspension_1z",
+          "locator": "Stabilizer, complete, 2UA, several diameters",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.076",
@@ -9703,7 +9787,14 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Owner reference photograph of the disassembled carrier and stabilizer. Approximate static envelope."
+      "mapping_note": "Бічна консоль переднього підрамника з двома щоками під болт переднього сайлентблока. Профіль і положення отворів оцінкові.",
+      "evidence": [
+        {
+          "source_id": "octavia_front_arm_workshop",
+          "locator": "3, 4, 10, 26",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.077",
@@ -9757,7 +9848,14 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Owner reference photograph of the disassembled carrier and stabilizer. Approximate static envelope."
+      "mapping_note": "Бічна консоль переднього підрамника з двома щоками під болт переднього сайлентблока. Профіль і положення отворів оцінкові.",
+      "evidence": [
+        {
+          "source_id": "octavia_front_arm_workshop",
+          "locator": "3, 4, 10, 26",
+          "claim": "component_presence"
+        }
+      ]
     },
     {
       "id": "remote.080",
@@ -13303,6 +13401,11 @@
           "source_id": "front_axle_1z",
           "locator": "Wishbone, sheet metal, left",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_front_arm_workshop",
+          "locator": "3, 4, 10, 26",
+          "claim": "component_presence"
         }
       ],
       "oem_references": [
@@ -13338,6 +13441,11 @@
           "source_id": "front_axle_1z",
           "locator": "Wishbone, sheet metal, right",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_front_arm_workshop",
+          "locator": "3, 4, 10, 26",
+          "claim": "component_presence"
         }
       ],
       "oem_references": [
@@ -13367,11 +13475,16 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Спрощений шарнір між кулаком і нижнім важелем.",
+      "mapping_note": "Корпус опори з трьома шпильками встановлений на нижньому важелі. Кульовий палець показано разом із поворотним кулаком.",
       "evidence": [
         {
           "source_id": "front_axle_1z",
           "locator": "Guide Joint, left",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_front_arm_workshop",
+          "locator": "10–12",
           "claim": "component_presence"
         }
       ],
@@ -13402,11 +13515,16 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Спрощений шарнір між кулаком і нижнім важелем.",
+      "mapping_note": "Корпус опори з трьома шпильками встановлений на нижньому важелі. Кульовий палець показано разом із поворотним кулаком.",
       "evidence": [
         {
           "source_id": "front_axle_1z",
           "locator": "Guide Joint, right",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_front_arm_workshop",
+          "locator": "10–12",
           "claim": "component_presence"
         }
       ],
@@ -13439,11 +13557,21 @@
         "condition": "Варіант 2UA. Встановлений пакет підвіски не підтверджено."
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Прив’язка кінців тяги оцінкова. Передній стабілізатор описаний у remote.075.",
+      "mapping_note": "У моделі довжину тяги прийнято за відстань між центрами шарнірів. Положення вушок оцінкове. Стабілізатор позначено як remote.075.",
       "evidence": [
         {
           "source_id": "front_suspension_1z",
           "locator": "Coupling Rod, 2UA, through 21 August 2011",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_front_arm_workshop",
+          "locator": "2, 28",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "talosa_front_link_1z",
+          "locator": "50-09746, 1K0411315K, L = 335 mm",
           "claim": "component_presence"
         }
       ],
@@ -13456,7 +13584,13 @@
           "confidence": "candidate",
           "scope": "component"
         }
-      ]
+      ],
+      "reference_dimensions": {
+        "length_mm": 335,
+        "source_ids": [
+          "talosa_front_link_1z"
+        ]
+      }
     },
     {
       "id": "chassis.018",
@@ -13622,6 +13756,11 @@
           "source_id": "rear_suspension_1z_awd",
           "locator": "Gas Shock Absorber, 1X1, rear",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_rear_shock_workshop",
+          "locator": "4, 6",
+          "claim": "component_presence"
         }
       ],
       "oem_references": [
@@ -13783,6 +13922,11 @@
           "source_id": "rear_axle_1z_awd",
           "locator": "Wishbone, 1X1, lower",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_rear_arm_workshop",
+          "locator": "8–10",
+          "claim": "component_presence"
         }
       ],
       "oem_references": [
@@ -13818,6 +13962,11 @@
         {
           "source_id": "rear_axle_1z_awd",
           "locator": "Wishbone, 1X1, upper, through 27 May 2012",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_rear_arm_workshop",
+          "locator": "16–19",
           "claim": "component_presence"
         }
       ],
@@ -13855,6 +14004,11 @@
           "source_id": "rear_track_1z_awd",
           "locator": "Track Rod, from 25 May 2009, rear pair",
           "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_rear_arm_workshop",
+          "locator": "25–30",
+          "claim": "component_presence"
         }
       ],
       "oem_references": [
@@ -13884,11 +14038,16 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Контур і точка кріплення поздовжнього важеля до кузова оцінкові.",
+      "mapping_note": "Важіль з переднім сайлентблоком. Кронштейн, вісь сайлентблока та два болти до корпусу маточини мають окремі позиції. Координати оцінкові.",
       "evidence": [
         {
           "source_id": "rear_axle_1z_awd",
           "locator": "Axle Guide, 1X1, left",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_rear_trailing_workshop",
+          "locator": "2, 3, 5, 6, 9",
           "claim": "component_presence"
         }
       ],
@@ -13919,11 +14078,16 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Контур і точка кріплення поздовжнього важеля до кузова оцінкові.",
+      "mapping_note": "Важіль з переднім сайлентблоком. Кронштейн, вісь сайлентблока та два болти до корпусу маточини мають окремі позиції. Координати оцінкові.",
       "evidence": [
         {
           "source_id": "rear_axle_1z_awd",
           "locator": "Axle Guide, 1X1, right",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_rear_trailing_workshop",
+          "locator": "2, 3, 5, 6, 9",
           "claim": "component_presence"
         }
       ],
@@ -14257,6 +14421,971 @@
           "quantity": 1,
           "source_id": "octavia_256_brakes",
           "locator": "Right rear brake caliper, 1K0615424M",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.038",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Front wishbone forward bush",
+      "quantity": 2,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_fl_bush",
+        "susp_fr_bush"
+      ],
+      "parent_id": "assembly.suspension_front",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Внутрішня втулка та гума показані одним тілом. Вісь болта проходить уздовж автомобіля.",
+      "evidence": [
+        {
+          "source_id": "front_axle_1z",
+          "locator": "Bonded Rubber Bush, front",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_front_wishbone_bush",
+          "locator": "1K0407182, left and right",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "sidem_front_bush_1z",
+          "locator": "863631, 1K0407182, inner and outer diameters",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "sasic_front_bush_1z",
+          "locator": "9001759, front bush, 2.0 TDi 4WD, inner and outer tube lengths",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0407182",
+          "quantity": 2,
+          "source_id": "front_axle_1z",
+          "locator": "Bonded Rubber Bush, front",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ],
+      "reference_dimensions": {
+        "outer_diameter_mm": 40,
+        "bore_mm": 12.1,
+        "sleeve_length_mm": 54,
+        "body_width_mm": 33,
+        "source_ids": [
+          "sidem_front_bush_1z",
+          "sasic_front_bush_1z"
+        ]
+      }
+    },
+    {
+      "id": "chassis.039",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Front wishbone forward pivot bolt",
+      "quantity": 2,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_fl_pivot",
+        "susp_fr_pivot"
+      ],
+      "parent_id": "assembly.suspension_front",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Осьовий болт проходить через дві щоки консолі та сайлентблок. Різьбу спрощено.",
+      "evidence": [
+        {
+          "source_id": "front_axle_1z",
+          "locator": "Front wishbone, M12×1.5×110",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_front_arm_workshop",
+          "locator": "3, 10, 26",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "N10141003",
+          "quantity": 2,
+          "source_id": "front_axle_1z",
+          "locator": "Front wishbone, M12×1.5×110",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ],
+      "reference_dimensions": {
+        "nominal_thread_diameter_mm": 12,
+        "nominal_length_mm": 110,
+        "source_ids": [
+          "front_axle_1z"
+        ]
+      }
+    },
+    {
+      "id": "chassis.040",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Left rear bushing bracket of front wishbone",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_fl_bracket"
+      ],
+      "parent_id": "assembly.suspension_front",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Кронштейн і запресований у нього задній сайлентблок показані як один вузол. Контур та посадка оцінкові.",
+      "evidence": [
+        {
+          "source_id": "front_axle_1z",
+          "locator": "Bracket Bonded Rubber Bush, left",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_front_arm_workshop",
+          "locator": "3, 4, 10",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_front_wishbone_bush",
+          "locator": "Rear arm mounting, left",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0199231J",
+          "quantity": 1,
+          "source_id": "front_axle_1z",
+          "locator": "Bracket Bonded Rubber Bush, left",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.041",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Right rear bushing bracket of front wishbone",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_fr_bracket"
+      ],
+      "parent_id": "assembly.suspension_front",
+      "part_kind": "service_assembly",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Кронштейн і запресований у нього задній сайлентблок показані як один вузол. Контур та посадка оцінкові.",
+      "evidence": [
+        {
+          "source_id": "front_axle_1z",
+          "locator": "Bracket Bonded Rubber Bush, right",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_front_arm_workshop",
+          "locator": "3, 4, 10",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_front_wishbone_bush",
+          "locator": "Rear arm mounting, right",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0199232J",
+          "quantity": 1,
+          "source_id": "front_axle_1z",
+          "locator": "Bracket Bonded Rubber Bush, right",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.042",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Front strut to steering knuckle pinch bolt",
+      "quantity": 2,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_fl_pinch",
+        "susp_fr_pinch"
+      ],
+      "parent_id": "assembly.suspension_front",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Болт і гайка затискають корпус стійки в поворотному кулаку. Номер стосується болта на заміну. Форму головки спрощено.",
+      "evidence": [
+        {
+          "source_id": "front_axle_1z",
+          "locator": "Oval hexagon socket head, M12×1.5×80",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "front_suspension_1z",
+          "locator": "N90954801 superseded 1 February 2010, N90954802",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "N90954802",
+          "quantity": 2,
+          "source_id": "front_axle_1z",
+          "locator": "Oval hexagon socket head, M12×1.5×80",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ],
+      "reference_dimensions": {
+        "nominal_thread_diameter_mm": 12,
+        "nominal_length_mm": 80,
+        "source_ids": [
+          "front_axle_1z"
+        ]
+      }
+    },
+    {
+      "id": "chassis.043",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Upper rear link eccentric bolt",
+      "quantity": 2,
+      "status": "partial",
+      "mesh_keys": [
+        "susp_rl_upper_inner_pin",
+        "susp_rr_upper_inner_pin"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Вісь шарніра на підрамнику. Довжину болта підігнано до оцінкової ширини опор. Гайку об’єднано з болтом. Регулювання ексцентриком не відтворено.",
+      "evidence": [
+        {
+          "source_id": "rear_axle_1z_awd",
+          "locator": "1X1, Eccentric, M12×82.5",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_rear_arm_workshop",
+          "locator": "1–6, 19",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "WHT000227",
+          "quantity": 2,
+          "source_id": "rear_axle_1z_awd",
+          "locator": "1X1, Eccentric, M12×82.5",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ],
+      "reference_dimensions": {
+        "nominal_thread_diameter_mm": 12,
+        "nominal_length_mm": 82.5,
+        "source_ids": [
+          "rear_axle_1z_awd"
+        ]
+      }
+    },
+    {
+      "id": "chassis.044",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Upper rear link outer bolt",
+      "quantity": 2,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_rl_upper_outer_pin",
+        "susp_rr_upper_outer_pin"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Вісь шарніра на корпусі задньої маточини. Довжину болта підігнано до оцінкової ширини опор. Гайку об’єднано з болтом.",
+      "evidence": [
+        {
+          "source_id": "rear_axle_1z_awd_right",
+          "locator": "1X1, Upper link, M14×1.5×115",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_rear_arm_workshop",
+          "locator": "16–19",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "N91076701",
+          "quantity": 2,
+          "source_id": "rear_axle_1z_awd_right",
+          "locator": "1X1, Upper link, M14×1.5×115",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ],
+      "reference_dimensions": {
+        "nominal_thread_diameter_mm": 14,
+        "nominal_length_mm": 115,
+        "source_ids": [
+          "rear_axle_1z_awd_right"
+        ]
+      }
+    },
+    {
+      "id": "chassis.045",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rear spring link eccentric bolt",
+      "quantity": 2,
+      "status": "partial",
+      "mesh_keys": [
+        "susp_rl_lower_inner_pin",
+        "susp_rr_lower_inner_pin"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Вісь шарніра на підрамнику. Довжину болта підігнано до оцінкової ширини опор. Гайку об’єднано з болтом. Регулювання ексцентриком не відтворено.",
+      "evidence": [
+        {
+          "source_id": "rear_axle_1z_awd",
+          "locator": "1X1, Eccentric, M12×97.5",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_rear_arm_workshop",
+          "locator": "1–6, 9",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "WHT000228",
+          "quantity": 2,
+          "source_id": "rear_axle_1z_awd",
+          "locator": "1X1, Eccentric, M12×97.5",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ],
+      "reference_dimensions": {
+        "nominal_thread_diameter_mm": 12,
+        "nominal_length_mm": 97.5,
+        "source_ids": [
+          "rear_axle_1z_awd"
+        ]
+      }
+    },
+    {
+      "id": "chassis.046",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rear spring link outer bolt",
+      "quantity": 2,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_rl_lower_outer_pin",
+        "susp_rr_lower_outer_pin"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Вісь шарніра на корпусі задньої маточини. Довжину болта підігнано до оцінкової ширини опор. Гайку об’єднано з болтом.",
+      "evidence": [
+        {
+          "source_id": "rear_axle_1z_awd_right",
+          "locator": "1X1, Lower link, M12×1.5×75",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_rear_arm_workshop",
+          "locator": "8–10",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "N10628601",
+          "quantity": 2,
+          "source_id": "rear_axle_1z_awd_right",
+          "locator": "1X1, Lower link, M12×1.5×75",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ],
+      "reference_dimensions": {
+        "nominal_thread_diameter_mm": 12,
+        "nominal_length_mm": 75,
+        "source_ids": [
+          "rear_axle_1z_awd_right"
+        ]
+      }
+    },
+    {
+      "id": "chassis.047",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rear track rod inner bolt",
+      "quantity": 2,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_rl_toe_inner_pin",
+        "susp_rr_toe_inner_pin"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Вісь шарніра на підрамнику. Довжину болта підігнано до оцінкової ширини опор. Гайку об’єднано з болтом.",
+      "evidence": [
+        {
+          "source_id": "rear_track_1z_awd",
+          "locator": "1X1, Track rod, M12×1.5×90",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_rear_arm_workshop",
+          "locator": "27–30",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "N10211202",
+          "quantity": 2,
+          "source_id": "rear_track_1z_awd",
+          "locator": "1X1, Track rod, M12×1.5×90",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ],
+      "reference_dimensions": {
+        "nominal_thread_diameter_mm": 12,
+        "nominal_length_mm": 90,
+        "source_ids": [
+          "rear_track_1z_awd"
+        ]
+      }
+    },
+    {
+      "id": "chassis.048",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rear track rod outer bolt",
+      "quantity": 2,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_rl_toe_outer_pin",
+        "susp_rr_toe_outer_pin"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Вісь шарніра на корпусі задньої маточини. Довжину болта підігнано до оцінкової ширини опор. Гайку об’єднано з болтом.",
+      "evidence": [
+        {
+          "source_id": "rear_track_1z_awd",
+          "locator": "1X1, Track rod, M14×1.5×115",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_rear_arm_workshop",
+          "locator": "25–27",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "N91076701",
+          "quantity": 2,
+          "source_id": "rear_track_1z_awd",
+          "locator": "1X1, Track rod, M14×1.5×115",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ],
+      "reference_dimensions": {
+        "nominal_thread_diameter_mm": 14,
+        "nominal_length_mm": 115,
+        "source_ids": [
+          "rear_track_1z_awd"
+        ]
+      }
+    },
+    {
+      "id": "chassis.049",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Left rear trailing arm bearing bracket",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_rl_trailing_bracket"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Нерухома опора сайлентблока з чотирма отворами. Монтажна площина кузова оцінкова.",
+      "evidence": [
+        {
+          "source_id": "rear_axle_1z_awd",
+          "locator": "1X1, bracket, left, through 24 June 2012",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_rear_trailing_workshop",
+          "locator": "1–3",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0505129J",
+          "quantity": 1,
+          "source_id": "rear_axle_1z_awd",
+          "locator": "1X1, bracket, left, through 24 June 2012",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.050",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Right rear trailing arm bearing bracket",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_rr_trailing_bracket"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Нерухома опора сайлентблока з чотирма отворами. Монтажна площина кузова оцінкова.",
+      "evidence": [
+        {
+          "source_id": "rear_axle_1z_awd",
+          "locator": "1X1, bracket, right, through 24 June 2012",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_rear_trailing_workshop",
+          "locator": "1–3",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0505130J",
+          "quantity": 1,
+          "source_id": "rear_axle_1z_awd",
+          "locator": "1X1, bracket, right, through 24 June 2012",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ]
+    },
+    {
+      "id": "chassis.051",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rear trailing arm front bush bolt",
+      "quantity": 2,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_rl_trailing_pin",
+        "susp_rr_trailing_pin"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Поперечна вісь сайлентблока в кузовному кронштейні. Довжину підлаштовано під ширину опори.",
+      "evidence": [
+        {
+          "source_id": "rear_axle_1z_awd",
+          "locator": "1X1, axle guide, M12×1.5×80",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_rear_trailing_workshop",
+          "locator": "2, 3, 6",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "N10170804",
+          "quantity": 2,
+          "source_id": "rear_axle_1z_awd",
+          "locator": "1X1, axle guide, M12×1.5×80",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ],
+      "reference_dimensions": {
+        "nominal_thread_diameter_mm": 12,
+        "nominal_length_mm": 80,
+        "source_ids": [
+          "rear_axle_1z_awd"
+        ]
+      }
+    },
+    {
+      "id": "chassis.052",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rear trailing arm to wheel carrier bolts",
+      "quantity": 4,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_rl_trailing_bolt_1",
+        "susp_rl_trailing_bolt_2",
+        "susp_rr_trailing_bolt_1",
+        "susp_rr_trailing_bolt_2"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Верхній і нижній болти з кожного боку. У моделі чотири місця встановлення. Номер потребує перевірки за виконанням корпусу маточини.",
+      "evidence": [
+        {
+          "source_id": "rear_axle_1z_awd",
+          "locator": "1X1, axle guide, M12×1.5×40",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_rear_trailing_workshop",
+          "locator": "5, 6, 9",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "N10628401",
+          "quantity": 4,
+          "source_id": "rear_axle_1z_awd",
+          "locator": "1X1, axle guide, M12×1.5×40",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ],
+      "reference_dimensions": {
+        "nominal_thread_diameter_mm": 12,
+        "nominal_length_mm": 40,
+        "source_ids": [
+          "rear_axle_1z_awd"
+        ]
+      }
+    },
+    {
+      "id": "chassis.053",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rear damper lower eye bolt",
+      "quantity": 2,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_rl_damper_bolt",
+        "susp_rr_damper_bolt"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Болт нижнього вушка амортизатора. Точна довжина та виконання шайби залежать від корпусу маточини.",
+      "evidence": [
+        {
+          "source_id": "rear_suspension_1z_awd",
+          "locator": "1X1, shock absorber, M14×1.5×85",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_rear_shock_workshop",
+          "locator": "4, 6",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "N91066201",
+          "quantity": 2,
+          "source_id": "rear_suspension_1z_awd",
+          "locator": "1X1, shock absorber, M14×1.5×85",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ],
+      "reference_dimensions": {
+        "nominal_thread_diameter_mm": 14,
+        "nominal_length_mm": 85,
+        "source_ids": [
+          "rear_suspension_1z_awd"
+        ]
+      }
+    },
+    {
+      "id": "chassis.054",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rear anti-roll bar with link bolts",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_rear_bar"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Один з варіантів 1X1. Діаметр штанги на конкретному автомобілі потребує перевірки."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Розмір у каталозі стосується трубчастої штанги. Два болти нижніх вушок тяг показані разом зі штангою. Вигини оцінкові.",
+      "evidence": [
+        {
+          "source_id": "rear_track_1z_awd",
+          "locator": "Anti-roll bar, 1X1, 20.7×2.8",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_rear_bar_workshop",
+          "locator": "1, 7, 8",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "rear_track_1z_awd",
+          "locator": "1X1, WHT000226, M10×55",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0511409BE",
+          "quantity": 1,
+          "source_id": "rear_track_1z_awd",
+          "locator": "Anti-roll bar, 1X1, 20.7×2.8",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ],
+      "reference_dimensions": {
+        "outer_diameter_mm": 20.7,
+        "wall_thickness_mm": 2.8,
+        "source_ids": [
+          "rear_track_1z_awd"
+        ]
+      }
+    },
+    {
+      "id": "chassis.055",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rear anti-roll bar drop link",
+      "quantity": 2,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_rl_link",
+        "susp_rr_link"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Довжину тяги прийнято за міжосьову відстань. Верхній палець із гайкою входить до геометрії стійки.",
+      "evidence": [
+        {
+          "source_id": "rear_track_1z_awd",
+          "locator": "Coupling Rod, 1X1, superseded February 2014",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_rear_bar_workshop",
+          "locator": "5–9",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "talosa_rear_link_1z",
+          "locator": "50-03633, 1K0505465K, L = 95.5 mm",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0505465K",
+          "quantity": 2,
+          "source_id": "rear_track_1z_awd",
+          "locator": "Coupling Rod, 1X1, superseded February 2014",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ],
+      "reference_dimensions": {
+        "length_mm": 95.5,
+        "source_ids": [
+          "talosa_rear_link_1z"
+        ]
+      }
+    },
+    {
+      "id": "chassis.056",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rear anti-roll bar mounting bush",
+      "quantity": 2,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_rl_bar_bush",
+        "susp_rr_bar_bush"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Один з варіантів 1X1. Діаметр штанги на конкретному автомобілі потребує перевірки."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Показано дві опори штанги на задньому підрамнику. Деформацію гуми спрощено.",
+      "evidence": [
+        {
+          "source_id": "rear_track_1z_awd",
+          "locator": "Rubber Bush, 1X1, pair",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_rear_bar_workshop",
+          "locator": "1–3",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "ocap_rear_bush_1z",
+          "locator": "1214131, 1K0511327AR, 20.7 mm",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0511327AR",
+          "quantity": 2,
+          "source_id": "rear_track_1z_awd",
+          "locator": "Rubber Bush, 1X1, pair",
+          "confidence": "candidate",
+          "scope": "component"
+        }
+      ],
+      "reference_dimensions": {
+        "bar_diameter_mm": 20.7,
+        "source_ids": [
+          "ocap_rear_bush_1z"
+        ]
+      }
+    },
+    {
+      "id": "chassis.057",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rear anti-roll bar bush retaining clamp",
+      "quantity": 2,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_rl_bar_clamp",
+        "susp_rr_bar_clamp"
+      ],
+      "parent_id": "assembly.suspension_rear",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "На кожній скобі два болти. Їх показано одним тілом зі скобою. Номер стосується самої скоби.",
+      "evidence": [
+        {
+          "source_id": "octavia_rear_bar_clamp",
+          "locator": "Clamp, 1X1, use in pairs",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_rear_bar_workshop",
+          "locator": "2–4",
+          "claim": "component_presence"
+        },
+        {
+          "source_id": "octavia_rear_bar_clamp",
+          "locator": "1X1, N10719301, M8×28, four positions",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": [
+        {
+          "number": "1K0511439E",
+          "quantity": 2,
+          "source_id": "octavia_rear_bar_clamp",
+          "locator": "Clamp, 1X1, use in pairs",
           "confidence": "candidate",
           "scope": "component"
         }

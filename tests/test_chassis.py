@@ -4,6 +4,7 @@ import shutil
 import subprocess
 
 import cadquery as cq
+import numpy as np
 import pytest
 
 from models import build as m, drivetrain as d, road_wheel as wheel, suspension
@@ -55,44 +56,120 @@ def test_wheel_stations_and_driven_parts():
                     assert (point.y-y)*sign*(1 if gear == 'R' else -1) > 0
 
 
+def test_kinematic_closure_over_entire_travel():
+    rig = suspension.payload(m)
+    front = suspension.front_suspension
+    rear = suspension.rear_suspension
+    stabilizer = suspension.rear_stabilizer
+    datums = {'f':front.datums(suspension),'r':rear.datums(suspension)}
+    assert rig['limit']==25
+    for corner,r in rig['corners'].items():
+        axle = corner[0]
+        p = datums[axle]
+        sign = r['sign']
+        origin = np.array([m.FRAME_X,*r['face'][1:]])
+        def world(point):
+            return origin+np.array(point)*[sign,1,1]
+        # A single cross-car bar has one pose shared by both sides.
+        tracks = {row['part']:row for row in r['tracks']}
+        tracks.update({row['part']:row for row in rig['corners'][axle+'l']['tracks']
+                       if row['part'] in ('roll_bar','susp_rear_bar')})
+        def moved(part,point):
+            matrix = poses[part]
+            return matrix[:3,:3] @ world(point)+matrix[:3,3]
+        def meet(a,b):
+            assert np.linalg.norm(a-b)<1e-5, (corner,lift,a,b)
+        for lift in np.linspace(-25,25,201):
+            poses = {part:suspension.sample(track,lift) for part,track in tracks.items()}
+            # All control arms, carriers and coupling rods are rigid.
+            for name,mat in poses.items():
+                if name!='spring':
+                    rmat = mat[:3,:3]
+                    assert np.max(np.abs(rmat.T@rmat-np.eye(3)))<2e-7, (name,lift)
+            assert abs(moved('upright',p['hub'])[2]-origin[2]-lift)<1e-5
+            if axle=='f':
+                for eye in ('front','rear'):
+                    meet(moved('lower',p[eye]),world(p[eye]))
+                meet(moved('ball',p['ball']),moved('upright',p['ball']))
+                meet(moved('link',p['end']),moved('roll_bar',p['end']))
+                meet(moved('link',p['tab']),moved('damper',p['tab']))
+                meet(moved('rod',p['top']),world(p['top']))
+                meet(moved('spring',p['spring']),moved('damper',p['spring']))
+            else:
+                for name,(a,b) in rear.ARMS.items():
+                    meet(moved(name,a),world(a))
+                    meet(moved(name,b),moved('upright',b))
+                for bolt in rear.BLADE_BOLTS:
+                    meet(moved('trailing',bolt),moved('upright',bolt))
+                deflection = moved('trailing',rear.EYE)-world(rear.EYE)
+                assert abs(deflection[0])<1.2
+                meet(deflection[1:],np.zeros(2))
+                meet(moved('link',stabilizer.TOP),moved('trailing',stabilizer.TOP))
+                meet(moved('link',stabilizer.TIP),moved('susp_rear_bar',stabilizer.TIP))
+                meet(moved('damper',rear.DAMPER),moved('upright',rear.DAMPER))
+                meet(moved('rod',p['damper'][1]),world(p['damper'][1]))
+            # A rigid piston must remain inside the sleeve, on axis and
+            # above the blind end. A zero-overlap test alone misses pullout.
+            foot,head = (p['base'],p['top']) if axle=='f' else p['damper']
+            nominal = np.subtract(head,foot)
+            axis = nominal/np.linalg.norm(nominal)
+            offset = moved('damper',head)-moved('rod',head)
+            direction = moved('rod',head)-moved('rod',np.subtract(head,axis))
+            travel = offset @ direction
+            meet(offset,travel*direction)
+            assert 0 < suspension.ROD_INSERT+travel < suspension.BORE_DEPTH
+
+
 @pytest.mark.skipif(not shutil.which('node'), reason='Requires Node.js')
 def test_viewer_suspension_pivots_and_reset():
     source = (m.ROOT/'viewer/template.html').read_text()
-    # Use the shipped THREE bundle, including its restricted exports.
     js = (m.ROOT/'viewer/vendor/three.min.js').read_text()
     js += '\nconst drive='+json.dumps(d.payload(m))+';\n'
     js += """
 const assert=require('node:assert/strict');
-const meshes=Object.fromEntries([...drive.keys,...Object.keys(drive.axes)].map(k=>[k,new THREE.Object3D()]));
+const meshes=Object.fromEntries(['roll_bar',...drive.keys,...Object.keys(drive.axes)].map(k=>[k,new THREE.Object3D()]));
 const driveMesh=k=>meshes[k], inputs={}, $=k=>inputs[k]??={checked:false,value:0};
 function scheduleViewerSave(){}
+for(const {shaft,span:[a,b],face:[,y,z]} of Object.values(drive.chassis.corners)){
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([a,y,z,b,y,z,b,y,z+1]),3));
+ meshes[shaft]=new THREE.Mesh(g);
+}
 """
     js += source.split('// BEGIN suspension travel')[1].split('// END suspension travel')[0]
     js += """
-function near(a,b){assert.ok(a.distanceTo(b)<1e-7,a.toArray()+' != '+b.toArray())}
+const vec=p=>new THREE.Vector3(...p);
+function near(a,b){assert.ok(a.distanceTo(b)<.0002,a.toArray()+' != '+b.toArray())}
 function check(front,rear,dt=0){
-  for(const k of Object.keys(drive.axes))driveMesh(k).position.set(0,0,0);
+  // The drive has already rotated the wheels around their nominal axes.
+  for(const [k,[pivot]] of Object.entries(drive.axes)){
+    const m=driveMesh(k),p=vec(pivot);
+    m.rotation.x=.72;
+    m.position.copy(p).applyQuaternion(m.quaternion).negate().add(p);
+  }
   suspensionTravel(dt);
   for(const [id,r] of Object.entries(chassis.corners)){
-    const lift=id.startsWith('f')?front:rear, prefix='susp_'+id+'_';
-    const delta=vec(r.rod[1]).sub(vec(r.rod[0]));
-    delta.multiplyScalar(lift/delta.z);
-    for(const key of r.rigid)near(driveMesh(key).position,delta);
-    near(driveMesh(prefix+'mount').position,vec([0,0,0]));
-    function endpoints(key,[a,b],factor=1){
-      const matrix=driveMesh(key).matrix;
-      near(vec(a).applyMatrix4(matrix),vec(a));
-      near(vec(b).applyMatrix4(matrix),vec(b).addScaledVector(delta,factor));
+    const lift=id.startsWith('f')?front:rear,prefix='susp_'+id+'_';
+    const hub=vec(r.face);hub.x-=r.sign*50;
+    const upright=driveMesh(prefix+'carrier').matrix;
+    const pivot=hub.clone().applyMatrix4(upright);
+    assert.ok(Math.abs(pivot.z-hub.z-lift)<1e-5);
+    for(const k of r.rigid)near(hub.clone().applyMatrix4(driveMesh(k).matrix),pivot);
+    const top=hub.clone();top.z+=260;
+    const tyre=driveMesh('wheel_'+id+'_tyre');
+    const expected=top.clone().sub(hub).applyAxisAngle(vec([1,0,0]),.72).add(hub).applyMatrix4(upright);
+    near(top.clone().applyMatrix4(tyre.matrix),expected);
+    const mesh=driveMesh(r.shaft),attr=mesh.geometry.attributes.position;
+    for(let i=0;i<2;i++){
+      const land=vec([r.span[i],r.face[1],r.face[2]]);
+      near(new THREE.Vector3().fromBufferAttribute(attr,i).applyMatrix4(mesh.matrix),
+           i?land.applyMatrix4(upright):land);
     }
-    endpoints(prefix+'rod',[r.rod[1],r.rod[0]]);
-    endpoints(prefix+'spring',[r.spring[1],r.spring[0]],r.leverage);
-    for(const [key,span] of Object.entries(r.links))endpoints(key,span);
   }
 }
 const limit=chassis.limit;
-for(const [f,r] of [[0,0],[limit,-limit],[-limit,limit],[0,limit]]){
-  $('frontTravel').value=f;
-  $('rearTravel').value=r;
+for(const [f,r] of [[0,0],[limit,-limit],[-limit,limit],[0,limit],[3.25,-7.875]]){
+  $('frontTravel').value=f;$('rearTravel').value=r;
   check(f,r);check(f,r);
 }
 bumpTest.checked=true;bumpTest.onchange();
@@ -101,4 +178,4 @@ $('levelCar').onclick();
 assert.ok(!bumpTest.checked&&!$('frontTravel').disabled&&!$('rearTravel').disabled);
 check(0,0);
 """
-    subprocess.run(['node','-'], input=js, text=True, check=True)
+    subprocess.run(['node','-'],input=js,text=True,check=True)
