@@ -147,7 +147,7 @@ def pose(s, lift, rack=0.):
     start,tip=s.steering.INNER,s.steering.END
     inner=start+[rack,0,0]
     tie=_transform(start,inner,_align(tip-start,joint+upright@(tip-ball)-inner))
-    extension=np.diag([1+rack/(start[0]-265),1.,1.])
+    extension=np.diag([1+rack/100,1.,1.])
     lip=np.array([265.,*start[1:]])
     return dict(tie=tie, tip=tie, bellows=_transform(lip,lip,extension),
                 susp_f_slide=_transform(start,inner,np.eye(3)),upright=anchor, damper=anchor, pinch=anchor, lower=lower, bush=lower, ball=lower,
@@ -218,7 +218,7 @@ def _lower(m, s):
         arm = arm.cut(m.cyl(5.4,25,(x,y,-143)))
         joints.extend([m.cyl(5,32,(x,y,-146)),
                        cq.Workplane('XY', origin=(x,y,-159)).polygon(6,17.4).extrude(8)])
-    cup = m.q_join(joints).cut(_sphere(BALL,12.1))
+    cup = m.q_join(joints).cut(_sphere(BALL,12.25))
     return dict(lower=arm, bush=bush, pivot=pivot, bracket=bracket, ball=cup)
 
 
@@ -256,13 +256,15 @@ def _shock(m, s):
 def _link(m, s):
     # Both spherical heads stay on their mounting bolts. Open sockets
     # let the rod articulate without stretching, even at full rebound.
-    knee=(550,86,-10)
-    link = s._bar(END,knee,6).union(_sphere(knee,6)).union(s._bar(knee,TAB,6))
+    knee=(506,70,-15)
+    heel=(550,86,-76)
+    link = s._bar(END,heel,6).union(_sphere(heel,6)).union(s._bar(heel,knee,6))
+    link = link.union(_sphere(knee,6)).union(s._bar(knee,TAB,6))
     for p, side in [(END,-1),(TAB,1)]:
         x,y,z = p
-        socket = m.cyl(14,21,p,'x').edges('%Circle').fillet(3)
+        socket = m.cyl(14,15,(x-6.85*side,y,z),'x').edges('%Circle').fillet(3)
         link = link.union(socket)
-        link = link.cut(_sphere(p,9.2,'x')).cut(m.cyl(9.5,18,(x+10*side,y,z),'x'))
+        link = link.cut(_sphere(p,9.2,'x')).cut(cq.Workplane(obj=cq.Solid.makeCone(8.8,14,12,(x,y,z),(side,0,0))))
     return link
 
 
@@ -288,11 +290,11 @@ def _upright(m,s,x,seat,caliper):
                             ((704,7+side*29,63),8,20),
                             ((760,side*38,38),12,21)]))
     # The steering arm points aft, ending in the tapered tie-rod socket.
-    eye = (707,133,-23)
-    casting.extend([rib([((706,128,-23),16,12),((718,104,-19),26,13),
+    eye = (638.4,133,-23)
+    casting.extend([rib([((638,128,-23),16,12),((682,112,-19),26,13),
                          ((739,71,-13),32,16),((762,51,-6),22,23)]),
                     m.cyl(18,35,eye).edges('%Circle').fillet(2)])
-    taper = cq.Workplane(obj=cq.Solid.makeCone(9,7,39,(707,133,-42),(0,0,1)))
+    taper = cq.Workplane(obj=cq.Solid.makeCone(9,7,39,(638.4,133,-42),(0,0,1)))
     # Lower ball-pin pad with two shoulders flowing into the ring.
     casting.extend([s._pad(m,(715,0,-83),(43,41,34),9,'Z'),
                     rib([((711,0,-82),18,14),((735,0,-72),23,15),
@@ -322,11 +324,11 @@ def _upright(m,s,x,seat,caliper):
     for tool in holes:
         body = body.cut(tool)
     # Pressed taper and ball pin remain on the carrier as the socket swings.
-    pin = cq.Workplane(obj=cq.Solid.makeCone(9,7,39,(707,133,-42),(0,0,1)))
-    pin = pin.union(m.cyl(6,20,(707,133,4))).union(_sphere((707,133,14),10))
-    pin = pin.union(cq.Workplane('XY',origin=(707,133,-49)).polygon(6,21).extrude(8.5))
+    pin = cq.Workplane(obj=cq.Solid.makeCone(9,7,39,(638.4,133,-42),(0,0,1)))
+    pin = pin.union(m.cyl(6,20,(638.4,133,4))).union(_sphere((638.4,133,14),10))
+    pin = pin.union(cq.Workplane('XY',origin=(638.4,133,-49)).polygon(6,21).extrude(8.5))
     # Machine the underside of the split sleeve clear of the inclined shaft.
-    body=body.cut(m.cyl(49,118,(602,0,0),'x'))
+    body=body.cut(m.cyl(53,118,(602,0,0),"x")).cut(m.cyl(52,72,(694,0,0),"x"))
     return body.cut(caliper).union(pin),caliper
 
 

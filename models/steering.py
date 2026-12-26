@@ -5,8 +5,10 @@ import math
 
 Y,Z = 133.,-21.
 INNER = np.array([336.,Y,Z])
-END = np.array([707.,133.,14.])
-LIMIT = 18
+END = np.array([638.4,133.,14.])
+# Inverse fit to the nominal 10.2 m turning circle, not a measured rack stop.
+LIMIT = 60.6
+STEPS = 60
 LABELS = {'susp_f_rack':'Кермовий механізм з електропідсилювачем',
           'susp_f_slide':'Зубчаста рейка'}
 for side,name in [('l','Л'),('r','П')]:
@@ -46,11 +48,11 @@ def parts(m,s):
     tip=m.q_join([cq.Workplane('XY').sphere(15).translate(tuple(b)),
                   s._bar(b-91*d,b,10),s._bar(b-91*d,b-66*d,12)])
     tip=tip.cut(cq.Workplane('XY').sphere(10.25).translate(tuple(b)))
-    tip=tip.cut(m.cyl(10,19,(707,133,-1)))
-    outline=[(265,17),(272,17)]
+    tip=tip.cut(m.cyl(10,19,(638.4,133,-1)))
+    outline=[(265,18.4),(272,18.4)]
     for i in range(9):
-        outline.extend([(275+10*i,16.8),(279+10*i,18),(281+10*i,18)])
-    outline.extend([(363,18),(365,18),(365,16.4),(265,16.4)])
+        outline.extend([(275+10*i,18.4),(279+10*i,19.6),(281+10*i,19.6)])
+    outline.extend([(363,18.4),(365,18.4),(365,17.6),(265,17.6)])
     boot=m.front_drive.turn(outline).translate((0,Y,Z))
     out={'susp_f_rack':housing,'susp_f_slide':slide}
     for key,q in [('tie',tie),('tip',tip),('bellows',boot)]:

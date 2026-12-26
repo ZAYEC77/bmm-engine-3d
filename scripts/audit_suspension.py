@@ -93,6 +93,9 @@ def shaft_points(points,span,mat,kind=''):
         centre=np.array([b,m.Q_AXLE[0],m.Q_AXLE[1]-m.HUB_DROP])
         neck=u*(mat[:3,:3]@centre+mat[:3,3]-centre)
         collar=base+weight*(neck-base)
+        # The intermediate convolutions follow the shaft section, not the clamp.
+        blend=np.clip((weight-.04)/.38,0,1)*np.clip((1-weight)/.2,0,1)
+        collar+=blend*(shift-collar)
         # The rubber inner lip follows the inclined shaft independently
         # of the steel band. Spread its contact patch when articulated.
         if kind.endswith('_boot'):
@@ -101,7 +104,7 @@ def shaft_points(points,span,mat,kind=''):
             section[2]+=m.HUB_DROP*(1-u)
             radial=points-section
             radial[:,0]=0
-            mask=(np.abs(points[:,0]-section[0])<.01)&(np.linalg.norm(radial,axis=1)<16)
+            mask=(np.abs(points[:,0]-section[0])<7.1)&(np.linalg.norm(radial,axis=1)<17.3)
             collar[mask]=shift[mask]+radial[mask]*min(.04,np.linalg.norm(neck)/180)
             # Expand the bore at the last free fold under articulation.
             fold=(np.abs(np.abs(points[:,0]-section[0])-31)<.01)

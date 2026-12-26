@@ -214,7 +214,7 @@ def payload(m):
                 rig['flex']=[name+'_'+j+t for j in ('inner','outer') for t in ('_boot','_band_narrow')]
                 for track in rig['tracks']:
                     track['steer']=[]
-                for shift in range(-steering.LIMIT,steering.LIMIT+1,6):
+                for shift in np.linspace(-steering.LIMIT,steering.LIMIT,2*steering.STEPS+1):
                     solved=[front_suspension.pose(sys.modules[__name__],i,shift*rig['sign'])
                             for i in range(-TRAVEL,TRAVEL+1)]
                     for track,alt in zip(rig['tracks'],_tracks(m,corner,solved,rig)):
@@ -230,8 +230,9 @@ def sample(track,lift,rack=0):
     t = lift-centre
     i = centre+TRAVEL
     if rack and 'steer' in track:
-        j=min(5,max(1,math.floor(3.5+rack/6)))
-        u=3+rack/6-j
+        q=steering.STEPS*(1+rack/steering.LIMIT)
+        j=min(2*steering.STEPS-1,max(1,math.floor(q+.5)))
+        u=q-j
         l,n,r=np.array([row[i-1:i+2] for row in track['steer'][j-1:j+2]])
         a,b,c=n+.5*u*(r-l+u*(l-2*n+r))
     else:

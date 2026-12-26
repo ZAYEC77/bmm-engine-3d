@@ -173,7 +173,7 @@ for(const [f,r] of [[0,0],[limit,-limit],[-limit,limit],[0,limit],[3.25,-7.875]]
   $('frontTravel').value=f;$('rearTravel').value=r;
   check(f,r);check(f,r);
 }
-for(const shift of [-18,9.75,18,0]){rackControl.value=shift;check(3.25,-7.875);}
+for(const shift of [-chassis.steeringLimit,-18,9.75,18,chassis.steeringLimit,0]){rackControl.value=shift;check(3.25,-7.875);}
 bumpTest.checked=true;bumpTest.onchange();
 check(0,-limit);check(limit,0,1000);check(limit,0);
 $('levelCar').onclick();
@@ -187,8 +187,8 @@ def test_front_knuckle_interfaces():
     parts = suspension.front_suspension.shapes(m,suspension,820.5)
     body = parts['carrier'].val()
     assert body.isValid() and len(body.Solids())==1
-    assert body.isInside((707,133,-23))  # installed tapered pin
-    assert body.isInside((719,133,-23))
+    assert body.isInside((638.4,133,-23))  # installed tapered pin
+    assert body.isInside((650,133,-23))
     for sign in (-1,1):
         assert not body.isInside((728,-103,sign*64))
         assert body.isInside((728,-113,sign*64))
@@ -220,3 +220,17 @@ def test_steering_at_bump_and_lock():
                 assert abs(np.linalg.norm(tip-anchor)-np.linalg.norm(geometry.END-geometry.INNER))<.01
                 if abs(rack)==geometry.LIMIT:
                     assert matrices['upright'][1,0]*rack < 0
+
+
+def test_turning_circle_reference():
+    # Outer front wheel centre describes a nominal 10.2 m diameter.
+    # Check both directions independently at design ride height.
+    rig = suspension.payload(m)
+    for direction in (-1, 1):
+        for side in ('fl', 'fr'):
+            corner = rig['corners'][side]
+            track = next(t for t in corner['tracks'] if t['part'] == 'upright')
+            pose = suspension.sample(track, 0, direction*rig['steeringLimit'])
+            degrees = np.degrees(np.arctan2(pose[1, 0], pose[0, 0]))
+            inner = direction*corner['sign'] < 0
+            assert -direction*degrees == pytest.approx(41.96 if inner else 30.36, abs=.15)

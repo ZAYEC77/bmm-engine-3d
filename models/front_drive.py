@@ -91,12 +91,12 @@ def _race(radius):
     """
     star = turn([(-18,0),(-18,20),(-11,20),(-8,21),(3,21),(6,19),
                  (6,radius+.8),(5,radius+.2),(-SEAT,radius+.2),(-SEAT,0)])
-    cage = turn([(-18,23),(-18,27),(-9,28),(3,27),(4,26),(4,23)])
+    cage = turn([(-18,23),(-18,27),(-9,28),(1,27),(2,26),(2,23)])
     for i in range(6):
         axis = (1,0,0)
-        window = cq.Workplane('XZ',origin=(-4,32,0)).circle(7.3).extrude(12)
+        window = cq.Workplane('XZ',origin=(-2.5,32,0)).circle(7.3).extrude(12)
         cage = cage.cut(window.rotate((0,0,0),axis,i*60))
-        ball = cq.Workplane('XY').sphere(6.8).translate((-4,25.5,0))
+        ball = cq.Workplane('XY').sphere(6.8).translate((-2.5,25.5,0))
         star = star.union(ball.rotate((0,0,0),axis,i*60))
     return star, cage
 
@@ -111,8 +111,18 @@ def joint(body, face, radius, outward=False):
     groove = cq.Workplane("YZ",origin=(-14,25.5,0)).circle(7.35).extrude(16)
     for angle in range(0,360,60):
         result = result.cut(place(groove.rotate((0,0,0),(1,0,0),angle)))
+    # Reference front profiles. Cut only the bore, leaving the shoulder
+    # and the six ball tracks continuous at the back of the race.
+    if radius == 15:
+        count = 30 if outward else 28
+        notch = (cq.Workplane('YZ',origin=(-SEAT+.25,0,0))
+                 .polyline([(15,-.92),(16.5,-.55),(16.5,.55),(15,.92)])
+                 .close().extrude(SEAT+6))
+        teeth = [notch.rotate((0,0,0),(1,0,0),360*i/count).val() for i in range(count)]
     for part in _race(radius):
         result = result.union(place(part))
+    if radius == 15:
+        result = result.cut(place(cq.Workplane(obj=cq.Compound.makeCompound(teeth))))
     return result
 
 

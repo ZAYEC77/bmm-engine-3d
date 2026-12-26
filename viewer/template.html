@@ -98,13 +98,16 @@ button:disabled{opacity:.5;cursor:default}
 <section class="sim"><h3>Колеса та підвіска</h3>
 <div class="driveViews">
 <button data-drive-view="chassis">Шасі 4×4</button><button data-drive-view="side">Вигляд збоку</button>
+<button data-drive-view="bareLeft">Ліва піввісь без пильників</button><button data-drive-view="bareRight">Права піввісь без пильників</button>
+<button data-drive-view="innerJoint">Внутрішній ШРКШ</button><button data-drive-view="outerJoint">Зовнішній ШРКШ</button>
 <button data-drive-view="frontAxle">Передня підвіска</button><button data-drive-view="rearAxle">Задня підвіска</button>
 </div>
 <div id="roadStatus"></div>
 <small>Жовта мітка обертається з шиною. У вигляді збоку перед авто ліворуч. У ракурсах підвіски колеса зняті, щоб було видно важелі.</small>
 <label>Поворот коліс <output id="steerValue" for="steer">Прямо</output>
-<input type="range" id="steer" min="-18" max="18" value="0" step="0.25" aria-label="Переміщення рейки, мм"></label>
-<small>Вліво / вправо · переміщення рейки на стенді. Подвійний клік повертає колеса прямо.</small>
+<input type="range" id="steer" min="-60.6" max="60.6" value="0" step="0.1" aria-label="Переміщення рейки, мм"></label>
+<small>Розрахунковий хід рейки. Подвійний клік повертає колеса прямо.</small>
+<small id="lockWarning" hidden>За межами ±18 мм можливі перетини з підвіскою та обладнанням моторного відсіку.</small>
 <label>Передня вісь <output id="frontTravelValue" for="frontTravel">0 мм</output>
 <input type="range" id="frontTravel" aria-label="Хід передньої підвіски" value="0"></label>
 <label>Задня вісь <output id="rearTravelValue" for="rearTravel">0 мм</output>
@@ -288,6 +291,27 @@ for(const [k,m] of Object.entries(await decodeMeshes(data))){
  g.setAttribute('position',new THREE.BufferAttribute(m.vertices,3));
  g.setIndex(new THREE.BufferAttribute(m.indices,1));
  g.computeVertexNormals();
+ // Shade the actual six ball surfaces, cage and star independently.
+ if(/^(left|right)_(inner|outer)_cv$/.test(k)){
+  const outer=k.includes('outer'),left=k.startsWith('left');
+  const rig=data.drivetrain.chassis.corners[left?'fl':'fr'];
+  const dir=rig.sign*(outer?-1:1),mouth=rig.span[outer?1:0]-dir*6;
+  const rgb=new Float32Array(m.vertices.length);
+  const steel=new THREE.Color(data.colors[k]),ball=new THREE.Color('#e4edf6');
+  const cage=new THREE.Color('#687583'),star=new THREE.Color('#9da6af');
+  for(let j=0;j<rgb.length;j+=3){
+   const x=(m.vertices[j]-mouth)*dir,y=m.vertices[j+1]-rig.face[1];
+   const z=m.vertices[j+2]-rig.face[2]-(outer?0:data.drivetrain.chassis.drop);
+   const r=Math.hypot(y,z);
+   let color=x< -17||r>30?steel:r>22?cage:star;
+   for(let n=0;n<6;n++){
+    const a=n*Math.PI/3+(!outer&&!left?Math.PI/6:0);
+    if(Math.abs(Math.hypot(x+2.5,y-25.5*Math.cos(a),z-25.5*Math.sin(a))-6.8)<.005)color=ball;
+   }
+   color.toArray(rgb,j);
+  }
+  g.setAttribute('color',new THREE.BufferAttribute(rgb,3));
+ }
  if(k==='level_sender' && data.sender_plastic){
   const rgb=new Float32Array(m.vertices.length), metal=new THREE.Color(data.colors[k]);
   for(let i=0;i<rgb.length;i+=3)metal.toArray(rgb,i);
@@ -688,7 +712,7 @@ const samples=Array.from({length:3},()=>new THREE.Object3D().matrix.clone());
 function solveTrack(track,lift,rack){
  const {frames,pose,steer}=track;
  if(!steer||!rack)return trackPose(frames,lift,pose);
- const q=3+rack/6,i=Math.max(1,Math.min(5,Math.floor(q+.5))),u=q-i;
+ const q=(steer.length-1)*.5*(1+rack/chassis.steeringLimit),i=Math.max(1,Math.min(steer.length-2,Math.floor(q+.5))),u=q-i;
  for(let j=0;j<3;j++)trackPose(steer[i+j-1],lift,samples[j]);
  for(let j=0;j<16;j++){
   const a=samples[0].elements[j],b=samples[1].elements[j],c=samples[2].elements[j];
@@ -722,15 +746,19 @@ function deform(key,rig){
     const w=Math.max(0,Math.min(1,((p.x-(outer?b:a))*Math.sign(b-a)*(outer?-1:1)-3)/61));
     const fraction=outer?1-u:u;
     const dy=p.y-centre.y,dz=p.z-centre.z-rise*(1-fraction);
-    if(key.endsWith('_boot')&&Math.abs(p.x-a-fraction*(b-a))<.01&&dy*dy+dz*dz<256){
-     end.set(b,p.y,p.z-rise*(1-fraction));
-     p.addScaledVector(delta.copy(end).applyMatrix4(mat).sub(end),fraction);
+    const t=Math.max(0,Math.min(1,(p.x-a)/(b-a)));
+    const blend=Math.max(0,Math.min(1,(w-.04)/.38))*Math.max(0,Math.min(1,(1-w)/.2));
+    end.set(b,p.y,p.z-rise*(1-t));
+    delta.copy(end).applyMatrix4(mat).sub(end).multiplyScalar(t);
+    if(key.endsWith('_boot')&&Math.abs(p.x-a-fraction*(b-a))<7.1&&dy*dy+dz*dz<17.3**2){
+     p.add(delta);
      const strain=Math.min(.04,neck.length()/180);
      p.y+=dy*strain;p.z+=dz*strain;
     }else{
      end.copy(p).add(neck);
      if(outer)p.applyMatrix4(mat);
      p.lerp(end,w);
+     if(blend)p.lerp(end.fromArray(src,i*3).add(delta),blend);
      const foldZ=dz+(outer?1:-1)*rise*u*24/61;
      if(key.endsWith("_boot")&&Math.abs(Math.abs(src[i*3]-a-fraction*(b-a))-31)<.01&&dy*dy+foldZ*foldZ<361){
       const stretch=Math.min(.04,neck.length()/300);p.y+=dy*stretch;p.z+=foldZ*stretch;
@@ -850,7 +878,12 @@ function suspensionTravel(dt){
  for(const corner of corners)corner(front,rear,rack);
  if(front!==lastFront||rack!==lastRack){
   rollShape(rollPoses.fl);lastFront=front;lastRack=rack;
-  $('steerValue').textContent=rack?(rack<0?'Ліворуч':'Праворуч')+' · '+Math.abs(rack)+' мм':'Прямо';
+  $('lockWarning').hidden=Math.abs(rack)<=18;
+  const yaw=id=>{
+   const e=driveMesh('susp_'+id+'_carrier').matrix.elements;
+   return (Math.abs(Math.atan2(e[1],e[0]))*180/Math.PI).toFixed(1)+'°';
+  };
+  $('steerValue').textContent=rack?(rack<0?'Ліворуч':'Праворуч')+' · '+Math.abs(rack)+' мм · Л '+yaw('fl')+' П '+yaw('fr'):'Прямо';
  }
 }
 for(const id of ['frontTravel','rearTravel']){
@@ -2102,6 +2135,10 @@ exitSolo.id='exitSolo';exitSolo.hidden=true;
 const rollingChassis={test:key=>/^(wheel_|susp_|awd_)/.test(key)||
  (!contextKeys.has(key)&&!optionKeys.has(key))};
 const driveViews={
+ bareLeft:[/^left_(inner_cv|outer_cv|halfshaft)$/,[-.55,-1,.35]],
+ bareRight:[/^right_(inner_cv|outer_cv|halfshaft)$/,[.55,-1,.35]],
+ innerJoint:[/^left_inner_cv$/,[1,-.35,.25]],
+ outerJoint:[/^left_outer_cv$/,[-1,-.45,.32]],
  chassis:[rollingChassis,[1,-.63,.58]],
  side:[rollingChassis,[1,0,0]],
  frontAxle:[/^(susp_f|front_carrier|frame_|roll_|(?:left|right)_|q02_(right|flange))/,[.42,-1,.44]],
