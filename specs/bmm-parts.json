@@ -631,6 +631,16 @@
       "url": "https://www.sasic-b2b.fr/docs/catalogue_pdf/CAT_CM_2014_2015.pdf#page=1314",
       "note": "SASIC 9001759, front bush. Body width 33 mm and length of the inner sleeve 54 mm.",
       "accessed": "2026-12-26"
+    },
+    {
+      "id": "steering_rack_photo",
+      "url": "https://www.autoparts24.at/oem/1K1423055K/",
+      "note": "PQ35 electric steering assembly photo. Layout reference only."
+    },
+    {
+      "id": "steering_1z",
+      "url": "https://catalogue.sidem.be/uploads/pdf/CH_SKODA.pdf#page=18",
+      "note": "Octavia II steering joints and axial rods, reference only."
     }
   ],
   "parts": [
@@ -15390,6 +15400,170 @@
           "scope": "component"
         }
       ]
+    },
+    {
+      "id": "chassis.058",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Electric steering gear housing and motor",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_f_rack"
+      ],
+      "parent_id": "assembly.suspension_front",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Тип рейки та комплектацію уточнити за VIN."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Реконструкція за формою рейки та каталогом. Розміри посадок і робочий хід оцінені.",
+      "evidence": [
+        {
+          "source_id": "steering_rack_photo",
+          "locator": "1Z / PQ35, Electric steering gear housing and motor",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": []
+    },
+    {
+      "id": "chassis.059",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Steering rack bar",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_f_slide"
+      ],
+      "parent_id": "assembly.suspension_front",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Тип рейки та комплектацію уточнити за VIN."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Реконструкція за формою рейки та каталогом. Розміри посадок і робочий хід оцінені.",
+      "evidence": [
+        {
+          "source_id": "steering_rack_photo",
+          "locator": "1Z / PQ35, Steering rack bar",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": []
+    },
+    {
+      "id": "chassis.060",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Inner tie rod",
+      "quantity": 2,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_fl_tie",
+        "susp_fr_tie"
+      ],
+      "parent_id": "assembly.suspension_front",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Тип рейки та комплектацію уточнити за VIN."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Реконструкція за формою рейки та каталогом. Розміри посадок і робочий хід оцінені.",
+      "evidence": [
+        {
+          "source_id": "steering_1z",
+          "locator": "1Z / PQ35, Inner tie rod",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": []
+    },
+    {
+      "id": "chassis.061",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Left tie rod end",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_fl_tip"
+      ],
+      "parent_id": "assembly.suspension_front",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Тип рейки та комплектацію уточнити за VIN."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Реконструкція за формою рейки та каталогом. Розміри посадок і робочий хід оцінені.",
+      "evidence": [
+        {
+          "source_id": "steering_1z",
+          "locator": "1Z / PQ35, Left tie rod end",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": []
+    },
+    {
+      "id": "chassis.062",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Right tie rod end",
+      "quantity": 1,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_fr_tip"
+      ],
+      "parent_id": "assembly.suspension_front",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Тип рейки та комплектацію уточнити за VIN."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Реконструкція за формою рейки та каталогом. Розміри посадок і робочий хід оцінені.",
+      "evidence": [
+        {
+          "source_id": "steering_1z",
+          "locator": "1Z / PQ35, Right tie rod end",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": []
+    },
+    {
+      "id": "chassis.063",
+      "group": "chassis",
+      "scope": "vehicle",
+      "name": "Rack gaiters",
+      "quantity": 2,
+      "status": "represented",
+      "mesh_keys": [
+        "susp_fl_bellows",
+        "susp_fr_bellows"
+      ],
+      "parent_id": "assembly.suspension_front",
+      "part_kind": "component",
+      "applicability": {
+        "status": "variant_unresolved",
+        "condition": "Тип рейки та комплектацію уточнити за VIN."
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Реконструкція за формою рейки та каталогом. Розміри посадок і робочий хід оцінені.",
+      "evidence": [
+        {
+          "source_id": "steering_rack_photo",
+          "locator": "1Z / PQ35, Rack gaiters",
+          "claim": "component_presence"
+        }
+      ],
+      "oem_references": []
     }
   ],
   "nodes": [

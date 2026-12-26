@@ -102,6 +102,9 @@ button:disabled{opacity:.5;cursor:default}
 </div>
 <div id="roadStatus"></div>
 <small>Жовта мітка обертається з шиною. У вигляді збоку перед авто ліворуч. У ракурсах підвіски колеса зняті, щоб було видно важелі.</small>
+<label>Поворот коліс <output id="steerValue" for="steer">Прямо</output>
+<input type="range" id="steer" min="-18" max="18" value="0" step="0.25" aria-label="Переміщення рейки, мм"></label>
+<small>Вліво / вправо · переміщення рейки на стенді. Подвійний клік повертає колеса прямо.</small>
 <label>Передня вісь <output id="frontTravelValue" for="frontTravel">0 мм</output>
 <input type="range" id="frontTravel" aria-label="Хід передньої підвіски" value="0"></label>
 <label>Задня вісь <output id="rearTravelValue" for="rearTravel">0 мм</output>
@@ -678,6 +681,70 @@ function trackPose(frames,lift,out){
  }
  return out;
 }
+const rollPoses={}, rackControl=$('steer');
+rackControl.max=chassis.steeringLimit;rackControl.min=-chassis.steeringLimit;
+rackControl.ondblclick=()=>{rackControl.value=0;};
+const samples=Array.from({length:3},()=>new THREE.Object3D().matrix.clone());
+function solveTrack(track,lift,rack){
+ const {frames,pose,steer}=track;
+ if(!steer||!rack)return trackPose(frames,lift,pose);
+ const q=3+rack/6,i=Math.max(1,Math.min(5,Math.floor(q+.5))),u=q-i;
+ for(let j=0;j<3;j++)trackPose(steer[i+j-1],lift,samples[j]);
+ for(let j=0;j<16;j++){
+  const a=samples[0].elements[j],b=samples[1].elements[j],c=samples[2].elements[j];
+  pose.elements[j]=b+.5*u*(c-a+u*(a-2*b+c));
+ }
+}
+// The same material coordinates are used in scripts/audit_suspension.py.
+function deform(key,rig){
+ const mesh=driveMesh(key),g=mesh.geometry,pos=g.attributes.position,src=pos.array.slice();
+ const p=new THREE.Vector3(),end=p.clone(),delta=p.clone(),neck=p.clone();
+ const [a,b]=rig.span,outer=key.includes('_outer_'),shaft=key===rig.shaft;
+ const centre=new THREE.Vector3(b,rig.face[1],rig.face[2]),rise=chassis.drop;
+ const u=71/Math.abs(b-a);
+ mesh.matrixAutoUpdate=false;
+ return (mat)=>{
+  neck.copy(centre).applyMatrix4(mat).sub(centre).multiplyScalar(outer?1-u:u);
+  for(let i=0;i<pos.count;i++){
+   p.fromArray(src,i*3);
+   if(key==='roll_bar'){
+    const t=Math.max(0,Math.min(1,(p.x-chassis.centerX+180)/360));
+    end.copy(p).applyMatrix4(rollPoses.fl);
+    p.applyMatrix4(rollPoses.fr).lerp(end,t);
+   }else if(shaft){
+    const t=Math.max(0,Math.min(1,(p.x-a)/(b-a)));
+    if(t===1)p.applyMatrix4(mat);
+    else if(t){
+     end.set(b,p.y,p.z-rise*(1-t));
+     p.addScaledVector(delta.copy(end).applyMatrix4(mat).sub(end),t);
+    }
+   }else{
+    const w=Math.max(0,Math.min(1,((p.x-(outer?b:a))*Math.sign(b-a)*(outer?-1:1)-3)/61));
+    const fraction=outer?1-u:u;
+    const dy=p.y-centre.y,dz=p.z-centre.z-rise*(1-fraction);
+    if(key.endsWith('_boot')&&Math.abs(p.x-a-fraction*(b-a))<.01&&dy*dy+dz*dz<256){
+     end.set(b,p.y,p.z-rise*(1-fraction));
+     p.addScaledVector(delta.copy(end).applyMatrix4(mat).sub(end),fraction);
+     const strain=Math.min(.04,neck.length()/180);
+     p.y+=dy*strain;p.z+=dz*strain;
+    }else{
+     end.copy(p).add(neck);
+     if(outer)p.applyMatrix4(mat);
+     p.lerp(end,w);
+     const foldZ=dz+(outer?1:-1)*rise*u*24/61;
+     if(key.endsWith("_boot")&&Math.abs(Math.abs(src[i*3]-a-fraction*(b-a))-31)<.01&&dy*dy+foldZ*foldZ<361){
+      const stretch=Math.min(.04,neck.length()/300);p.y+=dy*stretch;p.z+=foldZ*stretch;
+     }
+    }
+   }
+   pos.setXYZ(i,p.x,p.y,p.z);
+  }
+  pos.needsUpdate=true;g.boundingBox=null;g.computeBoundingSphere();g.computeVertexNormals();
+  mesh.matrix.identity();mesh.matrixWorldNeedsUpdate=true;
+ };
+}
+const rollShape=deform('roll_bar',chassis.corners.fl);
+let lastFront=null,lastRack=null;
 function shaftSpan(rig){
  const mesh=driveMesh(rig.shaft),[a,b]=rig.span;
  const geometry=mesh.geometry,pos=geometry.attributes.position,original=pos.array.slice();
@@ -717,14 +784,19 @@ function shaftSpan(rig){
 }
 const corners=Object.entries(chassis.corners).map(([id,rig])=>{
  const {face,sign}=rig;
- const shaft=shaftSpan(rig);
- const tracks=rig.tracks.map(({part,keys,frames})=>{
+ const flex=rig.flex?[rig.shaft,...rig.flex].map(k=>deform(k,rig)):[];
+ const shaft=rig.flex?null:shaftSpan(rig);
+ const tracks=rig.tracks.map(({part,keys,frames,steer,axis})=>{
+  if(part==='roll_bar'){
+   const pose=rollPoses[id]=new THREE.Object3D().matrix.clone();
+   return {part,frames,steer,axis,pose,meshes:[]};
+  }
   const meshes=keys.map(key=>{
    const mesh=driveMesh(key);
    mesh.matrixAutoUpdate=false;
    return {mesh,spins:!!drive.axes[key]};
   });
-  return {part,frames,meshes,pose:meshes[0].mesh.matrix.clone().identity()};
+  return {part,frames,steer,meshes,pose:meshes[0].mesh.matrix.clone().identity()};
  });
  const upright=tracks.find(t=>t.part==='upright').pose;
  // One high-contrast sidewall tick, attached to the tyre in world mm.
@@ -735,22 +807,30 @@ const corners=Object.entries(chassis.corners).map(([id,rig])=>{
  const mark=new THREE.Mesh(stripe,markerMaterial);
  mark.position.set(face[0]+sign*chassis.sidewall,face[1],face[2]);
  driveMesh('wheel_'+id+'_tyre').add(mark);
- let previous=null;
- return function travel(front,rear){
+ let previous=null,priorRack=null;
+ return function travel(front,rear,rack){
   const lift=id[0]==='f'?front:rear;
-  for(const {frames,meshes,pose} of tracks){
-   if(previous!==lift)trackPose(frames,lift,pose);
+  const changed=previous!==lift||rack!==priorRack;
+  for(const track of tracks){
+   const {meshes,pose}=track;
+   if(changed)solveTrack(track,lift,rack);
+   if(changed&&track.axis){
+    const [y,z]=track.axis,e=pose.elements,a=Math.atan2(e[6],e[5]),c=Math.cos(a),s=Math.sin(a);
+    e[5]=e[10]=c;e[6]=s;e[9]=-s;e[13]=y*(1-c)+z*s;e[14]=z*(1-c)-y*s;
+   }
    for(const {mesh,spins} of meshes){
     if(spins){
      mesh.updateMatrix();
      mesh.matrix.premultiply(pose);
-    }else if(previous!==lift){
+    }else if(changed){
      mesh.matrix.copy(pose);
      mesh.matrixWorldNeedsUpdate=true;
     }
    }
   }
-  shaft(upright,lift);
+  if(shaft)shaft(upright,lift);
+  if(changed)for(const update of flex)update(upright);
+  priorRack=rack;
   previous=lift;
  };
 });
@@ -766,7 +846,12 @@ function suspensionTravel(dt){
   if(out.textContent!==text)out.textContent=text;
   return mm;
  });
- for(const corner of corners)corner(front,rear);
+ const rack=Number(rackControl.value);
+ for(const corner of corners)corner(front,rear,rack);
+ if(front!==lastFront||rack!==lastRack){
+  rollShape(rollPoses.fl);lastFront=front;lastRack=rack;
+  $('steerValue').textContent=rack?(rack<0?'Ліворуч':'Праворуч')+' · '+Math.abs(rack)+' мм':'Прямо';
+ }
 }
 for(const id of ['frontTravel','rearTravel']){
  $(id).min=-chassis.limit;$(id).max=chassis.limit;
@@ -777,7 +862,7 @@ bumpTest.onchange=()=>{
 };
 $('levelCar').onclick=()=>{
  bumpTest.checked=false;bumpTest.onchange();
- $('frontTravel').value=$('rearTravel').value=0;
+ rackControl.value=$('frontTravel').value=$('rearTravel').value=0;
  scheduleViewerSave();
 };
 // END suspension travel

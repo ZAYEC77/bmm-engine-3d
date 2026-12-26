@@ -129,6 +129,7 @@ def test_viewer_suspension_pivots_and_reset():
 const assert=require('node:assert/strict');
 const meshes=Object.fromEntries(['roll_bar',...drive.keys,...Object.keys(drive.axes)].map(k=>[k,new THREE.Object3D()]));
 const driveMesh=k=>meshes[k], inputs={}, $=k=>inputs[k]??={checked:false,value:0};
+for(const k of ['roll_bar',...Object.values(drive.chassis.corners).flatMap(r=>r.flex||[])]){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));meshes[k]=new THREE.Mesh(g);}
 function scheduleViewerSave(){}
 for(const {shaft,span:[a,b],face:[,y,z]} of Object.values(drive.chassis.corners)){
  const g=new THREE.BufferGeometry();
@@ -172,6 +173,7 @@ for(const [f,r] of [[0,0],[limit,-limit],[-limit,limit],[0,limit],[3.25,-7.875]]
   $('frontTravel').value=f;$('rearTravel').value=r;
   check(f,r);check(f,r);
 }
+for(const shift of [-18,9.75,18,0]){rackControl.value=shift;check(3.25,-7.875);}
 bumpTest.checked=true;bumpTest.onchange();
 check(0,-limit);check(limit,0,1000);check(limit,0);
 $('levelCar').onclick();
@@ -185,7 +187,7 @@ def test_front_knuckle_interfaces():
     parts = suspension.front_suspension.shapes(m,suspension,820.5)
     body = parts['carrier'].val()
     assert body.isValid() and len(body.Solids())==1
-    assert not body.isInside((707,133,-23))
+    assert body.isInside((707,133,-23))  # installed tapered pin
     assert body.isInside((719,133,-23))
     for sign in (-1,1):
         assert not body.isInside((728,-103,sign*64))
@@ -194,3 +196,27 @@ def test_front_knuckle_interfaces():
             assert not body.isInside((766,y,42*sign))
             assert body.isInside((766,y,34*sign))
     assert body.distance(parts['caliper'].val())<1e-5
+
+
+def test_steering_at_bump_and_lock():
+    rig = suspension.payload(m)
+    geometry = suspension.steering
+    for side in ('fl','fr'):
+        corner=rig['corners'][side]
+        origin=np.array([m.FRAME_X,*corner['face'][1:]])
+        def world(point):
+            return point*[corner['sign'],1,1]+origin
+        for travel in (-25,-10.75,0,18.25,25):
+            for rack in np.linspace(-geometry.LIMIT,geometry.LIMIT,25):
+                matrices={r['part']:suspension.sample(r,travel,rack)
+                          for r in corner['tracks']}
+                def move(part,point):
+                    mat=matrices[part]
+                    return mat[:3,:3]@world(point)+mat[:3,3]
+                anchor=world(geometry.INNER)+[rack,0,0]
+                tip=move('upright',geometry.END)
+                assert np.linalg.norm(move('tie',geometry.INNER)-anchor)<.002
+                assert np.linalg.norm(move('tip',geometry.END)-tip)<.01
+                assert abs(np.linalg.norm(tip-anchor)-np.linalg.norm(geometry.END-geometry.INNER))<.01
+                if abs(rack)==geometry.LIMIT:
+                    assert matrices['upright'][1,0]*rack < 0

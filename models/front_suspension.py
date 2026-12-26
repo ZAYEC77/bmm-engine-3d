@@ -96,11 +96,11 @@ def datums(s):
                 top=top.tolist(), base=base.tolist(), spring=(base+s.SPRING_START*axis).tolist())
 
 
-def pose(s, lift):
+def pose(s, lift, rack=0.):
     """Solve for specified hub height, fixed upper seat and rigid lower arm.
 
     The ball-to-seat distance fixes the telescopic strut length. Choose the
-    smallest orientation correction, since this rig does not include steering.
+    orientation about the kingpin that preserves the tie-rod length.
     Roll bar angle follows the fixed pitch between the two ball studs.
     """
     base, axis, top = _strut(s)
@@ -117,6 +117,7 @@ def pose(s, lift):
         span_new = top-joint
         slide = math.sqrt(along**2+span_new @ span_new-span @ span)-along
         upright = _align(span+slide*axis, span_new)
+        upright = s.steering.turn(upright,span_new,ball,joint,rack)
         error = (joint+upright @ (hub-ball))[2]-lift
         if abs(error) < 1e-10:
             break
@@ -143,7 +144,13 @@ def pose(s, lift):
 
     anchor = _transform(ball, joint, upright)
     lower = _transform(pivot, pivot, rotation)
-    return dict(upright=anchor, damper=anchor, pinch=anchor, lower=lower, bush=lower, ball=lower,
+    start,tip=s.steering.INNER,s.steering.END
+    inner=start+[rack,0,0]
+    tie=_transform(start,inner,_align(tip-start,joint+upright@(tip-ball)-inner))
+    extension=np.diag([1+rack/(start[0]-265),1.,1.])
+    lip=np.array([265.,*start[1:]])
+    return dict(tie=tie, tip=tie, bellows=_transform(lip,lip,extension),
+                susp_f_slide=_transform(start,inner,np.eye(3)),upright=anchor, damper=anchor, pinch=anchor, lower=lower, bush=lower, ball=lower,
                 mount=_transform(top, top, upright), spring=extend(s.SPRING_START),
                 rod=_transform(top, top, upright), roll_bar=_transform(BAR_AXIS, BAR_AXIS, roll),
                 link=_transform(END, end, _align(np.subtract(TAB, END), link)))
@@ -249,12 +256,13 @@ def _shock(m, s):
 def _link(m, s):
     # Both spherical heads stay on their mounting bolts. Open sockets
     # let the rod articulate without stretching, even at full rebound.
-    link = s._bar(END, TAB, 6)
+    knee=(550,86,-10)
+    link = s._bar(END,knee,6).union(_sphere(knee,6)).union(s._bar(knee,TAB,6))
     for p, side in [(END,-1),(TAB,1)]:
         x,y,z = p
-        socket = m.cyl(14,23,p,'x').edges('%Circle').fillet(3)
+        socket = m.cyl(14,21,p,'x').edges('%Circle').fillet(3)
         link = link.union(socket)
-        link = link.cut(_sphere(p,9.2,'x')).cut(m.cyl(7.7,18,(x+10*side,y,z),'x'))
+        link = link.cut(_sphere(p,9.2,'x')).cut(m.cyl(9.5,18,(x+10*side,y,z),'x'))
     return link
 
 
@@ -313,7 +321,13 @@ def _upright(m,s,x,seat,caliper):
         body = body.union(detail)
     for tool in holes:
         body = body.cut(tool)
-    return body.cut(caliper),caliper
+    # Pressed taper and ball pin remain on the carrier as the socket swings.
+    pin = cq.Workplane(obj=cq.Solid.makeCone(9,7,39,(707,133,-42),(0,0,1)))
+    pin = pin.union(m.cyl(6,20,(707,133,4))).union(_sphere((707,133,14),10))
+    pin = pin.union(cq.Workplane('XY',origin=(707,133,-49)).polygon(6,21).extrude(8.5))
+    # Machine the underside of the split sleeve clear of the inclined shaft.
+    body=body.cut(m.cyl(49,118,(602,0,0),'x'))
+    return body.cut(caliper).union(pin),caliper
 
 
 def shapes(m,s,x):

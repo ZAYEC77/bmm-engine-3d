@@ -50,19 +50,19 @@ def tank_line_points(m,feed):
     sign=1 if feed else -1
     px=_LIFT_X+sign*21
     py=y+sign*m.AM['tandem_fuel_port_y']
-    track=-585+20*sign
+    track=-552 if feed else -605
     level=303+10*sign
     ty=1650-55*sign
     # Drop the outboard return behind the right front tyre, past the
     # 316 mm rolling envelope at the wheel centre (Y=200).
-    drop=450 if feed else 550
+    drop=536 if feed else 550
     path=[(x+22,py,z),(x+22,py,z+13),(x+22,py+24*sign,level),
           (track,py+24*sign,level),(track,drop,level),(track,drop,_COOLER_Z)]
     # Shift the paired pipes inboard behind the subframe to skirt the
     # inner edge of the heat exchanger. Supply moves over first.
-    shift=525 if feed else 595
-    path.extend([(track,shift,_COOLER_Z),(track+44,shift,_COOLER_Z)])
-    track+=44
+    shift=579 if feed else 595
+    path.extend([(track,shift,_COOLER_Z),(track+(34 if feed else 44),shift,_COOLER_Z)])
+    track+=34 if feed else 44
     if not feed:
         inlet,first,last,outlet=cooler_path()
         # Straight section preceding the inlet also clears the feed line.

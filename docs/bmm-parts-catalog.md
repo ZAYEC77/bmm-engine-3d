@@ -4,7 +4,7 @@ The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering
 
 ## Octavia II 4×4 running gear
 
-**Деталі → Ходова частина** contains 57 catalog positions mapped to 122 installed bodies. Each corner uses its own mesh keys. The letters `fl`, `fr`, `rl` and `rr` refer to front left, front right, rear left and rear right as seen from the driver’s seat. A shared position such as `chassis.003` counts all 20 wheel bolts. A piston rod and a stationary bearing ring are individually visible integrated components. Their service assemblies include them.
+**Деталі → Ходова частина** contains 63 catalog positions mapped to 130 installed bodies. Each corner uses its own mesh keys. The letters `fl`, `fr`, `rl` and `rr` refer to front left, front right, rear left and rear right as seen from the driver’s seat. A shared position such as `chassis.003` counts all 20 wheel bolts. A piston rod and a stationary bearing ring are individually visible integrated components. Their service assemblies include them.
 
 | Positions | Assembly | Installed bodies | Reference |
 | --- | --- | ---: | --- |
@@ -15,6 +15,7 @@ The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering
 | `chassis.038`–`.042` | Front arm bushes, pivots, left and right mounting brackets and strut pinch bolts | 8 | [Aluminium subframe, items 3, 4, 10, 26](https://workshop-manuals.com/skoda/octavia-mk2/axles_steering/front_suspension_drive_shafts/summary_of_components_assembly_carrier_anti-roll_bar_track_control_arm_aluminium_assembly_carrier/summary_of_components_aluminium_assembly_carrier_anti-roll_bar_track_control_arm/), [front bush](https://en.zoekonderdeel.nl/product/mounting-control-trailing-arm-863631) |
 | `chassis.043`–`.053` | Rear arm fasteners, trailing arm brackets and damper lower bolts | 22 | [Four-wheel-drive links](https://workshop-manuals.com/skoda/octavia-mk2/axles_steering/rear_suspension_drive_shaft/summary_of_components_suspension_arm_track_rod_for_rear_axle_rear_left_side_vehicle_level_sensorg76_%28vehicles_with_four-wheel/), [trailing arm](https://workshop-manuals.com/skoda/octavia-mk2/axles_steering/rear_suspension_drive_shaft/summary_of_components_wheel-bearing_housing_trailing_arm_%28vehicles_with_four-wheel_drive%29/), [shock](https://workshop-manuals.com/skoda/octavia-mk2/axles_steering/rear_suspension_drive_shaft/summary_of_components_shock_absorber_helical_spring_%28vehicles_with_four-wheel_drive%29/) |
 | `chassis.054`–`.057` | Rear anti-roll bar, drop links, two bushes and two clamps | 7 | [Four-wheel-drive mounting scheme](https://workshop-manuals.com/skoda/octavia-mk2/axles_steering/rear_suspension_drive_shaft/summary_of_components_anti-roll_bar_%28vehicles_with_four-wheel-drive%29/), [PR 1X1 clamps](https://oemwolf.com/skoda/czech_republic/octavia/2010_for_vins_from_1z_a_000_001/rear_axle/drive_shaft_track_rod_coupling_rod_anti_roll_bar_page_2.html) |
+| `chassis.058`–`.063` | Steering housing with motor, slide, bellows, inner rods and outer ends | 8 | [Rack](https://www.autoparts24.at/oem/1K1423055K/) and [SIDEM](https://catalogue.sidem.be/uploads/pdf/CH_SKODA.pdf#page=18) |
 
 The original hubs remain under the two drive axles. The front subframe, mount insert, consoles and anti-roll bar retain their existing positions `remote.070` and `remote.074`–`.081`. These components are counted once.
 

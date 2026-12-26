@@ -47,24 +47,69 @@ def solid(key,vertices,faces,hulls):
     return body
 
 
-def pose(rig,ids,lift):
+def pose(rig,ids,lift,rack=0):
     matrices,shafts = {},{}
     for name in ids:
         corner = rig['corners'][name]
         for track in corner['tracks']:
-            mat = s.sample(track,lift)
+            mat = s.sample(track,lift,rack)
             matrices.update(dict.fromkeys(track['keys'],mat))
             if track['part']=='upright':
-                shafts[corner['shaft']] = (corner['span'],mat)
+                shafts[corner['shaft']] = (corner['span'],mat,'front' if 'flex' in corner else '')
+                for key in corner.get('flex',[]):
+                    shafts[key]=(corner['span'],mat,key)
+    if 'roll_twist' in matrices:
+        shafts['roll_bar']=(matrices.pop('roll_twist'),matrices.pop('roll_bar'),'bar')
     return matrices,shafts
 
 
-def shaft_points(points,span,mat):
+def shaft_points(points,span,mat,kind=''):
+    if kind=='bar':
+        t=np.clip((points[:,0:1]-m.FRAME_X+180)/360,0,1)
+        left=points@mat[:3,:3].T+mat[:3,3]
+        right=points@span[:3,:3].T+span[:3,3]
+        return right+t*(left-right)
     # End lands continue under the CV gaiters. Keep them aligned with
     # their respective joints, interpolating only across the exposed span.
     a,b = span
     t = np.clip((points[:,0:1]-a)/(b-a),0,1)
-    return points+t*(points@mat[:3,:3].T+mat[:3,3]-points)
+    delta=points@mat[:3,:3].T+mat[:3,3]-points
+    if not kind:
+        return points+t*delta
+    # Interpolate the two END cross sections, not a bent centreline.
+    end=points.copy()
+    end[:,0]=b
+    end[:,2:3]-=m.HUB_DROP*(1-t)
+    shift=t*(end@mat[:3,:3].T+mat[:3,3]-end)
+    shift[t[:,0]==1]=delta[t[:,0]==1]
+    if kind!='front':
+        outer='_outer_' in kind
+        weight=np.clip(((points[:,0:1]-(b if outer else a))*np.sign(b-a)*(-1 if outer else 1)-3)/61,0,1)
+        base=delta if outer else 0
+        # Small clamp and land translate as a unit at the shaft centre.
+        u=71/abs(b-a)
+        if outer:
+            u=1-u
+        centre=np.array([b,m.Q_AXLE[0],m.Q_AXLE[1]-m.HUB_DROP])
+        neck=u*(mat[:3,:3]@centre+mat[:3,3]-centre)
+        collar=base+weight*(neck-base)
+        # The rubber inner lip follows the inclined shaft independently
+        # of the steel band. Spread its contact patch when articulated.
+        if kind.endswith('_boot'):
+            section=centre.copy()
+            section[0]=a+u*(b-a)
+            section[2]+=m.HUB_DROP*(1-u)
+            radial=points-section
+            radial[:,0]=0
+            mask=(np.abs(points[:,0]-section[0])<.01)&(np.linalg.norm(radial,axis=1)<16)
+            collar[mask]=shift[mask]+radial[mask]*min(.04,np.linalg.norm(neck)/180)
+            # Expand the bore at the last free fold under articulation.
+            fold=(np.abs(np.abs(points[:,0]-section[0])-31)<.01)
+            radial[:,2]+=-m.HUB_DROP*u*24/61 if not outer else m.HUB_DROP*(1-u)*24/61
+            fold &= np.linalg.norm(radial,axis=1)<19
+            collar[fold]+=radial[fold]*min(.04,np.linalg.norm(neck)/300)
+        shift=collar
+    return points+shift
 
 
 def journal_fit(geo,side):
@@ -90,7 +135,7 @@ def journal_fit(geo,side):
     return np.array([[lo,*axis,1],[hi,*axis,1]])
 
 
-def audit(geo,rig,ids,values,verbose=False):
+def audit(geo,rig,ids,values,verbose=False,racks=(0,)):
     matrices,shafts = pose(rig,ids,0)
     moving = set(matrices)|set(shafts)
     keys = sorted(geo)
@@ -108,8 +153,8 @@ def audit(geo,rig,ids,values,verbose=False):
     candidate_count = 0
     moving_index = [indexes[k] for k in moving]
     peak = 0
-    for lift in values:
-        matrices,shafts = pose(rig,ids,lift)
+    for lift,rack in ((v,r) for r in racks for v in values):
+        matrices,shafts = pose(rig,ids,lift,rack)
         tested = set()
         current = {}
         bounds = boxes.copy()
@@ -151,7 +196,7 @@ def audit(geo,rig,ids,values,verbose=False):
                     continue
                 tested.add(pair)
                 if pair in bearings:
-                    bar = matrices['roll_bar']
+                    bar = shafts['roll_bar'][int(pair[1].endswith('left'))]
                     land = bearings[pair]
                     # An invariant cylinder against the same bore has the
                     # stock overlap. Reject any change of axis or scaling.
@@ -165,44 +210,51 @@ def audit(geo,rig,ids,values,verbose=False):
                 overlap = intersection.volume()
                 if overlap>.001:
                     if verbose and pair not in hits:
-                        print('HIT',*pair,lift,round(overlap,5),flush=True)
+                        print('HIT',*pair,lift,rack,round(overlap,5),flush=True)
                     if pair not in hits or hits[pair][0]<overlap:
-                        hits[pair] = [overlap,lift]
+                        hits[pair] = [overlap,lift,rack]
         candidate_count += len(tested)
         peak = max(peak,len(tested))
         if verbose:
-            print('checked',lift,len(tested),len(hits),flush=True)
+            print('checked',lift,rack,len(tested),len(hits),flush=True)
     return dict(moving=len(moving),candidates=candidate_count,max_candidates=peak,
                 envelope_mm=np.array(sweep).tolist(),conservative_hulls=sorted(hulls),
                 cylindrical_fits=list(bearings),
-                collisions=[dict(pair=k,volume_mm3=v[0],travel_mm=v[1]) for k,v in sorted(hits.items())])
+                collisions=[dict(pair=k,volume_mm3=v[0],travel_mm=v[1],rack_mm=v[2]) for k,v in sorted(hits.items())])
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--glb',type=Path,default=Path('exports/bmm.glb'))
     parser.add_argument('--step',type=float,default=.25,help='maximum travel increment in mm')
+    parser.add_argument('--rack-step',type=float,default=0,help='front rack increment in mm, zero for straight ahead')
     parser.add_argument('--output',type=Path)
     parser.add_argument('--verbose',action='store_true')
     args = parser.parse_args()
     rig = s.payload(m)
     limit = rig['limit']
-    if not 0<args.step<=1:
-        parser.error('Use a step in (0,1] mm')
+    if not 0<args.step<=5:
+        parser.error('Use a step in (0,5] mm')
     steps = int(np.ceil(limit/args.step))
     values = np.linspace(-limit,limit,steps*2+1)
+    if not 0<=args.rack_step<=rig['steeringLimit']:
+        parser.error('Invalid rack step')
+    racks=[0.]
+    if args.rack_step:
+        stop=rig['steeringLimit']
+        racks=np.linspace(-stop,stop,2*int(np.ceil(stop/args.rack_step))+1).tolist()
     geo = read_meshes(args.glb)
     # Same installed inventory as verify_exports. A chassis-only GLB
     # would miss contacts with the engine and drivetrain.
-    if len(geo)!=997:
-        raise ValueError(f'Expected 997 installed bodies, found {len(geo)}')
+    if len(geo)!=1005:
+        raise ValueError(f'Expected 1005 installed bodies, found {len(geo)}')
     required = s.COLORS.keys() | s.road_wheel.COLORS.keys()
     if not required<=geo.keys():
         raise ValueError('Incomplete chassis: '+str(required-geo.keys()))
-    result = dict(components=len(geo),range_mm=[-limit,limit],sample_count_per_axle=len(values),
+    result = dict(components=len(geo),range_mm=[-limit,limit],lift_samples=len(values),rack_mm=racks,
                   step_mm=limit/steps,threshold_mm3=.001)
     for axle,ids in [('front',['fl','fr']),('rear',['rl','rr'])]:
-        result[axle] = audit(geo,rig,ids,values,verbose=args.verbose)
+        result[axle] = audit(geo,rig,ids,values,verbose=args.verbose,racks=racks if axle=='front' else [0.])
     # If they overlap, scanning one axle at a time is insufficient.
     gap = result['rear']['envelope_mm'][0][1]-result['front']['envelope_mm'][1][1]
     result['longitudinal_separation_mm'] = gap

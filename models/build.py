@@ -5991,7 +5991,15 @@ def air_filter_box():
         for dx in range(-120,121,30):
             rib=box(4,7,h-14,(x+dx,y+side*w/2,seam-h/2))
             q=q.union(rib.edges('|Z').fillet(1.5))
-    q=q.cut(box(l-2*t,w-2*t,h,(x,y,seam-h/2+t)))
+    # Relief for the swept left tyre. Keep the wall continuous and
+    # retain the full upper sealing ledge and inlet opening.
+    def relief(pad):
+        corner=(cq.Workplane('XY',origin=(0,0,seam-h-5))
+                .polyline([(623-pad,-8),(770,-155-pad),(770,-8)])
+                .close().extrude(55+pad))
+        return corner
+    cavity=box(l-2*t,w-2*t,h,(x,y,seam-h/2+t)).cut(relief(t*1.42))
+    q=q.cut(relief(0)).cut(cavity)
     py,pz=AM['airbox_dirty_port']
     return q.cut(box(t+2,py,pz,(x+l/2,y,seam-h/2)))
 

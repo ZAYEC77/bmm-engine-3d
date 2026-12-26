@@ -13,9 +13,9 @@ import numpy as np
 import cadquery as cq
 
 if __package__:
-    from . import awd, front_drive, road_wheel, front_suspension, rear_suspension, rear_stabilizer
+    from . import awd, front_drive, road_wheel, front_suspension, rear_suspension, rear_stabilizer, steering
 else:
-    import awd, front_drive, road_wheel, front_suspension, rear_suspension, rear_stabilizer
+    import awd, front_drive, road_wheel, front_suspension, rear_suspension, rear_stabilizer, steering
 
 # Local anchors for the nominal pose. The rear spring sits on the lower
 # arm, independently of the damper. Strut lengths are along the local axis.
@@ -51,6 +51,8 @@ for _corner, (_, _label) in road_wheel.CORNERS.items():
         _key = f'susp_{_corner}_{_suffix}'
         LABELS[_key] = f'{_part} · {_label.lower()} колесо'
         COLORS[_key] = _color
+LABELS.update(steering.LABELS)
+COLORS.update(steering.COLORS)
 REAR_KEYS = {f'susp_r{side}_disc' for side in 'lr'}
 
 
@@ -60,7 +62,7 @@ def axes(m):
 
 
 def _bar(a, b, radius):
-    u, v = cq.Vector(a), cq.Vector(b)
+    u, v = cq.Vector(tuple(a)), cq.Vector(tuple(b))
     return cq.Workplane(obj=cq.Solid.makeCylinder(radius, (v-u).Length, u, v-u))
 
 
@@ -124,7 +126,7 @@ def _knuckle(m, x):
 @lru_cache(maxsize=1)
 def shapes(m):
     s = sys.modules[__name__]
-    parts = {'susp_rear_frame': rear_suspension.frame(m,s)}
+    parts = {**steering.parts(m,s),'susp_rear_frame': rear_suspension.frame(m,s)}
     for axle, track, build in (('f',awd.FRONT_TRACK,front_suspension.shapes),
                                ('r',awd.REAR_TRACK,rear_suspension.corner)):
         _,y,z = road_wheel.centre(m,axle+'l')
@@ -151,10 +153,10 @@ def _corner(m, corner):
     keys.extend(k for k in road_wheel.COLORS if k.startswith('wheel_'+corner+'_'))
     if corner[0]=='f':
         keys.extend(k for k in front_drive.COLORS if k.startswith(side+'_')
-                    and ('outer' in k or 'hub' in k))
+                    and ('outer' in k or 'hub' in k) and not k.endswith(('_boot','_narrow')))
         shaft = side+'_halfshaft'
-        inner = front_drive.inner_face(m,sign)+sign*front_drive.BOOT_END
-        outer = x-sign*(front_drive.HUB_DEPTH+front_drive.BOOT_END)
+        inner = front_drive.inner_face(m,sign)+sign*front_drive.MOUTH
+        outer = x-sign*(front_drive.HUB_DEPTH+front_drive.MOUTH)
     else:
         keys.extend('awd_'+k+'_'+side for k in ('outer','boot_out','hub','hub_bolt'))
         shaft = 'awd_shaft_'+side
@@ -181,18 +183,19 @@ def _tracks(m,corner,rows,rig):
     for part in rows[0]:
         if part=='upright':
             keys = rig['rigid']
-        elif part in ('roll_bar','susp_rear_bar'):
-            if corner[1]=='r':
+        elif part in ('roll_bar','susp_rear_bar','susp_f_slide'):
+            if corner[1]=='r' and part!='roll_bar':
                 continue
-            keys = [part]
+            keys = [part if corner!='fr' else 'roll_twist']
         else:
             keys = ['susp_'+corner+'_'+part]
         matrices = base @ np.array([row[part] for row in rows]) @ inverse
-        if not np.allclose(matrices[TRAVEL],np.eye(4),atol=1e-8):
-            raise ValueError('Nonzero displacement at rest: '+part)
-        matrices[TRAVEL] = np.eye(4)
+        if np.allclose(matrices[TRAVEL],np.eye(4),atol=1e-8):
+            matrices[TRAVEL] = np.eye(4)
         tracks.append(dict(keys=keys,part=part,
                            frames=matrices[:,:3,:].reshape(len(rows),12).round(12).tolist()))
+        if part=='roll_bar':
+            tracks[-1]['axis']=[m.BAR_Y,m.BAR_Z]
     return tracks
 
 
@@ -206,17 +209,39 @@ def payload(m):
             corner = axle+side
             rig = _corner(m,corner)
             rig['tracks'] = _tracks(m,corner,rows,rig)
+            if axle=='f':
+                name='left' if side=='l' else 'right'
+                rig['flex']=[name+'_'+j+t for j in ('inner','outer') for t in ('_boot','_band_narrow')]
+                for track in rig['tracks']:
+                    track['steer']=[]
+                for shift in range(-steering.LIMIT,steering.LIMIT+1,6):
+                    solved=[front_suspension.pose(sys.modules[__name__],i,shift*rig['sign'])
+                            for i in range(-TRAVEL,TRAVEL+1)]
+                    for track,alt in zip(rig['tracks'],_tracks(m,corner,solved,rig)):
+                        track['steer'].append(alt['frames'])
             corners[corner] = rig
-    return dict(corners=corners, limit=TRAVEL, radius=road_wheel.RADIUS,
+    return dict(corners=corners, centerX=m.FRAME_X, drop=m.HUB_DROP, limit=TRAVEL, steeringLimit=steering.LIMIT, radius=road_wheel.RADIUS,
                 sidewall=road_wheel.WIDTH/2-awd.WHEEL_OFFSET+1)
 
 
-def sample(track,lift):
+def sample(track,lift,rack=0):
     """Quadratic interpolation of adjacent poses including exact end stops."""
     centre = min(TRAVEL-1,max(1-TRAVEL,math.floor(lift+.5)))
     t = lift-centre
     i = centre+TRAVEL
-    a,b,c = np.array(track['frames'][i-1:i+2])
+    if rack and 'steer' in track:
+        j=min(5,max(1,math.floor(3.5+rack/6)))
+        u=3+rack/6-j
+        l,n,r=np.array([row[i-1:i+2] for row in track['steer'][j-1:j+2]])
+        a,b,c=n+.5*u*(r-l+u*(l-2*n+r))
+    else:
+        a,b,c = np.array(track['frames'][i-1:i+2])
     result = np.eye(4)
     result[:3] = (b+.5*t*(c-a+t*(a-2*b+c))).reshape(3,4)
+    if 'axis' in track:
+        # Keep interpolated roll angles on the circular journal.
+        y,z=track['axis']
+        angle=math.atan2(result[2,1],result[1,1])
+        c,s=math.cos(angle),math.sin(angle)
+        result[1:3,1:]=[[c,-s,y*(1-c)+z*s],[s,c,z*(1-c)-y*s]]
     return result

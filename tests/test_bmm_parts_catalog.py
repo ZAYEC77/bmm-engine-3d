@@ -12,7 +12,7 @@ def test_catalog_integrity():
     assert catalog["schema_version"] == 3
     parts = catalog["parts"]
     ids = [p["id"] for p in parts]
-    assert len(ids) == len(set(ids)) == 511
+    assert len(ids) == len(set(ids)) == 517
     for p in parts:
         assert p["id"].startswith(p["group"] + ".")
         assert p["scope"] in {"core", "attached", "vehicle"}
@@ -49,7 +49,7 @@ def test_catalog_covers_export_color_registry():
     drive_nodes = {n['id'] for n in catalog['nodes'] if n['parent_id'] in {'assembly.gearbox', 'group.chassis'}}
     drive = {k for p in catalog['parts'] if p['parent_id'] in drive_nodes
              for k in p['mesh_keys'] if not k.startswith('q02_')}
-    assert len(drive) == 266 and not keys.intersection(drive)
+    assert len(drive) == 274 and not keys.intersection(drive)
     keys.update(drive)
     assert mapped == keys, {"unknown": sorted(mapped - keys), "unmapped": sorted(keys - mapped)}
 
@@ -383,7 +383,7 @@ def test_02q_flywheel_screens_are_separate_from_the_rotating_flywheel():
 def test_chassis_catalog_matches_installed_1z_4x4_corners():
     catalog = json.loads((ROOT / 'specs/bmm-parts.json').read_text())
     parts = {p['id']: p for p in catalog['parts'] if p['group'] == 'chassis'}
-    assert len(parts) == 57
+    assert len(parts) == 63
     # All four installed corners have dedicated geometry. Unlike a shared
     # casting or a detached study, each of these keys occurs exactly once.
     actual = {}
@@ -409,7 +409,12 @@ def test_chassis_catalog_matches_installed_1z_4x4_corners():
             'damper_bolt', 'bar_bush', 'bar_clamp')
         for item in ('carrier', 'bearing', 'damper', 'rod', 'mount', 'spring', 'lower', 'link', *specific):
             expected[f'susp_{corner}_{item}'] = suspension
-    assert len(actual) == 122
+    for key in ('rack','slide'):
+        expected['susp_f_'+key]='assembly.suspension_front'
+    for side in 'lr':
+        for key in ('tie','tip','bellows'):
+            expected['susp_f'+side+'_'+key]='assembly.suspension_front'
+    assert len(actual) == 130
     assert actual == expected
     assert not actual.keys() & {k for p in catalog['parts'] if p['group'] != 'chassis'
                                for k in p['mesh_keys']}
