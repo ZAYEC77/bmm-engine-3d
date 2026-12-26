@@ -71,14 +71,48 @@ def turn(points):
     return cq.Workplane('XY').polyline(points).close().revolve(360, (0, 0), (1, 0))
 
 
+SEAT = 12  # estimated depth of the shaft end inside the race, mm
+
+
+@lru_cache(maxsize=2)
+def _race(radius):
+    """Section visible at the mouth, local +X points towards the gaiter.
+
+    Six-ball teaching approximation integrated into the service joint.
+    The lands join the cup at the back. Ball motion is not resolved.
+    """
+    star = turn([(-18,0),(-18,20),(-11,20),(-8,21),(3,21),(6,19),
+                 (6,radius+.8),(5,radius+.2),(-SEAT,radius+.2),(-SEAT,0)])
+    cage = turn([(-18,23),(-18,27),(-9,28),(3,27),(4,26),(4,23)])
+    for i in range(6):
+        axis = (1,0,0)
+        window = cq.Workplane('XZ',origin=(-4,32,0)).circle(7.3).extrude(12)
+        cage = cage.cut(window.rotate((0,0,0),axis,i*60))
+        ball = cq.Workplane('XY').sphere(6.8).translate((-4,25.5,0))
+        star = star.union(ball.rotate((0,0,0),axis,i*60))
+    return star, cage
+
+
+def joint(body, face, radius, outward=False):
+    """Recess the existing cup and seat the inner race and windowed cage."""
+    def place(q):
+        return (q.mirror('YZ') if outward else q).translate((face,0,0))
+    pocket = turn([(-17,0),(-17,31.5),(-1,31.5),(0,32),(1,32),(1,0)])
+    result = body.cut(place(pocket))
+    for part in _race(radius):
+        result = result.union(place(part))
+    return result
+
+
 def boot():
     """Five convolutions between the rolled cup lip and the small clamp."""
-    points = [(CV_LENGTH, 0), (CV_LENGTH, 35), (44, 35), (45, 36), (49, 36)]
+    points = [(CV_LENGTH, 33), (CV_LENGTH, 35), (44, 35), (45, 36), (49, 36)]
     for i in range(5):
         s, r = 50+12*i, 43-4*i
         points += [(s, r-9), (s+5, r), (s+7, r)]
     return turn(points+[(110, 19), (113, 19), (114, 20), (120, 20), (121, 19),
-                        (BOOT_END, 19), (BOOT_END, 0)])
+                        (BOOT_END, 19), (BOOT_END, 15), (121, 15.3), (105, 15.3),
+                        (86, 18), (62, 22), (50, 29), (44, 33)])
 
 
 def cup(m):
@@ -116,6 +150,7 @@ def bolt(m, centre):
 def shapes(m):
     y, z = m.Q_AXLE
     cv, gaiter, wheel = cup(m), boot(), hub(m)
+    cv = joint(cv, CV_LENGTH, 15)
     fastener = m.cv_screw().mirror('YZ').translate((CV_LENGTH, 0, 0))
     centre = bolt(m, True)
     bands = {name: m.cv_band(r, w).translate((station, 0, 0))
@@ -132,6 +167,7 @@ def shapes(m):
     tools = [notch.rotate((0,0,0), (1,0,0), 360*i/m.CV_TEETH).val()
              for i in range(m.CV_TEETH)]
     stub = stub.cut(cq.Compound.makeCompound(tools))
+    stub = joint(stub, -CV_LENGTH, 15, True)
     parts = {}
     for side, sign, _ in SIDES:
         face = inner_face(m, sign)
@@ -140,12 +176,16 @@ def shapes(m):
         # Trim the bar against both joint lands. The fixed centreline is
         # oblique, so rotating the complete halfshaft about X would make
         # the wheel centre orbit the differential.
-        slope = -m.HUB_DROP/(length-2*BOOT_END)
-        a = cq.Vector(BOOT_END-5, 0, -5*slope)
-        b = cq.Vector(length-BOOT_END+5, 0, -m.HUB_DROP+5*slope)
-        rod = cq.Workplane(obj=cq.Solid.makeCylinder(15, (b-a).Length, a, b-a))
-        rod = rod.intersect(m.box(length-2*BOOT_END, 50, m.HUB_DROP+50,
-                                  (length/2, 0, -m.HUB_DROP/2)))
+        # Circular end profiles seat against the journals. Cutting an
+        # inclined cylinder here leaves two tangent elliptical slivers.
+        section = cq.Workplane('YZ',origin=(BOOT_END,0,0)).circle(15).val()
+        rod = cq.Workplane(obj=cq.Solid.extrudeLinear(
+            section, [], cq.Vector(length-2*BOOT_END,0,-m.HUB_DROP)))
+        # Retain section rings for the viewer at both clamp planes.
+        neck = turn([(CV_LENGTH-SEAT,0),(CV_LENGTH-SEAT,14),
+                     (CV_LENGTH-SEAT+1,15),(BOOT_END,15),(BOOT_END,0)])
+        rod = rod.union(neck,clean=False).union(
+            neck.mirror('YZ').translate((length,0,-m.HUB_DROP)),clean=False)
         phase = 30 if sign < 0 else 0
         local = dict(inner_cv=cv.rotate((0,0,0), (1,0,0), phase), inner_boot=gaiter,
                      halfshaft=rod, outer_boot=gaiter.mirror('YZ').translate((length,0,-m.HUB_DROP)),

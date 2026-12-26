@@ -68,6 +68,9 @@ def test_load_path_and_mounts(parts):
     for side, sign, _ in awd.SIDES:
         check_chain(*(k+'_'+side for k in ('output', 'inner', 'shaft', 'outer', 'hub')))
         check_chain(*(k+'_'+side for k in ('inner', 'boot_in', 'shaft', 'boot_out', 'outer')))
+        for end in ('inner','outer'):
+            joint = parts['awd_'+end+'_'+side]
+            assert sum(f.geomType()=='SPHERE' for f in joint.val().Faces()) >= 6
         check_chain('hub_'+side, 'hub_bolt_'+side)
         for i in range(1, 7):
             check_chain('inner_'+side, f'cv_bolt_{side}_{i}')

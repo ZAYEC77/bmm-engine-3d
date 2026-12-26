@@ -327,11 +327,12 @@ def _axle(m, side, sign):
              .close().extrude(SPLINE_LENGTH+1))
     outer = _cut(outer, _array(notch, m.CV_TEETH, (1, 0, 0)))
     # Five concertina folds on each gaiter with formed clamping collars.
-    profile = [(0, 13), (0, 40), (5, 40), (6, 42), (10, 42)]
+    profile = [(0, 33), (0, 40), (5, 40), (6, 42), (10, 42)]
     for i in range(5):
         profile.extend([(15+12*i, 31-4*i), (20+12*i, 41-4*i), (22+12*i, 41-4*i)])
     boot = _turn(profile+[(76, 17), (82, 17), (82, 18), (86, 18),
-                          (86, 17), (89, 17), (89, 13)], 'x')
+                          (86, 17), (89, 17), (89, 13), (87, 13.2), (61, 13.2), (29, 21),
+                          (11, 28), (5, 33)], 'x')
     hub = _turn([(shoulder, 17.1), (shoulder, 30), (shoulder+5, 35),
                  (b-24, 35), (b-17, 54), (b-14, 68),
                  (b-2, 68), (b, 66), (b, 28.55), (b+12, 28.55), (b+13, 27.55),
@@ -342,15 +343,15 @@ def _axle(m, side, sign):
     screw = m.front_drive.bolt(m, False).translate((a+38-m.front_drive.CV_LENGTH, 42, 0))
     parts = {
         'output': output,
-        'inner': _cut(inner, holes),
+        'inner': m.front_drive.joint(_cut(inner, holes), a+45, 13),
         'boot_in': boot.cut(m.oil_ring(90, 68, 6, (2, 0, 0), 'x')).translate((a+45, 0, 0)),
         # Retain cross-sections at the boot exits. In the viewer the
         # covered journals stay coaxial with their own CV joints.
-        'shaft': (m.q_axial(a+45,a+134,13)
+        'shaft': (m.q_axial(a+45-m.front_drive.SEAT,a+134,13)
                   .union(m.q_axial(a+134,boot_face-89,13),clean=False)
-                  .union(m.q_axial(boot_face-89,boot_face,13),clean=False)),
+                  .union(m.q_axial(boot_face-89,boot_face+m.front_drive.SEAT,13),clean=False)),
         'boot_out': boot.mirror('YZ').translate((boot_face, 0, 0)),
-        'outer': outer,
+        'outer': m.front_drive.joint(outer, boot_face, 13, True),
         'hub': _cut(hub, lugs),
         'hub_bolt': m.front_drive.bolt(m, True).translate((b, 0, 0)),
     }

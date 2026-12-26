@@ -88,6 +88,12 @@ def test_front_drives():
         plane = m.FRAME_X + sign*(1541/2+50)
         assert hub.val().isInside((plane-sign, y+44, z-m.HUB_DROP))
         assert not hub.val().isInside((plane+sign, y+44, z-m.HUB_DROP))
+        # Both journals seat in the races even when the boots are hidden.
+        shaft = parts[prefix+'halfshaft']
+        for joint in ('inner_cv','outer_cv'):
+            cv = parts[prefix+joint]
+            assert shaft.val().distance(cv.val()) < 1e-5
+            assert sum(f.geomType()=='SPHERE' for f in cv.val().Faces()) >= 6
         previous = flange
         for key in ('inner_cv','inner_boot','halfshaft','outer_boot','outer_cv','wheel_hub','hub_bolt'):
             part = parts[prefix+key]

@@ -179,3 +179,18 @@ assert.ok(!bumpTest.checked&&!$('frontTravel').disabled&&!$('rearTravel').disabl
 check(0,0);
 """
     subprocess.run(['node','-'],input=js,text=True,check=True)
+
+
+def test_front_knuckle_interfaces():
+    parts = suspension.front_suspension.shapes(m,suspension,820.5)
+    body = parts['carrier'].val()
+    assert body.isValid() and len(body.Solids())==1
+    assert not body.isInside((707,133,-23))
+    assert body.isInside((719,133,-23))
+    for sign in (-1,1):
+        assert not body.isInside((728,-103,sign*64))
+        assert body.isInside((728,-113,sign*64))
+        for y in (-42,42):
+            assert not body.isInside((766,y,42*sign))
+            assert body.isInside((766,y,34*sign))
+    assert body.distance(parts['caliper'].val())<1e-5

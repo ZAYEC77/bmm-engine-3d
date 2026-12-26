@@ -258,11 +258,68 @@ def _link(m, s):
     return link
 
 
+def _upright(m,s,x,seat,caliper):
+    """Estimated 55 mm housing with rear steering arm and front brake ears.
+
+    X increases towards the wheel. Keep the cast web inboard of the brake
+    hat and machine the bearing and strut bores after joining the ribs.
+    """
+    def rib(sections):
+        wires = [cq.Workplane('YZ',origin=p).ellipse(ry,rz).val()
+                 for p,ry,rz in sections]
+        return cq.Workplane(obj=cq.Solid.makeLoft(wires,ruled=True))
+
+    casting = [s.front_drive.turn([(x-81,44),(x-81,57),(x-77,61),
+                (x-58,63),(x-40,61),(x-29,61),(x-25,58),(x-25,44)]),
+               s._incline(seat)]
+    # Broad, relieved arch carrying the split clamp over the CV bell.
+    casting.append(rib([((633,18,83),30,25),((669,14,83),32,20),
+                        ((712,8,71),39,18),((754,1,52),46,23)]))
+    for side in (-1,1):
+        casting.append(rib([((639,18+side*23,77),9,18),
+                            ((704,7+side*29,63),8,20),
+                            ((760,side*38,38),12,21)]))
+    # The steering arm points aft, ending in the tapered tie-rod socket.
+    eye = (707,133,-23)
+    casting.extend([rib([((706,128,-23),16,12),((718,104,-19),26,13),
+                         ((739,71,-13),32,16),((762,51,-6),22,23)]),
+                    m.cyl(18,35,eye).edges('%Circle').fillet(2)])
+    taper = cq.Workplane(obj=cq.Solid.makeCone(9,7,39,(707,133,-42),(0,0,1)))
+    # Lower ball-pin pad with two shoulders flowing into the ring.
+    casting.extend([s._pad(m,(715,0,-83),(43,41,34),9,'Z'),
+                    rib([((711,0,-82),18,14),((735,0,-72),23,15),
+                         ((760,0,-54),32,15)]),
+                    m.cyl(8,31,(715,0,-103)), _sphere(BALL,12)])
+    holes = [taper,s._incline(m.cyl(27.5,120,(0,0,34))),
+             m.cyl(50,200,(x-70,0,0),'x')]
+    # Four raised machined lands on the wheel bearing flange.
+    for y in (-42,42):
+        for z in (-42,42):
+            casting.append(m.cyl(11,49,(x-53,y,z),'x').edges('%Circle').fillet(1.5))
+            holes.append(m.cyl(5.3,80,(x-53,y,z),'x'))
+    # Two distinct interfaces for the removable caliper bracket.
+    for sign in (-1,1):
+        y,z = -103,sign*64
+        casting.extend([m.cyl(14,19,(728,y,z),'x'),
+                        rib([((726,y,z),11,11),((736,-81,sign*55),21,13),
+                             ((747,-59,sign*43),22,14),((759,-44,sign*36),17,15)])])
+        hole = m.cyl(6.3,54,(741,y,z),'x')
+        holes.append(hole)
+        pad = m.cyl(14,21,(748,y,z),'x')
+        neck = s._bar((748,y,z),(748,-111,sign*42),12)
+        caliper = caliper.union(pad).union(neck).cut(hole)
+    body = casting[0]
+    for detail in casting[1:]:
+        body = body.union(detail)
+    for tool in holes:
+        body = body.cut(tool)
+    return body.cut(caliper),caliper
+
+
 def shapes(m,s,x):
     parts = {**s._knuckle(m,x), **s._brake(m,True,x), **_lower(m,s), **_shock(m,s)}
     # Front calipers and machined seating lands face the radiator.
-    for k in ('carrier','caliper'):
-        parts[k] = parts[k].mirror('XZ')
+    parts['caliper'] = parts['caliper'].mirror('XZ')
     seat = m.cyl(38,68,(0,0,34))
     ear = s._pad(m,(0,38,34),(62,34,37),6,'X')
     seat = (seat.union(ear).cut(m.box(4,60,80,(0,48,34)))
@@ -270,13 +327,6 @@ def shapes(m,s,x):
     bolt = _fastener(m,80).translate((-31,42,34))
     nut = cq.Workplane('YZ', origin=(31,42,34)).polygon(6,21).extrude(12)
     parts['pinch'] = s._incline(bolt.union(nut))
-    bridge = s._bar((628,19,76),(x-59,0,44),19)
-    boss = s._pad(m,(715,0,-83),(43,41,34),9,'Z')
-    lever = s._bar((718,0,-78),(x-52,0,-46),20)
-    stud = m.cyl(8, 31, (715,0,-103))
-    cup = _sphere(BALL,12)
-    carrier = m.q_join([parts['carrier'], s._incline(seat), bridge, boss, lever, stud, cup])
-    parts['carrier'] = (carrier.cut(s._incline(m.cyl(27.5,104,(0,0,34))))
-                        .cut(m.cyl(50,200,(x-70,0,0),'x')))
+    parts['carrier'],parts['caliper'] = _upright(m,s,x,seat,parts['caliper'])
     parts['link'] = _link(m,s)
     return parts
