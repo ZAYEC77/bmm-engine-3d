@@ -328,7 +328,7 @@ def _upright(m,s,x,seat,caliper):
     pin = pin.union(m.cyl(6,20,(638.4,133,4))).union(_sphere((638.4,133,14),10))
     pin = pin.union(cq.Workplane('XY',origin=(638.4,133,-49)).polygon(6,21).extrude(8.5))
     # Machine the underside of the split sleeve clear of the inclined shaft.
-    body=body.cut(m.cyl(53,118,(602,0,0),"x")).cut(m.cyl(52,72,(694,0,0),"x"))
+    body=body.cut(m.cyl(57.5,118,(602,0,0),"x")).cut(m.cyl(52,72,(694,0,0),"x"))
     return body.cut(caliper).union(pin),caliper
 
 

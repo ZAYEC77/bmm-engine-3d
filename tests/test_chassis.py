@@ -189,6 +189,8 @@ def test_front_knuckle_interfaces():
     assert body.isValid() and len(body.Solids())==1
     assert body.isInside((638.4,133,-23))  # installed tapered pin
     assert body.isInside((650,133,-23))
+    # Shaft swept the underside of the clamp at -25 mm lift, -36 mm rack.
+    assert not body.isInside((600,43,32.3))
     for sign in (-1,1):
         assert not body.isInside((728,-103,sign*64))
         assert body.isInside((728,-113,sign*64))
