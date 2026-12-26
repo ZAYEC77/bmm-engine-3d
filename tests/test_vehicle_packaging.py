@@ -32,8 +32,14 @@ def test_exhaust_and_drive(parts):
         gauge=cyl(4.3,50,(Q_RIGHT_FACE-16,y+45*math.cos(a),z+45*math.sin(a)),'x')
         assert overlap(shaft,gauge) <= .001
         assert overlap(q_right_drive(),gauge) <= .001
-    assert bounds(shaft)[0] == pytest.approx((-173.5,-133.5))
-    assert bounds(parts['right_outer_cv'])[0] == pytest.approx((-734.5,-654))
+    # Probe the original cup lips outside the cage at R38. The inner
+    # races project 6 mm towards the shaft on opposite ends.
+    outer = parts['right_outer_cv']
+    for joint,lip,direction,height in ((shaft,-173.5,-1,z),(outer,-654,1,z-HUB_DROP)):
+        assert joint.val().isInside((lip-direction*.1,y,height+38))
+        assert not joint.val().isInside((lip+direction*.1,y,height+38))
+    assert bounds(shaft)[0] == pytest.approx((-179.5,-133.5))
+    assert bounds(outer)[0] == pytest.approx((-734.5,-648))
 
 
 @pytest.mark.parametrize('side',['rear','centre','front'])
