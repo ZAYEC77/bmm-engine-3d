@@ -631,3 +631,21 @@ The reference does not establish the VIN-specific housing. The lift unit, bracke
 [Каталог Octavia II 2009](https://oemwolf.com/skoda/czech_republic/octavia/2009_for_vins_from_1z_9_000_001/engine/oil_pump_filter_and_cooler_page_2.html) відносить 03G103634AF до BMM з PR D7N. [Опис ECS](https://www.ecstuning.com/b-genuine-volkswagen-audi-parts/oil-dipstick-tube/03g103634af/) вказує на ущільнення в блоці. За [фото напрямної](https://assets.ecstuning.com/product_library/606331_x800.jpg) та [виглядом передньої стінки](https://www.ekodiely.sk/galeria/produkty/max/2022/11/22/90340712826-1669128558.jpg) відтворено бурт, вигини й опорне вушко. Посадка в моделі оцінкова. Центр гнізда (4, −110,2, −20) мм, напрямок (0, 0,38, −1), центр вушка (4, −106,5, 52) мм. У піддон через цей канал заходить лише стрижень. Кріпильного болта вушка немає.
 
 Для пластикового щупа 03G115611Q у каталозі є позначення BMM, але запис має інший PR-код MS9. Потрібна звірка за VIN. Як орієнтир прийнято загальну довжину [аналога TOPRAN 116 560](https://www.autoersatzteile.de/oen-03g115611q) 616 мм уздовж осі від кінця щупа на Z = −164 мм до верху ручки. Точну форму стрижня та відмітки MIN/MAX за цими даними встановити неможливо.
+
+### BMM rear gas path, casting and return revision
+
+The supplied bare-head view locates both sets of ports on the same face.
+Use the assembled rear view for the plenum above the exhaust log, the
+compressor on the timing side, the elevated VNT can and the transverse cooler
+below the turbo. Preserve the head port wires, studs and turbo core axis.
+Machine the enlarged exhaust roots back to the collector end planes before
+cutting the EGR take-off.
+
+Cross-check the [BMM vacuum diagram](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/exhaust_turbocharger_g-charger/charge-air_system_with_exhaust_gas_turbocharger_part_1/connection_diagram_for_vacuum_hoses_for_engine_with_engine_identification_characters_bmm/)
+for actuator connections and the [Octavia II BMM cooler listing](https://www.mototech.sk/Chladic-vedenia-spalin-OCTAVIA-II-2-0-BMM-03G131512AP-d400.htm)
+for part identification. Neither provides measured installation coordinates.
+The 11/8 mm OD/ID return, R11 bends, Y155 riser, bellows stations,
+compressor sections and valve drillings are CAD estimates. The short valve
+body still limits the return diameter. Verify against a measured cooler
+outlet and installed mixing housing before treating them as production data.
+Run tests/test_rear_gas_fit.py for seal seating, lumen and nearby components.

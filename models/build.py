@@ -4051,6 +4051,12 @@ def _legacy_exhaust_manifold_turbine_housing():
             collector=collector.union(boss).cut(cyl(3,9,(x,y-26,z+6),'y'))
     for x in exhaust_port_xs():
         q=q.union(exhaust_runner(x,TM['runner_outer_radius'])).union(exhaust_runner_cast_transition(x))
+    # Splayed cast shoulders at the four hot runner roots.
+    for x in exhaust_port_xs():
+        root=cq.Solid.makeCone(15,21,24,(x,y+34,z),(0,-1,0))
+        # Machine the end planes flush with the EGR take-off.
+        envelope=box(TM['collector_outer'][0],60,60,(0,y+20,z))
+        q=q.union(cq.Workplane(obj=root).intersect(envelope))
     # Bell the tangential entry into the hot scroll. The original neck
     # remains the wall around the rectangular passage through the casting.
     bell=cq.Solid.makeCone(22,16,43,(0,y-10,z-3),(0,-1,-.25))
@@ -4176,8 +4182,16 @@ def turbo_compressor_housing():
     x=TM['turbo_compressor_x']
     q=cyl(TM['turbo_compressor_radius'],TM['turbo_compressor_length'],(x,0,0),'x').edges('%CIRCLE').fillet(1)
     # Cast volute with an offset crown and a recessed inlet flange.
-    scroll=cq.Solid.makeTorus(39,13,(x,-4,4),(1,0,0))
-    q=q.union(cq.Workplane(obj=scroll))
+    # Growing volute section around the wheel, terminating in the discharge.
+    stations=[]
+    for i in range(13):
+        a=math.radians(-77+28*i)
+        c,s=math.cos(a),math.sin(a)
+        plane=cq.Plane(origin=(x+3,-4+39*c,4+39*s),xDir=(1,0,0),normal=(0,-s,c))
+        stations.append(cq.Workplane(plane).circle(8+i*.65).val())
+    q=q.union(cq.Workplane(obj=cq.Solid.makeLoft(stations)))
+    plate=box(6,36,10,(x+21,0,41)).edges('|X').fillet(2)
+    q=q.union(plate)
     q=q.cut(oil_ring(82,55,6,(x+22,0,0),'x'))
     for a in range(0,360,60):
         dy,dz=mul_direction(34,a)
@@ -4242,6 +4256,8 @@ def turbo_vacuum_actuator():
     v=-TM['turbo_actuator_outboard']
     q=cyl(r,h,(u,v,top-h/2)).edges('%Circle').fillet(7)
     q=q.union(cyl(r+2,4,(u,v,top-h*.55)).edges('%Circle').fillet(1))
+    for level in (base+8,top-8):
+        q=q.union(cyl(r+.8,2,(u,v,level)).edges('%Circle').fillet(.8))
     q=q.union(cyl(6,8,(u,v,base-3)))
     q=q.union(cyl(3.5,9,(u,v,top+4)))
     q=q.cut(cyl(1.8,10,(u,v,top+5)))
@@ -4393,6 +4409,10 @@ def intake_cast_shell():
         rib=cq.Workplane(obj=cq.Solid.makeCylinder(2.3,math.hypot(38,26),(x,-84,z+2),(0,-38,26)))
         q=q.union(rib)
     q=q.union(box(length-6,4,4,(0,y-width/2,z)).edges('|X').fillet(1.6))
+    # Raised webs blend each intake branch into the outboard casting seam.
+    for x in intake_port_xs():
+        web=box(5,14,22,(x,y-width/2+4,z+11)).edges('|X').fillet(3)
+        q=q.union(web)
     # Cast flat for identification, flanked by blind shield mounts.
     pad=box(54,6,17,(0,y-width/2,z)).edges('|Y').fillet(4)
     q=q.union(pad)
@@ -4518,9 +4538,11 @@ def _legacy_egr_valve_and_pipe():
     side_z=a+TM['egr_return_inlet_height']
     offset=TM['egr_return_boss_end_offset']
     # Legacy -Y maps to physical +Y. Face away from the intake flap.
-    q=q.union(cyl(3,offset-8,(x,y-(offset+8)/2,side_z),'y'))
-    q=q.cut(cyl(TM['egr_return_inner'],offset-3,
-        (x,y-(offset+3)/2,side_z),'y'))
+    q=q.union(cyl(TM['egr_return_outer'],offset-8,(x,y-(offset+8)/2,side_z),'y'))
+    # Counterbore transitions to a low port under the poppet seat.
+    q=q.cut(cyl(TM['egr_return_inner'],offset-13,
+        (x,y-(offset+13)/2,side_z),'y'))
+    q=q.cut(cyl(2.4,11,(x,y-9,a+3),'y'))
     # Restore all internal voids after the boss union; the union must not
     # refill the conical chamber or the axial passage.
     q=q.cut(chamber.translate((x,y,mid))).cut(egr_lumen(ri))
@@ -4560,12 +4582,15 @@ def egr_cooler():
         q=q.union(cyl(ro,l-18,(x,ty,tz),'x'))
     for side in (-1,1):
         extension=TM['egr_gas_spigot_length']
+        # Stamp the header before boring through the outlet reducer.
+        cap=cq.Solid.makeCone(r-1,10,4,(x+side*l/2,y,z),(side,0,0))
+        q=q.union(cq.Workplane(obj=cap))
         if side == 1:
             # Estimated integral reducer, matching the small return pipe.
             face=x+l/2
             axis=cq.Vector(1,0,0)
             q=q.union(cq.Workplane(obj=cq.Solid.makeCone(
-                TM['egr_outer'],3,extension,cq.Vector(face,y,z),axis)))
+                TM['egr_outer'],TM['egr_return_outer'],extension,cq.Vector(face,y,z),axis)))
         else:
             q=q.union(cyl(TM['egr_outer'],extension+2,
                 (x+side*(l/2+(extension-2)/2),y,z),'x'))
@@ -4701,7 +4726,16 @@ def egr_return_sweep(radius):
 
 @cached_shape
 def egr_return_pipe():
-    return egr_return_sweep(3).cut(egr_return_sweep(TM['egr_return_inner'])).cut(egr_gasket_blank(1))
+    r=TM['egr_return_outer']
+    q=egr_return_sweep(r)
+    start,_,low,high,_,end=egr_return_points()
+    x,y,z=low
+    # Formed expansion section below the intake duct.
+    for i in range(7):
+        fold=cyl(r+2,3,(x,y,z+29+4*i)).edges('%Circle').fillet(1.35)
+        q=q.union(fold)
+    q=q.union(cyl(r+2,4,(start[0]+4,*start[1:]),'x').edges('%Circle').fillet(.8))
+    return q.cut(egr_return_sweep(TM['egr_return_inner'])).cut(egr_gasket_blank(1))
 
 def egr_gasket_dimensions(side):
     # Estimated 1 mm flat sealing rings occupying the existing pipe envelope.
@@ -4713,7 +4747,7 @@ def egr_gasket_dimensions(side):
         return (x-.5,y,z),TM['egr_outer'],TM['egr_inner']
     if side == 1:
         x,y,z=egr_return_points()[0]
-        return (x+.5,y,z),3,TM['egr_return_inner']
+        return (x+.5,y,z),TM['egr_return_outer'],TM['egr_return_inner']
     raise ValueError(side)
 
 def egr_gasket_blank(side):
@@ -5772,7 +5806,9 @@ def gas_flow_graph():
     route[0],route[-1]=egr_return_points()[0],egr_return_points()[-1]
     edge('egr_cooler_out','egr_return_port',route,'egr',True)
     edge('egr_return_port','egr_in',[route[-1],
-        (egr[0][0],egr[0][1],route[-1][2]),egr[0]],'egr')
+        (egr[0][0],egr[0][1]+14,route[-1][2]),
+        (egr[0][0],egr[0][1]+14,egr[0][2]+3),
+        (egr[0][0],egr[0][1],egr[0][2]+3),egr[0]],'egr')
     # The centerline intersects the nominal poppet. Keep this local valve
     # transition explicitly conceptual until a resolved flow path exists.
     edge('egr_in','egr_out',egr,'egr')
