@@ -5614,8 +5614,8 @@ def coolant_paths():
                           (-68,-211,122),(-94,-178,162),(-94,-132,162)],
         'coolant_bypass':[(186,-106,z),(144,-106,z),(71,-106,222),(-94,-106,222),(-94,-106,189)],
         'tank_vent':[upper_pipe_path()[0],(-166,VENT_Y,VENT_Z),(-219,-112,VENT_Z),(-405,-120,365),
-                     (-503,-75,365),(TANK_X,-30,343),(TANK_X,TANK_Y-58,343)],
-        'tank_return':[(TANK_X,TANK_Y,270.5),(TANK_X,TANK_Y,190),(-395,40,140),(-395,-99,57),
+                     (-517,-75,377),(-517,-23,377),(TANK_X,-19,343),(TANK_X,TANK_Y-58,343)],
+        'tank_return':[(TANK_X,TANK_Y,270.5),(TANK_X,TANK_Y,190),(-420,40,140),(-426,-99,57),
                        (-424,-213,-87),(-329,y,-87),(-273,y,-87)]
     }
 
@@ -6290,10 +6290,11 @@ def fuel_line_points(feed):
     # Two separated runs across the radiator face, then alongside
     # the timing-side G31/G42 pipe. Preserve both axial hose seats.
     turn,track,level=(289,-118,342) if feed else (267,-92,321)
+    approach = level + (-10 if feed else 19)
     return [(tandem_mount_x()+AM['tandem_length'],y,z),
             (turn,y,z),(turn,track,level),
             (-239,track,level),(-332,track+22,level+9),
-            (x,fy+2.4*y,level+19),(x,fy+y,level+19),(x,fy+y,AM['fuel_filter_top'])]
+            (x,fy+2.4*y,approach),(x,fy+y,approach),(x,fy+y,AM['fuel_filter_top'])]
 
 def fuel_sender_center():
     # Fitting on the straight return leg, upstream of the filter.
