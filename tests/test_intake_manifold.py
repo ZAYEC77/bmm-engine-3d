@@ -30,7 +30,8 @@ def test_intake_mounting_fit():
     head=cylinder_head()
     for a,b in [(head,p['intake_manifold_gasket']),
         (p['intake_manifold_gasket'],p['intake_manifold']),
-        (p['intake_manifold'],p['intake_flap_housing'])]:
+        (p['intake_manifold'],p['egr_valve_and_pipe']),
+        (p['egr_valve_and_pipe'],p['intake_flap_housing'])]:
         assert overlap(a,b)<=.001
         assert a.val().distance(b.val())==pytest.approx(0,abs=1e-6)
     for q in p.values():
