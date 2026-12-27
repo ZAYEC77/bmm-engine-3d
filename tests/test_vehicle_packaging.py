@@ -38,8 +38,8 @@ def test_exhaust_and_drive(parts):
     for joint,lip,direction,height in ((shaft,-173.5,-1,z),(outer,-654,1,z-HUB_DROP)):
         assert joint.val().isInside((lip-direction*.1,y,height+38))
         assert not joint.val().isInside((lip+direction*.1,y,height+38))
-    assert bounds(shaft)[0] == pytest.approx((-179.5,-133.5))
-    assert bounds(outer)[0] == pytest.approx((-734.5,-648))
+    assert bounds(shaft)[0] == pytest.approx((-173.5,-133.5))
+    assert bounds(outer)[0] == pytest.approx((-734.5,-654))
 
 
 @pytest.mark.parametrize('side',['rear','centre','front'])

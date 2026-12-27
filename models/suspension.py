@@ -153,16 +153,21 @@ def _corner(m, corner):
     keys.extend(k for k in road_wheel.COLORS if k.startswith('wheel_'+corner+'_'))
     if corner[0]=='f':
         keys.extend(k for k in front_drive.COLORS if k.startswith(side+'_')
-                    and ('outer' in k or 'hub' in k) and not k.endswith(('_boot','_narrow')))
+                    and ('outer' in k or 'hub' in k) and not k.endswith(('_boot','_narrow','_star')))
         shaft = side+'_halfshaft'
-        inner = front_drive.inner_face(m,sign)+sign*front_drive.MOUTH
-        outer = x-sign*(front_drive.HUB_DEPTH+front_drive.MOUTH)
+        inner = front_drive.inner_face(m,sign)+sign*front_drive.PIVOT
+        outer = x-sign*(front_drive.HUB_DEPTH+front_drive.PIVOT)
     else:
         keys.extend('awd_'+k+'_'+side for k in ('outer','boot_out','hub','hub_bolt'))
         shaft = 'awd_shaft_'+side
         inner = x-sign*(awd.TIP_RECESS+awd.SHAFT_LENGTH[side]-45-89)
         outer = x-sign*(awd.TIP_RECESS+awd.PIN_LENGTH+61+89)
-    return dict(face=(x,y,z),sign=sign,rigid=keys,shaft=shaft,span=(inner,outer))
+    rig = dict(face=(x,y,z),sign=sign,rigid=keys,shaft=shaft,span=(inner,outer))
+    if corner.startswith('f'):
+        rig['flex'] = [side+'_'+j+'_boot' for j in ('inner','outer')]
+        rig['barKeys'] = [shaft]+[side+'_'+j+t for j in ('inner','outer')
+                                  for t in ('_star','_band_narrow')]
+    return rig
 
 
 def local_pose(axle,lift):
@@ -210,8 +215,6 @@ def payload(m):
             rig = _corner(m,corner)
             rig['tracks'] = _tracks(m,corner,rows,rig)
             if axle=='f':
-                name='left' if side=='l' else 'right'
-                rig['flex']=[name+'_'+j+t for j in ('inner','outer') for t in ('_boot','_band_narrow')]
                 for track in rig['tracks']:
                     track['steer']=[]
                 for shift in np.linspace(-steering.LIMIT,steering.LIMIT,2*steering.STEPS+1):
@@ -246,3 +249,19 @@ def sample(track,lift,rack=0):
         c,s=math.cos(angle),math.sin(angle)
         result[1:3,1:]=[[c,-s,y*(1-c)+z*s],[s,c,z*(1-c)-y*s]]
     return result
+
+
+def shaft_pose(m, corner, mat):
+    """Fixed centre distance. Only the inboard race slides on the flange axis."""
+    a,b = corner['span']
+    _,y,z = corner['face']
+    tip = np.array([b,y,z])
+    moved = mat[:3,:3] @ tip + mat[:3,3]
+    axis = np.array([b-a,0.,-m.HUB_DROP])
+    target = axis + moved - tip
+    target[0] = np.sign(b-a)*np.sqrt(axis@axis-target[1:]@target[1:])
+    rotation = front_suspension._align(axis,target)
+    pose = np.eye(4)
+    pose[:3,:3] = rotation
+    pose[:3,3] = moved-rotation@tip
+    return pose

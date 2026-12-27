@@ -807,7 +807,7 @@
     "tensioner_axle_radius": 5,
     "tensioner_bore_radius": 5.1,
     "airbox_x": 590,
-    "airbox_y": -150,
+    "airbox_y": -210,
     "airbox_turn_x": 340,
     "airbox_bend_radius": 45,
     "airbox_size": [
@@ -849,7 +849,7 @@
     "tandem_vacuum_port_radius": 5,
     "fuel_filter_x": -485,
     "fuel_filter_y": -80,
-    "fuel_filter_top": 248,
+    "fuel_filter_top": 308,
     "fuel_filter_diameter": 100,
     "fuel_filter_height": 145,
     "fuel_filter_wall": 3,

@@ -18,11 +18,11 @@ EXTRA = {
 }
 
 FRONT = (477, -7, -143)
-REAR = (477, 208, -143)
+REAR = (439, 208, -143)
 BALL = (715, 0, -120)
 TAB = (529, 91, 244)
 LINK_PITCH = 335
-END = (557.5, 107, TAB[2]-math.sqrt(LINK_PITCH**2-(557.5-TAB[0])**2-(107-TAB[1])**2))
+END = (505.5, 107, TAB[2]-math.sqrt(LINK_PITCH**2-(505.5-TAB[0])**2-(107-TAB[1])**2))
 BAR_AXIS = (0, 244, -19)
 
 
@@ -55,7 +55,7 @@ def roll_bar(m):
     """Keep the original journals and centre bend. Drop both ends aft of CVs."""
     x, y, z = END
     def leg(sign):
-        return [(m.FRAME_X+sign*(x-22.5), y+m.Q_AXLE[0]+dy, height)
+        return [(m.FRAME_X+sign*(x-22.5-(11 if dy>12 else 0)), y+m.Q_AXLE[0]+dy, height)
                 for dy, height in ((12, _world(m)[2]+z+8), (91, m.BAR_Z))]
     path = leg(-1)+m.roll_path()[2:-2]+leg(1)[::-1]
     bar = m.service_sweep(path, m.BAR_R, 39)
@@ -109,10 +109,13 @@ def pose(s, lift, rack=0.):
     span = top-ball
     along = span @ axis
     arm = ball-pivot
+    axis_arm = np.subtract(REAR, FRONT)
+    x,y,z = axis_arm/np.linalg.norm(axis_arm)
+    cross = np.array([[0.,-z,y],[z,0.,-x],[-y,x,0.]])
     angle = -lift/arm[0]
     for _ in range(8):
         ca, sa = math.cos(angle), math.sin(angle)
-        rotation = np.array([[ca, 0., sa], [0., 1., 0.], [-sa, 0., ca]])
+        rotation = np.eye(3)+sa*cross+(1-ca)*(cross@cross)
         joint = pivot+rotation @ arm
         span_new = top-joint
         slide = math.sqrt(along**2+span_new @ span_new-span @ span)-along
@@ -175,45 +178,45 @@ def _lower(m, s):
     # Stamped steel pressing. Leave the rolled edge proud of the central
     # web. The flange for the three ball-joint studs remains planar.
     outline = [(491,-23),(559,-31),(642,-38),(731,-38),(731,38),
-               (646,42),(586,64),(546,99),(514,143),(495,169),(462,169),
-               (462,123),(466,90),(493,59),(513,47),(512,26),(491,9)]
+               (646,42),(586,64),(519,99),(473,143),(455,169),(424,169),
+               (434,123),(454,90),(493,59),(513,47),(512,26),(491,9)]
     arm = _plate(outline, -151, 16, 8)
     front = [(509,-16),(556,-24),(668,-28),(668,27),(622,40),(585,53),
              (533,58),(522,43),(521,14)]
-    back = [(474,154),(474,104),(504,69),(553,68),(510,124),(490,154)]
+    back = [(438,154),(459,104),(500,69),(540,68),(477,124),(450,154)]
     for polygon in (front, back):
-        arm = arm.cut(_plate(polygon, -153, 11, 7))
-        arm = arm.cut(_plate(polygon, -138, 5, 7))
-    for x,y,r in ((546,21,19),(589,-1,8),(619,-1,7),(644,-1,6),(503,96,6),
-                  (486,125,6),(524,-2,4)):
+        arm = arm.cut(_plate(polygon, -153, 11, 4))
+        arm = arm.cut(_plate(polygon, -138, 5, 4))
+    for x,y,r in ((546,21,19),(589,-1,8),(619,-1,7),(644,-1,6),(486,96,6),
+                  (463,125,6),(524,-2,4)):
         arm = arm.cut(m.cyl(r, 24, (x,y,-143)))
     eye = m.cyl(24, 33, FRONT, 'y')
-    peg = m.cyl(9.4, 82, (477,198,-143), 'y')
+    peg = m.cyl(9.4, 82, (439,198,-143), 'y')
     arm = m.q_join([arm, eye, peg]).cut(m.cyl(20, 40, FRONT, 'y'))
-    bush = m.q_join([m.cyl(20, 33, FRONT, 'y'), m.cyl(10, 54, FRONT, 'y')])
+    bush = m.q_join([m.cyl(20, 33, FRONT, 'y'), m.cyl(10, 53, FRONT, 'y')])
     for d in (-1,1):
         arm = arm.cut(m.cyl(23.2, 10, (477, FRONT[1]+d*21.5, -143), "y"))
         bush = bush.union(m.cyl(23, 4, (477, FRONT[1]+d*18.5, -143), 'y'))
-    bush = bush.cut(m.cyl(6.05, 60, FRONT, 'y'))
+    bush = bush.cut(m.cyl(6.85, 60, FRONT, 'y'))
     pivot = _fastener(m,110).rotate((0,0,0),(0,0,1),90).translate((477,-57,-143))
 
     # Rear console with captured bushing, forked mounting tabs and three
     # holes. The inner screw axis coincides with the outer console pad.
-    inner = s._pad(m,(436,214,-122),(66,52,22),10)
-    outer = _plate([(497,181),(555,181),(555,207),(532,236),(497,236)],-138,27,8)
-    bearing = m.cyl(38,50,REAR,'y').edges('%Circle').fillet(3)
-    bracket = m.q_join([bearing,inner,outer,m.cyl(31.5,56,REAR,'y')])
-    for x,y,r in ((417,214,8),(538,195,5.5),(522,221,5.5)):
+    inner = s._pad(m,(413,214,-122),(52,52,22),10)
+    outer = _plate([(448,181),(471,181),(471,207),(462,236),(448,236)],-142,28,6)
+    bearing = m.cyl(31,50,REAR,'y').edges('%Circle').fillet(3)
+    bracket = m.q_join([bearing,inner,outer,m.cyl(27,56,REAR,'y')])
+    for x,y,r in ((417,214,8),(460,195,5.5),(456,221,5.5)):
         bracket = bracket.cut(m.cyl(r,90,(x,y,-140)))
-    bracket = bracket.cut(m.cyl(9.5,80,REAR,'y'))
+    bracket = bracket.cut(m.cyl(11,80,REAR,'y'))
     for d in (-1,1):
-        bracket = bracket.cut(m.cyl(6,80,(477+d*20,208,-143),'y'))
+        bracket = bracket.cut(m.cyl(6,80,(439+d*16,208,-143),'y'))
 
     # The cup is bolted to the pressing; the spherical head on the stud
     # rotates inside this cup when the wheel moves. Three through-studs
     # are part of the ball-joint assembly, rather than empty bores.
     seat = _plate([(674,-6),(706,-35),(727,-35),(727,35),(706,35),(674,6)],-135,6,4)
-    joints = [seat,m.cyl(17,19,(715,0,-123.5))]
+    joints = [seat,m.cyl(17,18,(715,0,-124)).edges('>Z').chamfer(1.5)]
     for x,y in [(686,0),(717,-26),(717,26)]:
         arm = arm.cut(m.cyl(5.4,25,(x,y,-143)))
         joints.extend([m.cyl(5,32,(x,y,-146)),
@@ -257,14 +260,14 @@ def _link(m, s):
     # Both spherical heads stay on their mounting bolts. Open sockets
     # let the rod articulate without stretching, even at full rebound.
     knee=(506,70,-15)
-    heel=(550,86,-76)
+    heel=(510,86,-76)
     link = s._bar(END,heel,6).union(_sphere(heel,6)).union(s._bar(heel,knee,6))
     link = link.union(_sphere(knee,6)).union(s._bar(knee,TAB,6))
     for p, side in [(END,-1),(TAB,1)]:
         x,y,z = p
         socket = m.cyl(14,15,(x-6.85*side,y,z),'x').edges('%Circle').fillet(3)
         link = link.union(socket)
-        link = link.cut(_sphere(p,9.2,'x')).cut(cq.Workplane(obj=cq.Solid.makeCone(8.8,14,12,(x,y,z),(side,0,0))))
+        link = link.cut(_sphere(p,9.4,'x')).cut(cq.Workplane(obj=cq.Solid.makeCone(9.4,14.5,12,(x,y,z),(side,0,0))))
     return link
 
 
@@ -296,7 +299,7 @@ def _upright(m,s,x,seat,caliper):
                     m.cyl(18,35,eye).edges('%Circle').fillet(2)])
     taper = cq.Workplane(obj=cq.Solid.makeCone(9,7,39,(638.4,133,-42),(0,0,1)))
     # Lower ball-pin pad with two shoulders flowing into the ring.
-    casting.extend([s._pad(m,(715,0,-83),(43,41,34),9,'Z'),
+    casting.extend([s._pad(m,(715,0,-83),(43,41,33),9,'Z'),
                     rib([((711,0,-82),18,14),((735,0,-72),23,15),
                          ((760,0,-54),32,15)]),
                     m.cyl(8,31,(715,0,-103)), _sphere(BALL,12)])
@@ -328,7 +331,7 @@ def _upright(m,s,x,seat,caliper):
     pin = pin.union(m.cyl(6,20,(638.4,133,4))).union(_sphere((638.4,133,14),10))
     pin = pin.union(cq.Workplane('XY',origin=(638.4,133,-49)).polygon(6,21).extrude(8.5))
     # Machine the underside of the split sleeve clear of the inclined shaft.
-    body=body.cut(m.cyl(57.5,118,(602,0,0),"x")).cut(m.cyl(52,72,(694,0,0),"x"))
+    body=body.cut(m.cyl(60,118,(602,0,0),"x")).cut(m.cyl(57.5,74,(694,0,0),"x"))
     return body.cut(caliper).union(pin),caliper
 
 

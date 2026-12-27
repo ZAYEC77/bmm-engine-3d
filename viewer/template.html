@@ -107,7 +107,7 @@ button:disabled{opacity:.5;cursor:default}
 <label>Поворот коліс <output id="steerValue" for="steer">Прямо</output>
 <input type="range" id="steer" min="-60.6" max="60.6" value="0" step="0.1" aria-label="Переміщення рейки, мм"></label>
 <small>Розрахунковий хід рейки. Подвійний клік повертає колеса прямо.</small>
-<small id="lockWarning" hidden>За межами ±18 мм можливі перетини з підвіскою та обладнанням моторного відсіку.</small>
+<small id="lockWarning" hidden>Хід рейки оцінено за діаметром розвороту. Заводські упори потребують вимірювання.</small>
 <label>Передня вісь <output id="frontTravelValue" for="frontTravel">0 мм</output>
 <input type="range" id="frontTravel" aria-label="Хід передньої підвіски" value="0"></label>
 <label>Задня вісь <output id="rearTravelValue" for="rearTravel">0 мм</output>
@@ -292,21 +292,23 @@ for(const [k,m] of Object.entries(await decodeMeshes(data))){
  g.setIndex(new THREE.BufferAttribute(m.indices,1));
  g.computeVertexNormals();
  // Shade the actual six ball surfaces, cage and star independently.
- if(/^(left|right)_(inner|outer)_cv$/.test(k)){
+ if(/^(left|right)_(inner|outer)_star$/.test(k)){
   const outer=k.includes('outer'),left=k.startsWith('left');
   const rig=data.drivetrain.chassis.corners[left?'fl':'fr'];
-  const dir=rig.sign*(outer?-1:1),mouth=rig.span[outer?1:0]-dir*6;
+  const dir=rig.sign*(outer?-1:1),mouth=rig.span[outer?1:0];
   const rgb=new Float32Array(m.vertices.length);
   const steel=new THREE.Color(data.colors[k]),ball=new THREE.Color('#e4edf6');
   const cage=new THREE.Color('#687583'),star=new THREE.Color('#9da6af');
   for(let j=0;j<rgb.length;j+=3){
-   const x=(m.vertices[j]-mouth)*dir,y=m.vertices[j+1]-rig.face[1];
-   const z=m.vertices[j+2]-rig.face[2]-(outer?0:data.drivetrain.chassis.drop);
+   const dx=(m.vertices[j]-mouth)*dir,y=m.vertices[j+1]-rig.face[1];
+   const dz=m.vertices[j+2]-rig.face[2]-(outer?0:data.drivetrain.chassis.drop);
+   const pitch=Math.atan2(data.drivetrain.chassis.drop,Math.abs(rig.span[1]-rig.span[0]))*(outer?-1:1);
+   const x=dx*Math.cos(pitch)-dz*Math.sin(pitch),z=dz*Math.cos(pitch)+dx*Math.sin(pitch);
    const r=Math.hypot(y,z);
    let color=x< -17||r>30?steel:r>22?cage:star;
    for(let n=0;n<6;n++){
-    const a=n*Math.PI/3+(!outer&&!left?Math.PI/6:0);
-    if(Math.abs(Math.hypot(x+2.5,y-25.5*Math.cos(a),z-25.5*Math.sin(a))-6.8)<.005)color=ball;
+    const a=n*Math.PI/3;
+    if(Math.abs(Math.hypot(x,y-25.5*Math.cos(a),z-25.5*Math.sin(a))-6.8)<.005)color=ball;
    }
    color.toArray(rgb,j);
   }
@@ -720,50 +722,54 @@ function solveTrack(track,lift,rack){
  }
 }
 // The same material coordinates are used in scripts/audit_suspension.py.
+function rigidDrive(rig){
+ const [a,b]=rig.span,tip=new THREE.Vector3(b,rig.face[1],rig.face[2]);
+ const nominal=new THREE.Vector3(b-a,0,-chassis.drop),lengthSq=nominal.lengthSq();
+ const axis=nominal.clone().normalize(),target=axis.clone(),moved=tip.clone();
+ const pivot=new THREE.Object3D(),spin=pivot.quaternion.clone();
+ const cup=driveMesh(rig.shaft.replace('halfshaft','inner_cv'));
+ const parts=rig.barKeys.map(key=>driveMesh(key));
+ for(const mesh of parts)mesh.matrixAutoUpdate=false;
+ function place(){
+  pivot.position.copy(tip).applyQuaternion(pivot.quaternion).negate().add(moved);
+  pivot.updateMatrix();
+ }
+ return (upright,changed,boots)=>{
+  moved.copy(tip).applyMatrix4(upright);
+  target.copy(nominal).add(moved).sub(tip);
+  target.x=rig.sign*Math.sqrt(lengthSq-target.y**2-target.z**2);
+  pivot.quaternion.setFromUnitVectors(axis,target.normalize());
+  if(changed){
+   place();
+   for(const boot of boots)boot(upright,pivot.matrix);
+  }
+  spin.setFromAxisAngle(axis,rig.sign*cup.rotation.x);
+  pivot.quaternion.multiply(spin);
+  place();
+  for(const mesh of parts){
+   mesh.matrix.copy(pivot.matrix);
+   mesh.matrixWorldNeedsUpdate=true;
+  }
+ };
+}
 function deform(key,rig){
  const mesh=driveMesh(key),g=mesh.geometry,pos=g.attributes.position,src=pos.array.slice();
- const p=new THREE.Vector3(),end=p.clone(),delta=p.clone(),neck=p.clone();
- const [a,b]=rig.span,outer=key.includes('_outer_'),shaft=key===rig.shaft;
- const centre=new THREE.Vector3(b,rig.face[1],rig.face[2]),rise=chassis.drop;
- const u=71/Math.abs(b-a);
+ const p=new THREE.Vector3(),end=p.clone();
+ const [a,b]=rig.span,outer=key.includes('_outer_');
  mesh.matrixAutoUpdate=false;
- return (mat)=>{
-  neck.copy(centre).applyMatrix4(mat).sub(centre).multiplyScalar(outer?1-u:u);
+ return (mat,rod)=>{
   for(let i=0;i<pos.count;i++){
    p.fromArray(src,i*3);
    if(key==='roll_bar'){
     const t=Math.max(0,Math.min(1,(p.x-chassis.centerX+180)/360));
     end.copy(p).applyMatrix4(rollPoses.fl);
     p.applyMatrix4(rollPoses.fr).lerp(end,t);
-   }else if(shaft){
-    const t=Math.max(0,Math.min(1,(p.x-a)/(b-a)));
-    if(t===1)p.applyMatrix4(mat);
-    else if(t){
-     end.set(b,p.y,p.z-rise*(1-t));
-     p.addScaledVector(delta.copy(end).applyMatrix4(mat).sub(end),t);
-    }
    }else{
-    const w=Math.max(0,Math.min(1,((p.x-(outer?b:a))*Math.sign(b-a)*(outer?-1:1)-3)/61));
-    const fraction=outer?1-u:u;
-    const dy=p.y-centre.y,dz=p.z-centre.z-rise*(1-fraction);
-    const t=Math.max(0,Math.min(1,(p.x-a)/(b-a)));
-    const blend=Math.max(0,Math.min(1,(w-.04)/.38))*Math.max(0,Math.min(1,(1-w)/.2));
-    end.set(b,p.y,p.z-rise*(1-t));
-    delta.copy(end).applyMatrix4(mat).sub(end).multiplyScalar(t);
-    if(key.endsWith('_boot')&&Math.abs(p.x-a-fraction*(b-a))<7.1&&dy*dy+dz*dz<17.3**2){
-     p.add(delta);
-     const strain=Math.min(.04,neck.length()/180);
-     p.y+=dy*strain;p.z+=dz*strain;
-    }else{
-     end.copy(p).add(neck);
-     if(outer)p.applyMatrix4(mat);
-     p.lerp(end,w);
-     if(blend)p.lerp(end.fromArray(src,i*3).add(delta),blend);
-     const foldZ=dz+(outer?1:-1)*rise*u*24/61;
-     if(key.endsWith("_boot")&&Math.abs(Math.abs(src[i*3]-a-fraction*(b-a))-31)<.01&&dy*dy+foldZ*foldZ<361){
-      const stretch=Math.min(.04,neck.length()/300);p.y+=dy*stretch;p.z+=foldZ*stretch;
-     }
-    }
+    const station=(p.x-(outer?b:a))*rig.sign*(outer?-1:1);
+    const weight=Math.max(0,Math.min(1,(station-11.3)/(outer?32:27)));
+    end.copy(p).applyMatrix4(rod);
+    if(outer)p.applyMatrix4(mat);
+    p.lerp(end,weight);
    }
    pos.setXYZ(i,p.x,p.y,p.z);
   }
@@ -812,8 +818,8 @@ function shaftSpan(rig){
 }
 const corners=Object.entries(chassis.corners).map(([id,rig])=>{
  const {face,sign}=rig;
- const flex=rig.flex?[rig.shaft,...rig.flex].map(k=>deform(k,rig)):[];
- const shaft=rig.flex?null:shaftSpan(rig);
+ const flex=rig.flex?rig.flex.map(k=>deform(k,rig)):[];
+ const shaft=rig.flex?rigidDrive(rig):shaftSpan(rig);
  const tracks=rig.tracks.map(({part,keys,frames,steer,axis})=>{
   if(part==='roll_bar'){
    const pose=rollPoses[id]=new THREE.Object3D().matrix.clone();
@@ -856,8 +862,8 @@ const corners=Object.entries(chassis.corners).map(([id,rig])=>{
     }
    }
   }
-  if(shaft)shaft(upright,lift);
-  if(changed)for(const update of flex)update(upright);
+  if(rig.flex)shaft(upright,changed,flex);
+  else shaft(upright,lift);
   priorRack=rack;
   previous=lift;
  };
@@ -878,7 +884,7 @@ function suspensionTravel(dt){
  for(const corner of corners)corner(front,rear,rack);
  if(front!==lastFront||rack!==lastRack){
   rollShape(rollPoses.fl);lastFront=front;lastRack=rack;
-  $('lockWarning').hidden=Math.abs(rack)<=18;
+  $('lockWarning').hidden=Math.abs(rack)<chassis.steeringLimit-0.01;
   const yaw=id=>{
    const e=driveMesh('susp_'+id+'_carrier').matrix.elements;
    return (Math.abs(Math.atan2(e[1],e[0]))*180/Math.PI).toFixed(1)+'°';
@@ -2135,15 +2141,15 @@ exitSolo.id='exitSolo';exitSolo.hidden=true;
 const rollingChassis={test:key=>/^(wheel_|susp_|awd_)/.test(key)||
  (!contextKeys.has(key)&&!optionKeys.has(key))};
 const driveViews={
- bareLeft:[/^left_(inner_cv|outer_cv|halfshaft)$/,[-.55,-1,.35]],
- bareRight:[/^right_(inner_cv|outer_cv|halfshaft)$/,[.55,-1,.35]],
- innerJoint:[/^left_inner_cv$/,[1,-.35,.25]],
- outerJoint:[/^left_outer_cv$/,[-1,-.45,.32]],
+ bareLeft:[/^left_((inner|outer)_(cv|star)|halfshaft)$/,[-.55,-1,.35]],
+ bareRight:[/^right_((inner|outer)_(cv|star)|halfshaft)$/,[.55,-1,.35]],
+ innerJoint:[/^left_inner_(cv|star)$/,[1,-.35,.25]],
+ outerJoint:[/^left_outer_(cv|star)$/,[-1,-.45,.32]],
  chassis:[rollingChassis,[1,-.63,.58]],
  side:[rollingChassis,[1,0,0]],
  frontAxle:[/^(susp_f|front_carrier|frame_|roll_|(?:left|right)_|q02_(right|flange))/,[.42,-1,.44]],
  rearAxle:[/^(susp_r|awd_(?!front_|centre_|rear_tube|bearing|hanger))/,[-.42,1,.5]],
- all:[/^(q02_|clutch_|gear_|awd_|flywheel_|starter_ring|(?:left|right)_(?:.*cv|.*boot|.*band|halfshaft|wheel_hub|hub_bolt))/,[-1,.28,.86]],
+ all:[/^(q02_|clutch_|gear_|awd_|flywheel_|starter_ring|(?:left|right)_(?:.*cv|.*star|.*boot|.*band|halfshaft|wheel_hub|hub_bolt))/,[-1,.28,.86]],
  pedal:[/^(clutch_(pedal|master|line|bracket|pushrod|sender)|q02_bleeder)$/,[-1,-.28,.52]],
  clutch:[/^(clutch_(?!pedal|master|line|bracket|pushrod|sender|cover)|flywheel_|starter_ring)/,[1,-.68,.44]],
  gears:[/^gear_/,[.8,-.55,1]],

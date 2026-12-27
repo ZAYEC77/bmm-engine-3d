@@ -55,15 +55,19 @@ def pose(rig,ids,lift,rack=0):
             mat = s.sample(track,lift,rack)
             matrices.update(dict.fromkeys(track['keys'],mat))
             if track['part']=='upright':
-                shafts[corner['shaft']] = (corner['span'],mat,'front' if 'flex' in corner else '')
-                for key in corner.get('flex',[]):
-                    shafts[key]=(corner['span'],mat,key)
+                if 'barKeys' not in corner:
+                    shafts[corner['shaft']] = (corner['span'],mat,'')
+                    continue
+                rod = s.shaft_pose(m, corner,mat)
+                matrices.update(dict.fromkeys(corner['barKeys'],rod))
+                for key in corner['flex']:
+                    shafts[key]=(corner['span'],mat,key,rod)
     if 'roll_twist' in matrices:
         shafts['roll_bar']=(matrices.pop('roll_twist'),matrices.pop('roll_bar'),'bar')
     return matrices,shafts
 
 
-def shaft_points(points,span,mat,kind=''):
+def shaft_points(points,span,mat,kind='',rod=None):
     if kind=='bar':
         t=np.clip((points[:,0:1]-m.FRAME_X+180)/360,0,1)
         left=points@mat[:3,:3].T+mat[:3,3]
@@ -76,43 +80,12 @@ def shaft_points(points,span,mat,kind=''):
     delta=points@mat[:3,:3].T+mat[:3,3]-points
     if not kind:
         return points+t*delta
-    # Interpolate the two END cross sections, not a bent centreline.
-    end=points.copy()
-    end[:,0]=b
-    end[:,2:3]-=m.HUB_DROP*(1-t)
-    shift=t*(end@mat[:3,:3].T+mat[:3,3]-end)
-    shift[t[:,0]==1]=delta[t[:,0]==1]
-    if kind!='front':
-        outer='_outer_' in kind
-        weight=np.clip(((points[:,0:1]-(b if outer else a))*np.sign(b-a)*(-1 if outer else 1)-3)/61,0,1)
-        base=delta if outer else 0
-        # Small clamp and land translate as a unit at the shaft centre.
-        u=71/abs(b-a)
-        if outer:
-            u=1-u
-        centre=np.array([b,m.Q_AXLE[0],m.Q_AXLE[1]-m.HUB_DROP])
-        neck=u*(mat[:3,:3]@centre+mat[:3,3]-centre)
-        collar=base+weight*(neck-base)
-        # The intermediate convolutions follow the shaft section, not the clamp.
-        blend=np.clip((weight-.04)/.38,0,1)*np.clip((1-weight)/.2,0,1)
-        collar+=blend*(shift-collar)
-        # The rubber inner lip follows the inclined shaft independently
-        # of the steel band. Spread its contact patch when articulated.
-        if kind.endswith('_boot'):
-            section=centre.copy()
-            section[0]=a+u*(b-a)
-            section[2]+=m.HUB_DROP*(1-u)
-            radial=points-section
-            radial[:,0]=0
-            mask=(np.abs(points[:,0]-section[0])<7.1)&(np.linalg.norm(radial,axis=1)<17.3)
-            collar[mask]=shift[mask]+radial[mask]*min(.04,np.linalg.norm(neck)/180)
-            # Expand the bore at the last free fold under articulation.
-            fold=(np.abs(np.abs(points[:,0]-section[0])-31)<.01)
-            radial[:,2]+=-m.HUB_DROP*u*24/61 if not outer else m.HUB_DROP*(1-u)*24/61
-            fold &= np.linalg.norm(radial,axis=1)<19
-            collar[fold]+=radial[fold]*min(.04,np.linalg.norm(neck)/300)
-        shift=collar
-    return points+shift
+    outer = '_outer_' in kind
+    station = (points[:,0:1]-(b if outer else a))*np.sign(b-a)*(-1 if outer else 1)
+    weight = np.clip((station-11.3)/(32 if outer else 27),0,1)
+    land = points@rod[:3,:3].T+rod[:3,3]
+    base = points+delta if outer else points
+    return base + weight*(land-base)
 
 
 def journal_fit(geo,side):
@@ -249,8 +222,8 @@ def main():
     geo = read_meshes(args.glb)
     # Same installed inventory as verify_exports. A chassis-only GLB
     # would miss contacts with the engine and drivetrain.
-    if len(geo)!=1005:
-        raise ValueError(f'Expected 1005 installed bodies, found {len(geo)}')
+    if len(geo)!=1009:
+        raise ValueError(f'Expected 1009 installed bodies, found {len(geo)}')
     required = s.COLORS.keys() | s.road_wheel.COLORS.keys()
     if not required<=geo.keys():
         raise ValueError('Incomplete chassis: '+str(required-geo.keys()))

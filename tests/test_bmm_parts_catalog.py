@@ -49,7 +49,7 @@ def test_catalog_covers_export_color_registry():
     drive_nodes = {n['id'] for n in catalog['nodes'] if n['parent_id'] in {'assembly.gearbox', 'group.chassis'}}
     drive = {k for p in catalog['parts'] if p['parent_id'] in drive_nodes
              for k in p['mesh_keys'] if not k.startswith('q02_')}
-    assert len(drive) == 274 and not keys.intersection(drive)
+    assert len(drive) == 278 and not keys.intersection(drive)
     keys.update(drive)
     assert mapped == keys, {"unknown": sorted(mapped - keys), "unmapped": sorted(keys - mapped)}
 

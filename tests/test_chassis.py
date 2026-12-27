@@ -131,9 +131,9 @@ const meshes=Object.fromEntries(['roll_bar',...drive.keys,...Object.keys(drive.a
 const driveMesh=k=>meshes[k], inputs={}, $=k=>inputs[k]??={checked:false,value:0};
 for(const k of ['roll_bar',...Object.values(drive.chassis.corners).flatMap(r=>r.flex||[])]){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));meshes[k]=new THREE.Mesh(g);}
 function scheduleViewerSave(){}
-for(const {shaft,span:[a,b],face:[,y,z]} of Object.values(drive.chassis.corners)){
+for(const {shaft,barKeys,span:[a,b],face:[,y,z]} of Object.values(drive.chassis.corners)){
  const g=new THREE.BufferGeometry();
- g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([a,y,z,b,y,z,b,y,z+1]),3));
+ g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([a,y,z+(barKeys?drive.chassis.drop:0),b,y,z,b,y,z+1]),3));
  meshes[shaft]=new THREE.Mesh(g);
 }
 """
@@ -163,6 +163,14 @@ function check(front,rear,dt=0){
     const mesh=driveMesh(r.shaft),attr=mesh.geometry.attributes.position;
     for(let i=0;i<2;i++){
       const land=vec([r.span[i],r.face[1],r.face[2]]);
+      if(r.barKeys&&!i){
+        const start=vec([r.span[0],r.face[1],r.face[2]+chassis.drop]);
+        const end=vec([r.span[1],r.face[1],r.face[2]]);
+        const inner=start.clone().applyMatrix4(mesh.matrix);
+        land.x=inner.x;land.z=start.z;
+        assert.ok(Math.abs(inner.distanceTo(end.clone().applyMatrix4(upright))-start.distanceTo(end))<1e-5);
+        for(const k of r.barKeys)near(start.clone().applyMatrix4(driveMesh(k).matrix),inner);
+      }
       near(new THREE.Vector3().fromBufferAttribute(attr,i).applyMatrix4(mesh.matrix),
            i?land.applyMatrix4(upright):land);
     }
@@ -236,3 +244,31 @@ def test_turning_circle_reference():
             degrees = np.degrees(np.arctan2(pose[1, 0], pose[0, 0]))
             inner = direction*corner['sign'] < 0
             assert -direction*degrees == pytest.approx(41.96 if inner else 30.36, abs=.15)
+
+
+def test_front_shafts_spin_about_a_single_rigid_line():
+    rig = suspension.payload(m)
+    for side in ('fl','fr'):
+        corner = rig['corners'][side]
+        a,b = corner['span']
+        inside = np.array([a,*m.Q_AXLE])
+        outside = np.array([b,*corner['face'][1:]])
+        track = next(t for t in corner['tracks'] if t['part']=='upright')
+        for k in corner['barKeys']:
+            origin, end, rate = d.motion(m)[k]
+            assert np.allclose(origin,inside) and np.allclose(end,outside)
+            assert rate == corner['sign']*d.motion(m)[corner['shaft'].replace('halfshaft','inner_cv')][2]
+        plunge = []
+        for lift in np.linspace(-25,25,21):
+            for rack in np.linspace(-rig['steeringLimit'],rig['steeringLimit'],25):
+                hub = suspension.sample(track,lift,rack)
+                pose = suspension.shaft_pose(m, corner,hub)
+                rot = pose[:3,:3]
+                assert np.max(abs(rot.T@rot-np.eye(3))) < 1e-10
+                assert abs(np.linalg.det(rot)-1) < 1e-10
+                tip = rot@outside+pose[:3,3]
+                assert np.linalg.norm(tip-hub[:3,:3]@outside-hub[:3,3]) < 1e-9
+                start = rot@inside+pose[:3,3]
+                assert np.linalg.norm(start[1:]-inside[1:]) < 1e-9
+                plunge.append((start[0]-a)*corner['sign'])
+        assert min(plunge)<0<max(plunge)

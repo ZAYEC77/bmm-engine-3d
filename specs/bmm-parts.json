@@ -11123,7 +11123,8 @@
       "quantity": 1,
       "status": "represented",
       "mesh_keys": [
-        "right_inner_cv"
+        "right_inner_cv",
+        "right_inner_star"
       ],
       "parent_id": "assembly.front_axle",
       "part_kind": "component",
@@ -11198,7 +11199,8 @@
       "quantity": 1,
       "status": "represented",
       "mesh_keys": [
-        "right_outer_cv"
+        "right_outer_cv",
+        "right_outer_star"
       ],
       "parent_id": "assembly.front_axle",
       "part_kind": "component",
@@ -11316,7 +11318,8 @@
       "quantity": 1,
       "status": "represented",
       "mesh_keys": [
-        "left_inner_cv"
+        "left_inner_cv",
+        "left_inner_star"
       ],
       "parent_id": "assembly.front_axle",
       "part_kind": "component",
@@ -11427,7 +11430,8 @@
       "quantity": 1,
       "status": "represented",
       "mesh_keys": [
-        "left_outer_cv"
+        "left_outer_cv",
+        "left_outer_star"
       ],
       "parent_id": "assembly.front_axle",
       "part_kind": "component",

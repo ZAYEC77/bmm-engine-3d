@@ -30,6 +30,8 @@ COLORS = {}
 for side, _, adj in SIDES:
     for suffix, name, color in (
         ('inner_cv', 'ий передній внутрішній ШРУС', '#88939b'),
+        ('inner_star', 'а обойма з кульками внутрішнього ШРУСа', '#bcc6cf'),
+        ('outer_star', 'а обойма з кульками зовнішнього ШРУСа', '#bcc6cf'),
         ('inner_boot', 'ий передній пильник внутрішнього ШРУСа', '#31373e'),
         ('halfshaft', 'а передня піввісь', '#43494d'),
         ('outer_boot', 'ий передній пильник зовнішнього ШРУСа', '#31373e'),
@@ -60,18 +62,15 @@ def inner_face(m, sign):
 
 
 def axes(m):
-    # The diagonal span is a plain cylinder trimmed in the two boot
-    # planes. Its occupied volume is independent of material rotation.
+    # Only cups, wheel hardware and the large bands turn on the X axes.
+    # Shaft, small bands and stars rotate together about the inclined axis.
     y, z = m.Q_AXLE
     result = {}
     for side,sign,_ in SIDES:
-        length = abs(hub_face(m,sign)-inner_face(m,sign))-HUB_DEPTH
-        offset = m.HUB_DROP*(117-MOUTH)/(length-2*MOUTH)
         for k in LABELS:
-            if not k.startswith(side+'_') or k.endswith(('halfshaft','_boot')):
+            if not k.startswith(side+'_') or k.endswith(('halfshaft','_boot','_star','_narrow')):
                 continue
-            dz = offset if k.endswith('_narrow') else 0
-            result[k] = (0,y,z-(m.HUB_DROP-dz if 'outer' in k or 'hub' in k else dz))
+            result[k] = (0,y,z-(m.HUB_DROP if 'outer' in k or 'hub' in k else 0))
     return result
 
 
@@ -111,42 +110,63 @@ def joint(body, face, radius, outward=False):
     groove = cq.Workplane("YZ",origin=(-14,25.5,0)).circle(7.35).extrude(16)
     for angle in range(0,360,60):
         result = result.cut(place(groove.rotate((0,0,0),(1,0,0),angle)))
-    # Reference front profiles. Cut only the bore, leaving the shoulder
-    # and the six ball tracks continuous at the back of the race.
-    if radius == 15:
-        count = 30 if outward else 28
-        notch = (cq.Workplane('YZ',origin=(-SEAT+.25,0,0))
-                 .polyline([(15,-.92),(16.5,-.55),(16.5,.55),(15,.92)])
-                 .close().extrude(SEAT+6))
-        teeth = [notch.rotate((0,0,0),(1,0,0),360*i/count).val() for i in range(count)]
     for part in _race(radius):
         result = result.union(place(part))
-    if radius == 15:
-        result = result.cut(place(cq.Workplane(obj=cq.Compound.makeCompound(teeth))))
     return result
 
 
-MOUTH = CV_LENGTH+6
+PIVOT = 38.  # estimated centre station from flange (mm)
 
 
-def boot(slope):
+@lru_cache(maxsize=2)
+def cartridge(count):
+    """One service insert including the six balls and a windowed cage."""
+    star=turn([(-9,0),(-9,24),(-7,24),(-7,21),(4,21),(8,19),
+               (8,15.8),(7,15.2),(-6,15.2),(-6,0)])
+    cage=turn([(-9,23),(-9,25),(-6,27),(2,27),(4,26),(4,23)])
+    for i in range(6):
+        def rotate(q):
+            return q.rotate((0,0,0),(1,0,0),60*i)
+        cage=cage.cut(rotate(cq.Workplane('XZ',origin=(0,33,0)).circle(7.35).extrude(13)))
+        star=star.union(rotate(cq.Workplane('XY').sphere(6.8).translate((0,25.5,0))))
+    notch=(cq.Workplane('YZ',origin=(-5.75,0,0))
+           .polyline([(15,-.92),(16.5,-.55),(16.5,.55),(15,.92)]).close().extrude(15))
+    teeth=[notch.rotate((0,0,0),(1,0,0),360*i/count).val() for i in range(count)]
+    return star.union(cage).cut(cq.Compound.makeCompound(teeth))
+
+
+def socket(body,outer=False):
+    # The VL tracks allow axial plunge. The wheel bell retains a back wall.
+    floor=-30 if outer else 1
+    end=0 if outer else CV_LENGTH
+    bore=turn([(floor,0),(floor,33),(end-2,33),(end+1,34),(end+1,0)])
+    if outer:
+        bore=bore.mirror('YZ').translate((-CV_LENGTH,0,0))
+    return body.cut(bore)
+
+
+def boot(pitch, sliding=False):
     """Parallel circular collars with a progressive lateral offset in the folds."""
     def loft(rows):
         def ring(x,r):
-            z = slope*(117-MOUTH)*max(0,min(x-49,61))/61
-            return cq.Workplane('YZ',origin=(x,0,z)).circle(r).val()
+            wire=cq.Workplane('YZ',origin=(x,0,0)).circle(r).val()
+            return wire.rotate((PIVOT,0,0),(PIVOT,1,0),pitch*max(0,min(1,(x-49)/57)))
         return cq.Workplane(obj=cq.Solid.makeLoft([ring(x,r) for x,r in rows],ruled=True))
-    lip = turn([(40,33),(40,35),(44,35),(45,36),(49,36),(49,29),(44,33)])
+    # Leave room for outward plunge at intermediate steering angles.
+    throat = 33.8 if sliding else 32
+    lip = turn([(40,33),(40,35),(44,35),(45,36),(49,36),(49,throat),(44,34)])
     folds = [(49,36)]
     for i in range(5):
         x,r = 50+12*i,43-4*i
+        if sliding and i<2:
+            r += 2
         folds += [(x,r-9),(x+5,r),(x+7,r)]
     # Keep the clamping land concentric with its rotating strap.
     folds += [(110,19)]
     outer = loft(folds)
-    inner = loft([(48,29),(49,29),(62,22),(86,17.85),(110,17.1),(111,17.1)])
+    inner = loft([(48,throat),(49,throat),(62,30 if sliding else 28),(86,19),(110,17.1),(111,17.1)])
     neck = turn([(110,19),(113,19),(114,20),(120,20),(121,19),(123,19),
-                 (123,17.1),(117,15),(110,17.1)]).translate((0,0,slope*(117-MOUTH)))
+                 (123,17.1),(117,15),(110,17.1)]).rotate((PIVOT,0,0),(PIVOT,1,0),pitch)
     return lip.union(outer.cut(inner)).union(neck)
 
 
@@ -185,7 +205,7 @@ def bolt(m, centre):
 def shapes(m):
     y, z = m.Q_AXLE
     cv, wheel = cup(m), hub(m)
-    cv = joint(cv, CV_LENGTH, 15)
+    cv = socket(cv)
     fastener = m.cv_screw().mirror('YZ').translate((CV_LENGTH, 0, 0))
     centre = bolt(m, True)
     bands = {name: m.cv_band(r, w).translate((station, 0, 0))
@@ -202,24 +222,24 @@ def shapes(m):
     tools = [notch.rotate((0,0,0), (1,0,0), 360*i/m.CV_TEETH).val()
              for i in range(m.CV_TEETH)]
     stub = stub.cut(cq.Compound.makeCompound(tools))
-    stub = joint(stub, -CV_LENGTH, 15, True)
+    stub = socket(stub,True)
     parts = {}
     for side, sign, _ in SIDES:
         face = inner_face(m, sign)
         end = hub_face(m, sign)
         length = abs(end-face)-HUB_DEPTH
-        # No change of direction at the gaiter clamps.
-        slope = -m.HUB_DROP/(length-2*MOUTH)
-        gaiter = boot(slope)
-        section = cq.Workplane('YZ',origin=(MOUTH,0,0)).circle(15).val()
-        rod = cq.Workplane(obj=cq.Solid.extrudeLinear(
-            section, [], cq.Vector(length-2*MOUTH,0,-m.HUB_DROP)))
-        neck = turn([(CV_LENGTH-SEAT,0),(CV_LENGTH-SEAT,14),
-                     (CV_LENGTH-SEAT+1,15),(MOUTH,15),(MOUTH,0)])
-        rod = rod.union(neck,clean=False).union(
-            neck.mirror('YZ').translate((length,0,-m.HUB_DROP)),clean=False)
+        run=length-2*PIVOT
+        pitch=math.degrees(math.atan2(m.HUB_DROP,run))
+        span=math.hypot(run,m.HUB_DROP)
+        def tilt(q):
+            return q.rotate((PIVOT,0,0),(PIVOT,1,0),pitch)
+        # Both journals and the middle of the bar have ONE common axis.
+        rod=tilt(m.q_axial(PIVOT-6,PIVOT+span+6,15))
+        gaiter=boot(pitch)
         phase = 30 if sign < 0 else 0
-        local = dict(inner_cv=cv.rotate((0,0,0), (1,0,0), phase), inner_boot=gaiter,
+        local = dict(inner_star=tilt(cartridge(28).translate((PIVOT,0,0))),
+                     outer_star=tilt(cartridge(30).mirror('YZ').translate((PIVOT+span,0,0))),
+                     inner_cv=cv.rotate((0,0,0), (1,0,0), phase), inner_boot=boot(pitch,True),
                      halfshaft=rod, outer_boot=gaiter.mirror('XY').mirror('YZ').translate((length,0,-m.HUB_DROP)),
                      outer_cv=stub.translate((length,0,-m.HUB_DROP)),
                      wheel_hub=wheel.translate((length+HUB_DEPTH,0,-m.HUB_DROP)),
@@ -227,9 +247,9 @@ def shapes(m):
         # Place the crimp ears between adjacent bolt heads.
         for size, band in bands.items():
             clamp = band.rotate((0,0,0), (1,0,0), phase)
-            dz = slope*(117-MOUTH) if size=='narrow' else 0
-            local[f'inner_band_{size}'] = clamp.translate((0,0,dz))
-            local[f'outer_band_{size}'] = clamp.mirror('YZ').translate((length, 0, -m.HUB_DROP-dz))
+            if size=='narrow': clamp=tilt(clamp)
+            local[f'inner_band_{size}'] = clamp
+            local[f'outer_band_{size}'] = (clamp.mirror('XY') if size=='narrow' else clamp).mirror('YZ').translate((length, 0, -m.HUB_DROP))
         for i in range(6):
             angle = math.radians(phase + i*60)
             local[f'cv_bolt_{i+1}'] = fastener.translate((0, PITCH*math.cos(angle), PITCH*math.sin(angle)))

@@ -71,7 +71,19 @@ def motion(m):
     speed = rates(m)
     if centres.keys() != speed.keys() or not centres.keys() <= COLORS.keys() | set(OUTPUTS):
         raise ValueError('Inconsistent drivetrain axes and motion')
-    return {k: (centre, 'y' if k in Y_AXIS else 'x', speed[k]) for k, centre in centres.items()}
+    moving = {k: (centre, 'y' if k in Y_AXIS else 'x', speed[k]) for k, centre in centres.items()}
+    # Inclined steel members spin around their installed line in the CAD audit.
+    # The interactive viewer recomputes this line from the steered hub.
+    for corner in ('fl','fr'):
+        rig = suspension._corner(m,corner)
+        a,b = rig['span']
+        sign = rig['sign']
+        origin = (a,*m.Q_AXLE)
+        end = (b,m.Q_AXLE[0],m.Q_AXLE[1]-m.HUB_DROP)
+        rate = speed[rig['shaft'].replace('halfshaft','inner_cv')]
+        for key in rig['barKeys']:
+            moving[key] = (origin,end,sign*rate)
+    return moving
 
 
 def positions(m, deg):
@@ -82,7 +94,7 @@ def positions(m, deg):
 def rotate(q, pivot, angle):
     centre, axis = pivot
     x, y, z = centre
-    end = (x, y+1, z) if axis == 'y' else (x+1, y, z)
+    end = axis if isinstance(axis,tuple) else ((x, y+1, z) if axis == 'y' else (x+1, y, z))
     return q.rotate(centre, end, angle) if angle else q
 
 
@@ -90,7 +102,7 @@ def payload(m):
     gears = ('N', *transaxle.RATIOS)
     # The UI integrates phase from increments. This preserves wheel phase
     # across a gear change and through the engine's 720-degree wrap.
-    return dict(keys=list(COLORS), initial=DEFAULT, axes={k: row[:2] for k, row in motion(m).items()},
+    return dict(keys=list(COLORS), initial=DEFAULT, axes={k: row[:2] for k, row in motion(m).items() if isinstance(row[1],str)},
                 rates={g: rates(m, g) for g in gears}, open_rates=rates(m, engaged=False),
                 rear=[*awd.PINION_KEYS, *awd.AXLE_KEYS,
                       *sorted(road_wheel.REAR_KEYS), *sorted(suspension.REAR_KEYS)],

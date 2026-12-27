@@ -18,9 +18,9 @@ def duct(m):
     # Bent rectangular snorkel from the dirty side to the grille.
     def shell(t):
         q=m.box(82+t,56-2*t,46-2*t,(start+41-t/2,y,z)).edges('|X').fillet(6)
-        q=q.union(m.box(54-2*t,207-2*t,46-2*t,(785,-225.5,z)).edges('|Z').fillet(13))
-        q=q.union(m.box(245-2*t,56-2*t,46-2*t,(689.5,-301,z)).edges('|X').fillet(6))
-        return q.union(m.box(103-2*t,124+t,46-2*t,(618.5,-335-t/2,z)).edges('|Y').fillet(6))
+        q=q.union(m.box(54-2*t,196-2*t,46-2*t,(785,-280,z)).edges('|Z').fillet(13))
+        q=q.union(m.box(245-2*t,56-2*t,46-2*t,(689.5,-350,z)).edges('|X').fillet(6))
+        return q.union(m.box(103-2*t,75+t,46-2*t,(618.5,-359.5-t/2,z)).edges('|Y').fillet(6))
     lip=m.box(111,9,54,(618.5,-392.5,z)).edges('|Y').fillet(8)
     return shell(0).union(lip).cut(shell(3))
 
@@ -51,16 +51,16 @@ def tank_line_points(m,feed):
     px=_LIFT_X+sign*21
     py=y+sign*m.AM['tandem_fuel_port_y']
     track=-552 if feed else -605
-    level=303+10*sign
+    level=395+10*sign
     ty=1650-55*sign
     # Drop the outboard return behind the right front tyre, past the
     # 316 mm rolling envelope at the wheel centre (Y=200).
-    drop=536 if feed else 550
+    drop=595 if feed else 620
     path=[(x+22,py,z),(x+22,py,z+13),(x+22,py+24*sign,level),
           (track,py+24*sign,level),(track,drop,level),(track,drop,_COOLER_Z)]
     # Shift the paired pipes inboard behind the subframe to skirt the
     # inner edge of the heat exchanger. Supply moves over first.
-    shift=579 if feed else 595
+    shift=640 if feed else 665
     path.extend([(track,shift,_COOLER_Z),(track+(34 if feed else 44),shift,_COOLER_Z)])
     track+=34 if feed else 44
     if not feed:
@@ -211,6 +211,8 @@ def electrics(m):
     d['fuel_relay']=relay.translate((383,522,375))
     d['glow_controller']=m.box(62,52,43,(631,75,201.5)).edges('|Z').fillet(5).union(
         m.box(38,23,18,(631,40,202)))
+    for key in ("fuse_box","relay_30","relay_15","glow_controller"):
+        d[key]=d[key].translate((0,0,90))
     # Angled sockets start behind the exposed drive hexes.
     loom=m.cyl(4,272,(0,-100,m.HEAD_Z+36),'x')
     for x in m.XS:
