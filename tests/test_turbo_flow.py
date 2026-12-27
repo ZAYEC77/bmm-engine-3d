@@ -148,8 +148,8 @@ def test_egr_poppet_chamber_and_collar_flats(side):
     assert overlap(q,cyl(.2,.2,(x-rc+1,y,z+side*(half+1.2))))>.024
     assert overlap(q,cyl(.2,.2,(x+rc-1,y,z+side*(half+1.2))))>.024
     # Sample the machined flats away from the new inlet axis.
-    assert overlap(q,box(.2,.2,.2,(x+4,y+side*15,z)))<.001
-    assert overlap(q,box(.2,.2,.2,(x+4,y+side*14,z)))>.007
+    assert overlap(q,box(.2,.2,.2,(x+TM['egr_return_outer']+.8,y+side*15,z)))<.001
+    assert overlap(q,box(.2,.2,.2,(x+TM['egr_return_outer']+.8,y+side*14,z)))>.007
     assert q.val().isValid()
     assert len(q.solids().vals())==1
 
@@ -240,7 +240,7 @@ def test_egr_gas_spigot_lumen_and_wall(side):
         assert overlap(q,probe)<=.001
         for f in (.2,.5,.8):
             ri=TM['egr_inner']*(1-f)+TM['egr_return_inner']*f
-            ro=TM['egr_outer']*(1-f)+3*f
+            ro=TM['egr_outer']*(1-f)+TM['egr_return_outer']*f
             assert overlap(q,cyl(.1,.1,(face+ext*f,y+(ri+ro)/2,z),'x'))>.003
     assert q.val().isValid()
     assert len(q.solids().vals())==1
@@ -323,8 +323,8 @@ def test_egr_cooler_return_reducer_interface():
     assert overlap(cooler,pipe)<=.001
     assert cooler.val().distance(pipe.val())==pytest.approx(1,abs=1e-6)
     assert overlap(cooler,cyl(TM['egr_return_inner']-.05,1,(x-.5,y,z),'x'))<=.001
-    assert overlap(cooler,cyl(.15,.2,(x-.2,y+2.5,z),'x'))>.005
-    assert overlap(cooler,cyl(.15,.2,(x-.2,y+5,z),'x'))<=.001
+    assert overlap(cooler,cyl(.15,.2,(x-.2,y+(TM['egr_return_inner']+TM['egr_return_outer'])/2,z),'x'))>.005
+    assert overlap(cooler,cyl(.15,.2,(x-.2,y+TM['egr_return_outer']+1,z),'x'))<=.001
 
 
 def test_egr_return_pipe_clears_turbo_air_duct():
@@ -338,9 +338,13 @@ def test_egr_lateral_inlet_preserves_open_bore_and_opposite_seat():
     x,y,z=p.x,-p.y,p.z+TM['egr_return_inlet_height']
     q=egr_valve_and_pipe()
     end=y+TM['egr_return_boss_end_offset']
-    start=y+3
+    start=y+13
     assert overlap(q,cyl(TM['egr_return_inner']-.1,end-start,(x,(start+end)/2,z),'y'))<=.001
-    assert overlap(q,cyl(.2,.2,(x,y-TM['egr_chamber_radius']+1,z)))>.024
+    # The smaller drilling crosses the counterbore below the poppet.
+    assert overlap(q,cyl(2.3,11,(x,y+9,p.z+3),'y'))<=.001
+    assert overlap(q,cyl(.2,.2,(x,y+14,p.z+3)))<=.001
+    assert overlap(q,cyl(.2,.2,(x,y-TM['egr_chamber_radius']+1,p.z+3)))>.024
+    assert overlap(q,cyl(.2,.2,(x,y-TM['egr_chamber_radius']-1,z)))>.024
 
 
 def test_egr_feed_and_turbo_oil_feed_envelopes_are_disjoint():
