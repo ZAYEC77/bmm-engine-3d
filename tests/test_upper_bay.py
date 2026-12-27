@@ -9,7 +9,9 @@ def seated(a, b):
 
 def test_airbox_and_battery():
     battery = m.battery()
-    seated(m.vehicle_details.duct(m), m.air_filter_box())
+    snorkel = m.vehicle_details.duct(m)
+    assert abs(snorkel.val().BoundingBox().ymin + 397) < .001
+    seated(snorkel, m.air_filter_box())
     seated(m.air_filter_lid(), m.air_filter_box())
     seated(battery, m.accessory_details.side_mount(m, False))
     assert battery.val().distance(m.air_filter_lid().val()) > 1
