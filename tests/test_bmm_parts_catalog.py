@@ -12,7 +12,7 @@ def test_catalog_integrity():
     assert catalog["schema_version"] == 3
     parts = catalog["parts"]
     ids = [p["id"] for p in parts]
-    assert len(ids) == len(set(ids)) == 517
+    assert len(ids) == len(set(ids)) == 520
     for p in parts:
         assert p["id"].startswith(p["group"] + ".")
         assert p["scope"] in {"core", "attached", "vehicle"}

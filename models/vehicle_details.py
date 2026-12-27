@@ -14,15 +14,20 @@ OPTIONS = ('atf_exchanger','aux_heater','aux_supply','aux_return')
 def duct(m):
     x,y,_,seam=m.airbox_layout()
     z=seam-m.AM['airbox_size'][2]/2
-    start=x+m.AM['airbox_size'][0]/2
-    # Bent rectangular snorkel from the dirty side to the grille.
+    # Raised cross-duct between the airbox lower chamber and grille.
+    x-=15
+    y-=m.AM['airbox_size'][1]/2
+    w,h=m.AM['airbox_dirty_port']
     def shell(t):
-        q=m.box(82+t,56-2*t,46-2*t,(start+41-t/2,y,z)).edges('|X').fillet(6)
-        q=q.union(m.box(54-2*t,196-2*t,46-2*t,(785,-280,z)).edges('|Z').fillet(13))
-        q=q.union(m.box(245-2*t,56-2*t,46-2*t,(689.5,-350,z)).edges('|X').fillet(6))
-        return q.union(m.box(103-2*t,75+t,46-2*t,(618.5,-359.5-t/2,z)).edges('|Y').fillet(6))
-    lip=m.box(111,9,54,(618.5,-392.5,z)).edges('|Y').fillet(8)
-    return shell(0).union(lip).cut(shell(3))
+        elbow=m.box(w+6-2*t,69+t,h+6-2*t,(x,y-34.5+t/2,z)).edges('|Y').fillet(5)
+        upright=m.box(w+6-2*t,56-2*t,176-2*t,(x,y-44,z+68)).edges('|Z').fillet(10)
+        cross=m.box(194-2*t,70-2*t,65-2*t,(x-68.5,y-47,z+132)).edges('|Y').fillet(19)
+        mouth=m.box(89-2*t,86+t,55-2*t,(x-121,y-77-t/2,z+132)).edges('|Y').fillet(14)
+        return elbow.union(upright).union(cross).union(mouth)
+    lip=m.box(99,8,63,(x-121,y-116,z+132)).edges('|Y').fillet(16)
+    seam=m.box(196,72,4,(x-68.5,y-47,z+132)).edges('|Z').fillet(9)
+    top=m.box(137,54,6,(x-58,y-47,z+164)).edges('|Z').fillet(7).edges('>Z').fillet(2)
+    return shell(0).union(lip).union(seam).union(top).cut(shell(3))
 
 
 # S20-0225 / S20-0227 show two connections at the same end of the
@@ -171,7 +176,7 @@ def fuel_sender(m):
     socket=socket.cut(m.box(9,13,12,(x,y,z+33)).edges('|Z').fillet(1.5))
     for sign in (-1,1):
         socket=socket.union(m.box(2.8,.9,7,(x,y+sign*3,z+30)))
-    return union.union(socket)
+    return union.union(socket).rotate((x,y,z),(x+1,y,z),180)
 
 
 def fuel(m):
@@ -204,7 +209,10 @@ def electrics(m):
     for i in range(8):
         for j in range(2):
             carrier=carrier.union(m.box(8,16,15,(584+13*i,131+24*j,262)))
-    d['fuse_box']=carrier
+    # Lift-off cover represented on the carrier, clear of the relay crowns.
+    cover=m.box(143,177,43,(632,105,276)).edges('|Z').fillet(9).edges('>Z').fillet(4)
+    cover=cover.cut(m.box(137,171,43,(632,105,273)).edges('|Z').fillet(6))
+    d['fuse_box']=carrier.union(cover)
     relay=m.box(29,33,33,(0,0,16.5)).edges('|Z').fillet(2)
     d['relay_30']=relay.translate((605,68,255))
     d['relay_15']=relay.translate((649,68,255))
@@ -212,7 +220,7 @@ def electrics(m):
     d['glow_controller']=m.box(62,52,43,(631,75,201.5)).edges('|Z').fillet(5).union(
         m.box(38,23,18,(631,40,202)))
     for key in ("fuse_box","relay_30","relay_15","glow_controller"):
-        d[key]=d[key].translate((0,0,90))
+        d[key]=d[key].translate((39,0,90))
     # Angled sockets start behind the exposed drive hexes.
     loom=m.cyl(4,272,(0,-100,m.HEAD_Z+36),'x')
     for x in m.XS:

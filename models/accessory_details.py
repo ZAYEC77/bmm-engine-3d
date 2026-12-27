@@ -32,7 +32,9 @@ def regulator(m):
         slot=m.box(12,8,20,(seat+4,y,z+39)).edges('|X').fillet(3)
         q=q.cut(slot.rotate((0,y,z),(1,y,z),angle))
     q=q.union(m.box(12,55,21,(seat+12,y,z+27)).edges('|X').fillet(4))
-    q=q.union(m.box(16,16,11,(seat+16,y+10,z+26)).edges('|X').fillet(2))
+    socket=m.box(25,22,16,(seat+29,y+10,z+27)).edges("|X").fillet(3)
+    socket=socket.cut(m.box(15,16,10,(seat+36,y+10,z+27)).edges("|X").fillet(2))
+    q=q.union(socket).union(m.box(12,9,3,(seat+31,y+10,z+35)))
     return q.union(m.cyl(4,12,(seat+22,y-16,z+27),'x'))
 
 

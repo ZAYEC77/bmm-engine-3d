@@ -73,7 +73,19 @@ def bleed_parts(m):
     # Both ears bear against the blind bosses on the valve cover.
     depth=-76-(m.VENT_Y-1)
     ear=m.box(14,depth,17,(0,depth/2-1,11)).edges('|Y').fillet(3)
-    clip=m.cyl(7.5,10,axis='x').union(ear).cut(m.cyl(5,20,axis='x'))
+    clip=m.cyl(7.5,10,axis='x').union(ear)
+    # Owner photos show two combs on the three transverse metal runs.
+    # Locate both lower saddles from the actual fuel line axes.
+    spine=m.box(10,8,32,(0,-5,-15)).edges('|X').fillet(2)
+    clip=clip.union(spine)
+    for feed in (True,False):
+        _,fy,fz=m.fuel_line_points(feed)[4]
+        centre=(0,fy-m.VENT_Y,fz-m.VENT_Z)
+        clip=clip.union(m.cyl(8.5,10,centre,'x'))
+    for feed in (True,False):
+        _,fy,fz=m.fuel_line_points(feed)[4]
+        clip=clip.cut(m.cyl(m.AM['fuel_line_od']/2,12,(0,fy-m.VENT_Y,fz-m.VENT_Z),'x'))
+    clip=clip.cut(m.cyl(5,20,axis='x'))
     clip=clip.cut(m.cyl(2.85,depth+2,(0,depth/2-1,12.5),'y'))
     screw=m.cyl(2.5,depth+7,(0,(depth+7)/2,0),'y').edges('>Y').chamfer(.4)
     screw=screw.union(m.cyl(4.95,1.4,(0,-.7,0),'y'))

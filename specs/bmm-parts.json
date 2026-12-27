@@ -5,6 +5,11 @@
   "scope_note": "Engineering inventory, not exhaustive OEM EPC or VIN-specific order list. Quantities are nominal estimates unless separately verified; null means unresolved. Vehicle equipment and internal supplier assembly details require verification. Mesh keys are shape dictionary keys in models/build.py, not individual scene node IDs. represented means schematic geometry exists, not OEM accuracy. partial means combined, simplified or shared representation. unmapped means no explicit mesh association, not proof of absence. Repeated keys are intentional for shared or combined geometry. Integral holes, galleries and casting features are not standalone parts. Logical nodes are non-physical navigation groups. Part quantities are per reference engine, never per parent; do not sum across service assemblies, families, integrated components or alternatives. Applicability labels do not establish VIN fitment.",
   "sources": [
     {
+      "id": "bosch_s5008",
+      "url": "https://www.boschaftermarket.com/xrm/media/images/country_specific/ru/downloads_14/xx_pdfs_39/bosch_battery_catalog.pdf#page=58",
+      "note": "Owner photograph of installed S5 008. Bosch 0 092 S50 080 dimensions, not an OE fitment claim."
+    },
+    {
       "id": "octavia_angle",
       "url": "https://workshop-manuals.com/skoda/octavia-mk2/power_transmission/gearbox_02q/gearbox_mechanicsoperation_constructiondiff./removing_and_installing_angle_gearbox/install_angle_gearbox/",
       "note": "Octavia II 02Q four-wheel drive interfaces. Estimated exterior dimensions."
@@ -9557,7 +9562,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Engine bay E-box tray and fuse rows, cover off."
+      "mapping_note": "Engine bay E-box tray and fuse rows with fitted lid."
     },
     {
       "id": "remote.067",
@@ -9902,6 +9907,57 @@
       },
       "quantity_basis": "nominal_per_engine",
       "mapping_note": "Owner reference photograph of the disassembled carrier and stabilizer. Approximate static envelope."
+    },
+    {
+      "id": "remote.084",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Кришка горловини омивача",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "washer_cap"
+      ],
+      "parent_id": "group.remote",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Owner photos, timing side. Lower reservoir outline and neck route estimated."
+    },
+    {
+      "id": "remote.083",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Бачок омивача з горловиною",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": [
+        "washer_tank"
+      ],
+      "parent_id": "group.remote",
+      "part_kind": "component",
+      "applicability": {
+        "status": "reference_configuration"
+      },
+      "quantity_basis": "nominal_per_engine",
+      "mapping_note": "Owner photos, timing side. Lower reservoir outline and neck route estimated."
+    },
+    {
+      "id": "remote.082",
+      "group": "remote",
+      "scope": "vehicle",
+      "name": "Акумулятор Bosch S5 008 (77 А·год)",
+      "quantity": 1,
+      "status": "partial",
+      "mesh_keys": ["battery"],
+      "parent_id": "assembly.electronics",
+      "part_kind": "service_assembly",
+      "applicability": {"status": "reference_configuration"},
+      "quantity_basis": "nominal_per_engine",
+      "evidence": [{"source_id": "bosch_s5008", "locator": "S5 008 and owner top views", "claim": "component_presence"}],
+      "mapping_note": "278 × 175 × 190 mm case. Estimated pose, tray, handle and clamps. Cables omitted."
     },
     {
       "id": "accessory.037",

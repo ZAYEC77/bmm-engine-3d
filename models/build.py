@@ -3696,6 +3696,9 @@ def oil_filter_cap():
     for i in range(16):
         a=i*math.pi/8
         q=q.union(cyl(2.3,6,(x+39*math.cos(a),y+39*math.sin(a),z+5)).edges('>Z').fillet(1))
+    # Raised annular moulding around the hex and recessed tool face.
+    q=q.union(oil_ring(62,55,2.5,(x,y,z+10.4)).edges('>Z').fillet(.9))
+    q=q.cut(cyl(11,2,(x,y,z+18)))
     # The second O-ring in S17-0162 sits on a stem inside the cartridge.
     # Retain a through bore with radial ports above the lower socket.
     tip=LM['filter_bottom']+6
@@ -4261,6 +4264,8 @@ def turbo_vacuum_actuator():
     q=q.union(cyl(6,8,(u,v,base-3)))
     q=q.union(cyl(3.5,9,(u,v,top+4)))
     q=q.cut(cyl(1.8,10,(u,v,top+5)))
+    for rad in (12,18):
+        q=q.union(oil_ring(2*rad,2*rad-4,2,(u,v,top+.4)).edges('>Z').fillet(.8))
     # Cant the diaphragm towards the turbine. The stem pivots at the lever.
     q=q.rotate((u,v,0),(u,v+1,0),-10)
     foot=box(26,17,18,(x,-30,0)).edges('|Y').fillet(3)
@@ -6042,6 +6047,7 @@ def air_filter_box():
     q=q.union(box(l+10,w+6,4,(x,y,seam-2)).edges('|Z').fillet(10))
     for side in (-1,1):
         for dx in range(-120,121,30):
+            if side==-1 and dx in (-30,0): continue
             rib=box(4,7,h-14,(x+dx,y+side*w/2,seam-h/2))
             q=q.union(rib.edges('|Z').fillet(1.5))
     # Relief for the swept left tyre. Keep the wall continuous and
@@ -6054,7 +6060,7 @@ def air_filter_box():
     cavity=box(l-2*t,w-2*t,h,(x,y,seam-h/2+t)).cut(relief(t*1.42))
     q=q.cut(relief(0)).cut(cavity)
     py,pz=AM['airbox_dirty_port']
-    return q.cut(box(t+2,py,pz,(x+l/2,y,seam-h/2)))
+    return q.cut(box(py,t+2,pz,(x-15,y-w/2,seam-h/2)))
 
 @cached_shape
 def air_filter_lid():
@@ -6063,13 +6069,21 @@ def air_filter_lid():
     q=box(l,w,h,(x,y,z)).edges('|Z').fillet(7).edges('>Z').fillet(5)
     # The 65 mm outlet has only 2.5 mm to the seam on this 70 mm lid.
     q=q.union(box(l+10,w+6,2,(x,y,seam+1)).edges('|Z').fillet(10))
-    for dx in range(-112,113,16):
-        rib=box(5,w-32,5,(x+dx,y,z+h/2+1.5))
-        q=q.union(rib.edges('|Z').fillet(2).edges('>Z').fillet(1))
+    top=z+h/2
+    # Three long recessed panels and a shorter flat tool-mark pad.
+    for dy in (-51,0,51):
+        frame=box(177,35,5,(x+33,y+dy,top+1.5)).edges('|Z').fillet(4)
+        pocket=box(169,27,5,(x+33,y+dy,top+3)).edges('|Z').fillet(3)
+        q=q.union(frame.cut(pocket).edges('>Z').fillet(1))
+    pad=box(65,157,6,(x-94,y,top+2)).edges('|Z').fillet(5).edges('>Z').fillet(2)
+    q=q.union(pad)
     for side in (-1,1):
         for dx in (-100,0,100):
-            boss=cyl(7,h,(x+dx,y+side*(w/2+2),z))
-            q=q.union(boss).cut(cyl(3,9,(x+dx,y+side*(w/2+2),z+h/2-3)))
+            p=(x+dx,y+side*(w/2+2),z)
+            boss=cyl(7,h,p)
+            screw=cyl(5,3,(*p[:2],top+1)).edges('>Z').fillet(.7)
+            socket=cq.Workplane('XY',origin=(*p[:2],top+.6)).polygon(6,4).extrude(3)
+            q=q.union(boss).union(screw).cut(socket)
     q=q.cut(box(l-2*t,w-2*t,h,(x,y,z-t)))
     return q.cut(cyl(AM['airbox_duct_id']/2,t+2,(x-l/2,y,z),'x'))
 
@@ -6130,8 +6144,8 @@ def air_filter_to_turbo_duct():
     outer=air_filter_duct_profile().union(box(26,26,h-25,(x,y,z+(h+25)/2)))
     # Molded flexible section between the reducer and breather branch.
     a,b=AM['airbox_maf_x']
-    for i in range(10):
-        station=a+3+(b-a-6)*i/9
+    for i in range(13):
+        station=a+3+(b-a-6)*i/12
         bead=cyl(AM['airbox_maf_od']/2+2,3,(station,y,z),'x').edges('%Circle').fillet(1.4)
         outer=outer.union(bead)
     for station in (155,171,272,281):
@@ -6143,6 +6157,50 @@ def air_filter_to_turbo_duct():
     # The G70 cartridge enters the clean-air lumen from the inboard side.
     ax,ay,az=maf_datum()
     return duct.cut(box(16,18,10,(ax,ay+31,az)).edges('|Y').fillet(2))
+
+def washer_inlet():
+    # Visible blue hinged tab and neck. Lower reservoir envelope estimated.
+    return [(-534,-189,286),(-534,-189,330),(-562,-144,358),
+            (-562,-80,358),(-562,-80,382)]
+
+@cached_shape
+def washer_tank():
+    x,y,_=washer_inlet()[0]
+    q=box(70,94,125,(x,y,239.5)).edges('|Z').fillet(14).edges('%LINE and >Z').fillet(6)
+    q=q.union(box(74,98,5,(x,y,268)).edges('|Z').fillet(15))
+    q=q.union(service_sweep(washer_inlet(),16,19))
+    q=q.union(cyl(21,7,(-562,-80,378.5)))
+    q=q.cut(box(64,88,119,(x,y,239.5)).edges('|Z').fillet(12))
+    return q.cut(service_sweep(washer_inlet(),13,19))
+
+@cached_shape
+def washer_cap():
+    x,y,z=washer_inlet()[-1]
+    lid=cyl(24,6,(x,y,z+3)).edges('>Z').fillet(2)
+    tab=box(53,28,5,(x-8,y,z+3)).edges('|Z').fillet(8)
+    q=lid.union(tab).union(cyl(4,23,(x-31,y,z+4),'y'))
+    for dx in (-6,0,6):
+        q=q.union(box(2,14,2,(x+dx,y,z+6)).edges('>Z').fillet(.7))
+    return q
+
+
+@cached_shape
+def battery():
+    # S5 008, long axis fore-aft. Bottom tray wraps the hold-down foot.
+    x,y,z=502,40,210
+    q=box(175,278,165,(x,y,z+82.5)).edges('|Z').fillet(5)
+    q=q.union(box(175,278,7,(x,y,z+168.5)).edges('|Z').fillet(4))
+    q=q.union(box(126,276,19,(x+23,y,z+180)).edges('|Z').fillet(3))
+    q=q.union(box(182,285,8,(x,y,z-4)).edges('|Z').fillet(6))
+    for sign in (-1,1):
+        py=y+sign*112
+        q=q.union(cyl(10,18,(x-65,py,z+181)))
+        q=q.union(cyl(14,10,(x-65,py,z+181)))
+        q=q.union(box(25,13,9,(x-46,py,z+181)).edges('|Z').fillet(2))
+        q=q.union(cq.Workplane('XY',origin=(x-39,py,z+184)).polygon(6,11).extrude(5))
+        q=q.union(box(15,40,3,(x+5,y+sign*86,z+188.5)).edges('|Z').fillet(3))
+    handle=box(40,153,12,(x-61,y,z+177)).edges('|Z').fillet(6)
+    return q.union(handle.cut(box(29,131,14,(x-61,y,z+177)).edges('|Z').fillet(4)))
 
 def air_filter_shapes():
     return {'air_filter_box':air_filter_box(),'air_filter_lid':air_filter_lid(),
@@ -6172,6 +6230,10 @@ def tandem_pump_housing():
     for side in (-1,1):
         q=q.union(cyl(13,7,(face-3.5,side*AM['tandem_fuel_port_y'],
                               CAM_Z+AM['tandem_fuel_port_z_offset']),'x'))
+    # Transverse ridge and cast pads visible above the gearbox.
+    q=q.union(box(39,8,9,(x+24,0,CAM_Z+49)).edges('|X').fillet(3))
+    for dy in (-17,17):
+        q=q.union(box(22,5,10,(x+19,dy,CAM_Z+44)).edges('|X').fillet(2))
     # Cast cover lugs with recessed sockets; not separate fastener instances.
     for dy,dz in [(-25,36),(25,36),(-36,9),(36,9),(-21,-40),(21,-40)]:
         center=(face-9,dy,CAM_Z+dz)
@@ -6346,12 +6408,13 @@ def fuel_line_points(feed):
     approach = level + (-10 if feed else 19)
     return [(tandem_mount_x()+AM['tandem_length'],y,z),
             (turn,y,z),(turn,track,level),
-            (-239,track,level),(-332,track+22,level+9),
+            (237,track,level),(165,-109 if feed else -94,354 if feed else 338),
+            (-145,-109 if feed else -94,354 if feed else 338),(-218,track,level),(-239,track,level),(-332,track+22,level+9),
             (x,fy+2.4*y,approach),(x,fy+y,approach),(x,fy+y,AM['fuel_filter_top'])]
 
 def fuel_sender_center():
     # Fitting on the straight return leg, upstream of the filter.
-    _,y,z=fuel_line_points(False)[2]
+    _,y,z=fuel_line_points(False)[4]
     return 22,y,z
 
 def fuel_line_wire(feed):
@@ -6404,7 +6467,7 @@ def fuel_line(feed):
         q=q.union(collar)
     if not feed:
         x,y,z=fuel_sender_center()
-        q=q.cut(cyl(2,outer+1,(x,y,z+(outer+1)/2)))
+        q=q.cut(cyl(2,outer+1,(x,y,z-(outer+1)/2)))
     return q
 
 def tandem_fuel_shapes():
@@ -6437,6 +6500,9 @@ def cover_moulding(q, bottom, roof):
                          (154,43),(88,43),(88,21),(94,12)])
               .close().extrude(6).edges('|Z').fillet(7).edges('>Z').fillet(3))
     q=q.union(shoulder)
+    # Raised centreline along the front skirt, interrupted at each bolt.
+    for x in (-145,-60,45,142):
+        q=q.union(box(63,4,4,(x,-65,bottom+40)).edges('|X').fillet(1.6))
     # Low transverse webs between the circular mouldings.
     rw=AM['cover_reinforcement_rib_width']
     rh=AM['cover_reinforcement_rib_height']
@@ -6638,7 +6704,7 @@ def accessory_fixed_shapes():
             'alternator_housing':alternator_housing(),
             'ac_compressor_housing':ac_compressor_housing(),
             'accessory_tensioner_arm':accessory_tensioner_arm(),
-            'accessory_belt':accessory_belt(),**air_filter_shapes(),**tandem_fuel_shapes(),**cover_shapes()}
+            'accessory_belt':accessory_belt(),'battery':battery(),'washer_tank':washer_tank(),'washer_cap':washer_cap(),**air_filter_shapes(),**tandem_fuel_shapes(),**cover_shapes()}
 
 def accessory_unit_moving_shapes():
     return {'alternator_rotor':alternator_rotor(),
@@ -6834,8 +6900,8 @@ def build():
     colors.update(cover_gasket='#181d21',filler_seal='#181d21',cover_screw='#6c737b',
                   mixing_tube='#bb9659',rail_seal='#282e31',oil_separator='#23292f',vent_regulator='#242b31')
     colors.update(valve_cover='#30373e',oil_filler_cap='#34383c',crankcase_breather_hose='#40464c')
-    colors.update(tandem_pump_housing='#9ca5ad',tandem_pump_drive='#8498a9',fuel_filter_housing='#8d969e',fuel_filter_lid='#78838b',fuel_filter_element='#c6a65e',fuel_filter_core='#697781',fuel_supply_line='#41474c',fuel_return_line='#364d62')
-    colors.update(air_filter_box='#353d45',air_filter_lid='#424b54',air_filter_element='#c9ad74',air_filter_to_turbo_duct='#39434b')
+    colors.update(tandem_pump_housing='#9ca5ad',tandem_pump_drive='#8498a9',fuel_filter_housing='#8d969e',fuel_filter_lid='#78838b',fuel_filter_element='#c6a65e',fuel_filter_core='#697781',fuel_supply_line='#b6b3a6',fuel_return_line='#aaa99f')
+    colors.update(washer_tank='#dbd9c6',washer_cap='#2564b0',battery='#c3c6c5',air_filter_box='#353d45',air_filter_lid='#424b54',air_filter_element='#c9ad74',air_filter_to_turbo_duct='#39434b')
     colors.update(timing_idler_bolt='#687581',timing_tensioner_stud='#9f8f74',timing_pump_body='#84919b')
     colors.update(timing_tensioner_inner_sleeve='#c4cbd1',timing_idler_inner_sleeve='#c4cbd1',accessory_tensioner_inner_sleeve='#c4cbd1')
     colors.update(accessory_tensioner_arm='#87939b',accessory_tensioner_roller='#9aa5ae',accessory_belt='#303438')

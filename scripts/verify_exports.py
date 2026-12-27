@@ -11,8 +11,8 @@ base_names = ("block", "crankshaft", "piston_34", "jet_ball", "jet_spring", "mag
 catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
 data = json.loads((ROOT / "viewer/geometry.json").read_text())
 expected = {k for part in catalog["parts"] for k in part["mesh_keys"]}
-assert len(catalog["parts"]) == 517 and all(p["mesh_keys"] for p in catalog["parts"])
-assert len(expected) == 701 and expected == data["meshes"].keys() == data["colors"].keys()
+assert len(catalog["parts"]) == 520 and all(p["mesh_keys"] for p in catalog["parts"])
+assert len(expected) == 704 and expected == data["meshes"].keys() == data["colors"].keys()
 assert set(base_names) - {"bmm"} <= expected
 for name in sorted(expected | {"bmm"}):
     path = exports / f"{name}.step"
@@ -27,7 +27,7 @@ options = set(data["optional_keys"])
 assert options == {"atf_exchanger", "aux_heater", "aux_supply", "aux_return"}
 assert len(data["detail_poses"]) == 162
 assert set(data["instances"]) == set(scene.graph.nodes_geometry)
-assert len(data["instances"]) == 1009
+assert len(data["instances"]) == 1012
 assert {row[0] for row in data["instances"].values()} == expected - options
 counts = Counter(row[0] for row in data["instances"].values())
 counts.update(k for k, _, _ in data["detail_poses"] if k in options)

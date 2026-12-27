@@ -665,3 +665,25 @@ Y 158 mm supports the rear cover. These datums, screw count, 26 × 32 mm
 motor can and plug orientation are estimates. The cover includes the
 sensor envelope. Internal gearing, wiring and measured valve travel remain
 unresolved. Check test_n18_mixer_and_drive_contacts after changing any face.
+
+### Upper bay, owner photographs of 28 December 2026
+
+Viewed from the radiator, timing is left and gearbox is right in the photos.
+The wide shot locates the filter forward of the battery and the E-box
+outboard. The close view identifies Bosch S5 008. Use the
+[Bosch catalog](https://www.boschaftermarket.com/xrm/media/images/country_specific/ru/downloads_14/xx_pdfs_39/bosch_battery_catalog.pdf#page=58)
+for 278 × 175 × 190 mm. The modeled tray, terminals, handle, orientation
+and offsets are estimates. The tray rests at Z202 above the transmission
+mount envelope. The battery cables and body-side support are unresolved.
+The two blue caps are separate. Only the washer neck and lid are visible,
+so the buried reservoir and tube bends remain provisional.
+
+The two clip stations carry three lines. Keep the expansion bleed at the
+top and the two diesel runs below. Their functions follow the existing
+model. The photo alone does not establish flow direction. G81 is clocked
+down for clearance. The MAF probe retains its previously tested axis.
+Air intake box lid recesses, grille snorkel rise and throat, cover skirt,
+VNT rings, tandem ribs, regulator socket and filter cap use visual proportions.
+Hidden mounting holes, duct cross sections and relative heights need
+physical measurements. Preserve the rotation and suspension audits after
+moving the airbox, electrical carrier or washer reservoir.

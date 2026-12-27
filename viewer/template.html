@@ -968,7 +968,7 @@ function pdPose({x,i,pl,rock,roller}){const t=(a-vm.firing_offsets[i])*Math.PI/3
 const accessoryParts=['accessory_crank_damper_hub','accessory_crank_damper_ring','accessory_crank_damper_elastomer'].map(k=>{const m=add(k);m.position.x=s.accessory_model.damper_x;return m;});
 const airboxParts=['air_filter_box','air_filter_lid','air_filter_element','air_filter_to_turbo_duct'].map(k=>add(k));
 bindOpacity('airboxMode',()=>{const mode=$('airboxMode').value;for(const [i,m] of airboxParts.entries()){m.visible=mode!=='hide';m.material.transparent=mode==='ghost'&&i<2;m.material.opacity=m.material.transparent?ghostOpacity('airboxMode'):1;m.material.depthWrite=!m.material.transparent;}});
-const am=s.accessory_model,unitFixed=['accessory_mount_bracket','alternator_housing','ac_compressor_housing','accessory_tensioner_arm','accessory_belt'].map(k=>add(k));
+const am=s.accessory_model,unitFixed=['washer_tank','washer_cap','battery','accessory_mount_bracket','alternator_housing','ac_compressor_housing','accessory_tensioner_arm','accessory_belt'].map(k=>add(k));
 const ar=(am.damper_outer_radius-am.damper_groove_depth/2)/(am.alternator_pulley_radius-am.damper_groove_depth/2),cr=(am.damper_outer_radius-am.damper_groove_depth/2)/(am.ac_pulley_radius-am.damper_groove_depth/2);
 const tr=-(am.damper_outer_radius-am.damper_groove_depth/2)/(am.tensioner_radius-am.belt_outer_offset+am.tensioner_back_clearance);
 const accessorySleeve=add('accessory_tensioner_inner_sleeve');accessorySleeve.position.set(am.damper_x,...am.tensioner_yz);unitFixed.push(accessorySleeve);
