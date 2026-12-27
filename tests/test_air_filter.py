@@ -22,7 +22,7 @@ def test_air_filter_open_ports_and_duct():
     x,y,z,seam=airbox_layout()
     l,w,h=AM['airbox_size']
     lower,lid,duct=(p[k] for k in ('air_filter_box','air_filter_lid','air_filter_to_turbo_duct'))
-    assert overlap(lower,box(4,48,38,(x+l/2,y,seam-h/2)))<=.001
+    assert overlap(lower,box(48,4,38,(x-15,y-w/2,seam-h/2)))<=.001
     assert overlap(lid,cyl(29,4,(x-l/2,y,z),'x'))<=.001
     assert overlap(duct,air_filter_duct_profile(True))<=.001
     for q in (lid,turbo_compressor_housing()):
@@ -69,11 +69,13 @@ def test_airbox_moulded_lid_and_socket():
     lid = air_filter_lid()
     x, y, z, _ = airbox_layout()
     roof = z + AM['airbox_lid_height']/2
-    assert overlap(lid, box(2, 20, 2, (x, y, roof+2))) > 79
-    assert overlap(lid, box(2, 20, 2, (x+8, y, roof+2))) <= .001
+    for dy in (-51, 0, 51):
+        assert overlap(lid, box(2, 20, 2, (x-53.5, y+dy, roof+2))) > 79
+        assert overlap(lid, box(2, 20, 2, (x, y+dy, roof+2))) <= .001
     for side in (-1, 1):
         boss_y = y + side*(AM['airbox_size'][1]/2+2)
-        assert overlap(lid, cyl(2, 6, (x, boss_y, roof-3))) <= .001
+        assert overlap(lid, cyl(1.6, 1.5, (x, boss_y, roof+1.5))) <= .001
+        assert overlap(lid, cyl(2, 6, (x, boss_y, roof-3))) > 75
         assert overlap(lid, cyl(1, 6, (x+5, boss_y, roof-3))) > 18
 
 

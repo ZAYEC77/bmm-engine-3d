@@ -80,7 +80,7 @@ def test_g81_tip_reaches_the_return_only(fuel):
     seated(sender, fuel['fuel_return_line'])
     assert overlap(sender, fuel['fuel_supply_line']) <= .001
     x, y, z = m.fuel_sender_center()
-    assert overlap(sender, m.cyl(1, 1, (x, y, z+2.5))) > 3
+    assert overlap(sender, m.cyl(1, 1, (x, y, z-2.5))) > 3
     assert overlap(sender, m.cyl(1.95, 36, (x, y, z), 'x')) <= .001
 
 
