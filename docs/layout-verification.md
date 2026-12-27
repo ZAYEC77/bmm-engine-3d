@@ -649,3 +649,19 @@ compressor sections and valve drillings are CAD estimates. The short valve
 body still limits the return diameter. Verify against a measured cooler
 outlet and installed mixing housing before treating them as production data.
 Run tests/test_rear_gas_fit.py for seal seating, lumen and nearby components.
+
+### BMM N18 mixer and V338 exterior
+
+[Octavia II BMM intake overview, item 8](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/fuel_preparation_system_diesel_injection/repairing_diesel_direct_injection_system/intake_manifold_summary_of_components_for_engine_with_engine_identification_characters_bmm/)
+groups N18, G212 and V338. Check the [BMM EGR service view](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/exhaust_system/exhaust_gas_recirculation_system/removing_and_installing_parts_of_the_exhaust_gas_recirculation_system_for_engine_with_engine_identification_characters_bmm/)
+alongside the supplied installed rear photo. Parts photos of 03G131502B
+serve as visual analogues for the offset can, gear housing and connector.
+Retain the catalog reference 03G131501N pending VIN verification.
+
+Split the inlet end of the casting at the first runner, maintaining the
+original gas passages. V157 seats against N18 at X −155 mm. The four
+captive screw axes follow the existing modeled flange. The register at
+Y 158 mm supports the rear cover. These datums, screw count, 26 × 32 mm
+motor can and plug orientation are estimates. The cover includes the
+sensor envelope. Internal gearing, wiring and measured valve travel remain
+unresolved. Check test_n18_mixer_and_drive_contacts after changing any face.

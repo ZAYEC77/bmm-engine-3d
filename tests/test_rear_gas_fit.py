@@ -24,3 +24,22 @@ def test_hot_collector_end_face():
     body = m.exhaust_manifold_turbine_housing()
     assert overlap(body, m.egr_pipe_gasket(0)) <= .001
     assert overlap(body, m.egr_feed_pipe()) <= .001
+
+
+def test_n18_mixer_and_drive_contacts():
+    body = m.egr_valve_and_pipe()
+    flap = m.intake_flap_housing()
+    plenum = m.intake_manifold()
+    motor = m.egr_motor_housing()
+    _, y, z = m.intake_plenum_center()
+    seal = m.oil_ring(49, 43, 1.5, (-155.75, -y, z), 'x').edges('%CIRCLE').fillet(.6)
+    for part in (plenum, motor, flap, seal):
+        assert part.val().distance(body.val()) < 1e-5
+        assert overlap(body, part) <= .001
+    # Clear air entry and all four screw axes seated in the V157 flange.
+    assert overlap(body, m.cyl(19.9, 7, (-155, -y, z), 'x')) <= .001
+    for angle in (45, 135, 225, 315):
+        dy, dz = m.mul_direction(m.TM['intake_flap_radius'], angle)
+        probe = m.cyl(2, 5, (-158, -y+dy, z+dz), 'x')
+        assert overlap(body, probe) > 62
+        assert overlap(flap, probe) <= .001

@@ -5874,7 +5874,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Shared schematic EGR mesh with conical poppet and separate V338 exterior/connector. OEM 03G131501N is the service assembly; G212 is integrated, its internal geometry and the transmission are not established. Not a calibrated valve model; not a functional N18 actuator simulation.",
+      "mapping_note": "Cast N18 mixing body with captive flange screws, separate poppet and V338 cover. Estimated service split and fastener dimensions. OEM 03G131501N is the service assembly; G212 is integrated, its internal geometry and the transmission are not established. Not a calibrated valve model; not a functional N18 actuator simulation.",
       "oem_references": [
         {
           "number": "03G131501N",
@@ -6243,7 +6243,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Estimated exterior V338 package and integral recessed electrical connector with latch, part of N18 service assembly. Internal drive architecture not represented."
+      "mapping_note": "Estimated offset V338 motor, gear cover, G212 register and recessed electrical connector with latch, part of N18 service assembly. Internal drive architecture not represented."
     },
     {
       "id": "air_exhaust.035",

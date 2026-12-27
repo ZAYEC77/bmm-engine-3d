@@ -4890,19 +4890,19 @@ def egr_bypass_link():
     return q
 
 def egr_motor_center():
-    p=egr_centerline().positionAt(.5)
-    return p.x,-p.y-TM['egr_motor_face_offset']-TM['egr_motor_length']/2,p.z
+    # Motor can parallel to the gear spindle, socket towards the head.
+    return TM['egr_x']+36,177,intake_plenum_center()[2]+48
 
 @cached_shape
 def egr_motor_housing():
-    """Estimated V338 package on the collar flat opposite the gas inlet."""
+    """Estimated V338 and G212 package on the rear mixer register."""
     x,y,z=egr_motor_center()
     r=TM['egr_motor_radius']
     h=TM['egr_motor_length']
     t=TM['egr_motor_wall']
     q=cyl(r,h,(x,y,z),'y')
     q=q.cut(cyl(r-t,h-2*t,(x,y,z),'y'))
-    # Preserve the existing valve interface and internal envelope.
+    # Motor shaft clearance at the cover.
     q=q.cut(cyl(1.2,t+2,(x,y+h/2-t/2,z),'y'))
     # Integral molded connector shroud on the free end. Dimensions and
     # orientation are packaging estimates, not an OEM connector drawing.
@@ -4913,10 +4913,27 @@ def egr_motor_housing():
     recess=depth-wall
     q=q.cut(box(w-2*wall,recess+.2,height-2*wall,
                 (x,face-depth+recess/2-.1,z)))
-    # External latch ramp surrogate; stays within the motor radial envelope.
+    # Molded latch on the keyed connector.
     q=q.union(box(w*.55,depth*.45,.5,
                   (x,face-depth*.55,z+height/2+.1)))
-    return q
+    # Front and rear swages, plus the cylindrical end bearing.
+    for cy in (y-h/2+3,y+h/2-3):
+        q=q.union(oil_ring(2*r+3,2*r-1,3,(x,cy,z),'y').edges('%Circle').fillet(.6))
+    q=q.union(oil_ring(14,3,4,(x,y+h/2+1.6,z),'y'))
+    # The cover bridges the output spindle and offset electric motor.
+    u=TM['egr_x']
+    v=intake_plenum_center()[2]
+    outline=[(u-19,v-12),(u-13,v-18),(u+9,v-18),(x+10,z-11),
+             (x+10,z+9),(x-8,z+14),(u-19,v+22)]
+    def cover(depth,back):
+        return cq.Workplane('XZ',origin=(0,back,0)).polyline(outline).close().extrude(depth).edges('|Y').fillet(4)
+    case=cover(13,206).union(cover(2,208).edges('>Y').chamfer(.7))
+    case=case.union(cyl(15,35,(u,175.5,v),'y'))
+    case=case.union(cyl(10,5,(u,209,v),'y').edges('>Y').fillet(1))
+    for dx,dz in [(-13,-11),(-13,17),(8,-9),(23,26)]:
+        boss=cyl(3.6,4,(u+dx,209,v+dz),'y').edges('>Y').fillet(.6)
+        case=case.union(boss).cut(cyl(1.6,3,(u+dx,210,v+dz),'y'))
+    return q.union(case)
 
 def intake_shapes():
     return {'intake_manifold':intake_manifold(),'intake_manifold_gasket':intake_manifold_gasket(),'intake_mount_bolt_0':intake_mount_bolt(0),'intake_mount_bolt_1':intake_mount_bolt(1),'intake_mount_bolt_2':intake_mount_bolt(2),
@@ -6575,8 +6592,13 @@ def exhaust_manifold_turbine_housing():
 def exhaust_manifold_gasket():
     return _rear_side(_legacy_exhaust_manifold_gasket())
 
+def mixer_partition():
+    # Keep the head-side branches with the intake casting.
+    return box(60,90,90,(TM['egr_x']-10,141,intake_plenum_center()[2]))
+
+@cached_shape
 def intake_manifold():
-    return _rear_side(_legacy_intake_manifold())
+    return _rear_side(_legacy_intake_manifold()).cut(mixer_partition())
 
 def intake_manifold_gasket():
     return _rear_side(_legacy_intake_manifold_gasket())
@@ -6587,8 +6609,29 @@ def intake_flap_housing():
 def intake_flap_disc():
     return _rear_side(_legacy_intake_flap_disc())
 
+@cached_shape
 def egr_valve_and_pipe():
-    return _rear_side(_legacy_egr_valve_and_pipe())
+    mixer=_rear_side(_legacy_intake_manifold()).intersect(mixer_partition())
+    q=_rear_side(_legacy_egr_valve_and_pipe()).union(mixer)
+    x=TM['egr_x']
+    _,cy,z=intake_plenum_center()
+    # Cast foot and machined register facing the V338 gearcase.
+    q=q.union(box(32,12,28,(x,151,z)).edges('|Y').fillet(5))
+    q=q.union(cyl(16,8,(x,154,z),'y')).cut(cyl(4,9,(x,155,z),'y'))
+    # Matching V157 ears with blind tapped holes outside the seal land.
+    face=TM['intake_flap_x']+TM['intake_flap_length']/2
+    for a in (45,135,225,315):
+        dy,dz=mul_direction(TM['intake_flap_radius'],a)
+        center=(face+5,-cy+dy,z+dz)
+        lug=cyl(6,10,center,'x').edges('>X').fillet(1)
+        q=q.union(lug).cut(cyl(2.6,10,(face+4,-cy+dy,z+dz),'x'))
+        # Captive screws share the mixer mesh. Seat against the V157 flange.
+        axis=(-cy+dy,z+dz)
+        screw=cyl(2.3,16,(face+1.5,*axis),'x')
+        head=cyl(2.9,3,(face-7.5,*axis),'x').edges('<X').fillet(.4)
+        socket=cq.Workplane('YZ',origin=(face-10,*axis)).polygon(6,3).extrude(2.5)
+        q=q.union(screw).union(head).cut(socket)
+    return q
 
 def accessory_fixed_shapes():
     return {'accessory_mount_bracket':accessory_mount_bracket(),
@@ -6810,7 +6853,7 @@ def build():
                   cooler_end_seal='#87513d',flap_end_seal='#87513d',
                   cooler_band='#b7bab8',flap_band='#b7bab8')
     colors.update(intercooler_core='#99a4aa',intercooler_inlet_tank='#343b40',intercooler_outlet_tank='#343b40',charge_pipe_hot='#404448',charge_pipe_cold='#454c50')
-    colors.update(intake_manifold='#9b9c98',intake_manifold_gasket='#454d54',intake_mount_bolt_0='#87929e',intake_mount_bolt_1='#87929e',intake_mount_bolt_2='#87929e',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79',egr_poppet='#c5a56e',egr_cooler='#8e9ca5',egr_coolant_feed='#526b80',egr_coolant_return='#626a75',egr_feed_pipe='#a39789',egr_return_pipe='#a39789',egr_collector_gasket='#c4b9a3',egr_cooler_inlet_gasket='#c4b9a3',egr_cooler_outlet_gasket='#c4b9a3',egr_bypass_flap='#b3a17c',egr_bypass_lever='#9c927d',egr_bypass_actuator_housing='#78858d',egr_bypass_diaphragm='#41494e',egr_bypass_actuator_rod='#b4b8bc',egr_bypass_lever_pin='#b4b8bc',egr_bypass_link='#858f96',egr_motor_housing='#677780')
+    colors.update(intake_manifold='#9b9c98',intake_manifold_gasket='#454d54',intake_mount_bolt_0='#87929e',intake_mount_bolt_1='#87929e',intake_mount_bolt_2='#87929e',intake_flap_housing='#87939b',intake_flap_disc='#c1ae83',egr_valve_and_pipe='#a18c79',egr_poppet='#c5a56e',egr_cooler='#8e9ca5',egr_coolant_feed='#526b80',egr_coolant_return='#626a75',egr_feed_pipe='#a39789',egr_return_pipe='#a39789',egr_collector_gasket='#c4b9a3',egr_cooler_inlet_gasket='#c4b9a3',egr_cooler_outlet_gasket='#c4b9a3',egr_bypass_flap='#b3a17c',egr_bypass_lever='#9c927d',egr_bypass_actuator_housing='#78858d',egr_bypass_diaphragm='#41494e',egr_bypass_actuator_rod='#b4b8bc',egr_bypass_lever_pin='#b4b8bc',egr_bypass_link='#858f96',egr_motor_housing='#363b42')
     shapes['turbo_rotor']=turbo_rotor()
     colors.update(turbo_center_housing='#78838c',turbo_compressor_housing='#999a95',turbo_rotor='#c6b18c',turbo_vnt_ring='#ad9370',turbo_vacuum_actuator='#737d85')
     colors.update(exhaust_manifold_turbine_housing='#64534a',exhaust_manifold_gasket='#b4a99c')
