@@ -1999,6 +1999,17 @@ function selectCatalogPart(part,instance=null){
  if(!part)return;
  const close=action(panel,'×',()=>selectCatalogPart(null));close.className='dismiss';close.setAttribute('aria-label','Скинути виділення');
  appendText(panel,'strong',titleOf(part));
+ if(selection.size===1){
+  const [mesh]=selection;
+  const shared=partsForHit(mesh);
+  if(shared.length>1&&shared.includes(part)){
+   appendText(panel,'small','Спільна геометрія. Повторний клік по деталі перемикає позицію. Видимість і прозорість спільні.');
+   for(const p of shared){
+    const button=action(panel,titleOf(p),()=>revealCatalogPart(p,mesh));
+    button.setAttribute('aria-pressed',String(p===part));
+   }
+  }
+ }
  if(part.mesh_keys?.some(k=>optionKeys.has(k))){
   appendText(panel,'p',part.id==='remote.053'?'Для АКПП. Окремий зразок поза збіркою 02Q.':'Додаткове оснащення. Наявність на цьому авто не підтверджена.');
  }else if(part.mesh_keys?.some(k=>contextKeys.has(k))){
@@ -2225,6 +2236,13 @@ function revealCatalogPart(part,instance=null){
  const row=[...$('catalogTree').querySelectorAll('button[data-part]')].find(b=>b.dataset.part===part.id);
  $('catalogTree').scrollTop+=row?row.getBoundingClientRect().top-$('catalogTree').getBoundingClientRect().top:0;
 }
+function partsForHit(mesh){
+ const key=mesh.userData.catalogKey;
+ const parts=(partsByMeshKey.get(key)||[]).filter(p=>catalogPartMatchesMesh(p,mesh));
+ // The visible EGR package represents the actuator and its integrated sensor.
+ if(key==='egr_motor_housing')parts.sort((a,b)=>Number(b.id==='air_exhaust.034')-Number(a.id==='air_exhaust.034'));
+ return parts;
+}
 function pickCatalogAt(x,y,menu=false){
  const rect=canvas.getBoundingClientRect();
  if(!rect.width||!rect.height)return;
@@ -2235,16 +2253,12 @@ function pickCatalogAt(x,y,menu=false){
  // Prefer solid objects over transparent cutaway shells. Fall back to a shell if alone.
  const hit=hits.find(h=>!h.object.material.transparent||h.object.material.opacity>=.95)||hits[0];
  if(!hit)return;
- const parts=(partsByMeshKey.get(hit.object.userData.catalogKey)||[]).filter(p=>catalogPartMatchesMesh(p,hit.object));
+ const parts=partsForHit(hit.object);
  if(!parts.length)return;
  if(menu){showMenu(x,y,parts,hit.object);return}
  setCatalogDrawer(true);
- if(parts.length===1){revealCatalogPart(parts[0],hit.object);return}
- selectCatalogPart(null);
- const detail=$('catalogDetail');detail.hidden=false;
- appendText(detail,'strong','Спільна геометрія');
- appendText(detail,'p','Виберіть позицію каталогу для цієї геометрії:');
- for(const p of parts){const b=appendText(detail,'button',titleOf(p)+' · '+p.id);b.type='button';b.className='catalog-part';b.onclick=()=>revealCatalogPart(p,hit.object)}
+ const current=selection.has(hit.object)?parts.indexOf(selectedCatalogPart):-1;
+ revealCatalogPart(parts[(current+1)%parts.length],hit.object);
 }
 canvas.addEventListener('pointerdown',e=>{
  activePointers.add(e.pointerId);
