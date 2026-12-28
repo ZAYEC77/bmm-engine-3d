@@ -1071,11 +1071,11 @@ function exhaustMode(){
 $('exhaust').onchange=exhaustMode;for(const id of ['exhaustMode','turboMode'])bindOpacity(id,exhaustMode);
 const intakeCasingGroups={
  intakeMode:['v157_motor','intake_manifold','intake_flap_housing'],
- egrValveMode:['egr_valve_and_pipe','egr_motor_housing'],
+ egrValveMode:['egr_valve_and_pipe','egr_motor_housing','egr_gear_case','egr_position_sensor'],
  egrCoolerMode:['egr_cooler','egr_feed_pipe','egr_return_pipe','egr_bypass_actuator_housing']
 };
 for(const id of Object.keys(intakeCasingGroups))intakeCasingGroups[id]=intakeCasingGroups[id].map(k=>add(k));
-const intakeInternals=['intake_manifold_gasket','intake_mount_bolt_0','intake_mount_bolt_1','intake_mount_bolt_2','egr_collector_gasket','egr_cooler_inlet_gasket','egr_cooler_outlet_gasket','intake_flap_disc','egr_poppet','egr_coolant_feed','egr_coolant_return','water_feed','water_return','egr_bypass_flap'].map(k=>add(k));
+const intakeInternals=['intake_manifold_gasket','intake_mount_bolt_0','intake_mount_bolt_1','intake_mount_bolt_2','egr_collector_gasket','egr_cooler_inlet_gasket','egr_cooler_outlet_gasket','intake_flap_disc','egr_gear_0', 'egr_gear_1', 'egr_gear_2', 'egr_gear_3','egr_poppet','egr_coolant_feed','egr_coolant_return','water_feed','water_return','egr_bypass_flap'].map(k=>add(k));
 const egrBypass=airPart(intakeInternals,'egr_bypass_flap');
 const egrBypassLever=add('egr_bypass_lever'),egrBypassPin=add('egr_bypass_lever_pin');
 const egrBypassMembrane=add('egr_bypass_diaphragm'),egrBypassRod=add('egr_bypass_actuator_rod'),egrBypassLink=add('egr_bypass_link');
@@ -1089,7 +1089,22 @@ function intakeMode(){
  for(const [id,meshes] of Object.entries(intakeCasingGroups))applyAirCasing(meshes,enabled,id);
 }
 $('intake').onchange=intakeMode;for(const id of Object.keys(intakeCasingGroups))bindOpacity(id,intakeMode);
-$('egrStroke').oninput=()=>{egrPoppet.position.z=(Number($('egrStroke').value)/100-.5)*s.turbo_manifolds_model.egr_demo_travel;};
+// Estimated spur train and slotted follower. CAD meshes use absolute coordinates.
+const egrTrain=[-1.5,1,-1.5,1].map((ratio,i)=>{
+ const spec=s.turbo_manifolds_model;
+ const pivot=new THREE.Vector3(spec.egr_x+36-12*i,0,
+  R+L+s.compression_height+s.deck_clearance+s.head_model.gasket_thickness+spec.intake_plenum_center[2]+48-16*i);
+ return {gear:airPart(intakeInternals,'egr_gear_'+i),pivot,ratio};
+});
+$('egrStroke').oninput=()=>{
+ const lift=(Number($('egrStroke').value)/100-.5)*s.turbo_manifolds_model.egr_demo_travel;
+ egrPoppet.position.z=lift;
+ const angle=-Math.asin(lift/6);
+ for(const {gear,pivot,ratio} of egrTrain){
+  gear.rotation.y=angle*ratio;
+  gear.position.copy(pivot).applyQuaternion(gear.quaternion).negate().add(pivot);
+ }
+};
 const egrDrive=s.turbo_manifolds_model;
 $('egrBypass').max=egrDrive.egr_bypass_coupled_max_angle;
 $('egrBypass').oninput=()=>{
@@ -1999,17 +2014,6 @@ function selectCatalogPart(part,instance=null){
  if(!part)return;
  const close=action(panel,'×',()=>selectCatalogPart(null));close.className='dismiss';close.setAttribute('aria-label','Скинути виділення');
  appendText(panel,'strong',titleOf(part));
- if(selection.size===1){
-  const [mesh]=selection;
-  const shared=partsForHit(mesh);
-  if(shared.length>1&&shared.includes(part)){
-   appendText(panel,'small','Спільна геометрія. Повторний клік по деталі перемикає позицію. Видимість і прозорість спільні.');
-   for(const p of shared){
-    const button=action(panel,titleOf(p),()=>revealCatalogPart(p,mesh));
-    button.setAttribute('aria-pressed',String(p===part));
-   }
-  }
- }
  if(part.mesh_keys?.some(k=>optionKeys.has(k))){
   appendText(panel,'p',part.id==='remote.053'?'Для АКПП. Окремий зразок поза збіркою 02Q.':'Додаткове оснащення. Наявність на цьому авто не підтверджена.');
  }else if(part.mesh_keys?.some(k=>contextKeys.has(k))){
@@ -2236,13 +2240,6 @@ function revealCatalogPart(part,instance=null){
  const row=[...$('catalogTree').querySelectorAll('button[data-part]')].find(b=>b.dataset.part===part.id);
  $('catalogTree').scrollTop+=row?row.getBoundingClientRect().top-$('catalogTree').getBoundingClientRect().top:0;
 }
-function partsForHit(mesh){
- const key=mesh.userData.catalogKey;
- const parts=(partsByMeshKey.get(key)||[]).filter(p=>catalogPartMatchesMesh(p,mesh));
- // The visible EGR package represents the actuator and its integrated sensor.
- if(key==='egr_motor_housing')parts.sort((a,b)=>Number(b.id==='air_exhaust.034')-Number(a.id==='air_exhaust.034'));
- return parts;
-}
 function pickCatalogAt(x,y,menu=false){
  const rect=canvas.getBoundingClientRect();
  if(!rect.width||!rect.height)return;
@@ -2253,12 +2250,16 @@ function pickCatalogAt(x,y,menu=false){
  // Prefer solid objects over transparent cutaway shells. Fall back to a shell if alone.
  const hit=hits.find(h=>!h.object.material.transparent||h.object.material.opacity>=.95)||hits[0];
  if(!hit)return;
- const parts=partsForHit(hit.object);
+ const parts=(partsByMeshKey.get(hit.object.userData.catalogKey)||[]).filter(p=>catalogPartMatchesMesh(p,hit.object));
  if(!parts.length)return;
  if(menu){showMenu(x,y,parts,hit.object);return}
  setCatalogDrawer(true);
- const current=selection.has(hit.object)?parts.indexOf(selectedCatalogPart):-1;
- revealCatalogPart(parts[(current+1)%parts.length],hit.object);
+ if(parts.length===1){revealCatalogPart(parts[0],hit.object);return}
+ selectCatalogPart(null);
+ const detail=$('catalogDetail');detail.hidden=false;
+ appendText(detail,'strong','Спільна геометрія');
+ appendText(detail,'p','Виберіть позицію каталогу для цієї геометрії:');
+ for(const p of parts){const b=appendText(detail,'button',titleOf(p)+' · '+p.id);b.type='button';b.className='catalog-part';b.onclick=()=>revealCatalogPart(p,hit.object)}
 }
 canvas.addEventListener('pointerdown',e=>{
  activePointers.add(e.pointerId);

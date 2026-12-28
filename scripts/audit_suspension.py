@@ -222,8 +222,8 @@ def main():
     geo = read_meshes(args.glb)
     # Same installed inventory as verify_exports. A chassis-only GLB
     # would miss contacts with the engine and drivetrain.
-    if len(geo)!=1012:
-        raise ValueError(f'Expected 1012 installed bodies, found {len(geo)}')
+    if len(geo)!=1018:
+        raise ValueError(f'Expected 1018 installed bodies, found {len(geo)}')
     required = s.COLORS.keys() | s.road_wheel.COLORS.keys()
     if not required<=geo.keys():
         raise ValueError('Incomplete chassis: '+str(required-geo.keys()))

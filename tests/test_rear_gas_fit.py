@@ -30,7 +30,7 @@ def test_n18_mixer_and_drive_contacts():
     body = m.egr_valve_and_pipe()
     flap = m.intake_flap_housing()
     plenum = m.intake_manifold()
-    motor = m.egr_motor_housing()
+    motor = m.egr_gear_case()
     _, y, z = m.intake_plenum_center()
     seal = m.oil_ring(49, 43, 1.5, (-155.75, -y, z), 'x').edges('%CIRCLE').fillet(.6)
     for part in (plenum, motor, flap, seal):

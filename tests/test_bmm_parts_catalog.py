@@ -193,7 +193,7 @@ def test_bmm_turbo_egr_and_vacuum_inventory():
     assert parts["remote.044"]["mesh_keys"] == ["vac_check", "vac_servo_check"]
     sensor = parts["air_exhaust.024"]
     assert sensor["status"] == "partial"
-    assert sensor["mesh_keys"] == ["egr_motor_housing"]
+    assert sensor["mesh_keys"] == ["egr_position_sensor"]
     assert sensor["part_kind"] == "integrated_component"
     assert sensor["evidence"]
     motor = parts["air_exhaust.034"]

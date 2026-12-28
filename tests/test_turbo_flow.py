@@ -160,7 +160,22 @@ def test_egr_poppet_demo_travel(fraction):
     q=egr_poppet().translate((0,0,fraction*TM['egr_demo_travel']))
     assert q.val().isValid()
     assert len(q.solids().vals())==1
-    for name,v in intake_shapes().items():
+    import math
+    from models.build import egr_axes
+    parts=intake_shapes()
+    angle=-math.degrees(math.asin(fraction*TM['egr_demo_travel']/6))
+    prev=None
+    for i,((x,z,r),ratio) in enumerate(zip(egr_axes(),(-1.5,1,-1.5,1))):
+        key=f'egr_gear_{i}'
+        gear=parts[key].rotate((x,0,z),(x,1,z),angle*ratio)
+        assert gear.val().isValid()
+        for other in ('egr_gear_case','egr_position_sensor','egr_motor_housing','egr_valve_and_pipe'):
+            assert overlap(gear,parts[other])<=.001,(key,other)
+        if prev is not None:
+            assert overlap(gear,prev)<=.001
+        parts[key]=prev=gear
+    assert prev.val().distance(q.val())<1e-5
+    for name,v in parts.items():
         if name!='egr_poppet':
             assert overlap(q,v)<=.001,name
     assert overlap(q,exhaust_manifold_turbine_housing())<=.001
@@ -533,7 +548,10 @@ def test_egr_motor_housing_interfaces():
     assert overlap(q,cyl(r-t-.1,h-2*t-.1,(x,y,z),'y'))<=.001
     assert overlap(q,cyl(1.1,t,(x,y+h/2-t/2,z),'y'))<=.001
     valve=egr_valve_and_pipe()
-    assert q.val().distance(valve.val())==pytest.approx(0,abs=1e-6)
+    from models.build import egr_gear_case
+    case=egr_gear_case()
+    assert q.val().distance(case.val())==pytest.approx(0,abs=1e-6)
+    assert case.val().distance(valve.val())==pytest.approx(0,abs=1e-6)
     for name,other in intake_shapes().items():
         if name!='egr_motor_housing':
             assert overlap(q,other)<=.001,name

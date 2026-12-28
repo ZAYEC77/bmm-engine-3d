@@ -5865,7 +5865,12 @@
       "quantity": 1,
       "status": "partial",
       "mesh_keys": [
-        "egr_valve_and_pipe"
+        "egr_valve_and_pipe",
+        "egr_gear_case",
+        "egr_gear_0",
+        "egr_gear_1",
+        "egr_gear_2",
+        "egr_gear_3"
       ],
       "evidence": [
         {
@@ -5879,7 +5884,7 @@
           "claim": "component_presence"
         }
       ],
-      "mapping_note": "Cast N18 mixing body with captive flange screws, separate poppet and V338 cover. Estimated service split and fastener dimensions. OEM 03G131501N is the service assembly; G212 is integrated, its internal geometry and the transmission are not established. Not a calibrated valve model; not a functional N18 actuator simulation.",
+      "mapping_note": "Estimated N18 mixer, case, spur train and eccentric drive. Demonstration geometry, not a functional N18 calibration.",
       "oem_references": [
         {
           "number": "03G131501N",
@@ -5933,9 +5938,9 @@
       "quantity": 1,
       "status": "partial",
       "mesh_keys": [
-        "egr_motor_housing"
+        "egr_position_sensor"
       ],
-      "mapping_note": "Shared external V338/G212 electrical package only; no separate sensor body, sensor internals, pin assignment or calibrated sensing modeled.",
+      "mapping_note": "G212 output spindle pickup and cap. Estimated envelope, no calibrated signal.",
       "evidence": [
         {
           "source_id": "intake",
@@ -6248,7 +6253,7 @@
         "status": "reference_configuration"
       },
       "quantity_basis": "nominal_per_engine",
-      "mapping_note": "Estimated offset V338 motor, gear cover, G212 register and recessed electrical connector with latch, part of N18 service assembly. Internal drive architecture not represented."
+      "mapping_note": "V338 motor can with connector and bearing. Rotor and pinion are part of the moving N18 drive."
     },
     {
       "id": "air_exhaust.035",

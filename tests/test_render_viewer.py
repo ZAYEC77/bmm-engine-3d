@@ -150,6 +150,11 @@ assert.deepEqual([...catalogInstancesForPart(byId('block.034'),map)],pistons.sli
 assert.deepEqual([...catalogInstancesForPart(byId('head.009'),map)],valves.filter(m=>m.userData.valveType==='intake'));
 assert.deepEqual([...catalogInstancesForPart(byId('head.010'),map)],valves.filter(m=>m.userData.valveType==='exhaust'));
 assert.equal(catalogPartMatchesMesh(byId('head.009'),pistons[0]),false);
+for(const [catalogKey,id] of [['egr_motor_housing','air_exhaust.034'],
+ ['egr_position_sensor','air_exhaust.024'],['egr_gear_case','air_exhaust.022']]){
+ const hit={userData:{catalogKey}};
+ assert.deepEqual(parts.filter(p=>catalogPartMatchesMesh(p,hit)).map(p=>p.id),[id]);
+}
 const casting={userData:{catalogKey:'exhaust_manifold_turbine_housing'}};
 assert.ok(catalogPartMatchesMesh(byId('air_exhaust.001'),casting));
 assert.ok(catalogPartMatchesMesh(byId('air_exhaust.002'),casting));
