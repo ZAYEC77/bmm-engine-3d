@@ -1,6 +1,35 @@
 # BMM engineering parts catalog
 
-The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering inventory for the EA188 2.0 TDI PD BMM in the Octavia II reference installation. It is separate from the generated physical assembly BOM: 314 inventory rows are not 313 individual solids or OEM orderable parts.
+The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering inventory for the EA188 2.0 TDI PD BMM in the Octavia II reference installation. Catalog positions, installed instances and orderable parts have separate counts. Use the [inventory check](bmm-modeling.md#inventory) for the current revision.
+
+## Octavia II 4×4 running gear
+
+**Деталі → Ходова частина** contains 63 catalog positions mapped to 130 installed bodies. Each corner uses its own mesh keys. The letters `fl`, `fr`, `rl` and `rr` refer to front left, front right, rear left and rear right as seen from the driver’s seat. A shared position such as `chassis.003` counts all 20 wheel bolts. A piston rod and a stationary bearing ring are individually visible integrated components. Their service assemblies include them.
+
+| Positions | Assembly | Installed bodies | Reference |
+| --- | --- | ---: | --- |
+| `chassis.001`–`.005` | Wheels, tyres, bolts, centre caps and valves | 36 | [Crateris](https://catalog.skoda-auto.com/eu/eu/en/alloy-wheel-crateris-16-for-octavia-ii/p/1Z0601025T%2B7ZS), [BMM 4×4 tyre sizes](https://www.rupteur.ch/en/targa/1sc506) |
+| `chassis.006`–`.017` | Front struts, carriers, lower arms, ball joints and anti-roll bar links | 18 | [Front axle](https://oemwolf.com/skoda/czech_republic/octavia/2010_for_vins_from_1z_a_000_001/front_axle_steering/front_axle.html) |
+| `chassis.018`–`.031` | Rear subframe, carriers, four links per side, separate springs and dampers | 23 | [Rear axle, PR 1X1](https://oemwolf.com/skoda/czech_republic/octavia/2010_for_vins_from_1z_a_000_001/rear_axle/rear_axle.html) |
+| `chassis.032`–`.037` | Front and rear brake discs and calipers | 8 | [Workshop assignment](https://workshop-manuals.com/skoda/octavia-mk2/brake_systems/technical_data/brakes/brake_variants_and_their_assignment/), [Brembo variants](https://www.bremboparts.com/europe/en/catalogue/skoda-octavia-ii-combi-1z5-2-0-tdi-4x4/000019821-1) |
+| `chassis.038`–`.042` | Front arm bushes, pivots, left and right mounting brackets and strut pinch bolts | 8 | [Aluminium subframe, items 3, 4, 10, 26](https://workshop-manuals.com/skoda/octavia-mk2/axles_steering/front_suspension_drive_shafts/summary_of_components_assembly_carrier_anti-roll_bar_track_control_arm_aluminium_assembly_carrier/summary_of_components_aluminium_assembly_carrier_anti-roll_bar_track_control_arm/), [front bush](https://en.zoekonderdeel.nl/product/mounting-control-trailing-arm-863631) |
+| `chassis.043`–`.053` | Rear arm fasteners, trailing arm brackets and damper lower bolts | 22 | [Four-wheel-drive links](https://workshop-manuals.com/skoda/octavia-mk2/axles_steering/rear_suspension_drive_shaft/summary_of_components_suspension_arm_track_rod_for_rear_axle_rear_left_side_vehicle_level_sensorg76_%28vehicles_with_four-wheel/), [trailing arm](https://workshop-manuals.com/skoda/octavia-mk2/axles_steering/rear_suspension_drive_shaft/summary_of_components_wheel-bearing_housing_trailing_arm_%28vehicles_with_four-wheel_drive%29/), [shock](https://workshop-manuals.com/skoda/octavia-mk2/axles_steering/rear_suspension_drive_shaft/summary_of_components_shock_absorber_helical_spring_%28vehicles_with_four-wheel_drive%29/) |
+| `chassis.054`–`.057` | Rear anti-roll bar, drop links, two bushes and two clamps | 7 | [Four-wheel-drive mounting scheme](https://workshop-manuals.com/skoda/octavia-mk2/axles_steering/rear_suspension_drive_shaft/summary_of_components_anti-roll_bar_%28vehicles_with_four-wheel-drive%29/), [PR 1X1 clamps](https://oemwolf.com/skoda/czech_republic/octavia/2010_for_vins_from_1z_a_000_001/rear_axle/drive_shaft_track_rod_coupling_rod_anti_roll_bar_page_2.html) |
+| `chassis.058`–`.063` | Steering housing with motor, slide, bellows, inner rods and outer ends | 8 | [Rack](https://www.autoparts24.at/oem/1K1423055K/) and [SIDEM](https://catalogue.sidem.be/uploads/pdf/CH_SKODA.pdf#page=18) |
+
+The original hubs remain under the two drive axles. The front subframe, mount insert, consoles and anti-roll bar retain their existing positions `remote.070` and `remote.074`–`.081`. These components are counted once.
+
+We reviewed the 1Z front and PR 1X1 rear mounting diagrams on 26 December 2026. The rear bush on each front arm has a side-specific bracket. The rear trailing arms also have separate left and right body brackets. Each trailing arm takes two fasteners into the wheel carrier. `chassis.052` links to all four locations. The front ball-joint socket moves with the lower arm and its stud with the steering knuckle.
+
+The link centre distances use [335 mm at the front](https://www.talosa.com/catalogos/CATTALOSA201710.pdf#page=1660) and [95.5 mm at the rear](https://www.talosa.com/catalogos/TAL_BIELETAS_2010.pdf#page=138). We retained an estimated 23 mm front bar. At the rear the model uses the 20.7 × 2.8 mm option `1K0511409BE` with [`1K0511327AR` bushes](https://www.ocap.it/images/cataloghi/2024/OCAP_STEERING__SUSPENSION.pdf#page=1522). Confirm the bar variant against the car. The link studs, clamp screws and selected nuts share the solids indicated in the mapping notes.
+
+Fastener reference dimensions describe catalog candidates. The rear arm bolts use approximate lengths to match the modeled support widths. The three inner bolts are 65 mm long. The outer upper and toe bolts are 67 mm, the outer lower bolt 71 mm and the trailing arm eye bolt 91 mm. The eccentric pivots are simplified and wheel alignment adjustment is outside the model. The [suspension notes](chassis.md) cover joint locations, movement and limits of the clearance checks.
+
+PR HH7 specifies 205/55 R16 91V. The illustrative Crateris option uses a 6.5J×16 ET50 rim with five bolts on a 112 mm pitch circle. The nominal unloaded diameter is 16 × 25.4 + 2 × 205 × 0.55 = 631.9 mm. Actual rolling radius depends on tyre construction and load. The rim design, spring paint marks, exact suspension package and individual replacement numbers still need confirmation.
+
+The September 2009 reference build falls within the BKD/BMM workshop table for FN3 front brakes (288×25 mm) and CII 41 rear brakes (256×12 mm from April through calendar week 44 of 2009). From week 45 the table lists Bosch BIRIII rear brakes with 272×10 mm discs. The catalog uses 1ZE and 1KF as candidate variants. The wheel seat combines the central disc clamping thickness with the hub flange. Calipers show the outer envelope and the rotors use simplified friction faces.
+
+## Historical inventory of 314 positions
 
 | Group | Rows |
 | --- | ---: |
@@ -15,11 +44,11 @@ The machine-readable [catalog](../specs/bmm-parts.json) is a working engineering
 | Vehicle systems | 67 |
 | Total | 314 |
 
-Current counts are derived from specs/bmm-parts.json; see catalog integrity tests. A shared mesh key can map to multiple inventory rows (e.g. the combined exhaust manifold/turbine casting). Do not sum these mappings to obtain physical instance counts. The 398-body assembly includes ten head bolts and ten head bolt washers, ten main cap bolts, eight rod bolts, eight pin clips and four small-end bushes. See [pin joint](pin-joint.md).
+A shared mesh key can map to multiple inventory rows (e.g. the combined exhaust manifold/turbine casting). Do not sum these mappings to obtain physical instance counts. The assembly includes ten head bolts and ten head bolt washers, ten main cap bolts, eight rod bolts, eight pin clips and four small-end bushes. See [pin joint](pin-joint.md).
 
 ## Catalog inspection
 
-151 rows link to assembly meshes (120 represented, 31 partial). For the other 163 rows, open the part and choose **Переглянути в 3D**. Drag to orbit, use a wheel or pinch to zoom, and close the dialog to resume the engine. These local illustrations use relative proportions and shared profiles for related hardware. They have no inferred installation position, and do not enter STEP, GLB, the assembly count or the collision audit. Alternative equipment is shown individually. Assembly mapping status remains independent of illustration availability.
+In the 314-position inventory, 151 rows linked to assembly meshes (120 represented, 31 partial). The [service assembly](layout-verification.md#catalog-assembly) now includes geometry for every catalog row. Select **Деталі → Опційне обладнання** to inspect detached studies. The 02Q assembly excludes them. Some entries share a casting or only show an exterior envelope. See the mapping notes for individual limitations.
 
 The head fasteners use the ten existing 12 mm bores at Y ±49 mm. Estimated geometry includes a 10 mm smooth shank, 25 mm penetration into the block, a flanged head with a twelve-point recess, and one 19 × 11.2 × 2 mm washer per station. Washer quantity remains unverified. The [BMM glow plug service procedure](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/ignition_system_glow_plug_system/glow_plug_system/removing_and_installing_glow_plugs_for_engine_with_engine_identification_character_bmm/) establishes the component. The illustration uses a [97 mm M10 × 1 example](https://www.auto-doc.ie/car-parts/glow-plug-10252/skoda/octavia/octavia-1z3/20001-2-0-tdi) for proportions only.
 
@@ -34,7 +63,7 @@ The head fasteners use the ten existing 12 mm bores at Y ±49 mm. Estimated geom
 
 Maintain all existing geometry, kinematics, collision and export gates. A catalog test checks schema invariants and compares mesh keys with the existing build color registry (the registry is used for every exported shape). The current change does not run the CAD generator or alter the viewer.
 
-Prioritize missing timing covers, complete water pump and cooling circuit, cam bearing caps and valve retainers, injector mounting/seals, separate EGR cooler and valve, oil cooler and sensors, crank sealing flanges and flywheel. Verify each against the BMM-specific workshop illustrations and an applicable OEM EPC before geometry work. Catalog expansion and geometry work are separate increments; this does not authorize v0.14 or alter the existing roadmap.
+For the next pass, prioritize confirming the estimated interfaces against the actual vehicle, including the fan pack, heater branch points, starter mount and sensor orientation. Check the catalog row before creating geometry for an integrated feature.
 
 For a truly exhaustive OEM list, establish VIN/production date and equipment, enumerate applicable EPC diagrams and fastener variants, and record per-row evidence, OEM numbers and exact quantities. Supplier-internal parts may require separate technical documentation. This initial engineering inventory does not claim that level of completeness.
 

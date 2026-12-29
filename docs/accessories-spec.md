@@ -34,8 +34,8 @@ Before each stage confirm BMM-specific part numbers and architecture where avail
 | dev.5 | fuel_filter_housing | Ø85×135 hollow housing, integral lid/ports envelope |
 | dev.5 | fuel_supply_line | hollow OD10/ID6 routed filter to pump |
 | dev.5 | fuel_return_line | hollow OD10/ID6 return to filter, external boundaries conceptual |
-| dev.6 | valve_cover | hollow 380×132×55 shell, integrated breather and filler neck |
-| dev.6 | oil_filler_cap | Ø45 removable cap |
+| dev.6 | valve_cover | hollow shell on 380×132 footprint, 56 mm to roof, profiled shoulders and necks |
+| dev.6 | oil_filler_cap | estimated Ø68 removable cap with transverse handle |
 | dev.6 | crankcase_breather_hose | hollow OD24/ID18 cover to clean-air duct |
 
 Cumulative BOM: dev.1 142; dev.2 148; dev.3 151; dev.4 155; dev.5 160; dev.6 163. No additional mechanical components for flow overlays or test envelopes. No A/C refrigerant circuit, fuel tank, wiring, complete alternator stator or compressor internals, separate fasteners, alternator freewheel mechanism or calibrated PCV. Revise BOM before implementation if source evidence contradicts architecture.

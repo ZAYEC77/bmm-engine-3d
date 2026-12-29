@@ -150,6 +150,11 @@ assert.deepEqual([...catalogInstancesForPart(byId('block.034'),map)],pistons.sli
 assert.deepEqual([...catalogInstancesForPart(byId('head.009'),map)],valves.filter(m=>m.userData.valveType==='intake'));
 assert.deepEqual([...catalogInstancesForPart(byId('head.010'),map)],valves.filter(m=>m.userData.valveType==='exhaust'));
 assert.equal(catalogPartMatchesMesh(byId('head.009'),pistons[0]),false);
+for(const [catalogKey,id] of [['egr_motor_housing','air_exhaust.034'],
+ ['egr_position_sensor','air_exhaust.024'],['egr_gear_case','air_exhaust.022']]){
+ const hit={userData:{catalogKey}};
+ assert.deepEqual(parts.filter(p=>catalogPartMatchesMesh(p,hit)).map(p=>p.id),[id]);
+}
 const casting={userData:{catalogKey:'exhaust_manifold_turbine_housing'}};
 assert.ok(catalogPartMatchesMesh(byId('air_exhaust.001'),casting));
 assert.ok(catalogPartMatchesMesh(byId('air_exhaust.002'),casting));
@@ -221,6 +226,13 @@ assert.deepEqual(state(),[false,false,true,true]);
         helper = source.split("// BEGIN drive clock", 1)[1].split("// END drive clock", 1)[0]
         checks = """
 const assert=require('node:assert/strict');
+// First paint and an RAF timestamp older than startup must not rewind
+// either the crank or particles (negative fractions break CurvePath).
+assert.equal(frameDelta(null, null), 0);
+assert.equal(frameDelta(400, null), 0);
+assert.equal(frameDelta(400, 1125), 0);
+assert.equal(frameDelta(416.5, 400), 16.5);
+assert.equal(frameDelta(2500, 400), 100);
 for(const ratio of [1, .5, 2.35, -1.73]){
  const before=719.9,after=advanceDriveAngle(before, 10, 30);
  assert.ok(cycleAngle(after)<2);
@@ -232,8 +244,10 @@ drive=advanceDriveAngle(drive,10,30);
 assert.ok(drive>1440 && cycleAngle(drive)<2);
 """
         subprocess.run([node, "-e", helper + checks], check=True)
+        self.assertIn("const dt=frameDelta(now,last)", source)
+        self.assertIn("frame(null)", source)
         self.assertIn("ratio*driveAngle", source)
-        self.assertIn("updateBelt(driveAngle)", source)
+        self.assertIn("updateBelt(-driveAngle)", source)
         self.assertIn("a=cycleAngle(driveAngle)", source)
 
     def test_dynamic_spring_outward_normals(self):
@@ -358,7 +372,12 @@ const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/
 for(const file of ['viewer/vendor/three.min.js','viewer/catalog-parts.js'])
  vm.runInThisContext(fs.readFileSync(file,'utf8'));
 const parts=JSON.parse(fs.readFileSync('specs/bmm-parts.json')).parts;
-for(const p of parts.filter(p=>!p.mesh_keys.length)){
+// Keep exercising the historical preview library after all catalog entries
+// gain installed meshes, including the fan and the cooling hose illustrations.
+const previews=new Set([...fs.readFileSync('viewer/catalog-parts.js','utf8')
+ .matchAll(/case '([^']+)'/g)].map(m=>m[1]));
+assert(previews.size>0);
+for(const p of parts.filter(p=>!p.mesh_keys.length||previews.has(p.id))){
  const model=catalogIllustration(p.id);
  if(p.id==='cooling.008'){
   // Every collar must overlap the hose end after its local 90-degree rotation.

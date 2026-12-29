@@ -1,5 +1,7 @@
 # v0.11 — Lubrication system implementation specification
 
+Current BMM assembly dimensions and the side drain are in the [casting profile](block-profile.md#oil-pan-and-common-joint). The following dimensions record the historical v0.11 design.
+
 ## Validated baseline
 - Release SHA [3dc84c06ee98b577cbfd8ae402953200e14d52e9](https://github.com/ZAYEC77/bmm-engine-3d/commit/3dc84c06ee98b577cbfd8ae402953200e14d52e9); [CI #53](https://github.com/ZAYEC77/bmm-engine-3d/actions/runs/47811475460) completed/success.
 - Owner confirmed deployed CAD MVP 0.10, 103 mechanical components, zero pairs, 49 crank angles 0..720 inclusive by 15°, status no_sampled_collisions. Retain this baseline and all timing-drive dynamic geometry and cache rules.

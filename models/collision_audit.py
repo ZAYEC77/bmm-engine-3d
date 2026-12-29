@@ -8,11 +8,12 @@ import math
 import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+from models import build, drivetrain
 from models.audit_schedule import shard_angles
 from models.intersection_cache import open_cache, shape_digest
 from models.build import (
-    guard_shapes, guard_poses, timing_service_shapes, timing_service_poses,
-    oil_hardware, oil_hardware_poses, head_hardware, head_hardware_poses, block_fittings, block_fitting_poses, crank_encoder, magnetic_track, gearbox_shapes, flywheel_shapes, flywheel_poses,
+    detail_shapes, detail_poses, guard_shapes, guard_poses, timing_service_shapes, timing_service_poses,
+    oil_hardware, oil_hardware_poses, head_hardware, head_hardware_poses, block_fittings, block_fitting_poses, crank_encoder, magnetic_track, gearbox_shapes, vehicle_shapes, flywheel_shapes, flywheel_poses,
     head_bolt, head_bolt_washer, head_fastener_positions,
     ROOT, S, XS, MAIN_XS, pose, block, crank, piston, piston_ring, piston_pin, pin_clip, rod_bush, cap_bolt,
     rod, rod_cap, rod_shell, main_cap, main_shell, cyl, head_gasket, cylinder_head, top_shapes, top_poses, spring, spring_height_for_name, timing_shapes, timing_poses, timing_belt, lubrication_shapes, pump_shapes, pump_poses, exhaust_shapes, turbo_fixed_shapes, turbo_rotor, turbo_pose, intake_shapes, charge_shapes, turbo_service_shapes, auxiliary_shapes, cooling_shapes, accessory_shapes, accessory_poses, accessory_fixed_shapes, accessory_unit_moving_shapes,
@@ -36,6 +37,16 @@ def overlap(a,b):
 def placed(q,xyz,angle=0):
     return q.rotate((0,0,0),(1,0,0),angle).translate(xyz) if angle else q.translate(xyz)
 
+def audit_instances(parts):
+    """Give each scan its own topology, including parts already at world origin.
+
+    The 02Q and AWD generators retain live Workplanes across calls. OCCT
+    booleans can update flags and p-curves on their inputs, changing the
+    serialized BREP used for the next audit's persistent keys. CadQuery
+    translates with copy=True even at zero displacement, as for detail_poses.
+    """
+    return {name: placed(q, (0, 0, 0)) for name, q in parts.items()}
+
 def prepare():
     fixed={'block':block(),'head_gasket':head_gasket(),'cylinder_head':cylinder_head()}
     guards=guard_shapes()
@@ -58,7 +69,9 @@ def prepare():
     fixed.update(turbo_fixed_shapes())
     fixed.update(intake_shapes())
     fixed.update(charge_shapes())
-    fixed.update(gearbox_shapes())
+    fixed.update(audit_instances(gearbox_shapes()))
+    fixed.update(vehicle_shapes())
+    fixed.update(audit_instances(drivetrain.shapes(build)))
     fixed.update(turbo_service_shapes())
     fixed.update(auxiliary_shapes())
     fixed.update(cooling_shapes())
@@ -75,6 +88,8 @@ def prepare():
                'pin_clip_neg':pin_clip(-1),'pin_clip_pos':pin_clip(1)}
     for j in range(3):
         templates[f'ring{j+1}']=piston_ring(j)
+    for key in drivetrain.motion(build):
+        templates['drive:'+key]=fixed.pop(key)
     templates.update({'top:'+k:q for k,q in top_shapes().items()})
     templates.update({'timing:'+k:q for k,q in timing_shapes().items()})
     templates.update({'timing:'+k:q for k,q in timing_service_shapes().items()})
@@ -85,31 +100,41 @@ def prepare():
     templates.update({'crank:'+k:q for k,q in flywheel_shapes().items()})
     templates['turbo:rotor']=turbo_rotor()
     templates.update({'accessory:'+k:q for k,q in {**accessory_shapes(),**accessory_unit_moving_shapes()}.items()})
+    # Include the detached optional studies in the clearance audit too.
+    details=detail_shapes()
+    for key,name,loc in detail_poses():
+        if name in fixed: raise ValueError(name)
+        fixed[name]=placed(details[key],loc)
     return fixed,templates,crank()
 
 def moving_poses(templates,deg):
     # The cranktrain is periodic after 360 degrees; upper events are not.
-    lower=deg%360
+    # Forward is -Y. A positive turn about +X moves the tyre crown
+    # towards the radiator. The original crankpin and belt generators
+    # take a clockwise mathematical angle, opposite the installed one.
+    lower=-(deg%360)
     yield 'crankshaft','crankshaft',(0,0,0),-lower
     yield 'crank:encoder','crank_encoder',(0,0,0),-lower
     yield 'crank:track','magnetic_track',(0,0,0),-lower
     for k,name,angle in flywheel_poses(lower):
         yield 'crank:'+k,name,(0,0,0),angle
+    for key, pivot, angle in drivetrain.positions(build, deg):
+        yield 'drive:'+key, key, pivot, angle
     for i,x in enumerate(XS):
         y,z,pin,angle=pose(math.radians(lower),i)
         for k in templates:
-            if k.startswith(('crank:','top:','timing:','pump:','turbo:','accessory:')): continue
+            if k.startswith(('drive:','crank:','top:','timing:','pump:','turbo:','accessory:')): continue
             if k==('piston' if i>=2 else 'piston_34'): continue
             instance='piston' if k=='piston_34' else k
             is_rod=k.startswith('rod')
             yield k,f'{instance}_{i+1}',(x,y,z) if is_rod else (x,0,pin),angle if is_rod else 0
     for k,name,loc,angle in top_poses(deg):
         yield 'top:'+k,name,tuple(loc),angle
-    for k,name,loc,angle in timing_poses(deg):
+    for k,name,loc,angle in timing_poses(-deg):
         yield 'timing:'+k,name,tuple(loc),angle
-    for k,name,loc,angle in timing_service_poses(deg):
+    for k,name,loc,angle in timing_service_poses(-deg):
         yield 'timing:'+k,name,tuple(loc),angle
-    for k,name,loc,angle in pump_poses(deg):
+    for k,name,loc,angle in pump_poses(-deg):
         yield 'pump:'+k,name,tuple(loc),angle
     # Representative independent rotor phase; swept envelope tested separately.
     loc,phase=turbo_pose(0)
@@ -121,9 +146,11 @@ def moving(templates,shaft,deg,transforms=None):
     result={}
     for k,name,loc,angle in moving_poses(templates,deg):
         q=(shaft if k=='crankshaft' else spring(spring_height_for_name(name,deg),inner=k=='top:valve_spring_inner')
-           if k in ('top:valve_spring','top:valve_spring_inner') else timing_belt(deg)
+           if k in ('top:valve_spring','top:valve_spring_inner') else timing_belt(-deg)
            if k=='timing:timing_belt' else templates[k])
-        result[name]=placed(q,loc,angle)
+        # Driveline pivots encode both the installed origin and axis.
+        # Keep both in cache identity, even for equal angles on different shafts.
+        result[name]=drivetrain.rotate(q,loc,angle) if k.startswith('drive:') else placed(q,loc,angle)
         if transforms is not None:
             transforms[name]=(loc,angle)
     return result

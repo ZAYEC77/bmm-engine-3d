@@ -2,6 +2,8 @@
 
 Research date: 2026-12-23. Scope: VW EA188 2.0 TDI PD BMM, 02Q (MQ350) manual and 02E (DQ250) DSG. This is an evidence register and proposed geometry contract, **not an OEM dimensioned drawing or machining specification**. No coordinates or dimensions are taken from the existing engine CAD; no existing model geometry is validated by this document.
 
+> **Integration note (2026-12-29):** The current [4×4 transmission model](octavia-4x4.md) and [layout verification](layout-verification.md) already implement an estimated BMM/02Q interface, including the two lower M10 × 50 fasteners. This register preserves independent evidence and open measurement tasks; it does not replace those model parameters or establish OEM coordinates. 02E is comparative evidence only, not a second transmission to implement for the target vehicle. The local mating-plane origin below differs from the [canonical model datum](bmm-datums.md): the axes agree, but converting to model coordinates requires adding the model's mating-plane X coordinate (itself estimated), not redefining the project origin.
+
 ## 1. Evidence status and vehicle identification
 
 Use four evidence classes:
@@ -191,7 +193,7 @@ For each measured feature extend the record with source URL, part/casting identi
 2. Recover and digitize S18; compare with the S7/S9 and S17 qualitative diagrams. Classify common vs variant-specific holes. Verify any inferred centers with at least two independent physical or dimensioned anchors.
 3. Capture rear of block with sump, intermediate plate and flywheel distinguishable; use a normal-to-plane image with a scale in the same plane and a second independent dimension, or a calibrated scan. Measure both dowel centers, their spacing, bore diameters, crank center, top-side orientation and all screw axes. Use machined surfaces only for fitting. Report residuals and measurement uncertainty; do not pretend a perspective image yields exact positions.
 4. Map corresponding features using a proper rigid transform; check residuals per axis individually. Different sump outlines and starter-specific features must not be forced into the common pattern.
-5. Measure axial stack (block surface, plate thickness, crank flange, flywheel, ring gear and starter pinion, input shaft and clutch). Measure case cavity and external boundaries separately; contact face do not determine full gearbox depth.
+5. Measure axial stack (block surface, plate thickness, crank flange, flywheel, ring gear and starter pinion, input shaft and clutch). Measure case cavity and external boundaries separately; contact faces do not determine full gearbox depth.
 6. Only then create a verified interface sketch and DXF/STEP with one unit convention; preserve evidence and variant IDs. Educational reconstruction can label derived/estimated coordinates and uncertainty; a manufacturing interface needs OEM tolerances or independently validated metrology and is outside this research.
 7. When integrating into CAD, regression-test defined datum, no mirrored pattern, documented fastener counts, common feature coincidence for shared axes, separate variant-specific starter/sump features, valid solids, clearances and export consistency. Do not change motion/physics or other parts solely to match an unverified reference. All existing CAD, collision and CI gates remain unchanged.
 

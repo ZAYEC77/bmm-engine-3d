@@ -39,7 +39,11 @@ def test_control_ports(parts):
 @pytest.mark.parametrize('side,key',[(-1,'water_feed'),(1,'water_return')])
 def test_cooler_water_connection(parts,side,key):
     pipe=parts[key]
-    seat(pipe,egr_coolant_hose(side))
+    if side<0:
+        seat(pipe,egr_coolant_hose(side))
+    else:
+        # S19-0302 routes the EGR outlet through the cabin heater first.
+        assert pipe.val().distance(egr_coolant_hose(side).val()) > 2
     seat(pipe,block())
     x,y,z=jacket_takeoff(side)
     assert overlap(block(),cyl(2.9,y-44,(x,(44+y)/2,z),'y')) <= .001

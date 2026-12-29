@@ -17,7 +17,7 @@ def test_pickup_lumen_continuity():
     assert overlap(lumen,cup)<=.001
     assert overlap(tube,cup)<=.001
     assert tube.val().distance(cup.val())==pytest.approx(0,abs=1e-6)
-    assert pickup_centerline().Length()==pytest.approx(55+math.pi*10)
+    assert pickup_centerline().Length()==pytest.approx(24+55+math.pi*10)
     x,y=LM['pickup_strainer_xy']
     port=cyl(LM['pickup_tube_id']/2-.1,4,(x,y,LM['pickup_inlet_z']-1))
     assert overlap(port,cup)<=.001

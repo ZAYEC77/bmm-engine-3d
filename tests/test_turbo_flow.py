@@ -1,8 +1,9 @@
 import pytest
 import cadquery as cq
 from models.build import (TM,turbo_service_shapes,turbo_oil_points,turbo_oil_sweep,
-    turbo_sump_return_void,turbo_center_housing,oil_sump,block,
+    turbo_block_return_void,turbo_center_housing,oil_sump,block,
     exhaust_manifold_turbine_housing,gas_flow_graph,turbine_center)
+from expected_assembly import AUDIT_INSTANCES
 from models.collision_audit import overlap,volume,prepare,moving
 
 def test_turbo_oil_ports_and_lumens():
@@ -15,8 +16,10 @@ def test_turbo_oil_ports_and_lumens():
         assert q.val().distance(turbo_center_housing().val())==pytest.approx(0,abs=1e-6)
     q=p['turbo_oil_return_line']
     assert overlap(q,oil_sump())<=.001
-    assert q.val().distance(oil_sump().val())==pytest.approx(0,abs=1e-6)
-    assert overlap(turbo_sump_return_void(),oil_sump())<=.001
+    assert q.val().distance(oil_sump().val())>0
+    assert q.val().distance(block().val())==pytest.approx(0,abs=1e-6)
+    assert overlap(q,block())<=.001
+    assert overlap(turbo_block_return_void(),block())<=.001
 
 def test_turbo_support_fit():
     q=turbo_service_shapes()['turbo_support']
@@ -46,7 +49,7 @@ def test_gas_graph_reachability():
 
 def test_turbo_service_bom():
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0))==548
+    assert len(fixed)+len(moving(templates,shaft,0)) == AUDIT_INSTANCES
     assert not set(gas_flow_graph()['nodes']) & set(fixed)
     assert turbine_center()[1]==195
 
@@ -98,9 +101,9 @@ def test_egr_collar_profile_and_lumen(side):
 
 @pytest.mark.parametrize("side", (-1,1))
 def test_turbo_support_rounded_mounting_pads(side):
-    from models.build import box, exhaust_port_z
+    from models.build import box, collector_z
     q=turbo_service_shapes()['turbo_support']
-    z=exhaust_port_z()-TM['collector_outer'][2]/2
+    z=collector_z()-TM['collector_outer'][2]/2
     # Both probes lie wholly within the original pad bounds.
     lower_corner=box(.2,.5,.2,(-110+side*5.85,95.5,60.15))
     lower_land=box(1,.5,1,(-110+side*3,95.5,65))
@@ -145,8 +148,8 @@ def test_egr_poppet_chamber_and_collar_flats(side):
     assert overlap(q,cyl(.2,.2,(x-rc+1,y,z+side*(half+1.2))))>.024
     assert overlap(q,cyl(.2,.2,(x+rc-1,y,z+side*(half+1.2))))>.024
     # Sample the machined flats away from the new inlet axis.
-    assert overlap(q,box(.2,.2,.2,(x+4,y+side*15,z)))<.001
-    assert overlap(q,box(.2,.2,.2,(x+4,y+side*14,z)))>.007
+    assert overlap(q,box(.2,.2,.2,(x+TM['egr_return_outer']+.8,y+side*15,z)))<.001
+    assert overlap(q,box(.2,.2,.2,(x+TM['egr_return_outer']+.8,y+side*14,z)))>.007
     assert q.val().isValid()
     assert len(q.solids().vals())==1
 
@@ -157,7 +160,22 @@ def test_egr_poppet_demo_travel(fraction):
     q=egr_poppet().translate((0,0,fraction*TM['egr_demo_travel']))
     assert q.val().isValid()
     assert len(q.solids().vals())==1
-    for name,v in intake_shapes().items():
+    import math
+    from models.build import egr_axes
+    parts=intake_shapes()
+    angle=-math.degrees(math.asin(fraction*TM['egr_demo_travel']/6))
+    prev=None
+    for i,((x,z,r),ratio) in enumerate(zip(egr_axes(),(-1.5,1,-1.5,1))):
+        key=f'egr_gear_{i}'
+        gear=parts[key].rotate((x,0,z),(x,1,z),angle*ratio)
+        assert gear.val().isValid()
+        for other in ('egr_gear_case','egr_position_sensor','egr_motor_housing','egr_valve_and_pipe'):
+            assert overlap(gear,parts[other])<=.001,(key,other)
+        if prev is not None:
+            assert overlap(gear,prev)<=.001
+        parts[key]=prev=gear
+    assert prev.val().distance(q.val())<1e-5
+    for name,v in parts.items():
         if name!='egr_poppet':
             assert overlap(q,v)<=.001,name
     assert overlap(q,exhaust_manifold_turbine_housing())<=.001
@@ -237,7 +255,7 @@ def test_egr_gas_spigot_lumen_and_wall(side):
         assert overlap(q,probe)<=.001
         for f in (.2,.5,.8):
             ri=TM['egr_inner']*(1-f)+TM['egr_return_inner']*f
-            ro=TM['egr_outer']*(1-f)+3*f
+            ro=TM['egr_outer']*(1-f)+TM['egr_return_outer']*f
             assert overlap(q,cyl(.1,.1,(face+ext*f,y+(ri+ro)/2,z),'x'))>.003
     assert q.val().isValid()
     assert len(q.solids().vals())==1
@@ -320,8 +338,8 @@ def test_egr_cooler_return_reducer_interface():
     assert overlap(cooler,pipe)<=.001
     assert cooler.val().distance(pipe.val())==pytest.approx(1,abs=1e-6)
     assert overlap(cooler,cyl(TM['egr_return_inner']-.05,1,(x-.5,y,z),'x'))<=.001
-    assert overlap(cooler,cyl(.15,.2,(x-.2,y+2.5,z),'x'))>.005
-    assert overlap(cooler,cyl(.15,.2,(x-.2,y+5,z),'x'))<=.001
+    assert overlap(cooler,cyl(.15,.2,(x-.2,y+(TM['egr_return_inner']+TM['egr_return_outer'])/2,z),'x'))>.005
+    assert overlap(cooler,cyl(.15,.2,(x-.2,y+TM['egr_return_outer']+1,z),'x'))<=.001
 
 
 def test_egr_return_pipe_clears_turbo_air_duct():
@@ -335,9 +353,13 @@ def test_egr_lateral_inlet_preserves_open_bore_and_opposite_seat():
     x,y,z=p.x,-p.y,p.z+TM['egr_return_inlet_height']
     q=egr_valve_and_pipe()
     end=y+TM['egr_return_boss_end_offset']
-    start=y+3
+    start=y+13
     assert overlap(q,cyl(TM['egr_return_inner']-.1,end-start,(x,(start+end)/2,z),'y'))<=.001
-    assert overlap(q,cyl(.2,.2,(x,y-TM['egr_chamber_radius']+1,z)))>.024
+    # The smaller drilling crosses the counterbore below the poppet.
+    assert overlap(q,cyl(2.3,11,(x,y+9,p.z+3),'y'))<=.001
+    assert overlap(q,cyl(.2,.2,(x,y+14,p.z+3)))<=.001
+    assert overlap(q,cyl(.2,.2,(x,y-TM['egr_chamber_radius']+1,p.z+3)))>.024
+    assert overlap(q,cyl(.2,.2,(x,y-TM['egr_chamber_radius']-1,z)))>.024
 
 
 def test_egr_feed_and_turbo_oil_feed_envelopes_are_disjoint():
@@ -526,7 +548,10 @@ def test_egr_motor_housing_interfaces():
     assert overlap(q,cyl(r-t-.1,h-2*t-.1,(x,y,z),'y'))<=.001
     assert overlap(q,cyl(1.1,t,(x,y+h/2-t/2,z),'y'))<=.001
     valve=egr_valve_and_pipe()
-    assert q.val().distance(valve.val())==pytest.approx(0,abs=1e-6)
+    from models.build import egr_gear_case
+    case=egr_gear_case()
+    assert q.val().distance(case.val())==pytest.approx(0,abs=1e-6)
+    assert case.val().distance(valve.val())==pytest.approx(0,abs=1e-6)
     for name,other in intake_shapes().items():
         if name!='egr_motor_housing':
             assert overlap(q,other)<=.001,name
@@ -578,4 +603,4 @@ def test_turbo_feed_meets_clean_filter_port_and_flow_direction():
     assert edge['source']=='filter_clean' and edge['physical']
     assert edge['points'][1] == pytest.approx((x,y,z))
     assert graph['nodes']['turbo_in'] == pytest.approx(turbo_oil_points(True)[0])
-    assert graph['nodes']['turbo_sump'] == pytest.approx(turbo_oil_points(False)[-1])
+    assert graph['nodes']['turbo_block'] == pytest.approx(turbo_oil_points(False)[-1])

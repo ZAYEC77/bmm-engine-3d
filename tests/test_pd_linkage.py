@@ -11,7 +11,7 @@ class TestPDLinkage(unittest.TestCase):
             for deg in range(721):
                 angle,roller,shoe=pd_linkage(deg,i)
                 t=math.radians((deg-VM['firing_offsets'][i])/2)
-                cy=VM['pd_eccentricity']*math.sin(t)
+                cy=-VM['pd_eccentricity']*math.sin(t)
                 cz=HM['cam_axis_height']+VM['pd_eccentricity']*math.cos(t)
                 self.assertAlmostEqual(math.hypot(roller[0]-cy,roller[1]-cz),
                                        VM['pd_lobe_radius']+VM['rocker_roller_radius'],places=8)

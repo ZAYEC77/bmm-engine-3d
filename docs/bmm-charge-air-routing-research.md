@@ -2,6 +2,8 @@
 
 Research date: 2026-12-23. Target: Škoda Octavia II FL Combi (1Z5), 09/2009, EA188 BMM 103 kW, six-speed manual, AWD. Companion to [engine/gearbox interface research](bmm-bellhousing-interface-research.md). KXU is the likely factory 02Q code; actual gearbox stamp remains unverified. Existing CAD was not used as evidence. This document is a qualitative reconstruction specification, not a dimensioned OEM drawing.
 
+> **Integration note (2026-12-29):** The current model uses an estimated upper run of 3C0 145 840 C, a front drop, three proposed fastening points and the 3C0 145 832 D terminal hose; see [02Q bevel drive and attachment study](bmm-datums.md) and [layout verification](layout-verification.md). The owner's video supports the upper elbow but does not show the full rigid section. The CAD clearance checks establish consistency with the modeled packaging, not the actual OEM route. The unknowns below refer to independent physical evidence, not missing CAD geometry; do not replace the current route with an unverified alternative.
+
 ## 1. What is established and what remains open
 
 Use F = applicable factory workshop documentation; C = catalog/identified donor (not a manufacturing drawing); O = firsthand owner observation or repair of a stated BMM AWD; I = inference; U = unknown. The vehicle-specific owner observations are from earlier BMM AWD cars, not this particular car. A catalog illustration may be generic, even if the part list is correct.

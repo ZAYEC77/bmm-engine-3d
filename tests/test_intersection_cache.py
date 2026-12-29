@@ -5,6 +5,36 @@ from models.intersection_cache import IntersectionCache, shape_digest
 from models.build import box
 
 class TestIntersectionCache(unittest.TestCase):
+    def test_shared_castings_survive_cold_and_warm_static_scans(self):
+        from models.build import cyl
+        from models.collision_audit import audit_instances, scan
+        # The same live solids are returned by the LRU on both passes.
+        # Include contact without interference and a real positive volume.
+        shared = {'housing': cyl(12, 8, (0, 0, 0), 'x'),
+                  'seat': cyl(12, 7, (7.5, 0, 0), 'x'),
+                  'pin': box(2, 2, 2)}
+        original = {k: shape_digest(q) for k, q in shared.items()}
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'static.sqlite'
+            for run in range(2):
+                parts = audit_instances(shared)
+                for name, q in parts.items():
+                    self.assertFalse(q.val().wrapped.IsPartner(shared[name].val().wrapped))
+                ids = {k: shape_digest(q) for k, q in parts.items()}
+                cache = IntersectionCache(path)
+                try:
+                    hits = scan(parts, {}, .001, static=True, persistent=cache, identities=ids)
+                    self.assertEqual([pair for pair, _ in hits], [('housing', 'pin')])
+                    self.assertAlmostEqual(hits[0][1], 8)
+                    if run == 0:
+                        misses = cache.misses
+                        self.assertGreater(misses, 0)
+                    else:
+                        self.assertEqual((cache.hits, cache.misses), (misses, 0))
+                finally:
+                    cache.close()
+                self.assertEqual(original, {k: shape_digest(q) for k, q in shared.items()})
+
     def test_persistence_and_invalidation(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/'cache.sqlite'

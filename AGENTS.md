@@ -2,6 +2,10 @@
 
 Every automated or manual agent run must read this file from the current main HEAD before planning or editing. Treat this roadmap as the repository's current functional priority, not as permission to bypass the owner's validation rules.
 
+## Modeling method
+
+For modeling work, use the [general methodology](docs/modeling-methodology.md) and the [BMM project profile](docs/bmm-modeling.md). Trace the affected catalog entries to installed instances and mating surfaces. Record assumptions, checks and remaining uncertainties using the [change template](docs/modeling-methodology.md#change) where useful. The BMM scope, validation requirements and release holds below remain in force.
+
 ## P0 — functional development
 1. [Implemented] v0.9-dev.3: moving PD rocker linkage, four rockers, four rollers, common pivot axis, mechanically coupled plungers; 92 → 97 components; synchronize CAD, STEP, GLB, viewer, tests and full 720° collision audit.
 2. [Implemented] v0.9-dev.4: helical valve springs and dynamic compression.

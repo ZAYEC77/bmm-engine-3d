@@ -27,6 +27,16 @@ header{padding:11px 18px}h1{font-size:18px;margin:0}.header-info>small{font-size
 .opacity-row{display:flex;align-items:center;gap:8px}.opacity-row input{flex:1;width:60px}.opacity-row output{min-width:4ch;text-align:right}
 button:disabled{opacity:.5;cursor:default}
 .sim{padding:12px 0 18px;display:grid;gap:12px;font-size:14px;border-top:1px solid var(--line)}
+.driveViews{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.driveViews button{padding:8px 3px}
+.pedalEnds,.driveSwitches{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.pedalEnds{margin-top:-8px}.pedalEnds button{color:var(--accent);font-size:12px;background:transparent;padding:4px 8px}
+.driveSwitches label{display:flex;align-items:center;gap:3px}
+#pedalValue{font-variant-numeric:tabular-nums;color:var(--accent)}
+#roadStatus,#clutchStatus{font-size:13px;color:var(--accent);text-align:center}
+#gearHint{color:#f3c774}
+.driveReadout{display:grid;row-gap:10px;grid-template-columns:repeat(3,1fr);column-gap:4px;text-align:center;color:#a7bacb;font-size:12px}
+.driveReadout output{display:block;color:#ecf3fa;font-size:16px;font-variant-numeric:tabular-nums;margin-top:3px}
 .sim h3{font-size:14px;color:var(--accent);margin:0}.sim label:has(input[type=range]){display:grid;gap:5px;grid-template-columns:1fr auto}
 .sim input[type=range]{grid-column:1/-1;grid-row:2;width:100%;margin:0}
 .sim input[type=checkbox]{width:17px;height:17px;margin-right:6px}input{accent-color:#65bafa}
@@ -57,9 +67,56 @@ button:disabled{opacity:.5;cursor:default}
 <template id="legacyVisibility"><details open><summary>Механіка двигуна</summary><div class="settings-group"><label>Блок <select id="block"><option value="hide">Прихований</option><option value="ghost">Прозорий</option><option value="solid" selected>Суцільний</option></select></label><label class="opacity-control" id="blockOpacityControl"><span>Прозорість <output id="blockOpacityValue" for="blockOpacity">82%</output></span><input id="blockOpacity" type="range" min="0" max="95" step="1" value="82" aria-label="Прозорість: Блок"></label><label><input type="checkbox" id="flywheel" checked> Двомасовий маховик і болти</label><label><input type="checkbox" id="oilJets" checked> Форсунки охолодження поршнів</label><label><input type="checkbox" id="bearings" checked> Корінні опори та болти</label><label><input type="checkbox" id="rodparts" checked> Втулки, вкладиші, кришки та болти шатунів</label><label><input type="checkbox" id="rings" checked> Поршневі та стопорні кільця</label></div></details><details open><summary>ГБЦ та ГРМ</summary><div class="settings-group"><label>ГБЦ <select id="head"><option value="solid" selected>Суцільна</option><option value="ghost">Прозора</option><option value="hide">Прихована</option></select></label><label class="opacity-control" id="headOpacityControl"><span>Прозорість <output id="headOpacityValue" for="headOpacity">78%</output></span><input id="headOpacity" type="range" min="0" max="95" step="1" value="78" aria-label="Прозорість: ГБЦ"></label><label>Клапанна кришка <select id="coverMode"><option value="solid" selected>Суцільна</option><option value="ghost">Прозора</option><option value="hide">Прихована</option></select></label><label class="opacity-control" id="coverModeOpacityControl"><span>Прозорість <output id="coverModeOpacityValue" for="coverModeOpacity">82%</output></span><input id="coverModeOpacity" type="range" min="0" max="95" step="1" value="82" aria-label="Прозорість: Клапанна кришка"></label><label><input type="checkbox" id="train" checked> Клапани та PD</label><label><input type="checkbox" id="timing" checked> ГРМ (рухомий ремінь)</label></div></details><details open><summary>Змащування</summary><div class="settings-group"><label><input type="checkbox" id="lubrication" checked> Змащування</label><label>Корпус масляного фільтра <select id="oilCanister"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label>Піддон <select id="sump"><option value="solid" selected>Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="sumpOpacityControl"><span>Прозорість <output id="sumpOpacityValue" for="sumpOpacity">76%</output></span><input id="sumpOpacity" type="range" min="0" max="95" step="1" value="76" aria-label="Прозорість: Піддон"></label></div></details><details open><summary>Впуск, випуск та наддув</summary><div class="settings-group"><label><input type="checkbox" id="exhaust" checked> Випуск / турбіна</label><label>Випускний колектор / турбінний корпус <select id="exhaustMode"><option value="solid" selected>Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="exhaustModeOpacityControl" hidden><span>Прозорість <output id="exhaustModeOpacityValue" for="exhaustModeOpacity">72%</output></span><input id="exhaustModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Випуск / турбіна"></label><label>Корпуси турбокомпресора <select id="turboMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="turboModeOpacityControl" hidden><span>Прозорість <output id="turboModeOpacityValue" for="turboModeOpacity">72%</output></span><input id="turboModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Корпуси турбокомпресора"></label><label><input type="checkbox" id="intake" checked> Впуск / EGR</label><label>Впускний колектор <select id="intakeMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="intakeModeOpacityControl" hidden><span>Прозорість <output id="intakeModeOpacityValue" for="intakeModeOpacity">72%</output></span><input id="intakeModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Впуск"></label><label>Клапан EGR <select id="egrValveMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="egrValveModeOpacityControl" hidden><span>Прозорість <output id="egrValveModeOpacityValue" for="egrValveModeOpacity">72%</output></span><input id="egrValveModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Клапан EGR"></label><label>Охолоджувач EGR <select id="egrCoolerMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="egrCoolerModeOpacityControl" hidden><span>Прозорість <output id="egrCoolerModeOpacityValue" for="egrCoolerModeOpacity">72%</output></span><input id="egrCoolerModeOpacity" type="range" min="0" max="95" step="1" value="72" aria-label="Прозорість: Охолоджувач EGR"></label><label><input type="checkbox" id="charge" checked> Інтеркулер / повітропроводи</label><label>Повітряний фільтр <select id="airboxMode"><option value="solid">Суцільний</option><option value="ghost">Прозорий</option><option value="hide">Прихований</option></select></label><label class="opacity-control" id="airboxModeOpacityControl" hidden><span>Прозорість <output id="airboxModeOpacityValue" for="airboxModeOpacity">82%</output></span><input id="airboxModeOpacity" type="range" min="0" max="95" step="1" value="82" aria-label="Прозорість: Повітряний фільтр"></label></div></details><details open><summary>Паливна система</summary><div class="settings-group"><label>Паливна система <select id="fuelMode"><option value="solid">Суцільна</option><option value="ghost">Прозора</option><option value="hide">Прихована</option></select></label><label class="opacity-control" id="fuelModeOpacityControl" hidden><span>Прозорість <output id="fuelModeOpacityValue" for="fuelModeOpacity">82%</output></span><input id="fuelModeOpacity" type="range" min="0" max="95" step="1" value="82" aria-label="Прозорість: Паливна система"></label></div></details><details open><summary>Навісне обладнання</summary><div class="settings-group"><label><input type="checkbox" id="accessories" checked> Навісне обладнання</label></div></details><small title="Передатне відношення 1:1 розрахункове; ланцюг показано суцільним контуром">Насос: ланцюговий привід (схема)</small></template>
 <aside id="settingsDrawer" hidden aria-label="Симуляції">
 <div class="drawer-header"><strong>Симуляції</strong><button id="settingsClose" aria-label="Закрити симуляції">×</button></div>
+<section class="sim"><h3>Трансмісія 4×4</h3>
+<div class="driveViews">
+<button data-drive-view="all">Весь привод</button><button data-drive-view="pedal">Педаль і гідропривід</button>
+<button data-drive-view="clutch">Зчеплення</button><button data-drive-view="gears">Вали та шестерні 02Q</button>
+<button data-drive-view="haldex">Муфта Haldex IV</button><button data-drive-view="final">Редуктор 0BR</button>
+</div>
+<label>Передача <select id="gear">
+<option value="R">R · задній хід</option><option value="N">N · нейтраль</option>
+<option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+<small id="gearHint" hidden>Щоб змінити напрямок, витисніть зчеплення й зупиніть колеса гальмом.</small>
+<label for="releaseClutch">Педаль зчеплення <output id="pedalValue" for="releaseClutch">0%</output>
+<input type="range" id="releaseClutch" min="0" max="100" step="1" value="0" aria-label="Педаль зчеплення" aria-describedby="clutchStatus"></label>
+<div class="pedalEnds"><button type="button" data-pedal="0">Відпустити</button><button type="button" data-pedal="100">Витиснути</button></div>
+<div id="clutchStatus" role="status"></div>
+<div class="driveSwitches">
+<label><input type="checkbox" id="driveBrake"> Гальмо</label>
+<label><input type="checkbox" id="haldex" checked> Замкнути Haldex</label>
+</div>
+<div class="driveReadout" aria-label="Оберти за хвилину">
+<span>Двигун<output id="engineSpeed"></output></span>
+<span>Первинний вал<output id="inputSpeed"></output></span>
+<span>Різниця<output id="slipSpeed"></output></span>
+<span>Передня вісь<output id="frontSpeed"></output></span>
+<span>Кардан<output id="propSpeed"></output></span>
+<span>Задня вісь<output id="rearSpeed"></output></span>
+</div>
+<small>Значення в об/хв. На передачі колеса можуть обертати вал. На нейтралі він сповільнюється окремо. Повне розмикання від 70% ходу. Оберти двигуна задає повзунок унизу.</small>
+</section>
+<section class="sim"><h3>Колеса та підвіска</h3>
+<div class="driveViews">
+<button data-drive-view="chassis">Шасі 4×4</button><button data-drive-view="side">Вигляд збоку</button>
+<button data-drive-view="bareLeft">Ліва піввісь без пильників</button><button data-drive-view="bareRight">Права піввісь без пильників</button>
+<button data-drive-view="innerJoint">Внутрішній ШРКШ</button><button data-drive-view="outerJoint">Зовнішній ШРКШ</button>
+<button data-drive-view="frontAxle">Передня підвіска</button><button data-drive-view="rearAxle">Задня підвіска</button>
+</div>
+<div id="roadStatus"></div>
+<small>Жовта мітка обертається з шиною. У вигляді збоку перед авто ліворуч. У ракурсах підвіски колеса зняті, щоб було видно важелі.</small>
+<label>Поворот коліс <output id="steerValue" for="steer">Прямо</output>
+<input type="range" id="steer" min="-60.6" max="60.6" value="0" step="0.1" aria-label="Переміщення рейки, мм"></label>
+<small>Розрахунковий хід рейки. Подвійний клік повертає колеса прямо.</small>
+<small id="lockWarning" hidden>Хід рейки оцінено за діаметром розвороту. Заводські упори потребують вимірювання.</small>
+<label>Передня вісь <output id="frontTravelValue" for="frontTravel">0 мм</output>
+<input type="range" id="frontTravel" aria-label="Хід передньої підвіски" value="0"></label>
+<label>Задня вісь <output id="rearTravelValue" for="rearTravel">0 мм</output>
+<input type="range" id="rearTravel" aria-label="Хід задньої підвіски" value="0"></label>
+<div class="driveSwitches"><label><input id="bumpTest" type="checkbox"> Стенд підвіски</label><button id="levelCar">Нульовий хід</button></div>
+<small>Плюс — стискання, мінус — відбій. Хід коліс задано відносно підрамників. На стенді обидві осі рухаються зі зсувом у чверть циклу.</small></section>
 <section class="sim"><h3>Потоки</h3><label><input type="checkbox" id="gasflow"> Газові потоки</label><small id="gasLegend" hidden>Синій — впуск; помаранчевий — нагріте після компресора повітря; червоний — вихлоп; фіолетовий — EGR; жовтий — умовне згоряння. Потік у ГБЦ залежить від підйому клапанів; дрібні частинки в циліндрах — умовне наповнення та стиснення, не виміряна густина. Пунктир — умовний маршрут (не CFD).</small><label><input type="checkbox" id="oilflow"> Потік мастила</label><small id="oilLegend" hidden>Блакитний — всмоктування; жовтий — подача; зелений — злив; пунктир — умовний маршрут (не CFD)</small>
 <label><input type="checkbox" id="fuelFlow"> Потік палива</label>
-<small id="fuelLegend" hidden>Бірюзовий — подача від фільтра до тандемного насоса. Рожевий — повернення. Маркери показують напрямок крізь стінки трубок.</small></section>
+<small id="fuelLegend" hidden>Бірюзовий — подача, рожевий — повернення. Щоб побачити шлях до бака через охолоджувач, увімкніть «Магістралі бака» в переліку деталей. Проходження крізь матеріал фільтра не моделюється.</small></section>
 <section class="sim"><h3>Наддув та EGR</h3><label>Турбіна (демо об/хв) <input id="turboSpeed" type="range" min="0" max="600" value="120"><span id="turboRpm">120</span></label><label>Відкриття EGR <input id="egrStroke" type="range" min="0" max="100" value="50" step="1"></label><label>Байпас EGR <input id="egrBypass" type="range" min="0" max="90" value="0" step="1"></label><button id="chargeCamera">Камера наддуву</button></section>
 <p class="hint">Пуск, пауза, кут колінвала й оберти доступні внизу екрана. Потоки ілюструють напрямок руху середовища.</p>
 </aside>
@@ -73,7 +130,7 @@ button:disabled{opacity:.5;cursor:default}
 <small>Ракурс, освітлення, видимість і прозорість деталей у цьому браузері.</small>
 <form id="saveForm"><input required maxlength="36" placeholder="Назва вигляду" id="presetName" aria-label="Назва вигляду"><button>Зберегти</button></form>
 <div id="presets"></div><small role="status" id="saveStatus"></small></section></aside>
-<aside id="catalogDrawer" hidden aria-label="Деталі"><div class="drawer-header"><strong>Деталі</strong><button id="catalogClose" type="button" aria-label="Закрити деталі">×</button></div><div class="catalog-filters"><input id="catalogSearch" type="search" placeholder="Назва, ID, OEM…" aria-label="Пошук деталей"><select id="catalogFilter" aria-label="Статус геометрії"><option value="all">Усі позиції</option><option value="linked">У збірці</option><option value="represented">Представлені</option><option value="partial">Часткові</option><option value="unmapped">Окремі ілюстрації</option></select><small id="catalogCount" aria-live="polite"></small></div><div class="scene-tools"><button id="showAll">Показати все</button><button id="solidAll">Зняти прозорість</button></div>
+<aside id="catalogDrawer" hidden aria-label="Деталі"><div class="drawer-header"><strong>Деталі</strong><button id="catalogClose" type="button" aria-label="Закрити деталі">×</button></div><div class="catalog-filters"><input id="catalogSearch" type="search" placeholder="Назва, ID, OEM…" aria-label="Пошук деталей"><select id="catalogFilter" aria-label="Статус геометрії"><option value="all">Усі позиції</option><option value="linked">У збірці</option><option value="represented">Представлені</option><option value="partial">Часткові</option><option value="optional">Опційне обладнання</option></select><small id="catalogCount" aria-live="polite"></small></div><div class="scene-tools"><button id="showAll">Показати все</button><button id="solidAll">Зняти прозорість</button></div>
 <section id="catalogDetail" class="catalog-detail" hidden></section><div id="catalogTree"></div></aside><div id="sceneMenu" hidden role="group" aria-label="Дії з деталлю"></div></main><footer aria-label="Керування анімацією"><div class="playback"><button id="play">Пауза</button><label class="range-control angle-control"><span>Кут</span><input id="angle" type="range" min="0" max="720" step="1" value="0"><span id="deg" class="numeric">0°</span></label><label class="range-control speed-control"><span>Об/хв</span><input id="speed" type="range" min="1" max="120" value="30"><span id="speedValue" class="numeric">30</span></label><label class="view-control"><span>Ракурс</span><select id="layoutView"><option value="default">Перспектива</option><option value="engine">Двигун зблизька</option><option value="front">Перед автомобіля (−Y, інтеркулер)</option><option value="rear">Задня сторона (+Y, впуск / випуск)</option><option value="timing">Торець ГРМ (−X)</option><option value="gearbox">Торець КПП (+X)</option><option value="top">Зверху: сервісна схема S23-0220</option><option value="topRadiator">Зверху: протилежний ракурс</option></select></label></div><small id="layoutNote" hidden></small></footer>
 <script src="vendor/three.min.js"></script>
 <script id="geometry" type="application/json">__GEOMETRY__</script>
@@ -151,7 +208,7 @@ for(const key of panels){
 const narrow=matchMedia('(max-width:850px)');
 openPanel(narrow.matches?null:'catalog');
 const  data=JSON.parse($('geometry').textContent),s=data.spec,R=s.stroke/2,L=s.rod_length;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x161b22);const camera=new THREE.PerspectiveCamera(40,1,1,4000);camera.up.set(0,0,1);const renderer=createRenderer();renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));$('view').appendChild(renderer.domElement);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x161b22);const camera=new THREE.PerspectiveCamera(40,1,1,20000);camera.up.set(0,0,1);const renderer=createRenderer();renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));$('view').appendChild(renderer.domElement);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
 // Fit the projected geometry only when choosing a preset. Long bent ducts
 // have empty box corners that would otherwise leave wide margins.
 function frameAssembly(direction,closeup=false){
@@ -234,15 +291,46 @@ for(const [k,m] of Object.entries(await decodeMeshes(data))){
  g.setAttribute('position',new THREE.BufferAttribute(m.vertices,3));
  g.setIndex(new THREE.BufferAttribute(m.indices,1));
  g.computeVertexNormals();
+ // Shade the actual six ball surfaces, cage and star independently.
+ if(/^(left|right)_(inner|outer)_star$/.test(k)){
+  const outer=k.includes('outer'),left=k.startsWith('left');
+  const rig=data.drivetrain.chassis.corners[left?'fl':'fr'];
+  const dir=rig.sign*(outer?-1:1),mouth=rig.span[outer?1:0];
+  const rgb=new Float32Array(m.vertices.length);
+  const steel=new THREE.Color(data.colors[k]),ball=new THREE.Color('#e4edf6');
+  const cage=new THREE.Color('#687583'),star=new THREE.Color('#9da6af');
+  for(let j=0;j<rgb.length;j+=3){
+   const dx=(m.vertices[j]-mouth)*dir,y=m.vertices[j+1]-rig.face[1];
+   const dz=m.vertices[j+2]-rig.face[2]-(outer?0:data.drivetrain.chassis.drop);
+   const pitch=Math.atan2(data.drivetrain.chassis.drop,Math.abs(rig.span[1]-rig.span[0]))*(outer?-1:1);
+   const x=dx*Math.cos(pitch)-dz*Math.sin(pitch),z=dz*Math.cos(pitch)+dx*Math.sin(pitch);
+   const r=Math.hypot(y,z);
+   let color=x< -17||r>30?steel:r>22?cage:star;
+   for(let n=0;n<6;n++){
+    const a=n*Math.PI/3;
+    if(Math.abs(Math.hypot(x,y-25.5*Math.cos(a),z-25.5*Math.sin(a))-6.8)<.005)color=ball;
+   }
+   color.toArray(rgb,j);
+  }
+  g.setAttribute('color',new THREE.BufferAttribute(rgb,3));
+ }
+ if(k==='level_sender' && data.sender_plastic){
+  const rgb=new Float32Array(m.vertices.length), metal=new THREE.Color(data.colors[k]);
+  for(let i=0;i<rgb.length;i+=3)metal.toArray(rgb,i);
+  const plastic=new THREE.Color('#252a2f');
+  for(const i of data.sender_plastic)plastic.toArray(rgb,3*i);
+  g.setAttribute('color',new THREE.BufferAttribute(rgb,3));
+ }
  geometries[k]=g;
 }
 delete data.buffers;
 const catalogMeshes=new Map();
 function engineFinish(k){
- const rubber=/^compressor_hose$|^q02_cap$|^vac_(pump|supply|vnt|bypass|vent|booster|reservoir)$|timing_upper|timing_middle|timing_lower|timing_back|grommet|belt|seal|gasket|hose|duct|charge_pipe|elastomer|filter_cap|valve_cover|level_sender|dip_funnel|oil_dipstick/.test(k);
- const cast=/^q02_(bell|case|cover|mount)$|housing|adapter|block|cylinder_head|sump|manifold|bracket|support/.test(k);
- const polished=/shaft|bolt|screw|plate_cooler|washer|bearing|pulley|valve$/.test(k);
+ const rubber=/_tyre$|boot|_flex$|clutch_line|clutch_pedal|^roll_bush_|^frame_insert$|^compressor_hose$|^q02_cap$|^vac_(pump|supply|vnt|bypass|vent|booster|reservoir)$|timing_upper|timing_middle|timing_lower|timing_back|grommet|belt|seal|gasket|hose|duct|charge_pipe|elastomer|filter_cap|valve_cover|dip_guide|dip_funnel|oil_dipstick/.test(k);
+ const cast=/^awd_.*case$|^front_carrier$|^frame_console_|^q02_(bell|case|cover|mount|angle)$|housing|adapter|block|cylinder_head|sump|manifold|bracket|support/.test(k);
+ const polished=/_rim$|_disc$|_rod$|shaft|bolt|screw|plate_cooler|washer|bearing|pulley|valve$/.test(k);
  const [metalness,roughness]=rubber?[.04,.62]:cast?[.48,.52]:polished?[.58,.32]:[.35,.43];
+ if(geometries[k]?.getAttribute('color'))return new THREE.MeshStandardMaterial({vertexColors:true,metalness,roughness});
  return new THREE.MeshStandardMaterial({color:data.colors[k],metalness,roughness});
 }
 function add(k){const m=new THREE.Mesh(geometries[k],engineFinish(k));m.userData.catalogKey=k;if(!catalogMeshes.has(k))catalogMeshes.set(k,[]);catalogMeshes.get(k).push(m);scene.add(m);return m}const block=add('block'),crank=add('crankshaft');
@@ -431,7 +519,420 @@ for(let i=0;i<4;i++){const x=(i-1.5)*s.pitch;for(const [k,dx] of data.valve_stat
 $('train').onchange=()=>{for(const m of train)m.visible=$('train').checked};
 const supports=[];for(let i=-2;i<=2;i++){for(const k of ['main_cap','main_shell_upper','main_shell_lower','main_bolt_neg','main_bolt_pos']){const m=add(k);m.position.x=i*s.pitch;supports.push(m)}}$('bearings').onchange=()=>{for(const m of supports)m.visible=$('bearings').checked};
 const encoder=add('crank_encoder'),encoderTrack=add('magnetic_track');
-['q02_bleeder', 'q02_bell', 'q02_case', 'q02_cover', 'q02_cap', 'q02_flange', 'q02_selector', 'q02_mount'].forEach(k=>add(k));
+['q02_bleeder', 'q02_bell', 'q02_intermediate_plate', 'q02_flywheel_shield', 'q02_case', 'q02_cover', 'q02_cap', 'q02_flange', 'q02_selector', 'q02_mount', 'q02_angle', 'q02_right', 'q02_prop', 'q02_support', 'front_carrier', 'frame_insert', 'roll_bar', 'frame_console_left', 'roll_bush_left', 'roll_clamp_left', 'frame_console_right', 'roll_bush_right', 'roll_clamp_right', 'dpf_body', 'exhaust_front', 'pipe_seat_rear', 'pipe_screw_rear', 'pipe_seat_centre', 'pipe_screw_centre', 'pipe_seat_front', 'pipe_screw_front'].forEach(k=>add(k));
+const optionKeys=new Set(data.optional_keys), contextKeys=new Set(data.context_keys);
+// BEGIN drivetrain kinematics
+// Estimated end of friction contact as a fraction of pedal travel.
+const CLUTCH_FREE=.7;
+function clutchPose(drive,pedal){
+ // Same fixed-length pushrod as clutch_control.linkage(). The pin begins
+ // directly below the pivot and at the height of the master cylinder.
+ const p=Math.max(0,Math.min(1,pedal)),angle=p*drive.pedal_angle;
+ const radius=drive.pedal[2]-drive.slider[2],length=drive.pedal[1]-drive.slider[1];
+ const theta=angle*Math.PI/180,tilt=Math.asin(radius*(1-Math.cos(theta))/length);
+ const dy=radius*Math.sin(theta)+length*(1-Math.cos(tilt));
+ // Unload the spring before opening an axial gap between friction faces.
+ const stroke=Math.max(0,Math.min(1,dy/drive.rod[1]));
+ const lift=Math.max(0,(p-CLUTCH_FREE)/(1-CLUTCH_FREE));
+ return {angle,tilt:tilt*180/Math.PI,dy,stroke,lift};
+}
+function clutchShift(drive,key,pose){
+ return (drive.release[key]||0)*(key==='clutch_bearing'?pose.stroke:pose.lift);
+}
+function springFlex(drive,r,stroke=1,lift=1){
+ const [a,b,c,d]=drive.radii,clip=t=>Math.max(0,Math.min(t,1));
+ return drive.release.clutch_bearing*stroke*clip((b-r)/(b-a))+
+        drive.release.clutch_pressure*lift*clip((r-c)/(d-c));
+}
+// Speeds are in displayed rpm. Estimate a stand load in units of input
+// inertia, reflected through the selected wheel/input ratio squared.
+const WHEEL_INERTIA=260, CLUTCH_CAPACITY=200;
+function grip(pedal){
+ const t=Math.max(0,Math.min(1,(CLUTCH_FREE-pedal)/(CLUTCH_FREE-.15)));
+ return t*t*(3-2*t);
+}
+function coast(speed,loss){
+ return Math.abs(speed)<=loss?0:speed-Math.sign(speed)*loss;
+}
+function transmissionState(drive,gear,rpm,pedal,brake,coupled){
+ const ratio=drive.rates[gear].q02_right;
+ const input=pedal===0&&!(brake&&ratio)?rpm:0;
+ const wheel=input*ratio;
+ return {gear,ratio,input,wheel,rear:coupled?wheel:0};
+}
+function engageGear(state,drive,gear){
+ const ratio=drive.rates[gear].q02_right;
+ // Do not reverse the input shaft by selecting R while still rolling forwards.
+ if(state.wheel*ratio<0)return false;
+ state.gear=gear;
+ state.ratio=ratio;
+ // Ideal synchronisers match input speed to the rolling wheels. In N
+ // both shafts keep their own speeds and coast independently.
+ if(ratio)state.input=state.wheel/ratio;
+ return true;
+}
+// Express every rotating mesh in the crank, input and wheel coordinates.
+// The neutral table accounts for the free gears even when the car rolls.
+function shaftBasis(drive){
+ const rear=new Set(drive.rear),n=drive.rates.N,first=drive.rates['1'];
+ return Object.keys(drive.axes).map(key=>{
+  const crank=drive.open_rates[key];
+  return {key,crank,input:n[key]-crank,wheel:(first[key]-n[key])/first.q02_right,rear:rear.has(key)};
+ });
+}
+function advanceTransmission(phases,basis,crank,motion){
+ for(const b of basis){
+  const angle=b.crank*crank+b.input*motion.input+b.wheel*(b.rear?motion.rear:motion.wheel);
+  phases[b.key]=((phases[b.key]||0)+angle)%360;
+ }
+}
+function stepTransmission(state,controls,seconds,crankDelta){
+ const {rpm,pedal,brake,coupled}=controls,r=state.ratio;
+ const motion={input:0,wheel:0,rear:0};
+ if(seconds<=0){
+  // Manual crank scrubbing while paused transmits only through a locked
+  // clutch. It must not consume time on a free shaft or rewind its coast.
+  if(pedal<CLUTCH_FREE && state.input===rpm){
+   motion.input=crankDelta;
+   motion.wheel=crankDelta*r;
+   if(coupled)motion.rear=motion.wheel;
+  }
+  return motion;
+ }
+ const inertia=1+WHEEL_INERTIA*r*r,limit=CLUTCH_CAPACITY*grip(pedal);
+ const wheelLoss=v=>.12+.065*Math.abs(v)+(brake?24:0);
+ // Keep the dry-friction step short at low frame rates. Integrate signed
+ // shaft angles by trapezoids (6 degrees per rpm-second).
+ const count=Math.ceil(seconds*120),h=seconds/count;
+ for(let i=0;i<count;i++){
+  const {input,wheel,rear}=state;
+  const load=3+.5*Math.abs(input)+Math.abs(r)*WHEEL_INERTIA*wheelLoss(wheel);
+  // Demand enough torque to match the prescribed crank speed, clipped
+  // in BOTH directions. A faster shaft can also drive against the engine.
+  const demand=(rpm-input)*inertia/h+load;
+  const torque=Math.max(-limit,Math.min(limit,demand));
+  if(r){
+   // On a selected gear the wheels carry the speed through a release.
+   // Use |r| for resistance so it brakes in either direction.
+   state.wheel=coast(wheel+h*r*torque/inertia,h*Math.abs(r)*load/inertia);
+   state.input=state.wheel ? state.wheel/r : 0;
+  }else{
+   state.input=coast(input+h*torque,h*load);
+   state.wheel=coast(wheel,h*wheelLoss(wheel));
+  }
+  if(Math.abs(state.input-rpm)<1e-9){
+   state.input=rpm;
+   if(r)state.wheel=rpm*r;
+  }
+  state.rear=coupled?state.wheel:coast(rear,h*wheelLoss(rear));
+  motion.input+=(input+state.input)*3*h;
+  motion.wheel+=(wheel+state.wheel)*3*h;
+  motion.rear+=(rear+state.rear)*3*h;
+ }
+ return motion;
+}
+// END drivetrain kinematics
+const drive=data.drivetrain;
+for(const key of drive.keys){
+ const m=add(key);m.name=key;m.visible=!contextKeys.has(key);
+}
+const driveMesh=key=>catalogMeshes.get(key)[0];
+const driveMovers=Object.entries(drive.axes).map(([key,[pivot,axis]])=>
+ ({key,mesh:driveMesh(key),pivot:new THREE.Vector3(...pivot),axis}));
+const phases={}, diaphragm=geometries.clutch_diaphragm, basis=shaftBasis(drive);
+const originalSpring=diaphragm.attributes.position.array.slice();
+const rpmFormat=new Intl.NumberFormat('uk-UA',{maximumFractionDigits:2});
+let priorDrive=0,transmission,driveControls,linkage,shifts;
+function orientPart(mesh,pivot,axis,degrees){
+ mesh.rotation[axis]=degrees*Math.PI/180;
+ mesh.position.copy(pivot).applyQuaternion(mesh.quaternion).negate().add(pivot);
+}
+function poseClutch(pedal){
+ linkage=clutchPose(drive,pedal);
+ const attr=diaphragm.attributes.position;
+ for(let i=0;i<attr.count;i++){
+  const r=Math.hypot(attr.getY(i),attr.getZ(i));
+  attr.setX(i,originalSpring[3*i]+springFlex(drive,r,linkage.stroke,linkage.lift));
+ }
+ attr.needsUpdate=true;diaphragm.computeVertexNormals();diaphragm.computeBoundingSphere();
+ orientPart(driveMesh('clutch_pedal'),new THREE.Vector3(...drive.pedal),'x',linkage.angle);
+ const rod=driveMesh('clutch_pushrod');
+ orientPart(rod,new THREE.Vector3(...drive.slider),'x',linkage.tilt);
+ rod.position.y+=linkage.dy;
+ const pct=Math.round(100*pedal)+'%';
+ $('pedalValue').textContent=pct;
+ $('releaseClutch').setAttribute('aria-valuetext',pct);
+}
+function updateDriveReadout(){
+ const {rpm,pedal}=driveControls,{input,wheel,rear,ratio}=transmission;
+ const slip=Math.abs(rpm-input);
+ const status=pedal>=CLUTCH_FREE
+  ? (ratio&&wheel?'Колеса обертають первинний вал':input?'Вибіг первинного вала':'Зчеплення розімкнене')
+  : slip>1e-6?'Диск проковзує':'Зчеплення замкнене';
+ if($('clutchStatus').textContent!==status)$('clutchStatus').textContent=status;
+ const prop=wheel*drive.rates['1'].q02_prop/drive.rates['1'].q02_right;
+ for(const [id,speed] of [['engineSpeed',rpm],['inputSpeed',input],['slipSpeed',slip],
+                           ['frontSpeed',wheel],['propSpeed',prop],['rearSpeed',rear]]){
+  const text=rpmFormat.format(Math.abs(speed)<.005?0:speed);
+  if($(id).textContent!==text)$(id).textContent=text;
+ }
+ const direction=wheel<0?'Назад':wheel>0?'Вперед':'Передня вісь нерухома';
+ const readout=direction+' · '+rpmFormat.format(Math.abs(wheel))+' об/хв';
+ if($('roadStatus').textContent!==readout)$('roadStatus').textContent=readout;
+ if(!wheel)$('gearHint').hidden=true;
+}
+function setDriveState(){
+ const gear=$('gear').value,pedal=Number($('releaseClutch').value)/100;
+ const rpm=Number($('speed').value),brake=$('driveBrake').checked,coupled=$('haldex').checked;
+ if(!transmission)transmission=transmissionState(drive,gear,rpm,pedal,brake,coupled);
+ if(gear!==transmission.gear){
+  $('gearHint').hidden=engageGear(transmission,drive,gear);
+  $('gear').value=transmission.gear;
+ }
+ if(driveControls?.pedal!==pedal)poseClutch(pedal);
+ driveControls={rpm,pedal,brake,coupled};
+ shifts=drive.shifts[transmission.gear];
+ updateDriveReadout();
+}
+// BEGIN suspension travel
+// The driveline sets the nominal shaft phase. Compose the solved suspension
+// motion on the left, so a rotating wheel steers with its carrier.
+const chassis=drive.chassis,markerMaterial=new THREE.MeshBasicMaterial({color:0xffbf40});
+function trackPose(frames,lift,out){
+ const h=chassis.limit,i=Math.min(h-1,Math.max(1-h,Math.floor(lift+.5)));
+ const t=lift-i,a=frames[h+i-1],b=frames[h+i],c=frames[h+i+1];
+ // Row-major 3x4 in the CAD payload, column-major in THREE.
+ for(let k=0;k<12;k++){
+  out.elements[4*(k%4)+Math.floor(k/4)]=b[k]+.5*t*(c[k]-a[k]+t*(a[k]-2*b[k]+c[k]));
+ }
+ return out;
+}
+const rollPoses={}, rackControl=$('steer');
+rackControl.max=chassis.steeringLimit;rackControl.min=-chassis.steeringLimit;
+rackControl.ondblclick=()=>{rackControl.value=0;};
+const samples=Array.from({length:3},()=>new THREE.Object3D().matrix.clone());
+function solveTrack(track,lift,rack){
+ const {frames,pose,steer}=track;
+ if(!steer||!rack)return trackPose(frames,lift,pose);
+ const q=(steer.length-1)*.5*(1+rack/chassis.steeringLimit),i=Math.max(1,Math.min(steer.length-2,Math.floor(q+.5))),u=q-i;
+ for(let j=0;j<3;j++)trackPose(steer[i+j-1],lift,samples[j]);
+ for(let j=0;j<16;j++){
+  const a=samples[0].elements[j],b=samples[1].elements[j],c=samples[2].elements[j];
+  pose.elements[j]=b+.5*u*(c-a+u*(a-2*b+c));
+ }
+}
+// The same material coordinates are used in scripts/audit_suspension.py.
+function rigidDrive(rig){
+ const [a,b]=rig.span,tip=new THREE.Vector3(b,rig.face[1],rig.face[2]);
+ const nominal=new THREE.Vector3(b-a,0,-chassis.drop),lengthSq=nominal.lengthSq();
+ const axis=nominal.clone().normalize(),target=axis.clone(),moved=tip.clone();
+ const pivot=new THREE.Object3D(),spin=pivot.quaternion.clone();
+ const cup=driveMesh(rig.shaft.replace('halfshaft','inner_cv'));
+ const parts=rig.barKeys.map(key=>driveMesh(key));
+ for(const mesh of parts)mesh.matrixAutoUpdate=false;
+ function place(){
+  pivot.position.copy(tip).applyQuaternion(pivot.quaternion).negate().add(moved);
+  pivot.updateMatrix();
+ }
+ return (upright,changed,boots)=>{
+  moved.copy(tip).applyMatrix4(upright);
+  target.copy(nominal).add(moved).sub(tip);
+  target.x=rig.sign*Math.sqrt(lengthSq-target.y**2-target.z**2);
+  pivot.quaternion.setFromUnitVectors(axis,target.normalize());
+  if(changed){
+   place();
+   for(const boot of boots)boot(upright,pivot.matrix);
+  }
+  spin.setFromAxisAngle(axis,rig.sign*cup.rotation.x);
+  pivot.quaternion.multiply(spin);
+  place();
+  for(const mesh of parts){
+   mesh.matrix.copy(pivot.matrix);
+   mesh.matrixWorldNeedsUpdate=true;
+  }
+ };
+}
+function deform(key,rig){
+ const mesh=driveMesh(key),g=mesh.geometry,pos=g.attributes.position,src=pos.array.slice();
+ const p=new THREE.Vector3(),end=p.clone();
+ const [a,b]=rig.span,outer=key.includes('_outer_');
+ mesh.matrixAutoUpdate=false;
+ return (mat,rod)=>{
+  for(let i=0;i<pos.count;i++){
+   p.fromArray(src,i*3);
+   if(key==='roll_bar'){
+    const t=Math.max(0,Math.min(1,(p.x-chassis.centerX+180)/360));
+    end.copy(p).applyMatrix4(rollPoses.fl);
+    p.applyMatrix4(rollPoses.fr).lerp(end,t);
+   }else{
+    const station=(p.x-(outer?b:a))*rig.sign*(outer?-1:1);
+    const weight=Math.max(0,Math.min(1,(station-11.3)/(outer?32:27)));
+    end.copy(p).applyMatrix4(rod);
+    if(outer)p.applyMatrix4(mat);
+    p.lerp(end,weight);
+   }
+   pos.setXYZ(i,p.x,p.y,p.z);
+  }
+  pos.needsUpdate=true;g.boundingBox=null;g.computeBoundingSphere();g.computeVertexNormals();
+  mesh.matrix.identity();mesh.matrixWorldNeedsUpdate=true;
+ };
+}
+const rollShape=deform('roll_bar',chassis.corners.fl);
+let lastFront=null,lastRack=null;
+function shaftSpan(rig){
+ const mesh=driveMesh(rig.shaft),[a,b]=rig.span;
+ const geometry=mesh.geometry,pos=geometry.attributes.position,original=pos.array.slice();
+ const normals=geometry.attributes.normal?.array.slice();
+ const point=new THREE.Vector3(),end=new THREE.Vector3();
+ const spins=!!drive.axes[rig.shaft];
+ let last=0;
+ mesh.matrixAutoUpdate=false;
+ return (upright,lift)=>{
+  // Journal sections concealed under the boots follow their CV, with
+  // the axial displacement distributed between the two boot exits.
+  if(spins)mesh.updateMatrix();
+  if(!lift&&!last)return;
+  if(!spins&&lift===last)return;
+  last=lift;
+  if(!lift){
+   pos.array.set(original);
+  }else{
+   for(let i=0;i<pos.count;i++){
+    point.fromArray(original,3*i);
+    const t=Math.max(0,Math.min(1,(point.x-a)/(b-a)));
+    if(spins)point.applyMatrix4(mesh.matrix);
+    point.lerp(end.copy(point).applyMatrix4(upright),t);
+    pos.setXYZ(i,point.x,point.y,point.z);
+   }
+   mesh.matrix.identity();
+  }
+  pos.needsUpdate=true;
+  geometry.boundingBox=null;
+  geometry.computeBoundingSphere();
+  if(!lift&&normals){
+   geometry.attributes.normal.array.set(normals);
+   geometry.attributes.normal.needsUpdate=true;
+  }else geometry.computeVertexNormals();
+  mesh.matrixWorldNeedsUpdate=true;
+ };
+}
+const corners=Object.entries(chassis.corners).map(([id,rig])=>{
+ const {face,sign}=rig;
+ const flex=rig.flex?rig.flex.map(k=>deform(k,rig)):[];
+ const shaft=rig.flex?rigidDrive(rig):shaftSpan(rig);
+ const tracks=rig.tracks.map(({part,keys,frames,steer,axis})=>{
+  if(part==='roll_bar'){
+   const pose=rollPoses[id]=new THREE.Object3D().matrix.clone();
+   return {part,frames,steer,axis,pose,meshes:[]};
+  }
+  const meshes=keys.map(key=>{
+   const mesh=driveMesh(key);
+   mesh.matrixAutoUpdate=false;
+   return {mesh,spins:!!drive.axes[key]};
+  });
+  return {part,frames,steer,meshes,pose:meshes[0].mesh.matrix.clone().identity()};
+ });
+ const upright=tracks.find(t=>t.part==='upright').pose;
+ // One high-contrast sidewall tick, attached to the tyre in world mm.
+ const stripe=new THREE.BufferGeometry();
+ stripe.setAttribute('position',new THREE.BufferAttribute(new Float32Array([
+   0,-11,250, 0,11,250, 0,13,284, 0,-13,284]),3));
+ stripe.setIndex(sign>0?[0,1,2,0,2,3]:[0,2,1,0,3,2]);
+ const mark=new THREE.Mesh(stripe,markerMaterial);
+ mark.position.set(face[0]+sign*chassis.sidewall,face[1],face[2]);
+ driveMesh('wheel_'+id+'_tyre').add(mark);
+ let previous=null,priorRack=null;
+ return function travel(front,rear,rack){
+  const lift=id[0]==='f'?front:rear;
+  const changed=previous!==lift||rack!==priorRack;
+  for(const track of tracks){
+   const {meshes,pose}=track;
+   if(changed)solveTrack(track,lift,rack);
+   if(changed&&track.axis){
+    const [y,z]=track.axis,e=pose.elements,a=Math.atan2(e[6],e[5]),c=Math.cos(a),s=Math.sin(a);
+    e[5]=e[10]=c;e[6]=s;e[9]=-s;e[13]=y*(1-c)+z*s;e[14]=z*(1-c)-y*s;
+   }
+   for(const {mesh,spins} of meshes){
+    if(spins){
+     mesh.updateMatrix();
+     mesh.matrix.premultiply(pose);
+    }else if(changed){
+     mesh.matrix.copy(pose);
+     mesh.matrixWorldNeedsUpdate=true;
+    }
+   }
+  }
+  if(rig.flex)shaft(upright,changed,flex);
+  else shaft(upright,lift);
+  priorRack=rack;
+  previous=lift;
+ };
+});
+const bumpTest=$('bumpTest');
+let benchPhase=0;
+function suspensionTravel(dt){
+ const cycle=bumpTest.checked;
+ if(cycle)benchPhase=(benchPhase+dt*Math.PI/2000)%(2*Math.PI);
+ const [front,rear]=['frontTravel','rearTravel'].map((id,i)=>{
+  const control=$(id),out=$(id+'Value');
+  const mm=cycle?chassis.limit*Math.sin(benchPhase-i*Math.PI/2):Number(control.value);
+  const text=Math.round(mm)+' мм';
+  if(out.textContent!==text)out.textContent=text;
+  return mm;
+ });
+ const rack=Number(rackControl.value);
+ for(const corner of corners)corner(front,rear,rack);
+ if(front!==lastFront||rack!==lastRack){
+  rollShape(rollPoses.fl);lastFront=front;lastRack=rack;
+  $('lockWarning').hidden=Math.abs(rack)<chassis.steeringLimit-0.01;
+  const yaw=id=>{
+   const e=driveMesh('susp_'+id+'_carrier').matrix.elements;
+   return (Math.abs(Math.atan2(e[1],e[0]))*180/Math.PI).toFixed(1)+'°';
+  };
+  $('steerValue').textContent=rack?(rack<0?'Ліворуч':'Праворуч')+' · '+Math.abs(rack)+' мм · Л '+yaw('fl')+' П '+yaw('fr'):'Прямо';
+ }
+}
+for(const id of ['frontTravel','rearTravel']){
+ $(id).min=-chassis.limit;$(id).max=chassis.limit;
+}
+bumpTest.onchange=()=>{
+ for(const id of ['frontTravel','rearTravel'])$(id).disabled=bumpTest.checked;
+ benchPhase=0;
+};
+$('levelCar').onclick=()=>{
+ bumpTest.checked=false;bumpTest.onchange();
+ rackControl.value=$('frontTravel').value=$('rearTravel').value=0;
+ scheduleViewerSave();
+};
+// END suspension travel
+function poseDrive(angle,dt){
+ const delta=angle-priorDrive;
+ const motion=stepTransmission(transmission,driveControls,dt/1000,delta);
+ advanceTransmission(phases,basis,delta,motion);
+ priorDrive=angle;
+ for(const {key,mesh,pivot,axis} of driveMovers){
+  orientPart(mesh,pivot,axis,phases[key]);
+  mesh.position.x+=(shifts[key]||0)-(drive.shifts[drive.initial][key]||0);
+  mesh.position.x+=clutchShift(drive,key,linkage);
+ }
+ suspensionTravel(dt);
+ if(!$('settingsDrawer').hidden)updateDriveReadout();
+}
+$('gear').value=drive.initial;
+for(const button of document.querySelectorAll('[data-pedal]')){
+ button.onclick=()=>{
+  $('releaseClutch').value=button.dataset.pedal;
+  $('releaseClutch').dispatchEvent(new Event('input'));
+ };
+}
+const detailMeshes=new Map();
+for(const [key,name,loc] of data.detail_poses||[]){
+ const m=add(key);m.name=name;m.position.set(...loc);
+ const cylinder=/^pd_(?!pedestal_|shaft_bolt_).+_([1-4])$/.exec(name);
+ if(cylinder)m.userData.cylinder=Number(cylinder[1]);
+ m.visible=!optionKeys.has(key)&&!contextKeys.has(key);
+ detailMeshes.set(name,m);
+}
 const flywheelParts=data.flywheel_poses.map(([key,name,angle])=>{
  const m=add(key);m.name=name;return [m,angle*Math.PI/180];
 });
@@ -456,15 +957,18 @@ function blockMode(){
 bindOpacity('block',blockMode);
 $('speed').addEventListener('input',()=>{$('speedValue').textContent=$('speed').value});
 // BEGIN drive clock
+// A synchronous first render does not have a browser frame timestamp.
+// Keep all animated systems on the same non-negative RAF time step.
+function frameDelta(now,last){return last===null?0:Math.max(0,Math.min(now-last,100));}
 function advanceDriveAngle(angle,dt,rpm){return angle+dt*rpm*.006;}
 function cycleAngle(angle){return angle%720;}
 // END drive clock
-let a=0,driveAngle=0,playing=true,last=performance.now();$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Пауза':'Пуск'};$('angle').oninput=()=>{const selected=Number($('angle').value);driveAngle+=selected-a;a=selected;playing=false;$('play').textContent='Пуск'};
-function pdPose({x,i,pl,rock,roller}){const t=(a-vm.firing_offsets[i])*Math.PI/360,e=vm.pd_eccentricity,dy=e*Math.sin(t)-vm.rocker_axis_y,dz=s.head_model.cam_axis_height+e*Math.cos(t)-vm.rocker_axis_z,d=Math.hypot(dy,dz),arm=Math.hypot(vm.rocker_input_y,vm.rocker_input_z),r=vm.pd_lobe_radius+vm.rocker_roller_radius,ang=Math.atan2(dz,dy)-Math.acos((d*d+arm*arm-r*r)/(2*d*arm))-Math.atan2(vm.rocker_input_z,vm.rocker_input_y);const endpoint=(y,z)=>[vm.rocker_axis_y+y*Math.cos(ang)-z*Math.sin(ang),vm.rocker_axis_z+y*Math.sin(ang)+z*Math.cos(ang)];const [ry,rz]=endpoint(vm.rocker_input_y,vm.rocker_input_z),[sy,sz]=endpoint(vm.rocker_output_y,vm.rocker_output_z);rock.position.set(x,vm.rocker_axis_y,hz+vm.rocker_axis_z);rock.rotation.x=ang;roller.position.set(x,ry,hz+rz);roller.rotation.x=ang;pl.position.set(x,vm.injector_y,hz+sz-vm.rocker_shoe_radius-vm.plunger_length)}
+let a=0,driveAngle=0,playing=true,last=null;$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Пауза':'Пуск'};$('angle').oninput=()=>{const selected=Number($('angle').value);driveAngle+=selected-a;a=selected;playing=false;$('play').textContent='Пуск'};
+function pdPose({x,i,pl,rock,roller}){const t=(a-vm.firing_offsets[i])*Math.PI/360,e=vm.pd_eccentricity,dy=-e*Math.sin(t)-vm.rocker_axis_y,dz=s.head_model.cam_axis_height+e*Math.cos(t)-vm.rocker_axis_z,d=Math.hypot(dy,dz),arm=Math.hypot(vm.rocker_input_y,vm.rocker_input_z),r=vm.pd_lobe_radius+vm.rocker_roller_radius,ang=Math.atan2(dz,dy)-Math.acos((d*d+arm*arm-r*r)/(2*d*arm))-Math.atan2(vm.rocker_input_z,vm.rocker_input_y);const endpoint=(y,z)=>[vm.rocker_axis_y+y*Math.cos(ang)-z*Math.sin(ang),vm.rocker_axis_z+y*Math.sin(ang)+z*Math.cos(ang)];const [ry,rz]=endpoint(vm.rocker_input_y,vm.rocker_input_z),[sy,sz]=endpoint(vm.rocker_output_y,vm.rocker_output_z);rock.position.set(x,vm.rocker_axis_y,hz+vm.rocker_axis_z);rock.rotation.x=ang;roller.position.set(x,ry,hz+rz);roller.rotation.x=ang;pl.position.set(x,vm.injector_y,hz+sz-vm.rocker_shoe_radius-vm.plunger_length)}
 const accessoryParts=['accessory_crank_damper_hub','accessory_crank_damper_ring','accessory_crank_damper_elastomer'].map(k=>{const m=add(k);m.position.x=s.accessory_model.damper_x;return m;});
 const airboxParts=['air_filter_box','air_filter_lid','air_filter_element','air_filter_to_turbo_duct'].map(k=>add(k));
 bindOpacity('airboxMode',()=>{const mode=$('airboxMode').value;for(const [i,m] of airboxParts.entries()){m.visible=mode!=='hide';m.material.transparent=mode==='ghost'&&i<2;m.material.opacity=m.material.transparent?ghostOpacity('airboxMode'):1;m.material.depthWrite=!m.material.transparent;}});
-const am=s.accessory_model,unitFixed=['accessory_mount_bracket','alternator_housing','ac_compressor_housing','accessory_tensioner_arm','accessory_belt'].map(k=>add(k));
+const am=s.accessory_model,unitFixed=['washer_tank','washer_cap','battery','accessory_mount_bracket','alternator_housing','ac_compressor_housing','accessory_tensioner_arm','accessory_belt'].map(k=>add(k));
 const ar=(am.damper_outer_radius-am.damper_groove_depth/2)/(am.alternator_pulley_radius-am.damper_groove_depth/2),cr=(am.damper_outer_radius-am.damper_groove_depth/2)/(am.ac_pulley_radius-am.damper_groove_depth/2);
 const tr=-(am.damper_outer_radius-am.damper_groove_depth/2)/(am.tensioner_radius-am.belt_outer_offset+am.tensioner_back_clearance);
 const accessorySleeve=add('accessory_tensioner_inner_sleeve');accessorySleeve.position.set(am.damper_x,...am.tensioner_yz);unitFixed.push(accessorySleeve);
@@ -498,7 +1002,7 @@ const coverParts=['valve_cover','oil_filler_cap','crankcase_breather_hose',
  'cover_gasket','filler_seal','oil_separator','vent_regulator'].map(k=>add(k)).concat(coverScrews);
 function coverVisibility(){const mode=$('coverMode').value;for(const [i,m] of coverParts.entries()){m.visible=mode!=='hide';m.material.transparent=mode==='ghost'&&i===0;m.material.opacity=m.material.transparent?ghostOpacity('coverMode'):1;m.material.depthWrite=!m.material.transparent;}}
 bindOpacity('coverMode',coverVisibility);
-function pose(){poseTimingHardware(driveAngle);tandemDrive.rotation.x=-a*Math.PI/360;for(const [m,ratio] of unitMovers)m.rotation.x=(-ratio*driveAngle%360)*Math.PI/180;for(const m of accessoryParts)m.rotation.x=-a*Math.PI/180;for(const [m,phase,ratio] of pumpGears)m.rotation.x=(phase+ratio*a)*Math.PI/180;updateBelt(driveAngle);for(const [m,i,k,inner] of springs)updateSpring(m,vm.spring_height-lift(i,k),inner);for(const item of pd)pdPose(item);const t=a*Math.PI/180;crank.rotation.x=-t;encoder.rotation.x=encoderTrack.rotation.x=-t;for(const [m,phase] of flywheelParts)m.rotation.x=phase-t;cam.rotation.x=-t/2;for(const [k,m] of Object.entries(timingWheels)){const [phase,ratio]=data.timing_motion[k];m.rotation.x=((phase+ratio*driveAngle)%360)*Math.PI/180;}for(const [m,i,k,z] of top)m.position.z=z-lift(i,k);for(let i=0;i<4;i++){const phi=t+([0,Math.PI,Math.PI,0][i]),y=R*Math.sin(phi),z=R*Math.cos(phi),pin=z+Math.sqrt(L*L-y*y),x=(i-1.5)*s.pitch;rods[i].position.set(x,y,z);rods[i].rotation.x=Math.atan2(y,pin-z);for(const m of rodParts[i]){m.position.copy(rods[i].position);m.rotation.copy(rods[i].rotation)}pistons[i].position.set(x,0,pin);pins[i].position.copy(pistons[i].position);for(const m of rings[i])m.position.copy(pistons[i].position)}$('angle').value=a;$('deg').textContent=Math.round(a)+'°'}
+function pose(dt=0){poseDrive(driveAngle,dt);poseTimingHardware(-driveAngle);tandemDrive.rotation.x=a*Math.PI/360;for(const [m,ratio] of unitMovers)m.rotation.x=(ratio*driveAngle%360)*Math.PI/180;for(const m of accessoryParts)m.rotation.x=a*Math.PI/180;for(const [m,phase,ratio] of pumpGears)m.rotation.x=(phase-ratio*a)*Math.PI/180;updateBelt(-driveAngle);for(const [m,i,k,inner] of springs)updateSpring(m,vm.spring_height-lift(i,k),inner);for(const item of pd)pdPose(item);const t=a*Math.PI/180;crank.rotation.x=t;encoder.rotation.x=encoderTrack.rotation.x=t;for(const [m,phase] of flywheelParts)m.rotation.x=phase+t;cam.rotation.x=t/2;for(const [k,m] of Object.entries(timingWheels)){const [phase,ratio]=data.timing_motion[k];m.rotation.x=((phase-ratio*driveAngle)%360)*Math.PI/180;}for(const [m,i,k,z] of top)m.position.z=z-lift(i,k);for(let i=0;i<4;i++){const phi=-t+([0,Math.PI,Math.PI,0][i]),y=R*Math.sin(phi),z=R*Math.cos(phi),pin=z+Math.sqrt(L*L-y*y),x=(i-1.5)*s.pitch;rods[i].position.set(x,y,z);rods[i].rotation.x=Math.atan2(y,pin-z);for(const m of rodParts[i]){m.position.copy(rods[i].position);m.rotation.copy(rods[i].rotation)}pistons[i].position.set(x,0,pin);pins[i].position.copy(pistons[i].position);for(const m of rings[i])m.position.copy(pistons[i].position)}$('angle').value=a;$('deg').textContent=Math.round(a)+'°'}
 // Visual overlays are not mechanical meshes and never enter STEP/GLB.
 const oilGroup=new THREE.Group();scene.add(oilGroup);oilGroup.visible=false;
 const oilColors={suction:0x64b5f6,pressure:0xffc44d,return:0x71d5a0};
@@ -567,11 +1071,11 @@ function exhaustMode(){
 $('exhaust').onchange=exhaustMode;for(const id of ['exhaustMode','turboMode'])bindOpacity(id,exhaustMode);
 const intakeCasingGroups={
  intakeMode:['v157_motor','intake_manifold','intake_flap_housing'],
- egrValveMode:['egr_valve_and_pipe','egr_motor_housing'],
+ egrValveMode:['egr_valve_and_pipe','egr_motor_housing','egr_gear_case','egr_position_sensor'],
  egrCoolerMode:['egr_cooler','egr_feed_pipe','egr_return_pipe','egr_bypass_actuator_housing']
 };
 for(const id of Object.keys(intakeCasingGroups))intakeCasingGroups[id]=intakeCasingGroups[id].map(k=>add(k));
-const intakeInternals=['intake_manifold_gasket','intake_mount_bolt_0','intake_mount_bolt_1','intake_mount_bolt_2','egr_collector_gasket','egr_cooler_inlet_gasket','egr_cooler_outlet_gasket','intake_flap_disc','egr_poppet','egr_coolant_feed','egr_coolant_return','water_feed','water_return','egr_bypass_flap'].map(k=>add(k));
+const intakeInternals=['intake_manifold_gasket','intake_mount_bolt_0','intake_mount_bolt_1','intake_mount_bolt_2','egr_collector_gasket','egr_cooler_inlet_gasket','egr_cooler_outlet_gasket','intake_flap_disc','egr_gear_0', 'egr_gear_1', 'egr_gear_2', 'egr_gear_3','egr_poppet','egr_coolant_feed','egr_coolant_return','water_feed','water_return','egr_bypass_flap'].map(k=>add(k));
 const egrBypass=airPart(intakeInternals,'egr_bypass_flap');
 const egrBypassLever=add('egr_bypass_lever'),egrBypassPin=add('egr_bypass_lever_pin');
 const egrBypassMembrane=add('egr_bypass_diaphragm'),egrBypassRod=add('egr_bypass_actuator_rod'),egrBypassLink=add('egr_bypass_link');
@@ -585,7 +1089,22 @@ function intakeMode(){
  for(const [id,meshes] of Object.entries(intakeCasingGroups))applyAirCasing(meshes,enabled,id);
 }
 $('intake').onchange=intakeMode;for(const id of Object.keys(intakeCasingGroups))bindOpacity(id,intakeMode);
-$('egrStroke').oninput=()=>{egrPoppet.position.z=(Number($('egrStroke').value)/100-.5)*s.turbo_manifolds_model.egr_demo_travel;};
+// Estimated spur train and slotted follower. CAD meshes use absolute coordinates.
+const egrTrain=[-1.5,1,-1.5,1].map((ratio,i)=>{
+ const spec=s.turbo_manifolds_model;
+ const pivot=new THREE.Vector3(spec.egr_x+36-12*i,0,
+  R+L+s.compression_height+s.deck_clearance+s.head_model.gasket_thickness+spec.intake_plenum_center[2]+48-16*i);
+ return {gear:airPart(intakeInternals,'egr_gear_'+i),pivot,ratio};
+});
+$('egrStroke').oninput=()=>{
+ const lift=(Number($('egrStroke').value)/100-.5)*s.turbo_manifolds_model.egr_demo_travel;
+ egrPoppet.position.z=lift;
+ const angle=-Math.asin(lift/6);
+ for(const {gear,pivot,ratio} of egrTrain){
+  gear.rotation.y=angle*ratio;
+  gear.position.copy(pivot).applyQuaternion(gear.quaternion).negate().add(pivot);
+ }
+};
 const egrDrive=s.turbo_manifolds_model;
 $('egrBypass').max=egrDrive.egr_bypass_coupled_max_angle;
 $('egrBypass').oninput=()=>{
@@ -694,32 +1213,30 @@ function updateGas(dt){
  }
 }
 // Catalog navigation is independent of visibility and animation controls.
-// Follow fuel_line_points() and its quarter-circle elbow in the two low-pressure lines.
+// The tank, canister and pump legs are sampled from the installed CAD routes.
 const fuelGroup=new THREE.Group(),fuelTracks=[];
 scene.add(fuelGroup);
-for(const feed of [true,false]){
- const start=s.head_model.head_length/2+am.tandem_length,end=am.fuel_filter_x;
- const y=(feed?1:-1)*am.tandem_fuel_port_y,z=cam.position.z+am.tandem_fuel_port_z_offset,r=am.fuel_line_bend;
- const points=[new THREE.Vector3(start,y,z)];
- for(let n=0;n<=16;n++){
-  const t=Math.PI*n/32;
-  points.push(new THREE.Vector3(end-r+r*Math.sin(t),y,z-r+r*Math.cos(t)));
- }
- points.push(new THREE.Vector3(end,y,am.fuel_filter_top));
+const fuelRoutes=[['fuel_supply_line',true,data.fuel_paths[0]],['fuel_return_line',false,data.fuel_paths[1]],...(data.fuel_extensions||[])];
+const fuelParticleGeometry=new THREE.SphereGeometry(1.8,8,6);
+for(const [key,feed,samples] of fuelRoutes){
+ const owner=detailMeshes.get(key)||fuelParts.find(m=>m.userData.catalogKey===key);
+ const points=samples.map(p=>new THREE.Vector3(...p));
  if(feed)points.reverse();
  const path=new THREE.CurvePath();
  for(let n=1;n<points.length;n++)path.add(new THREE.LineCurve3(points[n-1],points[n]));
  const material=new THREE.MeshBasicMaterial({color:feed?0x4ffad0:0xff8cae,depthTest:false,depthWrite:false,transparent:true});
- const dots=new THREE.InstancedMesh(oilParticleGeometry,material,10);
+ const dots=new THREE.InstancedMesh(fuelParticleGeometry,material,Math.ceil(path.getLength()/95));
  dots.frustumCulled=false;dots.renderOrder=20;fuelGroup.add(dots);
- fuelTracks.push({dots,path,length:path.getLength()});
+ fuelTracks.push({dots,path,owner,length:path.getLength()});
 }
 let fuelDistance=0;
 function updateFuel(dt){
  fuelGroup.visible=$('fuelFlow').checked;$('fuelLegend').hidden=!fuelGroup.visible;
  if(!fuelGroup.visible)return;
  if(playing)fuelDistance+=dt*Number($('speed').value)*.002;
- for(const {dots,path,length} of fuelTracks){
+ for(const {dots,path,length,owner} of fuelTracks){
+  dots.visible=owner.visible;
+  if(!dots.visible)continue;
   for(let j=0;j<dots.count;j++){
    oilDummy.position.copy(path.getPointAt((fuelDistance/length+j/dots.count)%1));
    oilDummy.updateMatrix();dots.setMatrixAt(j,oilDummy.matrix);
@@ -781,7 +1298,8 @@ function withCatalogIsolation(meshes,overlays,isolated,render){
 }
 // END catalog visibility helper
 // A camera-only cutaway. Preserve the user's part switches and catalog isolation.
-const foregroundParts=new Set([...chargeParts,...airboxParts,coverParts[2]]);
+const foregroundParts=new Set([...[...detailMeshes.values()].filter(m=>
+ /^(fan_|heater_|snorkel|tank_|brake_servo|fuse_box|aux_|ecu|cabin_|bulkhead_)/.test(m.userData.catalogKey)),...chargeParts,...airboxParts,coverParts[2]]);
 function engineCloseup(){return $('layoutView').value==='engine'&&!isolatedCatalogMeshes}
 function renderCatalogScene(){
  if(engineCloseup()){
@@ -840,6 +1358,9 @@ __CATALOG_ILLUSTRATIONS__
 const frontGuards=new Set(['timing_upper','timing_middle','timing_lower','guard_clip','guard_screw'].flatMap(k=>catalogMeshes.get(k)));
 const catalogOpenNodes=new Set(),rowActions=new Map();
 const meshSets=new Map(catalog.parts.map(p=>[p.id,catalogInstancesForPart(p,catalogMeshes)]));
+for(const p of catalog.parts){
+ if(!meshSets.get(p.id).size)console.error('Немає 3D-деталі в сцені',p.id);
+}
 const nodeChildren=id=>catalog.nodes.filter(n=>n.parent_id===id);
 const nodeParts=id=>catalog.parts.filter(p=>p.parent_id===id);
 function groupMeshes(node){
@@ -852,6 +1373,74 @@ function groupMeshes(node){
 }
 let selection=new Set();
 const titles={
+ "group.chassis": "Ходова частина",
+ "assembly.wheels": "Колісні диски та шини",
+ "assembly.suspension_front": "Передня підвіска MacPherson",
+ "assembly.suspension_rear": "Задня багатоважільна підвіска 4×4",
+ "assembly.brakes": "Дискові гальма",
+ "chassis.001": "Легкосплавний диск Crateris 6,5J×16 ET50",
+ "chassis.002": "Шина 205/55 R16 91V · HH7",
+ "chassis.003": "Колісний болт M14×1,5×27",
+ "chassis.004": "Центральний ковпачок колісного диска",
+ "chassis.005": "Вентиль безкамерної шини",
+ "chassis.006": "Лівий поворотний кулак",
+ "chassis.007": "Правий поворотний кулак",
+ "chassis.008": "Зовнішнє кільце підшипника передньої маточини",
+ "chassis.009": "Корпус передньої стійки з нижньою чашкою пружини",
+ "chassis.010": "Шток переднього амортизатора",
+ "chassis.011": "Верхня опора передньої стійки",
+ "chassis.012": "Пружина передньої підвіски",
+ "chassis.013": "Лівий нижній важіль передньої підвіски",
+ "chassis.014": "Правий нижній важіль передньої підвіски",
+ "chassis.015": "Ліва кульова опора передньої підвіски",
+ "chassis.016": "Права кульова опора передньої підвіски",
+ "chassis.017": "Стійка переднього стабілізатора",
+ "chassis.018": "Задній підрамник 4×4",
+ "chassis.019": "Лівий корпус підшипника задньої маточини",
+ "chassis.020": "Правий корпус підшипника задньої маточини",
+ "chassis.021": "Зовнішнє кільце підшипника задньої маточини",
+ "chassis.022": "Корпус заднього амортизатора",
+ "chassis.023": "Шток заднього амортизатора",
+ "chassis.024": "Верхня опора заднього амортизатора",
+ "chassis.025": "Пружина задньої підвіски",
+ "chassis.026": "Верхня прокладка задньої пружини",
+ "chassis.027": "Нижній поперечний важіль задньої підвіски",
+ "chassis.028": "Верхній поперечний важіль задньої підвіски",
+ "chassis.029": "Тяга сходження задньої підвіски",
+ "chassis.030": "Лівий поздовжній важіль задньої підвіски",
+ "chassis.031": "Правий поздовжній важіль задньої підвіски",
+ "chassis.032": "Передній гальмівний диск 288×25 мм",
+ "chassis.033": "Лівий супорт переднього гальма",
+ "chassis.034": "Правий супорт переднього гальма",
+ "chassis.035": "Задній гальмівний диск 256×12 мм",
+ "chassis.036": "Лівий супорт заднього гальма",
+ "chassis.037": "Правий супорт заднього гальма",
+ "chassis.038": "Передній сайлентблок нижнього важеля",
+ "chassis.039": "Осьовий болт переднього важеля M12×110",
+ "chassis.040": "Лівий кронштейн заднього сайлентблока переднього важеля",
+ "chassis.041": "Правий кронштейн заднього сайлентблока переднього важеля",
+ "chassis.042": "Стяжний болт передньої стійки M12×80",
+ "chassis.043": "Внутрішній ексцентриковий болт верхнього важеля",
+ "chassis.044": "Зовнішній болт верхнього важеля",
+ "chassis.045": "Внутрішній ексцентриковий болт нижнього важеля",
+ "chassis.046": "Зовнішній болт нижнього важеля",
+ "chassis.047": "Внутрішній болт тяги сходження",
+ "chassis.048": "Зовнішній болт тяги сходження",
+ "chassis.049": "Лівий кузовний кронштейн поздовжнього важеля",
+ "chassis.050": "Правий кузовний кронштейн поздовжнього важеля",
+ "chassis.051": "Болт сайлентблока поздовжнього важеля",
+ "chassis.052": "Болти поздовжнього важеля до корпусу маточини",
+ "chassis.053": "Нижній болт заднього амортизатора",
+ "chassis.054": "Задній стабілізатор поперечної стійкості",
+ "chassis.055": "Стійка заднього стабілізатора",
+ "chassis.056": "Втулка заднього стабілізатора",
+ "chassis.057": "Скоба втулки заднього стабілізатора",
+ "chassis.058": "Корпус кермової рейки з електропідсилювачем",
+ "chassis.059": "Зубчаста рейка",
+ "chassis.060": "Кермова тяга з внутрішнім шарніром",
+ "chassis.061": "Лівий наконечник кермової тяги",
+ "chassis.062": "Правий наконечник кермової тяги",
+ "chassis.063": "Пильники кермової рейки",
  "group.block": "Блок і кривошипний механізм",
  "group.head": "Головка блока та клапани",
  "group.pd": "Насос-форсунки й тандемний насос",
@@ -859,7 +1448,7 @@ const titles={
  "group.oil": "Система мащення",
  "group.air_exhaust": "Впуск та випуск",
  "group.cooling": "Система охолодження",
- "group.accessory": "Навісне обладнання",
+ "group.accessory": "Навісне обладнання та трансмісія",
  "group.remote": "Системи автомобіля",
  "assembly.crankshaft": "Колінвал і корінні підшипники",
  "assembly.piston": "Поршнева група",
@@ -890,7 +1479,7 @@ const titles={
  "assembly.compressor": "Компресор кондиціонера",
  "assembly.tensioner": "Натягувач ременя",
  "assembly.airbox": "Повітряний фільтр",
- "assembly.gearbox": "КПП 02Q 4×4",
+ "assembly.gearbox": "Трансмісія 4×4 · 02Q і 0BR",
  "assembly.charge_air": "Система наддуву",
  "assembly.fuel_supply": "Подача палива",
  "assembly.radiator": "Радіатор і вентилятори",
@@ -1045,7 +1634,7 @@ const titles={
  "oil.022": "Масловідбивач",
  "oil.023": "Масляний теплообмінник",
  "oil.024": "Ущільнення теплообмінника",
- "oil.025": "Кільце кришки фільтра",
+ "oil.025": "Кільця кришки та штока фільтра",
  "oil.026": "Прокладка корпусу фільтра",
  "oil.027": "Масляний щуп",
  "oil.028": "Трубка щупа",
@@ -1118,7 +1707,7 @@ const titles={
  "cooling.013": "Фіксатор датчика G62",
  "cooling.014": "Верхня трубка",
  "cooling.015": "Розподільний штуцер",
- "cooling.016": "Ущільнення трубки",
+ "cooling.016": "Ущільнення датчика G83",
  "cooling.017": "Датчик G83",
  "cooling.018": "Трубки додаткового обігрівача",
  "accessory.001": "Маточина демпфера",
@@ -1158,11 +1747,31 @@ const titles={
  "accessory.026": "Картер коробки передач",
  "accessory.027": "Торцева кришка КПП",
  "accessory.028": "Заглушка торцевої кришки",
- "accessory.029": "Фланець півосі",
+ "accessory.029": "Фланець лівої передньої півосі",
  "accessory.030": "Механізм вибору передач",
  "accessory.031": "Штуцер прокачування зчеплення",
+ "accessory.032": "Кутовий редуктор 02Q",
+ "accessory.033": "Фланець правої півосі",
+ "accessory.034": "Фланець карданного вала",
+ "accessory.035": "Опора кутового редуктора",
  "remote.010": "Напірна труба від турбіни до інтеркулера",
  "remote.068": "Шланг виходу компресора",
+ "accessory.036": "Права передня піввісь",
+ "remote.074": "Сайлентблок нижньої опори",
+ "remote.075": "Передній стабілізатор поперечної стійкості",
+ "remote.076": "Боковий кронштейн підрамника · лівий",
+ "remote.077": "Втулка стабілізатора · ліва",
+ "remote.078": "Скоба стабілізатора · ліва",
+ "remote.079": "Боковий кронштейн підрамника · правий",
+ "remote.080": "Втулка стабілізатора · права",
+ "remote.081": "Скоба стабілізатора · права",
+ "remote.082": "Акумулятор Bosch S5 008 · 77 А·год",
+ "remote.083": "Бачок омивача з горловиною",
+ "remote.084": "Кришка горловини омивача",
+ "remote.070": "Передній підрамник · центральна секція",
+ "remote.071": "Задня опора 3C0145840C · гіпотеза",
+ "remote.072": "Середня опора 3C0145840C · гіпотеза",
+ "remote.073": "Передня опора 3C0145840C · гіпотеза",
  "remote.069": "Вхідний шланг інтеркулера",
  "remote.011": "Холодний патрубок",
  "remote.012": "Ущільнення й фіксатори",
@@ -1220,7 +1829,131 @@ const titles={
  "remote.064": "Датчик зчеплення G476",
  "remote.065": "Індикатор K149",
  "remote.066": "Блок реле й запобіжників",
- "remote.067": "Тримач роз’ємів датчиків"
+ "remote.067": "Тримач роз’ємів датчиків",
+ "assembly.case": "Корпуси, опора та механізм вибору 02Q",
+ "assembly.clutch": "Сухе зчеплення Ø240 мм",
+ "assembly.release": "Педаль і гідропривід зчеплення",
+ "assembly.gearset": "Вали, шестерні й синхронізатори 02Q",
+ "assembly.front_diff": "Передній диференціал і кутова передача",
+ "assembly.front_axle": "Передні півосі, ШРУСи та маточини",
+ "assembly.prop": "Двосекційний карданний вал",
+ "assembly.haldex": "Муфта Haldex IV",
+ "assembly.rear_diff": "Задній редуктор і диференціал 0BR",
+ "assembly.rear_axle": "Задні півосі, ШРУСи та маточини",
+ "accessory.037": "Ведений диск зчеплення з заклепками",
+ "accessory.038": "Шліцьова маточина веденого диска",
+ "accessory.039": "Фрикційна накладка з боку маховика",
+ "accessory.040": "Фрикційна накладка з боку КПП",
+ "accessory.041": "Шліцьовий кінець первинного вала 02Q",
+ "accessory.042": "Кожух зчеплення з пружними пластинами",
+ "accessory.043": "Натискний диск зчеплення",
+ "accessory.044": "Діафрагмова пружина зчеплення",
+ "accessory.045": "Регулювальне кільце кошика зчеплення",
+ "accessory.046": "Болти кріплення кошика зчеплення",
+ "accessory.047": "Педаль зчеплення з накладкою",
+ "accessory.048": "Кронштейн осі педалі зчеплення",
+ "accessory.049": "Штовхач головного циліндра",
+ "accessory.050": "Головний циліндр зчеплення",
+ "accessory.051": "Трубка зчеплення зі шлангом і наконечниками",
+ "accessory.052": "Центральний робочий циліндр зчеплення з трубкою",
+ "accessory.053": "Витискний підшипник зчеплення",
+ "accessory.054": "Первинний вал 02Q",
+ "accessory.055": "Вторинний вал I · 1–4",
+ "accessory.056": "Вторинний вал II · 5, 6, R",
+ "accessory.057": "Проміжний вал заднього ходу",
+ "accessory.058": "Ведуча шестерня головної передачі I",
+ "accessory.059": "Ведуча шестерня головної передачі II",
+ "accessory.060": "Вінець головної передачі · 62 зубці",
+ "accessory.061": "Корпус переднього диференціала",
+ "accessory.062": "Вісь сателітів переднього диференціала",
+ "accessory.063": "Верхній сателіт переднього диференціала",
+ "accessory.064": "Нижній сателіт переднього диференціала",
+ "accessory.065": "Права півосьова шестерня з прохідним валом",
+ "accessory.066": "Ліва півосьова шестерня з валом фланця",
+ "accessory.067": "Порожнистий вал і конічне колесо відбору потужності",
+ "accessory.068": "Вихідна конічна шестерня привода кардана",
+ "accessory.069": "Ведуча шестерня · 1 і задній хід",
+ "accessory.070": "Ведуча шестерня · 2",
+ "accessory.071": "Ведуча шестерня · 3",
+ "accessory.072": "Ведуча шестерня · 4 і 6",
+ "accessory.073": "Ведуча шестерня · 5",
+ "accessory.074": "Вільна шестерня · 1",
+ "accessory.075": "Вільна шестерня · 2",
+ "accessory.076": "Вільна шестерня · 3",
+ "accessory.077": "Вільна шестерня · 4",
+ "accessory.078": "Вільна шестерня · 5",
+ "accessory.079": "Вільна шестерня · 6",
+ "accessory.080": "Вільна шестерня · R",
+ "accessory.081": "Синхронізатор · 1–2",
+ "accessory.082": "Синхронізатор · 3–4",
+ "accessory.083": "Синхронізатор · 5–6",
+ "accessory.084": "Синхронізатор · задній хід",
+ "accessory.085": "Правий передній внутрішній ШРУС",
+ "accessory.086": "Правий передній пильник внутрішнього ШРУСа",
+ "accessory.087": "Правий передній пильник зовнішнього ШРУСа",
+ "accessory.088": "Правий передній зовнішній ШРУС із хвостовиком",
+ "accessory.089": "Права маточина переднього колеса",
+ "accessory.090": "Правий центральний болт передньої маточини",
+ "accessory.091": "Болти правого внутрішнього ШРУСа",
+ "accessory.092": "Лівий передній внутрішній ШРУС",
+ "accessory.093": "Лівий передній пильник внутрішнього ШРУСа",
+ "accessory.094": "Ліва передня піввісь",
+ "accessory.095": "Лівий передній пильник зовнішнього ШРУСа",
+ "accessory.096": "Лівий передній зовнішній ШРУС із хвостовиком",
+ "accessory.097": "Ліва маточина переднього колеса",
+ "accessory.098": "Лівий центральний болт передньої маточини",
+ "accessory.099": "Болти лівого внутрішнього ШРУСа",
+ "accessory.100": "Передня еластична муфта карданного вала",
+ "accessory.101": "Передня труба карданного вала",
+ "accessory.102": "Нерозбірний центральний шарнір карданного вала",
+ "accessory.103": "Пильник центрального шарніра",
+ "accessory.104": "Задня труба карданного вала",
+ "accessory.105": "Задня еластична муфта карданного вала",
+ "accessory.106": "Гасник крутильних коливань задньої муфти",
+ "accessory.107": "Вхідний фланець муфти Haldex",
+ "accessory.108": "Ведуча маточина Haldex з фрикційними дисками",
+ "accessory.109": "Барабан Haldex зі сталевими й упорними дисками",
+ "accessory.110": "Ведуча шестерня задньої головної передачі",
+ "accessory.111": "Ведена шестерня задньої головної передачі",
+ "accessory.112": "Корпус заднього диференціала з віссю сателітів",
+ "accessory.113": "Верхній сателіт заднього диференціала",
+ "accessory.114": "Нижній сателіт заднього диференціала",
+ "accessory.115": "Ліва півосьова шестерня з вихідним фланцем",
+ "accessory.116": "Лівий задній внутрішній ШРУС",
+ "accessory.117": "Лівий задній внутрішній пильник ШРУСа",
+ "accessory.118": "Ліва задня піввісь",
+ "accessory.119": "Лівий задній зовнішній пильник ШРУСа",
+ "accessory.120": "Лівий задній зовнішній ШРУС",
+ "accessory.121": "Ліва маточина заднього колеса",
+ "accessory.122": "Права півосьова шестерня з вихідним фланцем",
+ "accessory.123": "Правий задній внутрішній ШРУС",
+ "accessory.124": "Правий задній внутрішній пильник ШРУСа",
+ "accessory.125": "Права задня піввісь",
+ "accessory.126": "Правий задній зовнішній пильник ШРУСа",
+ "accessory.127": "Правий задній зовнішній ШРУС",
+ "accessory.128": "Права маточина заднього колеса",
+ "accessory.129": "Проміжна опора карданного вала з підшипником",
+ "accessory.130": "Кронштейн проміжної опори карданного вала",
+ "accessory.131": "Корпус муфти Haldex IV",
+ "accessory.132": "Кільцевий робочий поршень муфти Haldex",
+ "accessory.133": "Тарілчаста пружина поршня Haldex",
+ "accessory.134": "Електронасос муфти Haldex V181",
+ "accessory.135": "Оливний фільтр муфти Haldex з кришкою",
+ "accessory.136": "Гідроакумулятор муфти Haldex",
+ "accessory.137": "Клапан керування муфтою Haldex N373",
+ "accessory.138": "Блок керування повним приводом J492",
+ "accessory.139": "Картер задньої головної передачі 0BR",
+ "accessory.140": "Передня опора заднього редуктора",
+ "accessory.141": "Ліва задня опора редуктора",
+ "accessory.142": "Права задня опора редуктора",
+ "accessory.143": "Правий центральний болт задньої маточини",
+ "accessory.144": "Болти правого заднього внутрішнього ШРУСа",
+ "accessory.145": "Лівий центральний болт задньої маточини",
+ "accessory.146": "Болти лівого заднього внутрішнього ШРУСа",
+ "accessory.147": "Хомути пильників правої передньої півосі",
+ "accessory.148": "Хомути пильників лівої передньої півосі",
+ "accessory.149": "Проміжна пластина між двигуном і КПП",
+ "accessory.150": "Малий щиток маховика"
 };
 const titleOf=item=>titles[item.id]||item.name;
 const eyeIcon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3L21 21"/></svg>';
@@ -1281,6 +2014,11 @@ function selectCatalogPart(part,instance=null){
  if(!part)return;
  const close=action(panel,'×',()=>selectCatalogPart(null));close.className='dismiss';close.setAttribute('aria-label','Скинути виділення');
  appendText(panel,'strong',titleOf(part));
+ if(part.mesh_keys?.some(k=>optionKeys.has(k))){
+  appendText(panel,'p',part.id==='remote.053'?'Для АКПП. Окремий зразок поза збіркою 02Q.':'Додаткове оснащення. Наявність на цьому авто не підтверджена.');
+ }else if(part.mesh_keys?.some(k=>contextKeys.has(k))){
+  appendText(panel,'p',part.group==='chassis'?'Ходова частина. Відкрийте «Симуляції» → «Колеса та підвіска» для огляду у зборі.':'Зона кузова або салону. Положення орієнтовне. Щоб побачити деталь, скористайтесь фокусом.');
+ }
  if(part.status==='unmapped'){
   const inspect=action(panel,'Переглянути в 3D',()=>inspectIllustration({...part,name:titleOf(part)}));
   inspect.id='catalogIllustration';inspect.className='catalog-part';
@@ -1340,7 +2078,8 @@ function renderCatalog(){
   const match=inside||[titleOf(node),node.name,node.id].some(v=>norm(v).includes(term));
   const children=nodeChildren(node.id).map(n=>branch(n,match)).filter(Boolean);
   const parts=nodeParts(node.id).filter(p=>
-   (status==='all'||p.status===status||(status==='linked'&&p.mesh_keys.length))&&
+   (status==='all'||p.status===status||(status==='linked'&&p.mesh_keys.some(k=>!optionKeys.has(k)))||
+    (status==='optional'&&p.mesh_keys.some(k=>optionKeys.has(k))))&&
    (match||[titleOf(p),p.name,p.id,...(p.oem_references||[]).map(r=>r.number),...(p.supplier_references||[]).map(r=>r.number)].some(v=>norm(v).includes(term))));
   if(!children.length&&!parts.length)return null;
   count+=parts.length;
@@ -1369,7 +2108,7 @@ function renderCatalog(){
    const b=action(row,titleOf(p),()=>selectCatalogPart(p));b.className='catalog-part';b.dataset.part=p.id;
    b.setAttribute('aria-pressed',String(selectedCatalogPart?.id===p.id));
    const meshes=meshSets.get(p.id);
-   appendText(b,'small',p.id+' · '+(meshes.size?(p.status==='partial'?'Частково · ':'')+'×'+meshes.size:'3D окремо'));
+   appendText(b,'small',p.id+' · '+(meshes.size?(p.mesh_keys.some(k=>optionKeys.has(k))?'Окремо · ':p.status==='partial'?'Частково · ':'')+'×'+meshes.size:'3D окремо'));
    addEye(row,meshes,titleOf(p));
   }
   return el;
@@ -1405,10 +2144,47 @@ function applyParts(state){
  updateActions();
 }
 // END instance state
-$('showAll').onclick=()=>showMeshes(pickableMeshes,true);
+$('showAll').onclick=()=>{
+ restoreCatalogIsolation();
+ for(const m of pickableMeshes)m.visible=!optionKeys.has(m.userData.catalogKey);
+ updateActions();scheduleViewerSave();
+};
 $('solidAll').onclick=()=>{for(const m of pickableMeshes)setAlpha(m,0);updateActions();scheduleViewerSave()};
 const exitSolo=action($('view'),'Завершити ізоляцію ×',restoreCatalogIsolation);
 exitSolo.id='exitSolo';exitSolo.hidden=true;
+// Driveline views use the same temporary isolation as the part tree.
+// Removing the casting reveals the actual installed and moving meshes.
+// The engine and radiator identify the nose from either side. Leave the
+// remote pedal box, reservoir and optional equipment out of these views.
+const rollingChassis={test:key=>/^(wheel_|susp_|awd_)/.test(key)||
+ (!contextKeys.has(key)&&!optionKeys.has(key))};
+const driveViews={
+ bareLeft:[/^left_((inner|outer)_(cv|star)|halfshaft)$/,[-.55,-1,.35]],
+ bareRight:[/^right_((inner|outer)_(cv|star)|halfshaft)$/,[.55,-1,.35]],
+ innerJoint:[/^left_inner_(cv|star)$/,[1,-.35,.25]],
+ outerJoint:[/^left_outer_(cv|star)$/,[-1,-.45,.32]],
+ chassis:[rollingChassis,[1,-.63,.58]],
+ side:[rollingChassis,[1,0,0]],
+ frontAxle:[/^(susp_f|front_carrier|frame_|roll_|(?:left|right)_|q02_(right|flange))/,[.42,-1,.44]],
+ rearAxle:[/^(susp_r|awd_(?!front_|centre_|rear_tube|bearing|hanger))/,[-.42,1,.5]],
+ all:[/^(q02_|clutch_|gear_|awd_|flywheel_|starter_ring|(?:left|right)_(?:.*cv|.*star|.*boot|.*band|halfshaft|wheel_hub|hub_bolt))/,[-1,.28,.86]],
+ pedal:[/^(clutch_(pedal|master|line|bracket|pushrod|sender)|q02_bleeder)$/,[-1,-.28,.52]],
+ clutch:[/^(clutch_(?!pedal|master|line|bracket|pushrod|sender|cover)|flywheel_|starter_ring)/,[1,-.68,.44]],
+ gears:[/^gear_/,[.8,-.55,1]],
+ haldex:[/^awd_(?!haldex_case|final_case)(input|friction|cage|piston|spring|pump|filter|accumulator|valve|control)$/,[1,-.5,.72]],
+ final:[/^awd_(crown|pinion|carrier|upper|lower|output_)/,[-.78,-.75,.56]],
+};
+for(const btn of document.querySelectorAll('[data-drive-view]')){
+ btn.onclick=()=>{
+  const [pattern,back]=driveViews[btn.dataset.driveView];
+  selectCatalogPart(null);
+  preIsolationCamera=captureCamera();
+  isolatedCatalogMeshes=new Set(pickableMeshes.filter(m=>pattern.test(m.userData.catalogKey)));
+  $('exitSolo').hidden=false;
+  collapseMobile();controls.enabled=true;camera.up.set(0,0,1);$('layoutNote').hidden=true;
+  frameAssembly(new THREE.Vector3(...back));
+ };
+}
 const lights=scene.children.filter(m=>m.isLight).map(m=>[m,m.intensity]);
 function setSceneLight(color){
  if([...$('backdrop').options].some(o=>o.value===color))$('backdrop').value=color;
@@ -1531,7 +2307,7 @@ document.addEventListener('keydown',e=>{
  if(fn){e.preventDefault();menu.hidden=true;fn()}
 });
 
-function resize(){const v=$('view');renderer.setSize(v.clientWidth,v.clientHeight);camera.aspect=v.clientWidth/v.clientHeight;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe($('view'));resize();let firstFrame=true;function frame(now){if(inspectingPart){last=now;requestAnimationFrame(frame);return}const dt=Math.min(now-last,100);if(playing){driveAngle=advanceDriveAngle(driveAngle,dt,Number($('speed').value));a=cycleAngle(driveAngle);}last=now;pose();updateOil(dt);updateFuel(dt);updateTurbo(dt);updateGas(dt);if(controls.enabled)controls.update();renderCatalogScene();
+function resize(){const v=$('view');renderer.setSize(v.clientWidth,v.clientHeight);camera.aspect=v.clientWidth/v.clientHeight;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe($('view'));resize();let firstFrame=true;function frame(now){if(inspectingPart){last=now;requestAnimationFrame(frame);return}const dt=frameDelta(now,last);if(playing){driveAngle=advanceDriveAngle(driveAngle,dt,Number($('speed').value));a=cycleAngle(driveAngle);}last=now;pose(playing?dt:0);updateOil(dt);updateFuel(dt);updateTurbo(dt);updateGas(dt);if(controls.enabled)controls.update();renderCatalogScene();
  if(firstFrame){
   firstFrame=false;
   $('sceneLoading').hidden=true;
@@ -1546,13 +2322,18 @@ renderer.domElement.addEventListener('webglcontextlost',()=>{
 renderer.domElement.addEventListener('webglcontextrestored',()=>{firstFrame=true});
 // Restore only after all component handlers and meshes are ready.
 const visibilityInputs=[...legacy.querySelectorAll('select,input[type=checkbox],input[id$=Opacity]'),
- ...$('settingsDrawer').querySelectorAll('input'),$('lighting')];
+ ...$('settingsDrawer').querySelectorAll('input,select'),$('lighting')];
 const savedViewer=readViewerState();
 // Migrate shared casing settings once; explicit new settings take precedence.
 if(savedViewer.visibility){for(const [id,old] of Object.entries({turboMode:"exhaustMode",egrValveMode:"intakeMode",egrCoolerMode:"intakeMode"})){for(const suffix of ["","Opacity"]){const v=savedViewer.visibility;if(v[id+suffix]===undefined)v[id+suffix]=v[old+suffix];}}}
+// The old on/off pedal lived under the same preference key.
+if(typeof savedViewer.visibility?.releaseClutch==='boolean')
+ savedViewer.visibility.releaseClutch=savedViewer.visibility.releaseClutch?100:0;
 restoreVisibility(visibilityInputs,savedViewer.visibility);
 for(const el of visibilityInputs)el.dispatchEvent(new Event('change'));
 for(const el of visibilityInputs)if(el.type==='range')el.dispatchEvent(new Event('input'));
+for(const id of ['gear','releaseClutch','driveBrake','haldex','speed'])$(id).addEventListener('input',setDriveState);
+setDriveState();
 applyParts(savedViewer.parts);
 setSceneLight(savedViewer.background);
 renderCatalog();
@@ -1577,7 +2358,7 @@ controls.addEventListener('change',scheduleViewerSave);
 for(const id of ['reset','chargeCamera'])$(id).addEventListener('click',scheduleViewerSave);
 $('layoutView').addEventListener('change',scheduleViewerSave);
 window.addEventListener('pagehide',saveViewerState);
-frame(performance.now());
+frame(null);
 }
 startViewer().catch(error=>{
  console.error(error);

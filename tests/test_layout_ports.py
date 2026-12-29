@@ -1,5 +1,5 @@
 import pytest
-from models.build import (XS,TM,intake_port_xs,exhaust_port_xs,intake_head_ports,
+from models.build import (HEAD_Z,XS,TM,intake_port_xs,exhaust_port_xs,intake_head_ports,
     exhaust_head_ports,intake_manifold_gasket,exhaust_manifold_gasket,gas_flow_graph)
 from models.collision_audit import overlap
 
@@ -10,18 +10,21 @@ from models.collision_audit import overlap
 def test_staggered_port_interfaces(kind,positions,ports,gasket,side):
     expected=positions()
     assert len(expected)==4
-    assert [x-c for x,c in zip(expected,XS)] == [side*7,side*7,-side*7,-side*7]
+    assert [x-c for x,c in zip(expected,XS)] == [side*20,side*20,-side*20,-side*20]
     q=gasket()
     graph=gas_flow_graph()
     for i,(x,p) in enumerate(zip(expected,ports())):
-        # The flange opening must retain its center; the asymmetric internal
-        # bypass intentionally changes the full passage's center of mass.
+        # The opening and the flow node must remain registered at the gasket.
         from models.build import box
         bb=p.val().BoundingBox()
         section=p.intersect(box(100,.1,100,(x,66.95,(bb.zmin+bb.zmax)/2)))
         assert section.val().Center().x==pytest.approx(x,abs=1e-6)
         assert overlap(q,p)<=.001
-        assert graph['nodes'][f'{kind}_{i}'][0]==pytest.approx(x)
+        width,height,dz=(29,33,55) if kind=='intake' else (26,30,27)
+        face=section.val().BoundingBox()
+        assert (face.xlen,face.zlen)==pytest.approx((width,height),abs=1e-5)
+        assert (face.zmax+face.zmin)/2==pytest.approx(HEAD_Z+dz,abs=1e-5)
+        assert graph['nodes'][f'{kind}_{i}']==pytest.approx((x,67,HEAD_Z+dz))
 
 def test_same_side_port_topology_and_separation():
     from models.build import intake_port_z,exhaust_port_z,intake_shapes,exhaust_shapes

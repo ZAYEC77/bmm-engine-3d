@@ -12,7 +12,7 @@ def test_catalog_integrity():
     assert catalog["schema_version"] == 3
     parts = catalog["parts"]
     ids = [p["id"] for p in parts]
-    assert len(ids) == len(set(ids))
+    assert len(ids) == len(set(ids)) == 520
     for p in parts:
         assert p["id"].startswith(p["group"] + ".")
         assert p["scope"] in {"core", "attached", "vehicle"}
@@ -20,8 +20,8 @@ def test_catalog_integrity():
         assert p["quantity"] is None or (
             type(p["quantity"]) is int and p["quantity"] > 0
         )
-        assert p["status"] in {"represented", "partial", "unmapped"}
-        assert bool(p["mesh_keys"]) == (p["status"] != "unmapped")
+        assert p["status"] in {"represented", "partial"}
+        assert p["mesh_keys"], p["id"]
         assert len(p["mesh_keys"]) == len(set(p["mesh_keys"]))
 
 
@@ -44,6 +44,13 @@ def test_catalog_covers_export_color_registry():
     keys.update(f"piston_ring_{i}" for i in range(1, 4))
     catalog = json.loads((ROOT / "specs/bmm-parts.json").read_text())
     mapped = {k for p in catalog["parts"] for k in p["mesh_keys"]}
+    # The separate drivetrain registry is checked against all of its
+    # generated solids in test_drivetrain. Keep this test CadQuery-free.
+    drive_nodes = {n['id'] for n in catalog['nodes'] if n['parent_id'] in {'assembly.gearbox', 'group.chassis'}}
+    drive = {k for p in catalog['parts'] if p['parent_id'] in drive_nodes
+             for k in p['mesh_keys'] if not k.startswith('q02_')}
+    assert len(drive) == 278 and not keys.intersection(drive)
+    keys.update(drive)
     assert mapped == keys, {"unknown": sorted(mapped - keys), "unmapped": sorted(keys - mapped)}
 
 
@@ -82,8 +89,8 @@ def test_bmm_pd_seals_and_ball_pin():
     for part_id in ("pd.010", "pd.027", "pd.028", "pd.029", "pd.030", "pd.031"):
         p = parts[part_id]
         assert p["quantity"] == 4
-        assert p["status"] == "unmapped"
-        assert not p["mesh_keys"]
+        assert p["status"] in ("represented", "partial")
+        assert p["mesh_keys"]
         assert any(e["source_id"] == "bmm_pd_service" for e in p["evidence"])
     assert parts["pd.018"]["status"] == "partial"
     assert parts["pd.018"]["mesh_keys"] == ["tandem_pump_housing"]
@@ -160,7 +167,7 @@ def test_lubrication_reference_inventory():
     for part_id in ("oil.033", "oil.035", "oil.039"):
         assert parts[part_id]["status"] in ("partial", "represented")
         assert parts[part_id]["evidence"]
-    assert parts["oil.002"]["status"] == "partial"
+    assert parts["oil.002"]["status"] == "represented"
     assert parts["oil.002"]["mesh_keys"] == ["oil_sump_gasket"]
 
 
@@ -176,7 +183,7 @@ def test_bmm_turbo_egr_and_vacuum_inventory():
     assert parts["air_exhaust.024"]["name"] == "EGR valve position sensor G212"
     assert parts["air_exhaust.034"]["name"] == "EGR valve actuator motor V338"
     assert parts["remote.026"]["name"] == "EGR cooler changeover solenoid N345"
-    assert parts["air_exhaust.039"]["status"] == "unmapped"
+    assert parts["air_exhaust.039"]["mesh_keys"] == ["turbo_outlet_clamp"]
     assert parts["air_exhaust.039"]["evidence"]
     for number in (24,25,26,27,28,44):
         p = parts[f"remote.{number:03}"]
@@ -186,7 +193,7 @@ def test_bmm_turbo_egr_and_vacuum_inventory():
     assert parts["remote.044"]["mesh_keys"] == ["vac_check", "vac_servo_check"]
     sensor = parts["air_exhaust.024"]
     assert sensor["status"] == "partial"
-    assert sensor["mesh_keys"] == ["egr_motor_housing"]
+    assert sensor["mesh_keys"] == ["egr_position_sensor"]
     assert sensor["part_kind"] == "integrated_component"
     assert sensor["evidence"]
     motor = parts["air_exhaust.034"]
@@ -354,3 +361,101 @@ def test_hot_charge_catalog_identifies_three_separate_parts():
         assert part['parent_id'] == 'assembly.charge_air'
         assert part['mesh_keys'] == ([mesh, 'compressor_ferrule'] if part_id == 'remote.068' else [mesh])
         assert number in {ref['number'] for ref in part['oem_references']}
+
+
+def test_02q_flywheel_screens_are_separate_from_the_rotating_flywheel():
+    catalog = json.loads((ROOT / 'specs/bmm-parts.json').read_text())
+    parts = {p['id']: p for p in catalog['parts']}
+    for part_id, mesh, number in [
+        ('accessory.149', 'q02_intermediate_plate', '03L103647F'),
+        ('accessory.150', 'q02_flywheel_shield', '038103648H'),
+    ]:
+        part = parts[part_id]
+        assert part['parent_id'] == 'assembly.case'
+        assert part['mesh_keys'] == [mesh]
+        assert mesh not in parts['block.025']['mesh_keys']
+        assert part['quantity'] == 1
+        assert 'G0L' in part['applicability']['condition']
+        assert any(ref['number'] == number and ref['confidence'] == 'candidate'
+                   for ref in part['oem_references'])
+
+
+def test_chassis_catalog_matches_installed_1z_4x4_corners():
+    catalog = json.loads((ROOT / 'specs/bmm-parts.json').read_text())
+    parts = {p['id']: p for p in catalog['parts'] if p['group'] == 'chassis'}
+    assert len(parts) == 63
+    # All four installed corners have dedicated geometry. Unlike a shared
+    # casting or a detached study, each of these keys occurs exactly once.
+    actual = {}
+    for p in parts.values():
+        assert p['scope'] == 'vehicle' and p['evidence'] and p['mapping_note']
+        assert p['quantity'] == len(p['mesh_keys'])
+        for key in p['mesh_keys']:
+            assert key not in actual
+            actual[key] = p['parent_id']
+    expected = {'susp_rear_frame': 'assembly.suspension_rear',
+                'susp_rear_bar': 'assembly.suspension_rear'}
+    for corner in ('fl', 'fr', 'rl', 'rr'):
+        front = corner.startswith('f')
+        suspension = 'assembly.suspension_front' if front else 'assembly.suspension_rear'
+        for item in ('rim', 'tyre', 'cap', 'valve', *(f'bolt_{i}' for i in range(1, 6))):
+            expected[f'wheel_{corner}_{item}'] = 'assembly.wheels'
+        for item in ('disc', 'caliper'):
+            expected[f'susp_{corner}_{item}'] = 'assembly.brakes'
+        specific = ('ball', 'bush', 'pivot', 'bracket', 'pinch') if front else (
+            'upper', 'toe', 'trailing', 'seat', 'upper_inner_pin', 'upper_outer_pin',
+            'toe_inner_pin', 'toe_outer_pin', 'lower_inner_pin', 'lower_outer_pin',
+            'trailing_bracket', 'trailing_pin', 'trailing_bolt_1', 'trailing_bolt_2',
+            'damper_bolt', 'bar_bush', 'bar_clamp')
+        for item in ('carrier', 'bearing', 'damper', 'rod', 'mount', 'spring', 'lower', 'link', *specific):
+            expected[f'susp_{corner}_{item}'] = suspension
+    for key in ('rack','slide'):
+        expected['susp_f_'+key]='assembly.suspension_front'
+    for side in 'lr':
+        for key in ('tie','tip','bellows'):
+            expected['susp_f'+side+'_'+key]='assembly.suspension_front'
+    assert len(actual) == 130
+    assert actual == expected
+    assert not actual.keys() & {k for p in catalog['parts'] if p['group'] != 'chassis'
+                               for k in p['mesh_keys']}
+    wheel = parts['chassis.001']['reference_dimensions']
+    assert (wheel['width_in'], wheel['offset_mm'], wheel['bolt_count'],
+            wheel['bolt_circle_mm'], wheel['centre_bore_mm']) == (6.5, 50, 5, 112, 57.1)
+    tyre = parts['chassis.002']['reference_dimensions']
+    assert tyre['rim_diameter_in'] == wheel['diameter_in'] == 16
+    assert (tyre['width_mm'], tyre['aspect_ratio_percent'],
+            tyre['load_index'], tyre['speed_symbol']) == (205, 55, 91, 'V')
+    assert tyre['nominal_diameter_mm'] == 16 * 25.4 + 2 * 205 * .55
+    for part_id, pr, diameter, thickness in (
+            ('chassis.032', '1ZE', 288, 25), ('chassis.035', '1KF', 256, 12)):
+        p = parts[part_id]
+        dims = p['reference_dimensions']
+        assert (dims['diameter_mm'], dims['thickness_mm']) == (diameter, thickness)
+        assert p['applicability']['status'] == 'variant_unresolved'
+        assert pr in p['applicability']['condition']
+
+
+def test_suspension_mounting_references():
+    catalog = json.loads((ROOT / 'specs/bmm-parts.json').read_text())
+    chassis = [p for p in catalog['parts'] if p['group'] == 'chassis']
+    by_key = {key: p for p in chassis for key in p['mesh_keys']}
+    for side, front_bracket, rear_bracket in [
+            ('l', '1K0199231J', '1K0505129J'), ('r', '1K0199232J', '1K0505130J')]:
+        for key, code in [
+                (f'susp_f{side}_bracket', front_bracket),
+                (f'susp_r{side}_trailing_bracket', rear_bracket),
+                (f'susp_f{side}_pivot', 'N10141003'),
+                (f'susp_f{side}_pinch', 'N90954802'),
+                (f'susp_r{side}_upper_inner_pin', 'WHT000227'),
+                (f'susp_r{side}_lower_inner_pin', 'WHT000228')]:
+            refs = by_key[key]['oem_references']
+            assert any(ref['number'] == code and ref['confidence'] == 'candidate' for ref in refs)
+        assert by_key[f'susp_r{side}_trailing_bolt_1'] == by_key[f'susp_r{side}_trailing_bolt_2']
+        forward = by_key[f'susp_f{side}_bush']['reference_dimensions']
+        assert (forward['outer_diameter_mm'], forward['bore_mm']) == (40, 12.1)
+        bar = by_key['susp_rear_bar']['reference_dimensions']
+        bush = by_key[f'susp_r{side}_bar_bush']['reference_dimensions']
+        assert bar['outer_diameter_mm'] == bush['bar_diameter_mm'] == 20.7
+        assert bar['wall_thickness_mm'] == 2.8
+        for axle, length in [('f', 335), ('r', 95.5)]:
+            assert by_key[f'susp_{axle}{side}_link']['reference_dimensions']['length_mm'] == length

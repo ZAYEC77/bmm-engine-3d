@@ -1,5 +1,6 @@
 # v0.13.1 — BMM layout verification and refinement
 
+Current local axes and dimensional evidence: [BMM datum audit](bmm-datums.md). Earlier coordinate proposals below are historical.
 Baseline: v0.13 accepted by owner, release 3d667d48, CI #82; documentation acceptance dd5d4778, CI #83 (47932176268) success. 163 mechanical components, 312 tests, 49 samples, zero collision pairs at 0.001 mm³. STEP rel 1e-6. Preserve these gates. Owner authorized layout correction after comparing screenshots with a real BMM photograph. v0.14 remains on hold.
 
 ## Evidence
@@ -218,11 +219,10 @@ See the [BMM vacuum diagram](https://workshop-manuals.com/skoda/octavia-mk2/driv
   The reference-air hoses join at the clean air duct. The common carrier,
   tee locations, branch layout, port clocking and ID3.2 control hoses are
   estimates. Static valve shells show separate ports. No pressure,
-  switching dynamics, wiring harness or brake servo is simulated.
-- Both cooler hoses mate to formed pipes with 6 mm bores. Two estimated
-  side ports at Z190 meet the existing water cores at Y44. This is an
-  educational shortcut to the block water jacket. The actual vehicle
-  heater, thermostat, pump and radiator routing is not reproduced.
+  switching dynamics or brake servo actuation is simulated.
+- The EGR cooler feeds the cabin heater in series. Two estimated side
+  ports at Z190 meet the existing water cores at Y44 for the feed to the
+  EGR cooler and the return from the heater.
   The pipe ends, inferred flow direction and carrier are unsuitable as
   service or fabrication references.
 
@@ -245,11 +245,11 @@ and hose bends are estimated. A drilled connection below the tandem pump
 joins the head flange. The lower radiator hose and bypass meet the open
 thermostat at the cast neck. Local drillings continue to the existing
 belt-driven water pump. The coolant radiator has its own headers and tubes,
-separate from the charge cooler. The expansion tank vents from the header
-and returns to the lower hose. The EGR cooler retains its two jacket links.
-This is a partial geometric circuit. It omits complete internal water
-jackets, heater and oil-cooler plumbing, thermostat motion and hydraulic
-or thermal simulation.
+separate from the charge cooler. The expansion tank is vented through the upper
+hose and cover pipe. The lower hose receives the expansion tank return.
+The bypass and lower hose have open branches for the oil cooler. Complete
+internal jackets, thermostat motion, hydraulics and heat transfer remain
+outside the model.
 
 The [BMM service illustration](https://workshop-manuals.com/skoda/octavia-mk2/images/octavia-mk2-2060.png)
 identifies the cooler hose (10), rigid pipe (11), V157 hose (12) and
@@ -288,7 +288,7 @@ The [pressure pipe listing](https://cbdily.cz/produkt/trubka-tlakova-3c0145840c-
 and [Volkswagen hose listing](https://www.volkswagen-classic-parts.com/catalog/en_global/part/3C0145832D)
 support BMM applicability. The references are engine-code matches.
 
-### Compressor elbow and rigid riser, Octavia II 2009 BMM 4×4
+### Compressor elbow and upper pressure pipe, Octavia II 2009 BMM 4×4
 
 [Škoda Parts](https://www.skoda-parts.com/spare-part/3c0145828k-pressure-hose-germany-21511.html)
 lists 3C0 145 828 K for the 103 kW BMM 4×4 from November 2008 to May 2010.
@@ -303,19 +303,18 @@ existing rotor, exhaust flange and oil connections in place.
 The casting sweeps to a face at (107.5, 217, 126.05) mm. The wire lock
 and radial seal use the same inclined axis as the removable metal insert.
 The distance along the curved bore from the socket face to the rigid
-pipe mouth is 101.38 mm, previously 420.53 mm. Neither figure includes
+pipe mouth is 99.26 mm. This excludes
 the overlap of the fittings. The 17 mm insert and 24 mm cuff overlap
-give about 142 mm overall along the centreline. These are reconstructed
+give about 140 mm overall along the centreline. These are reconstructed
 dimensions, not production measurements. The minimum bore remains 38 mm.
 
 The [oblique OE view](https://i.ebayimg.com/images/g/yTgAAOSwc-dkFITb/s-l1200.jpg)
 and [opposite view](https://i.ebayimg.com/images/g/-xwAAOSw7yVhFhlN/s-l1200.jpg)
 guide the widened body, projecting eyes and two-hole tab of 3C0 145 840 C.
-The upper rigid riser meets the cuff at X=151.5, Y=175.45, Z=51.47.
-It leans towards the block before passing the axle height at Y=137.89.
-The lower dogleg, mounting eyes, front hose and cooler retain
-their 02Q layout. Exact pipe routing, joint details and supports are
-estimated. The particle path follows the same bends as the CAD bores.
+The cuff points towards +X. The pipe climbs over the bell inboard of the
+selector and drops ahead of the clutch bleeder. See the [station and seat
+table](bmm-datums.md#bmm-44-static-packaging-and-3c0145840c-attachment-study).
+The hot bore, clips, collars and flow samples use the same joint coordinates.
 
 `test_hot_run_reserves_estimated_transmission_space` uses three provisional
 cylinders along +X, measured from the engine end face at X=199 mm.
@@ -336,11 +335,10 @@ The original gauge-only pass identified potential conflicts with both
 filters and the oil feed. Retain these cylinders as routing regression
 checks. The actual assembly audit now includes the separate 02Q solids.
 
-The two oil cooler seals use a local template named `cooler_seal`.
-The pressure pipe face seal uses `cooler_face_seal` in assembly
-coordinates. Sharing a key previously applied both oil seal offsets
-to the pressure pipe ring during export. The export checks verify
-the three GLB centers and both viewer mesh bounds.
+The oil cooler has separate top and plug seals, `cooler_seal` and
+`cooler_plug_seal`. The pressure pipe face seal uses `cooler_face_seal`
+in assembly coordinates. The export checks independently verify the
+bounds of the three seals and the oil cap stem seal in GLB and the viewer.
 
 ## Octavia A5 02Q 4×4 exterior
 
@@ -356,14 +354,10 @@ There is no measured bolt pattern or vehicle installation drawing.
 
 The 146 mm inner radius encloses the 144 mm starter ring. The split is
 at X=315 and the outboard cover ends at X=496. The model includes the
-bevel drive register visible on the donor gearbox. The bevel unit,
-driveshafts, starter, clutch, shafts and internal gearing are outside
-this exterior model. Static envelope solids do not predict mass.
+bevel drive register visible on the donor gearbox. The later [4×4 assembly](octavia-4x4.md) adds the clutch and gearing, replaces the right shaft envelope and connects the moving front and rear outputs. Static envelope solids do not predict mass.
 
-The rear eye of 3C0145840C moves down 6 mm with both hose joints fixed.
-Its minimum casting clearance increases from 1.13 to 6.72 mm. The
-turbo oil feed crosses at Z=210 and drops at Y=−216, clearing the
-starter pocket by 6 mm. The airbox moves by (+60, −12, 0) and the
+The turbo oil feed crosses at Z=210 and drops at Y=−216.
+The airbox moves by (+60, −12, 0) and the
 fuel canister by (+112, 0, 0) with their connected lines. The selector
 clears the inlet duct by 7.50 mm. These are nominal model clearances,
 without mount travel, manufacturing tolerances or bodywork.
@@ -373,10 +367,9 @@ without mount travel, manufacturing tolerances or bodywork.
 The additional underbody photograph has no verified engine or driveline
 identifier. Its central flex joint and threaded probe belong to the exhaust.
 The image does not locate the two charge pipes relative to the 02Q.
-Treat the route below the transmission as provisional. The rigid pipe
-reaches Z=−234 mm, about 61 mm below the modelled sump casting. No
-subframe, engine installation tilt, undertray or ground plane has been
-registered. Do not infer ground clearance from these model coordinates.
+Use the upper route based on the mounted BMM service view below.
+The subframe and right shaft are estimates. Do not infer vehicle ground
+clearance from the projected road plane.
 
 The [BMM turbo removal procedure](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/exhaust_turbocharger_g-charger/charge-air_system_with_exhaust_gas_turbocharger_part_2/removing_and_installing_exhaust_gas_turbocharger_for_engine_with_engine_identification_characters_bmm/)
 distinguishes the right flange shaft of the angle gearbox on 4×4 cars.
@@ -393,6 +386,304 @@ against measured BMM and 02Q references in a common coordinate frame.
   dowel centres and their offsets from the crank axis are also estimates.
 * Check crank-to-deck height, cylinder pitch, sump contour and axle offset.
   The casting profile originally used related BMP images for visual cues.
-* Register the installed angle drive, subframe and exhaust, then locate the
+* Measure the installed angle drive, subframe and exhaust, then locate the
   pipe mounting eyes and both cooler ports. A view from below alone cannot
   distinguish a pipe above the gearbox from one hidden behind it.
+
+### Evidence for future reconstructions
+
+1. Identify the [vehicle](https://github.com/ZAYEC77/skoda-octavia-history/blob/main/docs/vehicle.md)
+   first. Check engine code, build date, drive, gearbox code and PR codes
+   against the vehicle label and VIN-filtered Škoda parts catalogue. Record
+   the catalogue plate, item, variant and supersession. Part number alone
+   does not locate a component in space.
+2. Prefer the matching Škoda workshop procedure and mounted detail views.
+   Use the [Octavia BMM plate S21-0120](https://workshop-manuals.com/skoda/octavia-mk2/images/octavia-mk2-2060.png)
+   for circuit identity, the three item-13 fasteners and connector types.
+   Both pipes are labelled 11. Trace from 14 at the compressor. Do not
+   scale an exploded drawing or transpose its numbers to a parts catalogue.
+3. When the target view is absent, identify the donor explicitly. The
+   [SEAT Altea BMM turbo removal procedure](https://workshop-manuals.com/seat/altea/exhaust_turbocharger_g_charger/4_cylinder_tdi_diesel_engine_with_pump_injector_unit_2_0_lit/exhaust_gas_turbocharger_removing_and_installing/)
+   shows [A10-10211](https://workshop-manuals.com/seat/altea/assets/e838068cafd9a48fe6c0b08a817cc412395469a516bb8d9fe395296aabc59d3d.png)
+   after battery tray removal. Identify the shift turret below the pipe,
+   wiring clip 1, bolts 2 and 3 and turbo connection 4. From below,
+   [A21-0337](https://workshop-manuals.com/seat/altea/assets/78450867bf270813049cdc8cdbb8da7ccc5acd0d57c339cc0c5cde15ec8ff9c4.png)
+   shows the lower bolt 1 and cooler coupling 2. This supports topology.
+   Exact 1Z 4×4 bosses, cable paths and tray clearance remain unverified.
+4. Use opposite photographs of a marked original part for contour and
+   handedness. Prefer calibrated mounted views from above and the left
+   wheel arch for positioning. Register the crank axis, bell mating plane
+   and drive flange first. Log measured lengths separately from estimates.
+   Preserve evidence links and uncertainty in the part mapping and datums.
+5. Validate a change against the actual castings, neighbouring pipes,
+   intended contact faces, through holes, STEP round trips and the full
+   collision report. A clear static route cannot establish factory fit.
+
+### Catalog assembly
+
+The reference vehicle is the left-hand drive Octavia II BMM with manual
+02Q 4×4. The crank frame uses millimetres, +X toward the gearbox, +Y toward
+the bulkhead and +Z up. Check each part's `mapping_note` in
+[the catalog](../specs/bmm-parts.json) where available for the scope of its representation.
+
+| Coverage | Quantity | Interpretation |
+| --- | ---: | --- |
+| Catalog entries | 340 | 261 represented and 79 partial, all selectable |
+| Distinct templates | 427 | One STEP file each, including integrated features shared by several entries |
+| Installed instances | 740 | Engine and vehicle context in the 02Q STEP and GLB |
+| Detached studies | 4 | One ATF cooler, fuel-fired heater and two hoses |
+| Clearance audit | 744 | Installed instances plus the four studies |
+
+The [BMM fitting locations](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/fuel_preparation_system_diesel_injection/repairing_diesel_direct_injection_system/fitting_locations_for_engine_with_engine_identification_characters_bmm_overview/)
+guide assignment of the fuel temperature sender, glow electronics and
+relays. The [Octavia twin-fan photograph](https://www.autoparts-24.com/item/A_0071_MKP62217/)
+guides the offset pair of fan rings and motor supports. The blade sections,
+diameters, fixing pads and fan controller envelope are estimates.
+The charge cooler and radiator move together by 76 mm toward the vehicle
+front to make space behind the fans. Their new estimated Y stations are
+−376 and −333 mm. Verify the front panel, condenser and bumper envelope
+on the actual car before interpreting these stations as physical clearances.
+
+Only the service interfaces and external envelopes of many electrical parts
+are modeled. The G450 branch, bulkhead plugs and ECU trunk do not specify
+a complete wiring harness. The G70 connector faces inboard to clear the
+heater return. Injector springs, fan blades, pump interiors
+and the vehicle-side sensors use schematic or static geometry where the
+catalog does not establish motion. Body equipment positions, especially the
+rear lift pump, return cooler, pedal sensors and dashboard, are illustrative.
+No body fixture measurements or VIN equipment list are implied.
+
+The parts drawer can focus or isolate these objects. `remote.053` describes
+an automatic transmission cooler. `remote.054` and `cooling.018` describe a
+possible heater installation. These studies are available in the viewer and
+as component STEP files. They stay out of the assembled 02Q exports.
+An integrated feature can select the same body as another catalog item.
+
+Run `python models/build.py` and `python scripts/verify_exports.py` to check
+catalog keys, STEP imports, node identity, scale, orientation and position.
+Then run the sampled interference audit in the README. Matching the export
+and finding no solid overlap would still leave appearance, connector pinout
+and mounting dimensions to be verified against the vehicle.
+
+
+#### Local inspection on the 93197c7 base
+
+The previous catalog had 90 unlinked rows. The new assembly implements
+those entries in six service modules. The first interference check found
+overlap between G70 and the heater return, between the fan support pads
+and radiator crimps, and at the tank-to-filter line bends. Clocking the
+sensor, moving it onto the straight duct section, centring the pads in
+crimp gaps and offsetting the fuel lines resolved those local intersections.
+At that revision the G70 clamp touched the intake duct and had a
+3.45 mm modeled gap to the former heater return. Reproduce the fit checks with
+`python -m pytest -q tests/test_catalog_assembly.py`. Inspect the fan pack
+from the engine side and the starter from the gearbox end. Local checks
+do not replace the complete CI sweep, export checks or vehicle measurements.
+
+The original trial spring can on the accessory tensioner intersected the
+front crankcase rib by 146.15 mm³. The revised estimated pack has Ø14 mm
+outer ribs and sits 2.5 mm outboard of the arm centreline toward −Y. The
+local solid check measured contact with the arm, 3.01 mm to the block and
+0.67 mm to the alternator casting. These are modeled static clearances.
+The real spring housing and its working travel need measurements.
+
+For the tandem pump, the first inner M8 counterbore cut through the
+Ø18 mm feed-port land. The corrected study uses a through ear reaching
+the cover face, with the axis 2 mm farther toward +Y. The cylinder head,
+pressed gasket and housing use the same four estimated fixing stations
+as the screws. The fuel ports and hose seats stay at the prior datums.
+Verify this ear and bolt reach on an original pump before using them as
+reference dimensions.
+
+## BMM 02Q 4×4 service interfaces, 2026-12-25
+
+The following revisions start from `b539cf3`. The inventory above includes
+the new solids. A represented row has identifiable geometry at catalog
+level. It can still have estimated dimensions and an unconfirmed supplier.
+The measured fit checks in the tests concern CAD geometry only.
+
+### DPF section, pressure ports and sensor wiring
+
+[Škoda diagram S26-0297](https://workshop-manuals.com/skoda/octavia-mk2/images/octavia-mk2-2118.png)
+shows a common pressure pipe support (2), the combined front pipe and
+filter (7), probes on opposite sides (6, 8) and the front double sleeve (10).
+The former blind ports at Z127 and Z38 now open to chambers on opposite
+sides of a sectional wall-flow monolith. Its cell pitch is enlarged to
+show alternate plugged ends. The filter diameter, gas chamber sections,
+stay folds, clamp dimensions and positions are estimates. The flex section
+is static. The centre exhaust, its hangers and the differential pressure
+response are omitted.
+
+The [removal procedure](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/exhaust_system/removing_and_installing_parts_of_the_exhaust_system/removing_and_installing_pre-exhaust_pipe_with_diesel_particle_filter/)
+identifies the G495, G448 and G39 plugs together. Three leads run to
+separate positions on the partition carrier. Their order on the modeled
+rail and exact fastening routes are estimates. A first G495 route passed
+through the front bellows. The revised bend crosses above the flex pipe.
+At the optional heater feed the wire stays at Y = 435 until Z = 163.
+Modeled clearances to the feed and return are 10.75 and 34.75 mm.
+These values are estimates for packaging, without vehicle measurements.
+See `tests/test_exhaust_details.py` for the socket, stay, passage and lead
+checks.
+
+### Wheel drives
+
+The [GSP replacement catalog](https://www.gspglobal.com/SITEDATA/CATALOG/GSP%20PREMIUM%20DRIVE%20SHAFTS%20CATALOGUE%202026.pdf#page=215)
+lists both front and rear drives for the six-speed Octavia estate 4WD BMM.
+The [4×4 study](octavia-4x4.md) preserves the right 601 mm envelope,
+36 spline lands and 59.5 mm seal land. The front output flange locations
+follow the track and replacement drives at an estimated 45 mm hub drop.
+Six socket screws share each front flange pattern. Four moving straps
+seat on each front pair of boots. The torsional response, installed plunge
+and suspension travel remain unknown. See the vehicle packaging and AWD
+tests for the length, fastener and journal checks.
+
+### Clean air and brake servo
+
+The [BMM air filter diagram](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/fuel_preparation_system_diesel_injection/repairing_diesel_direct_injection_system/removing_and_installing_air_filter_for_engine_with_engine_identification_characters_bmm/)
+identifies G70 at the clean-air outlet. The [074 906 461 B photo](https://shop.ahw-shop.de/original-vw-luftmassenmesser-luftmassensensor-luftmengenmesser-luftfilter-074906461b)
+informs the steps, screw ears and electrical head. The blade now enters
+the bore through a keyed duct opening. Its sampling window faces the
+stream. The booster line has a stepped cuff around a drilled spigot
+leading to the vacuum chamber. The cuff, chamber and sensor dimensions
+are estimates. See `tests/test_catalog_assembly.py`.
+
+### BMM coolant distributor, remote heater and expansion vent
+
+The [engine layout S19-0301](https://workshop-manuals.com/skoda/octavia-mk2/images/octavia-mk2-1968.png)
+and the [coolant schematic S19-0302](https://workshop-manuals.com/skoda/octavia-mk2/images/octavia-mk2-1969.png)
+were checked on 2026-12-25 for BMM with a manual gearbox and no auxiliary
+heater. Items 1–2 show the upper bleed pipe attached to the cylinder head
+cover. The new pipe runs across its radiator side on two drilled clips.
+The expansion hose fits a sleeve at the timing end. The other end turns
+down to an open distributor on the upper radiator hose. The former extra
+radiator tank nipple has been removed. The cover bosses have blind holes.
+
+G83 now projects into the lower hose at the regulator end. The seal
+(item 17) fits the groove under the sensor shoulder. Its original mesh key
+`upper_pipe_seal` is kept for compatibility. The oil cooler hoses now open
+through the bypass and lower hose walls. In the old assembly, Ø11.9 mm
+test cylinders at those takeoffs overlapped the hose walls by 375.55 and
+344.23 mm³ respectively.
+
+The coolant leaving the EGR cooler passes through the cabin heat exchanger
+before returning to the engine. Both hose reducers and the core nipples
+are open. This replaces the direct return from EGR to the block and the
+two closed heater saddles near the radiator. The cooler feed and heater
+return still use estimated jacket drillings. The modeled coolant passages in both
+heat exchangers illustrate connectivity. Internal plate geometry, flow,
+pressure, actual hose profiles, insertion depths, clip positions, screw
+count and firewall location remain unverified.
+
+The [Octavia 1K0819031B donor photo](https://shop.euroimpex.lt/en/p/1k0819031b-skoda-octavia-2007-heater-radiator-heater-matrix-P458523)
+checked on 2026-12-25 shows a single-sided pair of bent necks and a flat
+matrix. The two-pass layout, internal divider, fourteen schematic channels
+and installed clocking are estimates. The donor does not prove applicability
+to this specific VIN.
+
+### Fuel filter, G81 and the 4×4 return circuit
+
+The selected 1K0 127 400 K housing uses the [MANN PU 936/1 x](https://www.mann-filter.com/uk-en/catalogue/search-results/product.html/pu936/1x_mann-filter.html) reference cartridge. Its published 84 mm OD, 19 mm bore and 116 mm total height replace the previous 84/26/120 mm envelope. The height includes the projecting upper lip. The carrier now supports the cartridge at the canister floor and the lid registers in the bore. The pleats fit between the end plates. A separate clear return passage and a compressed annular seal are integrated into the lid mesh.
+
+The Octavia II 103 kW PD manual shows the [four hoses and G81 fitting in S20-0318](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/fuel_supply_gas_operation/removing_and_installing_parts_of_the_fuel_supply_system/removing_and_installing_fuel_filter/), [4×4 tank plumbing in S20-0227](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/fuel_supply_gas_operation/removing_and_installing_parts_of_the_fuel_supply_system/fuel_tank_with_component_parts_for_vehicles_with_four-wheel_drive/) and [underfloor cooler in S20-0225](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/fuel_supply_gas_operation/removing_and_installing_parts_of_the_fuel_supply_system/removing_and_installing_fuel_cooler/). Both old solid lines used to cross the cooler. The hollow supply bypasses it. The return runs through two same-end unions with an estimated U-shaped liner attributed to the return line. The G81 probe reaches through the return wall upstream of the filter. The viewer samples both vehicle lines from the CAD bends when their meshes are visible. Flow markers stop on opposite sides of the media.
+
+The reference does not establish the VIN-specific housing. The lift unit, bracket holes, locking ring, filter lid and seal section, cartridge internals, hose paths, cooler dimensions, sender depth and body coordinates remain estimates. The preheating valve uses a fixed through-return state. No filtration, heat transfer, lift pump hydraulics, fuel level or saddle-tank transfer is simulated. See `tests/test_fuel_installation.py` for contact, passage and overlay checks.
+
+### Піддон, корпус фільтра та теплообмінник
+
+В [інструкції для 2.0 PD](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/engine_lubrication/removing_and_installing_parts_of_the_lubrication_system/removing_and_installing_oil_pan/)
+рисунки S17-0160 і S17-0124 показують 20 гвинтів до блока і замкнений
+валик герметика з внутрішнього боку отворів. Розмір 2–3 мм стосується
+нанесення герметика. Для змонтованого піддона прийнято орієнтовний
+переріз 2,4 × 1 мм із заокругленими краями. На коротких стінках блока
+додано опорні смуги під валик. Усередині переглядача збережено старий
+ключ `oil_sump_gasket` для сумісності з каталогом.
+
+Окремо для стику з КПП використано [схему N34-11723 для 02Q, позиція 5](https://workshop-manuals.com/skoda/octavia-mk2/power_transmission/gearbox_02q/gearbox_mechanicsoperation_constructiondiff./removing_and_installing_the_gearbox/installing_gearbox_front-wheel_drive_and_four-wheel_drive_%28octavia_ii_and_superb_ii%29/tightening_torques/).
+У загальній ілюстрації піддона стрілками показані три нижні точки.
+Для цієї коробки таблиця задає два нижні гвинти M10 × 50.
+Оцінкові осі нижніх бобишок у площині YZ скориговано до (−35, −170)
+і (73, −160) мм, щоб залишити доступ до вертикальних гвинтів.
+Опорна площина головок має X = 239 мм. У моделі стрижні заходять
+у піддон на 10 мм з радіальним зазором 0,15 мм. Ці розміри
+потрібно перевірити на литві. Різьбу не моделювали.
+
+За [рисунками S17-0162 і S17-0163](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/engine_lubrication/removing_and_installing_parts_of_the_lubrication_system/disassembling_and_assembling_oil_filter_holder/)
+верхні отвори корпуса фільтра суміщено з бобишками блока. Раніше
+їхні осі потрапляли у вибірки на площині стику. Між блоком та
+корпусом встановлено одну профільну прокладку з чотирма отворами
+кріплення. У кришки є перфорований стрижень і два кільця на різних
+висотах. Верхнє ущільнення теплообмінника огинає фіксатори,
+нижнє прилягає до фланця довгої пробки. Канали мастила і рідини
+проходять окремо. Геометрія внутрішніх каналів показує зв’язок
+патрубків і не відтворює пакет пластин у розрізі. Гідравліку
+та роботу фільтра не перевіряли.
+
+Вертикальний канал чистої оливи заглиблено на 1 мм за нижню
+твірну поперечного отвору. Це оцінковий припуск для моделі.
+Попередній дотик порушував орієнтацію поверхні в імпортованому STEP.
+Тест після повторного імпорту перевіряє цілісність корпуса, об’єм
+і прохідність обох отворів.
+
+Перевірки монтажу наведені в `tests/test_oil_installation.py`.
+
+### Посадка напрямної щупа в блоці BMM
+
+[Каталог Octavia II 2009](https://oemwolf.com/skoda/czech_republic/octavia/2009_for_vins_from_1z_9_000_001/engine/oil_pump_filter_and_cooler_page_2.html) відносить 03G103634AF до BMM з PR D7N. [Опис ECS](https://www.ecstuning.com/b-genuine-volkswagen-audi-parts/oil-dipstick-tube/03g103634af/) вказує на ущільнення в блоці. За [фото напрямної](https://assets.ecstuning.com/product_library/606331_x800.jpg) та [виглядом передньої стінки](https://www.ekodiely.sk/galeria/produkty/max/2022/11/22/90340712826-1669128558.jpg) відтворено бурт, вигини й опорне вушко. Посадка в моделі оцінкова. Центр гнізда (4, −110,2, −20) мм, напрямок (0, 0,38, −1), центр вушка (4, −106,5, 52) мм. У піддон через цей канал заходить лише стрижень. Кріпильного болта вушка немає.
+
+Для пластикового щупа 03G115611Q у каталозі є позначення BMM, але запис має інший PR-код MS9. Потрібна звірка за VIN. Як орієнтир прийнято загальну довжину [аналога TOPRAN 116 560](https://www.autoersatzteile.de/oen-03g115611q) 616 мм уздовж осі від кінця щупа на Z = −164 мм до верху ручки. Точну форму стрижня та відмітки MIN/MAX за цими даними встановити неможливо.
+
+### BMM rear gas path, casting and return revision
+
+The supplied bare-head view locates both sets of ports on the same face.
+Use the assembled rear view for the plenum above the exhaust log, the
+compressor on the timing side, the elevated VNT can and the transverse cooler
+below the turbo. Preserve the head port wires, studs and turbo core axis.
+Machine the enlarged exhaust roots back to the collector end planes before
+cutting the EGR take-off.
+
+Cross-check the [BMM vacuum diagram](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/exhaust_turbocharger_g-charger/charge-air_system_with_exhaust_gas_turbocharger_part_1/connection_diagram_for_vacuum_hoses_for_engine_with_engine_identification_characters_bmm/)
+for actuator connections and the [Octavia II BMM cooler listing](https://www.mototech.sk/Chladic-vedenia-spalin-OCTAVIA-II-2-0-BMM-03G131512AP-d400.htm)
+for part identification. Neither provides measured installation coordinates.
+The 11/8 mm OD/ID return, R11 bends, Y155 riser, bellows stations,
+compressor sections and valve drillings are CAD estimates. The short valve
+body still limits the return diameter. Verify against a measured cooler
+outlet and installed mixing housing before treating them as production data.
+Run tests/test_rear_gas_fit.py for seal seating, lumen and nearby components.
+
+### BMM N18 mixer and V338 exterior
+
+[Octavia II BMM intake overview, item 8](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/fuel_preparation_system_diesel_injection/repairing_diesel_direct_injection_system/intake_manifold_summary_of_components_for_engine_with_engine_identification_characters_bmm/)
+groups N18, G212 and V338. Check the [BMM EGR service view](https://workshop-manuals.com/skoda/octavia-mk2/drive_unit/engine_2.0/103_kw_tdi_pd_2.0/100_kw_tdi_pd/exhaust_system/exhaust_gas_recirculation_system/removing_and_installing_parts_of_the_exhaust_gas_recirculation_system_for_engine_with_engine_identification_characters_bmm/)
+alongside the supplied installed rear photo. Parts photos of 03G131502B
+serve as visual analogues for the offset can, gear housing and connector.
+Retain the catalog reference 03G131501N pending VIN verification.
+
+Split the inlet end of the casting at the first runner, maintaining the
+original gas passages. V157 seats against N18 at X −155 mm. The four
+captive screw axes follow the existing modeled flange. The register at
+Y 158 mm supports the rear cover. These datums, screw count, 26 × 32 mm
+motor can and plug orientation are estimates. The cover includes the
+sensor envelope. Internal gearing, wiring and measured valve travel remain
+unresolved. Check test_n18_mixer_and_drive_contacts after changing any face.
+
+### Upper bay, owner photographs of 28 December 2026
+
+Viewed from the radiator, timing is left and gearbox is right in the photos.
+The wide shot locates the filter forward of the battery and the E-box
+outboard. The close view identifies Bosch S5 008. Use the
+[Bosch catalog](https://www.boschaftermarket.com/xrm/media/images/country_specific/ru/downloads_14/xx_pdfs_39/bosch_battery_catalog.pdf#page=58)
+for 278 × 175 × 190 mm. The modeled tray, terminals, handle, orientation
+and offsets are estimates. The tray rests at Z202 above the transmission
+mount envelope. The battery cables and body-side support are unresolved.
+The two blue caps are separate. Only the washer neck and lid are visible,
+so the buried reservoir and tube bends remain provisional.
+
+The two clip stations carry three lines. Keep the expansion bleed at the
+top and the two diesel runs below. Their functions follow the existing
+model. The photo alone does not establish flow direction. G81 is clocked
+down for clearance. The MAF probe retains its previously tested axis.
+Air intake box lid recesses, grille snorkel rise and throat, cover skirt,
+VNT rings, tandem ribs, regulator socket and filter cap use visual proportions.
+Hidden mounting holes, duct cross sections and relative heights need
+physical measurements. Preserve the rotation and suspension audits after
+moving the airbox, electrical carrier or washer reservoir.

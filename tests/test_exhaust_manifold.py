@@ -3,6 +3,7 @@ import cadquery as cq
 from models.build import (TM,XS,HEAD_Z,box,cylinder_head,exhaust_shapes,
     exhaust_gas_voids,exhaust_head_ports,exhaust_manifold_gasket,
     exhaust_manifold_turbine_housing,gallery_head_voids,gallery_drain_void)
+from expected_assembly import AUDIT_INSTANCES
 from models.collision_audit import overlap,volume,prepare,moving
 
 def test_exhaust_solid_validity():
@@ -10,7 +11,7 @@ def test_exhaust_solid_validity():
         assert q.val().isValid()
         assert len(q.solids().vals())==1
     fixed,templates,shaft=prepare()
-    assert len(fixed)+len(moving(templates,shaft,0))==548
+    assert len(fixed)+len(moving(templates,shaft,0)) == AUDIT_INSTANCES
 
 def test_exhaust_runner_connectivity():
     casting=exhaust_manifold_turbine_housing()
@@ -61,8 +62,8 @@ def test_exhaust_step_roundtrip(tmp_path):
 
 
 def test_collector_cast_profile_preserves_envelope_and_cavity():
-    from models.build import exhaust_collector_casting_blank,exhaust_port_z,_rear_side
-    center=(0,TM['collector_y'],exhaust_port_z())
+    from models.build import exhaust_collector_casting_blank,collector_z,_rear_side
+    center=(0,TM['collector_y'],collector_z())
     old=box(*TM['collector_outer'],center).edges('|X').fillet(5)
     new=exhaust_collector_casting_blank()
     assert new.val().isValid()

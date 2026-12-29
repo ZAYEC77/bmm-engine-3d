@@ -33,13 +33,13 @@ X crank axis, Y lateral, Z up. Current head outer X ±190, Y ±66, Z HEAD_Z..HEA
 | dev.3 | intake_flap_housing | Hollow Ø60 x 45 body with simplified integrated external motor envelope, inlet Ø40. |
 | dev.3 | intake_flap_disc | Ø39 x 2 disc with integral shaft, open static running position; optional shutdown visualization independent of crank phase. |
 | dev.3 | egr_valve_and_pipe | One connected hollow schematic housing/return pipe, OD22/ID14 pipe, separate entry to intake and exhaust collector; no verified actuator calibration. |
-| dev.4 | intercooler_core | Hollow channel core envelope 500 x 300 x 40, X horizontal, Y remote, no resolved microscopic fins or thermal simulation. |
-| dev.4 | intercooler_inlet_tank | Hollow end tank ~50 x 300 x 40, integrated Ø40 connection, mate core. |
-| dev.4 | intercooler_outlet_tank | Same estimated envelope, opposite end. |
+| dev.4 | intercooler_core | Hollow channel core envelope 615 x 406 x 32 (W × H × D, NRF 30199 proxy), X horizontal, Y remote, no resolved microscopic fins or thermal simulation. |
+| dev.4 | intercooler_inlet_tank | Hollow end tank ~50 x 406 x 48, lower Ø44 connection, mate core. |
+| dev.4 | intercooler_outlet_tank | Same estimated envelope, opposite end with upper connection. |
 | dev.4 | charge_pipe_hot | Hollow swept duct OD44/ID38, compressor to cooler, bend radius >=35. |
 | dev.4 | charge_pipe_cold | Hollow swept duct OD44/ID38, cooler to intake flap, avoid filter service envelope. |
 | dev.5 | turbo_oil_feed_line | Hollow Ø8/4 tube from a real or explicitly conceptual pressure-side interface to CHRA feed; supports/route estimated. |
-| dev.5 | turbo_oil_return_line | Hollow Ø18/14 tube descending to sump/block interface; explicit bore where supported. |
+| dev.5 | turbo_oil_return_line | Hollow Ø18/14 tube descending to a drilled crankcase pad at estimated Z39. |
 | dev.5 | turbo_support | One connected bracket, estimated 5 mm thick, attached to turbo and existing casting via verified mating faces. |
 
 No air filter, DPF canister, downstream exhaust, heat shield, fasteners, coolant circuit or separate EGR cooler included; interfaces labeled out of scope. If evidence or packaging requires more mechanical parts, update BOM before CAD implementation and explain. Totals: dev.1 121, dev.2 126, dev.3 131, dev.4 136, dev.5 139. No counting gas/oil overlays.

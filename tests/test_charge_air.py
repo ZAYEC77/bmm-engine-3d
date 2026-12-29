@@ -4,6 +4,7 @@ from itertools import combinations
 from models.build import (TM,charge_shapes,charge_core_channels,charge_tank_voids,
     charge_sweep,cyl,turbo_compressor_housing,intake_flap_housing,
     charge_route,charge_route_points)
+from expected_assembly import AUDIT_INSTANCES
 from models.collision_audit import overlap,prepare,moving,bounds,boxes_overlap,volume
 
 def test_charge_core_passage_connectivity():
@@ -76,7 +77,7 @@ def test_charge_static_clearance(charge_audit_geometry):
 def test_charge_clearance_and_bom(charge_audit_geometry,deg):
     fixed,templates,shaft,parts,bb=charge_audit_geometry
     movers=moving(templates,shaft,deg)
-    assert len(fixed)+len(movers)==548
+    assert len(fixed)+len(movers) == AUDIT_INSTANCES
     moving_bb={name:bounds(q) for name,q in movers.items()}
     for name,q in parts.items():
         for other,v in movers.items():
@@ -111,9 +112,16 @@ def test_separate_crossflow_and_timing_side_return():
     for i in range(14):
         row = z + (i - 6.5) * TM['charge_channel_pitch']
         assert overlap(core, box(4, 44, 3, (x, y, row))) <= .001
-    assert overlap(core, box(1, 38, 3, (x + 35, y, z + 10))) > 110
+    length,depth,height=TM['charge_core_size']
+    assert (length,depth,height)==(615,32,406)
+    rib=(length-8)/18
+    probe=box(1,depth,3,(x+rib,y,z+TM['charge_channel_pitch']/2))
+    assert overlap(core,probe)==pytest.approx(depth*3,abs=.001)
     points = charge_route_points(False)
-    assert points[0] == (-315, -300, 80)
+    hot=charge_route_points(True)[-1]
+    assert points[0] == (-372.5,-376,215)
+    assert hot == (372.5,-376,-55)
+    assert hot[2]<z<points[0][2]
     assert max(p[2] for p in points) == points[-1][2]
     assert points[-1][0] == TM['intake_flap_x']-TM['intake_flap_length']/2
     assert max(p[0] for p in points) == -200
@@ -231,19 +239,20 @@ def test_short_elbow_and_rigid_riser():
     assert elbow == [face, knee, pipe] and riser[0] == pipe
     length = formed_hose(elbow, TM['charge_bend_radius']).Length()
     assert 90 < length < 115
-    assert pipe[2] > 0 and riser[2][2] < -140
-    assert riser[1][1] < pipe[1] and riser[1][:2] == riser[2][:2]
+    assert 0 < pipe[2] < riser[1][2] < riser[2][2]
+    assert (cq.Vector(*pipe)-cq.Vector(*knee)).normalized().dot(
+        (cq.Vector(*riser[1])-cq.Vector(*pipe)).normalized()) == pytest.approx(1)
 
 
 def test_hot_pipe_through_eyes_and_flange():
-    from models.build import HOT_EYES, hot_section, oil_ring
+    from models.build import HOT_EYES, HOT_TAB, hot_section, oil_ring
     pipe = hot_section(1)
     for index, center in enumerate(HOT_EYES):
         axis = 'z' if index == 1 else 'x'
         assert overlap(pipe, cyl(4.4, 36, center, axis)) <= .001
         assert overlap(pipe, oil_ring(12, 10, 6, center, axis)) > 190
-    for y in (34, 62):
-        center = (316, y, -211)
+    assert len(HOT_EYES) == 3 and len(HOT_TAB) == 2
+    for center in HOT_TAB:
         assert overlap(pipe, cyl(2.9, 22, center)) <= .001
         assert overlap(pipe, oil_ring(10, 7, 3, center)) > 110
 
