@@ -203,6 +203,55 @@ assert.deepEqual(state(),[false,false,true,true]);
 """
         subprocess.run([node, "-e", helper + checks], check=True)
 
+    def test_egr_views_use_installed_parts_and_keep_isolation_on_pick(self):
+        import shutil
+        import subprocess
+        from pathlib import Path
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node.js required")
+        root = Path(__file__).resolve().parents[1]
+        source = (root / "viewer/template.html").read_text()
+        helper = source.split("// BEGIN EGR view helper")[1].split("// END EGR view helper")[0].split("\n", 1)[1]
+        parts = json.loads((root / "specs/bmm-parts.json").read_text())["parts"]
+        checks = """
+const assert=require('node:assert/strict');
+const meshes=[...new Set(parts.flatMap(p=>p.mesh_keys))]
+ .map(catalogKey=>({userData:{catalogKey}}));
+const keys=mode=>[...egrViewMeshes(mode,meshes)].map(m=>m.userData.catalogKey).sort();
+assert.deepEqual(keys('assembly'),['egr_valve_and_pipe','egr_gear_case','egr_motor_housing',
+ 'egr_position_sensor','egr_poppet','egr_gear_0','egr_gear_1','egr_gear_2','egr_gear_3'].sort());
+assert.deepEqual(keys('drive'),keys('assembly').filter(k=>!['egr_valve_and_pipe','egr_gear_case'].includes(k)));
+assert.equal(keys('unknown').length,0);
+"""
+        subprocess.run([node, "-"], input=helper+"\nconst parts="+json.dumps(parts)+";\n"+checks,
+                       text=True, check=True)
+        for mode in ("assembly", "drive"):
+            self.assertEqual(source.count(f'data-egr-view="{mode}"'), 1)
+        # Exercise the real selection entry point with a minimal stand-in for
+        # the detail panel. Picking or dismissing inside the cutaway must not
+        # restore the full scene; an ordinary catalog selection still can.
+        selection = source.split("function selectCatalogPart(", 1)[1].split(" const close=", 1)[0]
+        checks = """
+const assert=require('node:assert/strict');
+let restored=0,selectedCatalogPart=null,selection;
+const meshSets=new Map();
+const panel={replaceChildren(){},hidden:false,scrollTop:1};
+function $(id){return id==='catalogTree'?{querySelectorAll:()=>[]}:panel}
+function restoreCatalogIsolation(){restored++}
+function clearCatalogHighlight(){}
+""" + "function selectCatalogPart(" + selection + """
+}
+selectCatalogPart(null,null,true);
+assert.equal(restored,0);
+selectCatalogPart(null);
+assert.equal(restored,1);
+"""
+        subprocess.run([node, "-"], input=checks, text=True, check=True)
+        self.assertIn("Boolean(instance&&isolatedCatalogMeshes?.has(instance))", source)
+        self.assertIn("Boolean(isolatedCatalogMeshes?.has(hit.object))", source)
+        self.assertIn("Boolean(isolatedCatalogMeshes?.has(mesh))", source)
+
     def test_viewer_uses_only_exported_three_symbols(self):
         import re
         from pathlib import Path
