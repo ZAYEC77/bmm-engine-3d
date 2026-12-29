@@ -33,13 +33,15 @@ class IntersectionCache:
         self.hits=self.misses=0
     def key(self,a,b,pose):
         return hashlib.sha256(json.dumps([self.ns,a,b,pose],separators=(',',':'),allow_nan=False).encode()).hexdigest()
-    def volume(self,a,b,pose,compute):
+    def volume(self,a,b,pose,compute,*,pair=None):
         key=self.key(a,b,pose)
         row=self.db.execute('SELECT volume FROM volumes WHERE key=?',(key,)).fetchone()
         if row is not None and math.isfinite(row[0]) and row[0]>=0:
             self.hits+=1
             return row[0]
         self.misses+=1
+        if os.environ.get('BMM_TRACE_CACHE_MISSES') and self.misses<=25:
+            print(f'Intersection cache miss pair={pair} digests={(a,b)} pose={pose} key={key}',flush=True)
         v=compute()
         if not math.isfinite(v) or v<0: raise ValueError('invalid intersection volume')
         with self.db:

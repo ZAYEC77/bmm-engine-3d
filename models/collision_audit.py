@@ -2,10 +2,13 @@
 import faulthandler
 faulthandler.enable()
 import argparse
+import hashlib
 import itertools
 import json
 import math
+import tempfile
 import time
+import cadquery as cq
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from models import build, drivetrain
@@ -199,31 +202,82 @@ def scan(fixed,movers,tol,reference=False,static=False,transforms=None,volumes=N
                     poses=transforms or {}
                     v=persistent.volume(identities[n1],identities[n2],
                                         (poses.get(n1,identity),poses.get(n2,identity)),
-                                        lambda:volume(q1.intersect(q2)))
+                                        lambda:volume(q1.intersect(q2)), pair=(n1,n2))
                 if volumes is not None:
                     volumes[key]=v
         if v>tol:
             hits.append((tuple(sorted((n1,n2))),v))
     return hits
 
-def shape_identities(fixed,templates,shaft):
-    ids={name:shape_digest(q) for name,q in fixed.items()}
-    base={k:shape_digest(q) for k,q in templates.items()}
-    base['crankshaft']=shape_digest(shaft)
+def snapshot_digests(snapshot):
+    """Fingerprint the actual BREP bytes consumed by every spawned worker."""
+    fixed,templates,shaft=snapshot
+    def file_digest(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    return ({name:file_digest(path) for name,path in fixed.items()},
+            {name:file_digest(path) for name,path in templates.items()},
+            file_digest(shaft))
+
+
+def shape_identities(fixed,templates,shaft,snapshot=None):
+    if snapshot is None:
+        ids={name:shape_digest(q) for name,q in fixed.items()}
+        base={k:shape_digest(q) for k,q in templates.items()}
+        shaft_digest=shape_digest(shaft)
+    else:
+        # Do not re-export a restored BREP just to fingerprint it; the
+        # exact serialized input and CAD/library namespace identify it.
+        ids,base,shaft_digest=snapshot_digests(snapshot)
+    base['crankshaft']=shaft_digest
     ids.update({name:base[k] for k,name,loc,angle in moving_poses(templates,0)})
     return ids
 
 _WORKER=None
 
-def init_worker(tol,reuse=True):
+def save_prepared(fixed, templates, shaft, directory):
+    """Snapshot exactly the prepared assembly, before any scan mutates it.
+
+    Spawned workers must not independently reconstruct the same castings:
+    OCCT can produce different BREP topology/order for equivalent geometry.
+    Keep the actual BREP inputs (not approximate meshes, names or hashes of
+    dimensions alone) and preserve the order of the two dictionaries.
+    This is a private per-audit snapshot, not a persistent geometry cache.
+    """
+    directory=Path(directory)
+    def write(group, parts):
+        paths={}
+        for index,(name,q) in enumerate(parts.items()):
+            path=directory/f'{group}-{index}.brep'
+            # A physical audit template is one BREP object (which can itself
+            # contain multiple solids). Never silently drop Workplane objects.
+            if len(q.vals())!=1:
+                raise ValueError(f'expected one BREP object: {group} {name}')
+            if not q.val().exportBrep(str(path)):
+                raise RuntimeError(f'cannot snapshot {group} {name}')
+            paths[name]=path
+        return paths
+    return (write('fixed',fixed),write('template',templates),
+            write('shaft',{'crankshaft':shaft})['crankshaft'])
+
+
+def load_prepared(snapshot):
+    """Import independent topology in each worker, with original world poses."""
+    def read(path):
+        return cq.Workplane('XY').newObject([cq.Shape.importBrep(str(path))])
+    fixed,templates,shaft=snapshot
+    return ({name:read(path) for name,path in fixed.items()},
+            {name:read(path) for name,path in templates.items()},read(shaft))
+
+
+def init_worker(tol,reuse,snapshot):
     global _WORKER
-    _WORKER=(*prepare(),tol,reuse)
+    _WORKER=(*load_prepared(snapshot),tol,reuse,snapshot)
 
 def scan_angles(angles):
-    fixed,templates,shaft,tol,reuse=_WORKER
+    fixed,templates,shaft,tol,reuse,snapshot=_WORKER
     volumes={} if reuse else None
     persistent=open_cache() if reuse else None
-    identities=shape_identities(fixed,templates,shaft) if persistent else None
+    identities=shape_identities(fixed,templates,shaft,snapshot) if persistent else None
     result=[]
     for deg in angles:
         started=time.perf_counter()
@@ -267,12 +321,22 @@ def audit(step=30,tol=0.001,workers=1,reference=False,reuse=True,shard=0,shards=
             item['samples']+=1
             if v>item['max_overlap_mm3']:
                 item.update(max_overlap_mm3=v,angle_deg=deg)
+    workers=min(workers,len(angles))
+    # Export before the static scan, which may update OCCT input topology.
+    # Workers in a parallel audit see the same prepared assembly.
+    with tempfile.TemporaryDirectory(prefix='bmm-audit-') as directory:
+        snapshot=save_prepared(fixed,templates,shaft,directory) if workers>1 else None
+        return _audit_prepared(fixed,templates,shaft,angles,step,tol,workers,
+                               reference,reuse,shard,started,results,record,snapshot)
+
+
+def _audit_prepared(fixed,templates,shaft,angles,step,tol,workers,
+                    reference,reuse,shard,started,results,record,snapshot):
     persistent=open_cache() if reuse and not reference else None
-    identities=shape_identities(fixed,templates,shaft) if persistent else None
+    identities=shape_identities(fixed,templates,shaft,snapshot) if persistent else None
     if shard==0:
         record(scan(fixed,{},tol,reference=reference,static=True,persistent=persistent,identities=identities),None)
     count=len(fixed)+len(moving(templates,shaft,0))
-    workers=min(workers,len(angles))
     if workers==1:
         volumes={} if reuse and not reference else None
         for deg in angles:
@@ -284,7 +348,7 @@ def audit(step=30,tol=0.001,workers=1,reference=False,reuse=True,shard=0,shards=
     else:
         import multiprocessing
         with ProcessPoolExecutor(max_workers=workers,mp_context=multiprocessing.get_context('spawn'),
-                                 initializer=init_worker,initargs=(tol,reuse)) as pool:
+                                 initializer=init_worker,initargs=(tol,reuse,snapshot)) as pool:
             batches=angle_batches(angles,workers) if reuse else [[deg] for deg in angles]
             all_results=[item for batch in pool.map(scan_angles,batches) for item in batch]
             for deg,hits,elapsed in sorted(all_results,key=lambda item:item[0]):
