@@ -141,25 +141,95 @@ decodeMeshes(payload).then(result => {
         parts = json.loads((root / "specs/bmm-parts.json").read_text())["parts"]
         checks = """
 const assert=require('node:assert/strict');
-const byId=id=>parts.find(p=>p.id===id);
-const pistons=Array.from({length:4},(_,i)=>({userData:{catalogKey:i<2?'piston':'piston_34',cylinder:i+1}}));
-const valves=Array.from({length:8},(_,i)=>({userData:{catalogKey:i%2?'exhaust_valve':'valve',cylinder:Math.floor(i/2)+1,valveType:i%2?'exhaust':'intake'}}));
-const map=new Map([['piston',pistons.slice(0,2)],['piston_34',pistons.slice(2)],['valve',valves.filter(m=>m.userData.catalogKey==='valve')],['exhaust_valve',valves.filter(m=>m.userData.catalogKey==='exhaust_valve')]]);
-assert.deepEqual([...catalogInstancesForPart(byId('block.006'),map)],pistons.slice(0,2));
-assert.deepEqual([...catalogInstancesForPart(byId('block.034'),map)],pistons.slice(2));
-assert.deepEqual([...catalogInstancesForPart(byId('head.009'),map)],valves.filter(m=>m.userData.valveType==='intake'));
-assert.deepEqual([...catalogInstancesForPart(byId('head.010'),map)],valves.filter(m=>m.userData.valveType==='exhaust'));
-assert.equal(catalogPartMatchesMesh(byId('head.009'),pistons[0]),false);
-for(const [catalogKey,id] of [['egr_motor_housing','air_exhaust.034'],
- ['egr_position_sensor','air_exhaust.024'],['egr_gear_case','air_exhaust.022']]){
- const hit={userData:{catalogKey}};
- assert.deepEqual(parts.filter(p=>catalogPartMatchesMesh(p,hit)).map(p=>p.id),[id]);
+const mesh=key=>({userData:{catalogKey:key},material:{transparent:false,opacity:1}});
+const keys=[...new Set(parts.flatMap(p=>p.mesh_keys))];
+const map=new Map(keys.map(key=>[key,[mesh(key),mesh(key)]]));
+const {meshSets,partsByMesh,missing,unmapped}=catalogMeshIndex(parts,map);
+assert.equal(meshSets.size,520);
+assert.equal(partsByMesh.size,1420);
+assert.deepEqual(missing,[]);assert.deepEqual(unmapped,[]);
+for(const p of parts){
+ const expected=new Set(p.mesh_keys.flatMap(k=>map.get(k)));
+ assert.deepEqual(meshSets.get(p.id),expected);
+ for(const m of expected)assert.ok(partsByMesh.get(m).includes(p));
 }
-const casting={userData:{catalogKey:'exhaust_manifold_turbine_housing'}};
-assert.ok(catalogPartMatchesMesh(byId('air_exhaust.001'),casting));
-assert.ok(catalogPartMatchesMesh(byId('air_exhaust.002'),casting));
+for(const [key,items] of map)for(const m of items)
+ assert.deepEqual(partsByMesh.get(m),parts.filter(p=>p.mesh_keys.includes(key)));
+for(const [key,id] of [['piston','block.006'],['piston_34','block.034'],
+ ['valve','head.009'],['exhaust_valve','head.010'],['egr_motor_housing','air_exhaust.034'],
+ ['egr_position_sensor','air_exhaust.024'],['egr_gear_case','air_exhaust.022']])
+ assert.deepEqual(partsByMesh.get(map.get(key)[0]).map(p=>p.id),[id]);
+const casting=map.get('exhaust_manifold_turbine_housing')[0];
+assert.deepEqual(partsByMesh.get(casting).map(p=>p.id),['air_exhaust.001','air_exhaust.002']);
+const orphan=mesh('orphan');
+const broken=new Map(map);broken.delete('egr_motor_housing');broken.set('orphan',[orphan]);
+const bad=catalogMeshIndex(parts,broken);
+assert.deepEqual(bad.missing,[{part:'air_exhaust.034',key:'egr_motor_housing'}]);
+assert.deepEqual(bad.unmapped,['orphan']);
+assert.equal(bad.meshSets.get('air_exhaust.034').size,0);
+const shell=map.get('block')[0];shell.material.transparent=true;shell.material.opacity=.12;
+const hit=m=>({object:m});
+assert.equal(catalogHit([hit(orphan),hit(shell),hit(casting)],partsByMesh).object,casting);
+assert.equal(catalogHit([hit(orphan),hit(shell)],partsByMesh).object,shell);
+assert.equal(catalogHit([hit(orphan)],partsByMesh),undefined);
+const sample={instances:{left:['piston',[],0],right:['piston',[],0]},
+ optional_keys:['aux'],detail_poses:[['aux','aux_1',[]],['piston','left',[]]]};
+const installed=new Map([['piston',map.get('piston')],['aux',[mesh('aux')]]]);
+assert.deepEqual(catalogSceneCountIssues(sample,installed),[]);
+installed.get('piston').pop();installed.set('extra',[orphan]);
+assert.deepEqual(catalogSceneCountIssues(sample,installed),[
+ {key:'piston',expected:2,actual:1},{key:'extra',expected:0,actual:1}]);
+const ring1=mesh('piston_ring_1'),ring2=mesh('piston_ring_2'),ring3=mesh('piston_ring_2');
+for(const m of [ring1,ring2,ring3])m.userData.cylinder=2;
+const items=[ring1,ring2,ring3];
+const labels=catalogInstanceLabels({mesh_keys:['piston_ring_1','piston_ring_2']},items);
+assert.equal(new Set(labels).size,3);
+assert.ok(labels.every(label=>label.startsWith('Циліндр 2')));
+assert.ok(labels[0].includes('piston ring 1'));
+assert.ok(labels[1].includes('piston ring 2'));
+assert.ok(selectionStaysIsolated(new Set([ring1]),new Set(items)));
+assert.ok(!selectionStaysIsolated(new Set(items),new Set([ring1])));
+assert.ok(!selectionStaysIsolated(new Set(),new Set(items)));
+assert.ok(!selectionStaysIsolated(new Set(items),null));
 """
         subprocess.run([node, "-"], input=helper + "\nconst parts=" + json.dumps(parts) + ";\n" + checks, text=True, check=True)
+
+    def test_shared_geometry_menu_never_selects_arbitrary_catalog_position(self):
+        import shutil
+        import subprocess
+        from pathlib import Path
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node.js required")
+        source = (Path(__file__).resolve().parents[1] / "viewer/template.html").read_text()
+        helper = source.split("function showMenu(", 1)[1].split("window.addEventListener('blur'", 1)[0]
+        checks = """
+const assert=require('node:assert/strict');
+const mesh={},parts=[{id:'one'},{id:'two'}];
+const isolatedCatalogMeshes=new Set([mesh]);
+const menu={replaceChildren(){this.items=[]},style:{},offsetWidth:100,offsetHeight:100};
+const innerWidth=500,innerHeight=500;
+let selected,opened;
+function selectCatalogPart(...args){selected=args}
+function appendText(parent,tag,text){parent.items.push({tag,text})}
+function action(parent,text,fn){parent.items.push({text,fn})}
+function titleOf(p){return p.id}
+function focusSelection(){}
+function isolateSelection(){}
+function toggleMeshes(){}
+function setCatalogDrawer(){}
+function revealCatalogPart(...args){opened=args}
+""" + "function showMenu(" + helper + """
+showMenu(10,20,parts,mesh);
+assert.deepEqual(selected,[null,null,true]);
+assert.equal(menu.items[0].text,'Спільна геометрія');
+assert.deepEqual(menu.items.slice(1).map(x=>x.text),['one','two']);
+menu.items[2].fn();assert.deepEqual(opened,[parts[1],mesh]);
+showMenu(10,20,[parts[0]],mesh);
+assert.deepEqual(selected,[parts[0],mesh,true]);
+assert.ok(menu.items.some(x=>x.text==='Фокус · F'));
+"""
+        subprocess.run([node, "-"], input=checks, text=True, check=True)
 
     def test_viewer_module_syntax(self):
         import shutil
