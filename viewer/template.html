@@ -117,7 +117,7 @@ button:disabled{opacity:.5;cursor:default}
 <section class="sim"><h3>Потоки</h3><label><input type="checkbox" id="gasflow"> Газові потоки</label><small id="gasLegend" hidden>Синій — впуск; помаранчевий — нагріте після компресора повітря; червоний — вихлоп; фіолетовий — EGR; жовтий — умовне згоряння. Потік у ГБЦ залежить від підйому клапанів; дрібні частинки в циліндрах — умовне наповнення та стиснення, не виміряна густина. Пунктир — умовний маршрут (не CFD).</small><label><input type="checkbox" id="oilflow"> Потік мастила</label><small id="oilLegend" hidden>Блакитний — всмоктування; жовтий — подача; зелений — злив; пунктир — умовний маршрут (не CFD)</small>
 <label><input type="checkbox" id="fuelFlow"> Потік палива</label>
 <small id="fuelLegend" hidden>Бірюзовий — подача, рожевий — повернення. Щоб побачити шлях до бака через охолоджувач, увімкніть «Магістралі бака» в переліку деталей. Проходження крізь матеріал фільтра не моделюється.</small></section>
-<section class="sim"><h3>Наддув та EGR</h3><label>Турбіна (демо об/хв) <input id="turboSpeed" type="range" min="0" max="600" value="120"><span id="turboRpm">120</span></label><label>Відкриття EGR <input id="egrStroke" type="range" min="0" max="100" value="50" step="1"></label><label>Байпас EGR <input id="egrBypass" type="range" min="0" max="90" value="0" step="1"></label><button id="chargeCamera">Камера наддуву</button></section>
+<section class="sim"><h3>Наддув та EGR</h3><label>Турбіна (демо об/хв) <input id="turboSpeed" type="range" min="0" max="600" value="120"><span id="turboRpm">120</span></label><label>Відкриття EGR <input id="egrStroke" type="range" min="0" max="100" value="50" step="1"></label><label>Байпас EGR <input id="egrBypass" type="range" min="0" max="90" value="0" step="1"></label><button id="chargeCamera">Камера наддуву</button><div class="driveViews"><button data-egr-view="assembly">Вузол EGR</button><button data-egr-view="drive">Відкритий привід</button></div><small>Рух привода та хід клапана демонстраційні.</small></section>
 <p class="hint">Пуск, пауза, кут колінвала й оберти доступні внизу екрана. Потоки ілюструють напрямок руху середовища.</p>
 </aside>
 <aside id="viewDrawer" hidden aria-label="Вигляд">
@@ -354,7 +354,14 @@ block.material.onBeforeCompile=shader=>{
    if(bz>deckZ-0.03 || pad)diffuseColor.rgb=machined;
   `);
 };
-const pistons=[],rods=[],pins=[],rodParts=[],rings=[];for(let i=0;i<4;i++){const piston=add(i<2?'piston':'piston_34');piston.userData.cylinder=i+1;pistons.push(piston);rods.push(add('rod'));pins.push(add('pin'));rings.push([...[1,2,3].map(j=>add('piston_ring_'+j)),add('pin_clip_neg'),add('pin_clip_pos')]);rodParts.push(['rod_cap','rod_shell_upper','rod_shell_lower','rod_bush','rod_bolt_neg','rod_bolt_pos'].map(add))} $('rodparts').onchange=()=>{for(const parts of rodParts)for(const m of parts)m.visible=$('rodparts').checked};
+function addCylinderPart(key,cylinder){const mesh=add(key);mesh.userData.cylinder=cylinder;return mesh}
+const pistons=[],rods=[],pins=[],rodParts=[],rings=[];
+for(let i=0;i<4;i++){
+ const part=key=>addCylinderPart(key,i+1);
+ pistons.push(part(i<2?'piston':'piston_34'));rods.push(part('rod'));pins.push(part('pin'));
+ rings.push([...[1,2,3].map(j=>part('piston_ring_'+j)),part('pin_clip_neg'),part('pin_clip_pos')]);
+ rodParts.push(['rod_cap','rod_shell_upper','rod_shell_lower','rod_bush','rod_bolt_neg','rod_bolt_pos'].map(part));
+} $('rodparts').onchange=()=>{for(const parts of rodParts)for(const m of parts)m.visible=$('rodparts').checked};
 $('rings').onchange=()=>{for(const parts of rings)for(const m of parts)m.visible=$('rings').checked};
 const headParts=['head_gasket','cylinder_head'].map(add);
 for(let i=-2;i<=2;i++)for(const side of [-1,1])for(const key of ['head_bolt','head_bolt_washer']){
@@ -515,7 +522,7 @@ for(const [key,name,loc] of data.head_hardware){
  const m=add(key);m.name=name;m.position.set(...loc);
  (key==='cover_screw'?coverScrews:train).push(m);
 }
-for(let i=0;i<4;i++){const x=(i-1.5)*s.pitch;for(const [k,dx] of data.valve_stations[i]){for(const [name,z] of [[k==='intake'?'valve':'exhaust_valve',vm.valve_closed_z],['tappet',vm.tappet_closed_z],['valve_spring_seat',vm.spring_seat_z],['valve_spring',vm.spring_seat_z+vm.spring_seat_thickness],['valve_spring_inner',vm.spring_seat_z+vm.spring_seat_thickness],['valve_spring_retainer',vm.tappet_closed_z-vm.spring_retainer_thickness],['valve_keeper_pos',vm.tappet_closed_z-vm.spring_retainer_thickness],['valve_keeper_neg',vm.tappet_closed_z-vm.spring_retainer_thickness]]){const m=add(name);m.userData.cylinder=i+1;m.userData.valveType=k;m.position.set(x+dx,0,hz+z);train.push(m);if(name==='valve_spring'||name==='valve_spring_inner'){m.geometry=springGeometry();springs.push([m,i,k,name==='valve_spring_inner'])}else if(name!=='valve_spring_seat')top.push([m,i,k,hz+z]);}}const inj=add('injector');inj.position.set(x,vm.injector_y,hz);const pl=add('injector_plunger'),rock=add('rocker'),roller=add('rocker_roller');train.push(inj,pl,rock,roller);pd.push({x,i,pl,rock,roller})}
+for(let i=0;i<4;i++){const x=(i-1.5)*s.pitch;for(const [k,dx] of data.valve_stations[i]){for(const [name,z] of [[k==='intake'?'valve':'exhaust_valve',vm.valve_closed_z],['tappet',vm.tappet_closed_z],['valve_spring_seat',vm.spring_seat_z],['valve_spring',vm.spring_seat_z+vm.spring_seat_thickness],['valve_spring_inner',vm.spring_seat_z+vm.spring_seat_thickness],['valve_spring_retainer',vm.tappet_closed_z-vm.spring_retainer_thickness],['valve_keeper_pos',vm.tappet_closed_z-vm.spring_retainer_thickness],['valve_keeper_neg',vm.tappet_closed_z-vm.spring_retainer_thickness]]){const m=add(name);m.userData.cylinder=i+1;m.userData.valveType=k;m.position.set(x+dx,0,hz+z);train.push(m);if(name==='valve_spring'||name==='valve_spring_inner'){m.geometry=springGeometry();springs.push([m,i,k,name==='valve_spring_inner'])}else if(name!=='valve_spring_seat')top.push([m,i,k,hz+z]);}}const inj=addCylinderPart('injector',i+1);inj.position.set(x,vm.injector_y,hz);const pl=addCylinderPart('injector_plunger',i+1),rock=addCylinderPart('rocker',i+1),roller=addCylinderPart('rocker_roller',i+1);train.push(inj,pl,rock,roller);pd.push({x,i,pl,rock,roller})}
 $('train').onchange=()=>{for(const m of train)m.visible=$('train').checked};
 const supports=[];for(let i=-2;i<=2;i++){for(const k of ['main_cap','main_shell_upper','main_shell_lower','main_bolt_neg','main_bolt_pos']){const m=add(k);m.position.x=i*s.pitch;supports.push(m)}}$('bearings').onchange=()=>{for(const m of supports)m.visible=$('bearings').checked};
 const encoder=add('crank_encoder'),encoderTrack=add('magnetic_track');
@@ -1310,7 +1317,7 @@ function renderCatalogScene(){
  }
  withCatalogIsolation(pickableMeshes,[oilGroup,gasGroup,fuelGroup],isolatedCatalogMeshes,()=>renderer.render(scene,camera));
 }
-function focusCatalogMeshes(matches){
+function focusCatalogMeshes(matches,viewDirection=null){
  if(!matches.size)return;
  scene.updateMatrixWorld(true);
  const bounds=new THREE.Box3();
@@ -1321,7 +1328,7 @@ function focusCatalogMeshes(matches){
  }
  if(bounds.isEmpty())return;
  const sphere=bounds.getBoundingSphere(new THREE.Sphere());
- const direction=camera.position.clone().sub(controls.target);
+ const direction=viewDirection||camera.position.clone().sub(controls.target);
  if(direction.lengthSq()<1e-8)direction.set(-1,-1,1);
  direction.normalize();
  const vertical=THREE.MathUtils.degToRad(camera.fov)/2;
@@ -1337,30 +1344,62 @@ function focusCatalogMeshes(matches){
 function clearCatalogHighlight(){for(const [m,color,intensity] of highlighted){m.material.emissive.copy(color);m.material.emissiveIntensity=intensity}highlighted=[]}
 function appendText(parent,tag,text){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
 // BEGIN catalog instance helpers (pure; also exercised by frontend tests).
-function catalogPartMatchesMesh(part,mesh){
- const {catalogKey,cylinder,valveType}=mesh.userData;
- if(!part.mesh_keys.includes(catalogKey))return false;
- if(catalogKey==='piston'||catalogKey==='piston_34'){
-  if(part.id==='block.006')return cylinder===1||cylinder===2;
-  if(part.id==='block.034')return cylinder===3||cylinder===4;
+function catalogMeshIndex(parts,meshMap){
+ const meshSets=new Map(),partsByMesh=new Map(),missing=[],unmapped=[];
+ for(const part of parts){
+  const meshes=new Set();
+  for(const key of part.mesh_keys){
+   const instances=meshMap.get(key)||[];
+   if(!instances.length)missing.push({part:part.id,key});
+   for(const mesh of instances)meshes.add(mesh);
+  }
+  meshSets.set(part.id,meshes);
+  for(const mesh of meshes){
+   if(!partsByMesh.has(mesh))partsByMesh.set(mesh,[]);
+   partsByMesh.get(mesh).push(part);
+  }
  }
- if(catalogKey==='valve'||catalogKey==='exhaust_valve'){
-  if(part.id==='head.009')return valveType==='intake';
-  if(part.id==='head.010')return valveType==='exhaust';
- }
- return true;
+ for(const [key,meshes] of meshMap)for(const mesh of meshes)
+  if(!partsByMesh.has(mesh))unmapped.push(key);
+ return {meshSets,partsByMesh,missing,unmapped};
 }
-function catalogInstancesForPart(part,meshMap){
- return new Set(part.mesh_keys.flatMap(k=>meshMap.get(k)||[]).filter(m=>catalogPartMatchesMesh(part,m)));
+function catalogSceneCountIssues(data,meshMap){
+ // Exported instances exclude optional detached studies; include those once.
+ const counts=new Map();
+ const add=key=>counts.set(key,(counts.get(key)||0)+1);
+ for(const [key] of Object.values(data.instances))add(key);
+ const optional=new Set(data.optional_keys);
+ for(const [key] of data.detail_poses)if(optional.has(key))add(key);
+ return [...new Set([...counts.keys(),...meshMap.keys()])].flatMap(key=>{
+  const expected=counts.get(key)||0,actual=meshMap.get(key)?.length||0;
+  return actual===expected?[]:[{key,expected,actual}];
+ });
+}
+function catalogInstanceLabels(part,items){
+ const labels=items.map((m,i)=>{
+  const {cylinder,valveType,catalogKey}=m.userData;
+  const context=cylinder?'Циліндр '+cylinder+(valveType==='intake'?' · впуск':valveType==='exhaust'?' · випуск':''):'№ '+(i+1);
+  return context+(part.mesh_keys.length>1?' · '+catalogKey.replaceAll('_',' '):'');
+ });
+ return labels.map((label,i)=>labels.indexOf(label)===labels.lastIndexOf(label)?label:label+' · № '+(i+1));
+}
+function catalogHit(hits,partsByMesh){
+ // An unregistered body cannot mask a selectable one. Prefer solid bodies
+ // over transparent cutaway shells, as before.
+ const mapped=hits.filter(h=>partsByMesh.has(h.object));
+ return mapped.find(h=>!h.object.material.transparent||h.object.material.opacity>=.95)||mapped[0];
+}
+function selectionStaysIsolated(meshes,isolation){
+ return Boolean(isolation&&meshes.size&&[...meshes].every(m=>isolation.has(m)));
 }
 // END catalog instance helpers
 __CATALOG_ILLUSTRATIONS__
 const frontGuards=new Set(['timing_upper','timing_middle','timing_lower','guard_clip','guard_screw'].flatMap(k=>catalogMeshes.get(k)));
 const catalogOpenNodes=new Set(),rowActions=new Map();
-const meshSets=new Map(catalog.parts.map(p=>[p.id,catalogInstancesForPart(p,catalogMeshes)]));
-for(const p of catalog.parts){
- if(!meshSets.get(p.id).size)console.error('Немає 3D-деталі в сцені',p.id);
-}
+const {meshSets,partsByMesh,missing,unmapped}=catalogMeshIndex(catalog.parts,catalogMeshes);
+const countIssues=catalogSceneCountIssues(data,catalogMeshes);
+if(missing.length||unmapped.length||countIssues.length)
+ console.error('Невідповідність каталогу та сцени',{missing,unmapped,countIssues});
 const nodeChildren=id=>catalog.nodes.filter(n=>n.parent_id===id);
 const nodeParts=id=>catalog.parts.filter(p=>p.parent_id===id);
 function groupMeshes(node){
@@ -2005,14 +2044,15 @@ function isolateSelection(){
  $('exitSolo').hidden=!isolatedCatalogMeshes;
  if(isolatedCatalogMeshes){collapseMobile();focusCatalogMeshes(selection)}
 }
-function selectCatalogPart(part,instance=null){
- restoreCatalogIsolation();clearCatalogHighlight();selectedCatalogPart=part;
+function selectCatalogPart(part,instance=null,keepIsolation=false){
+ if(!keepIsolation)restoreCatalogIsolation();
+ clearCatalogHighlight();selectedCatalogPart=part;
  const panel=$('catalogDetail');panel.replaceChildren();panel.hidden=!part;panel.scrollTop=0;
  const all=meshSets.get(part?.id)||new Set();
  selection=instance&&all.has(instance)?new Set([instance]):all;
  for(const b of $('catalogTree').querySelectorAll('[data-part]'))b.setAttribute('aria-pressed',String(b.dataset.part===part?.id));
  if(!part)return;
- const close=action(panel,'×',()=>selectCatalogPart(null));close.className='dismiss';close.setAttribute('aria-label','Скинути виділення');
+ const close=action(panel,'×',()=>selectCatalogPart(null,null,Boolean(isolatedCatalogMeshes)));close.className='dismiss';close.setAttribute('aria-label','Скинути виділення');
  appendText(panel,'strong',titleOf(part));
  if(part.mesh_keys?.some(k=>optionKeys.has(k))){
   appendText(panel,'p',part.id==='remote.053'?'Для АКПП. Окремий зразок поза збіркою 02Q.':'Додаткове оснащення. Наявність на цьому авто не підтверджена.');
@@ -2032,18 +2072,16 @@ function selectCatalogPart(part,instance=null){
    const choose=document.createElement('select');choose.id='instanceSelect';choose.setAttribute('aria-label','Екземпляр');
    choose.add(new Option('Усі екземпляри ('+all.size+')',''));
    const items=[...all];
-   items.forEach((m,i)=>{
-    const {cylinder,valveType,catalogKey}=m.userData;
-    const suffix=valveType==='intake'?' · впуск':valveType==='exhaust'?' · випуск':'';
-    const label=cylinder?'Циліндр '+cylinder+suffix:'№ '+(i+1)+(part.mesh_keys.length>1?' · '+catalogKey.replaceAll('_',' '):'');
-    choose.add(new Option(label,i,false,m===instance));
-   });
-   choose.onchange=()=>selectCatalogPart(part,choose.value===''?null:items[Number(choose.value)]);
+   catalogInstanceLabels(part,items).forEach((label,i)=>choose.add(new Option(label,i,false,items[i]===instance)));
+   choose.onchange=()=>{
+    const next=choose.value===''?null:items[Number(choose.value)];
+    selectCatalogPart(part,next,selectionStaysIsolated(next?new Set([next]):all,isolatedCatalogMeshes));
+   };
    panel.append(choose);
   }
   const bar=appendText(panel,'div','');bar.className='catalog-actions';
   action(bar,'Фокус',focusSelection).title='F';
-  const iso=action(bar,'Ізолювати',isolateSelection);iso.id='catalogIsolate';iso.title='I';iso.setAttribute('aria-pressed','false');
+  const iso=action(bar,isolatedCatalogMeshes?'Відновити сцену':'Ізолювати',isolateSelection);iso.id='catalogIsolate';iso.title='I';iso.setAttribute('aria-pressed',String(Boolean(isolatedCatalogMeshes)));
   const toggle=action(bar,'Приховати',()=>toggleMeshes(selection));toggle.id='toggleSelection';toggle.title='H';
   const row=appendText(panel,'label','Прозорість');row.className='opacity-row';
   const slider=document.createElement('input');slider.type='range';slider.min=0;slider.max=95;slider.id='partAlpha';
@@ -2122,11 +2160,6 @@ for(const [key,event] of [['catalogSearch','input'],['catalogFilter','change']])
  $(key).addEventListener(event,()=>{selectCatalogPart(null);renderCatalog()});
 }
 // Reverse lookup: only registered, visible physical meshes, never flow overlays.
-const partsByMeshKey=new Map();
-for(const part of catalog.parts)for(const key of part.mesh_keys){
- if(!partsByMeshKey.has(key))partsByMeshKey.set(key,[]);
- partsByMeshKey.get(key).push(part);
-}
 const catalogRaycaster=new THREE.Raycaster(),catalogPointer=new THREE.Vector2();
 const pickableMeshes=[...catalogMeshes.values()].flat();
 // BEGIN instance state
@@ -2185,6 +2218,30 @@ for(const btn of document.querySelectorAll('[data-drive-view]')){
   frameAssembly(new THREE.Vector3(...back));
  };
 }
+// BEGIN EGR view helper
+// Use the installed catalog mesh keys, not an independent illustration.
+const egrViewKeys={
+ assembly:['egr_valve_and_pipe','egr_gear_case','egr_motor_housing','egr_position_sensor','egr_poppet','egr_gear_0','egr_gear_1','egr_gear_2','egr_gear_3'],
+ drive:['egr_motor_housing','egr_position_sensor','egr_poppet','egr_gear_0','egr_gear_1','egr_gear_2','egr_gear_3']
+};
+function egrViewMeshes(mode,meshes){
+ const keys=new Set(egrViewKeys[mode]);
+ return new Set(meshes.filter(m=>keys.has(m.userData.catalogKey)));
+}
+// END EGR view helper
+for(const btn of document.querySelectorAll('[data-egr-view]')){
+ btn.onclick=()=>{
+  const matches=egrViewMeshes(btn.dataset.egrView,pickableMeshes);
+  if(!matches.size)return;
+  selectCatalogPart(null);
+  preIsolationCamera=captureCamera();
+  isolatedCatalogMeshes=matches;
+  $('exitSolo').hidden=false;
+  collapseMobile();
+  // Rear-oblique view: look along the transverse gear axes with the stem visible.
+  focusCatalogMeshes(matches,new THREE.Vector3(.55,1,.32));
+ };
+}
 const lights=scene.children.filter(m=>m.isLight).map(m=>[m,m.intensity]);
 function setSceneLight(color){
  if([...$('backdrop').options].some(o=>o.value===color))$('backdrop').value=color;
@@ -2236,7 +2293,7 @@ function revealCatalogPart(part,instance=null){
  $('catalogSearch').value='';$('catalogFilter').value='all';
  let parent=part.parent_id;
  while(parent){catalogOpenNodes.add(parent);parent=catalog.nodes.find(n=>n.id===parent)?.parent_id}
- selectCatalogPart(part,instance);renderCatalog();
+ selectCatalogPart(part,instance,Boolean(instance&&isolatedCatalogMeshes?.has(instance)));renderCatalog();
  const row=[...$('catalogTree').querySelectorAll('button[data-part]')].find(b=>b.dataset.part===part.id);
  $('catalogTree').scrollTop+=row?row.getBoundingClientRect().top-$('catalogTree').getBoundingClientRect().top:0;
 }
@@ -2247,15 +2304,13 @@ function pickCatalogAt(x,y,menu=false){
  scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
  catalogRaycaster.setFromCamera(catalogPointer,camera);
  const hits=catalogRaycaster.intersectObjects(pickableMeshes.filter(m=>(isolatedCatalogMeshes?isolatedCatalogMeshes.has(m):m.visible&&!(engineCloseup()&&foregroundParts.has(m)))&&m.material.opacity>0),false);
- // Prefer solid objects over transparent cutaway shells. Fall back to a shell if alone.
- const hit=hits.find(h=>!h.object.material.transparent||h.object.material.opacity>=.95)||hits[0];
+ const hit=catalogHit(hits,partsByMesh);
  if(!hit)return;
- const parts=(partsByMeshKey.get(hit.object.userData.catalogKey)||[]).filter(p=>catalogPartMatchesMesh(p,hit.object));
- if(!parts.length)return;
+ const parts=partsByMesh.get(hit.object);
  if(menu){showMenu(x,y,parts,hit.object);return}
  setCatalogDrawer(true);
  if(parts.length===1){revealCatalogPart(parts[0],hit.object);return}
- selectCatalogPart(null);
+ selectCatalogPart(null,null,Boolean(isolatedCatalogMeshes?.has(hit.object)));
  const detail=$('catalogDetail');detail.hidden=false;
  appendText(detail,'strong','Спільна геометрія');
  appendText(detail,'p','Виберіть позицію каталогу для цієї геометрії:');
@@ -2279,9 +2334,10 @@ canvas.addEventListener('pointerup',e=>{
 const menu=$('sceneMenu');
 function showMenu(x,y,parts,mesh){
  menu.replaceChildren();menu.hidden=false;
- const part=parts[0];selectCatalogPart(part,mesh);
- appendText(menu,'strong',titleOf(part));
- for(const [label,fn] of [['Фокус · F',focusSelection],['Ізолювати · I',isolateSelection],['Приховати · H',()=>toggleMeshes(selection)]]){
+ const part=parts.length===1?parts[0]:null;
+ selectCatalogPart(part,part?mesh:null,Boolean(isolatedCatalogMeshes?.has(mesh)));
+ appendText(menu,'strong',part?titleOf(part):'Спільна геометрія');
+ if(part)for(const [label,fn] of [['Фокус · F',focusSelection],[isolatedCatalogMeshes?'Відновити сцену · I':'Ізолювати · I',isolateSelection],['Приховати · H',()=>toggleMeshes(selection)]]){
   action(menu,label,()=>{menu.hidden=true;fn()});
  }
  for(const p of parts)action(menu,parts.length===1?'Деталі та прозорість':titleOf(p),()=>{

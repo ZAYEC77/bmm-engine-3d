@@ -26,7 +26,17 @@ def candidate():
         cold_rows=rows(path)
         assert cold_rows>0
         t=time.perf_counter()
-        warm=audit(180,workers=2)
+        # An unexpected warm miss is actionable only if we know its exact
+        # physical pair, BREP digests and poses. Keep the strict row gate.
+        previous_trace=os.environ.get('BMM_TRACE_CACHE_MISSES')
+        os.environ['BMM_TRACE_CACHE_MISSES']='1'
+        try:
+            warm=audit(180,workers=2)
+        finally:
+            if previous_trace is None:
+                os.environ.pop('BMM_TRACE_CACHE_MISSES',None)
+            else:
+                os.environ['BMM_TRACE_CACHE_MISSES']=previous_trace
         warm_time=time.perf_counter()-t
         warm_rows=rows(path)
         assert warm_rows==cold_rows,(cold_rows,warm_rows)
